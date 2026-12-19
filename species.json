@@ -1,0 +1,401 @@
+{
+    "_meta":  {
+                  "units":  "L_inf_cm and sold_size_cm in centimetres; k per year; t0 in years",
+                  "model":  "L(t) = L_inf * (1 - exp(-k * (t - t0)))",
+                  "status":  "Checked 2026-12-18. L_inf/k/t0 remain my estimates except the common pleco, which is now anchored on three wild Pterygoplichthys studies (L_inf 39-45, K 0.34-0.48). FishBase has VB parameters only for Florida gar (wild). Bichir, clown loach, oscar and red tail catfish have no growth data beyond anecdotes. See each species\u0027 fishbase and sources fields.",
+                  "behavior_types":  [
+                                         "active",
+                                         "bottom",
+                                         "social",
+                                         "surface"
+                                     ],
+                  "footprint_rule":  "tank length \u003e= length_multiplier * predicted fish length; tank width \u003e= width_multiplier * predicted fish length"
+              },
+    "species":  [
+                    {
+                        "id":  "red-tail-catfish",
+                        "name":  "Red tail catfish",
+                        "scientific_name":  "Phractocephalus hemioliferus",
+                        "L_inf_cm":  120,
+                        "k":  0.5,
+                        "t0":  0.0,
+                        "sold_size_cm":  7,
+                        "typical_adult_cm_captive":  "90-120",
+                        "length_multiplier":  3,
+                        "width_multiplier":  1.5,
+                        "min_group_size":  1,
+                        "behavior_type":  "bottom",
+                        "growth_speed":  "very fast",
+                        "confidence":  "low",
+                        "notes":  "Roughly 45-50 cm in year one. No realistic home aquarium as an adult: needs a custom tank or indoor pond (about 4 m x 1.5 m footprint or more).",
+                        "fishbase":  {
+                                         "vb_growth":  "none",
+                                         "max_length_cm":  135,
+                                         "length_type":  "TL",
+                                         "common_length_cm":  60,
+                                         "speccode":  6421,
+                                         "name_on_fishbase":  "Phractocephalus hemioliopterus",
+                                         "note":  "FishBase spells the species hemioliopterus. Maturity Lm 85+ cm. No growth parameters listed."
+                                     },
+                        "sources":  [
+                                        {
+                                            "title":  "FishBase redtail catfish",
+                                            "url":  "https://fishbase.se/summary/6421",
+                                            "quality":  "size only"
+                                        },
+                                        {
+                                            "title":  "Wikipedia redtail catfish",
+                                            "url":  "https://en.wikipedia.org/wiki/Redtail_catfish",
+                                            "quality":  "general: grows rapidly, up to 1.8 m, no numbers"
+                                        }
+                                    ]
+                    },
+                    {
+                        "id":  "endlicheri-bichir",
+                        "name":  "Saddled bichir",
+                        "scientific_name":  "Polypterus endlicheri",
+                        "L_inf_cm":  70,
+                        "k":  0.4,
+                        "t0":  -0.1,
+                        "sold_size_cm":  8,
+                        "typical_adult_cm_captive":  "50-70",
+                        "length_multiplier":  2.5,
+                        "width_multiplier":  1.5,
+                        "min_group_size":  1,
+                        "behavior_type":  "bottom",
+                        "growth_speed":  "fast",
+                        "confidence":  "low",
+                        "notes":  "Floor space matters more than height, but needs air access. Can reach 60 cm+ in a large tank. Big 6 ft+ tank as an adult.",
+                        "fishbase":  {
+                                         "length_type":  "SL",
+                                         "common_length_cm":  null,
+                                         "note":  "Listed as P. endlicherii. Lm 32 cm.",
+                                         "speccode":  2385,
+                                         "max_length_cm":  65.5,
+                                         "vb_growth":  "none"
+                                     },
+                        "sources":  [
+                                        {
+                                            "title":  "MFK growth rates in polypterids",
+                                            "url":  "https://www.monsterfishkeepers.com/forums/threads/growth-rates-in-polypterids.173088",
+                                            "quality":  "anecdotal"
+                                        },
+                                        {
+                                            "title":  "MFK endli grow rate",
+                                            "url":  "https://www.monsterfishkeepers.com/forums/threads/endli-grow-rate.52025",
+                                            "quality":  "anecdotal: ~1 in/month to ~12 in, slows, little growth after yr 3; bursty and variable"
+                                        }
+                                    ]
+                    },
+                    {
+                        "id":  "florida-gar",
+                        "name":  "Florida gar",
+                        "scientific_name":  "Lepisosteus platyrhincus",
+                        "L_inf_cm":  100,
+                        "k":  0.4,
+                        "t0":  0.0,
+                        "sold_size_cm":  8,
+                        "typical_adult_cm_captive":  "60-90",
+                        "length_multiplier":  4,
+                        "width_multiplier":  1.5,
+                        "min_group_size":  1,
+                        "behavior_type":  "surface",
+                        "growth_speed":  "fast",
+                        "confidence":  "low",
+                        "notes":  "Surface-oriented ambush predator that also needs swimming length. Often outgrows home tanks within 1-2 years; pond is the realistic adult home. Females get larger than males.",
+                        "fishbase":  {
+                                         "length_type":  "TL",
+                                         "common_length_cm":  59.5,
+                                         "records":  [
+                                                         {
+                                                             "t0":  -0.74,
+                                                             "Linf":  40.3,
+                                                             "K":  0.701,
+                                                             "sex":  "M",
+                                                             "questionable":  true
+                                                         },
+                                                         {
+                                                             "t0":  -1.33,
+                                                             "Linf":  52.3,
+                                                             "K":  0.37,
+                                                             "sex":  "M",
+                                                             "questionable":  true
+                                                         },
+                                                         {
+                                                             "t0":  -2.01,
+                                                             "Linf":  62,
+                                                             "K":  0.24,
+                                                             "sex":  "F",
+                                                             "questionable":  true
+                                                         },
+                                                         {
+                                                             "t0":  -2.16,
+                                                             "Linf":  76.2,
+                                                             "K":  0.15,
+                                                             "sex":  "F",
+                                                             "questionable":  false
+                                                         }
+                                                     ],
+                                         "note":  "All wild, none captive. Summary L_inf 62 cm, K 0.2. Females grow larger and slower.",
+                                         "speccode":  2598,
+                                         "max_length_cm":  132,
+                                         "vb_growth":  "4 wild Everglades records, all TL"
+                                     },
+                        "sources":  [
+                                        {
+                                            "title":  "Murie et al. 2009, Fish. Manag. Ecol. 16(4) (DOI 10.1111/j.1365-2400.2009.00678.x)",
+                                            "url":  "https://www.usgs.gov/publications/age-differential-growth-and-mortality-rates-unexploited-populations-florida-gar-apex",
+                                            "quality":  "wild Everglades; females larger at age; likely the source of FishBase records"
+                                        }
+                                    ],
+                        "notes_data":  "My L_inf 100 / k 0.4 is faster and larger than every FishBase wild record (L_inf 40-76, K 0.15-0.70). Assumes captive fish outgrow wild ones; unverified."
+                    },
+                    {
+                        "id":  "clown-loach",
+                        "name":  "Clown loach",
+                        "scientific_name":  "Chromobotia macracanthus",
+                        "L_inf_cm":  30,
+                        "k":  0.2,
+                        "t0":  -0.1,
+                        "sold_size_cm":  4,
+                        "typical_adult_cm_captive":  "20-28",
+                        "length_multiplier":  4,
+                        "width_multiplier":  1.5,
+                        "min_group_size":  5,
+                        "behavior_type":  "social",
+                        "growth_speed":  "slow",
+                        "confidence":  "medium",
+                        "notes":  "Slow, so owners assume it stays small: about 6 cm at 1 yr, ~19 cm at 5 yr, ~26 cm at 10 yr. Lives 15-25+ years. Needs a group, so size the tank for 5+ adults.",
+                        "fishbase":  {
+                                         "vb_growth":  "none",
+                                         "length_type":  "TL",
+                                         "common_length_cm":  null,
+                                         "speccode":  10897,
+                                         "max_length_cm":  30.5
+                                     },
+                        "sources":  [
+                                        {
+                                            "title":  "Clown loach size chart",
+                                            "url":  "https://fishkeepingacademy.com/clown-loaches-size-how-big-do-they-grow/",
+                                            "quality":  "retailer; main growth yrs 1-5, full size ~10 yr"
+                                        },
+                                        {
+                                            "title":  "Loaches.com growth thread",
+                                            "url":  "https://forums.loaches.com/viewtopic.php?p=148820",
+                                            "quality":  "anecdotal; very variable; slows to 0.5-2 in/yr at 6-8 in"
+                                        }
+                                    ]
+                    },
+                    {
+                        "id":  "common-pleco",
+                        "name":  "Common pleco (Pterygoplichthys)",
+                        "scientific_name":  "Pterygoplichthys spp. (the fish usually sold as \"common pleco\"; FishBase Hypostomus plecostomus is smaller)",
+                        "L_inf_cm":  45,
+                        "k":  0.4,
+                        "t0":  -0.1,
+                        "sold_size_cm":  8,
+                        "typical_adult_cm_captive":  "35-50",
+                        "length_multiplier":  3.5,
+                        "width_multiplier":  1.5,
+                        "min_group_size":  1,
+                        "behavior_type":  "bottom",
+                        "growth_speed":  "fast",
+                        "confidence":  "medium",
+                        "notes":  "Three wild studies give L_inf 39-45 cm, K 0.34-0.48. Captive fish are often reported at 40-50 cm. Heavy bioload; sold as a cheap algae eater, a classic tank buster.",
+                        "fishbase":  {
+                                         "length_type":  "SL",
+                                         "common_length_cm":  28,
+                                         "note":  "FishBase H. plecostomus is much smaller than the 40-50 cm fish sold as common pleco. Stores often sell Pterygoplichthys spp. under this name. Decide which species to model.",
+                                         "speccode":  3057,
+                                         "max_length_cm":  25,
+                                         "vb_growth":  "none"
+                                     },
+                        "wild_vb_studies":  [
+                                                {
+                                                    "species":  "P. pardalis",
+                                                    "locality":  "Lower Amazon, Brazil",
+                                                    "Linf_cm":  38.85,
+                                                    "K":  0.41,
+                                                    "method":  "fishery landings"
+                                                },
+                                                {
+                                                    "species":  "P. pardalis",
+                                                    "locality":  "Bengawan Solo R., Indonesia",
+                                                    "Linf_cm":  41.75,
+                                                    "K":  0.48,
+                                                    "method":  "length-frequency (FISAT)"
+                                                },
+                                                {
+                                                    "species":  "Pterygoplichthys sp.",
+                                                    "locality":  "Champayan Lagoon, Mexico",
+                                                    "Linf_cm":  45.36,
+                                                    "K":  0.34,
+                                                    "t0":  -0.636,
+                                                    "method":  "length-frequency"
+                                                },
+                                                {
+                                                    "species":  "P. disjunctivus",
+                                                    "locality":  "Vietnam (river / reservoir)",
+                                                    "Linf_cm":  "unclear (possibly ~48 / ~35)",
+                                                    "K":  "0.71 / 1.01",
+                                                    "method":  "VBGF; equations garbled in source, verify"
+                                                }
+                                            ],
+                        "sources":  [
+                                        {
+                                            "title":  "P. disjunctivus, Water 2023",
+                                            "url":  "https://mdpi.com/2073-4441/15/20/3616",
+                                            "quality":  "wild; verify L_inf"
+                                        },
+                                        {
+                                            "title":  "P. pardalis, Boletim do Instituto de Pesca 2019",
+                                            "url":  "https://doaj.org/article/45be8f110f78492289fa8fed580e3b52",
+                                            "quality":  "wild fishery"
+                                        }
+                                    ]
+                    },
+                    {
+                        "id":  "black-ghost-knifefish",
+                        "name":  "Black ghost knifefish",
+                        "scientific_name":  "Apteronotus albifrons",
+                        "L_inf_cm":  45,
+                        "k":  0.3,
+                        "t0":  -0.1,
+                        "sold_size_cm":  8,
+                        "typical_adult_cm_captive":  "30-45",
+                        "length_multiplier":  4,
+                        "width_multiplier":  1.5,
+                        "min_group_size":  1,
+                        "behavior_type":  "active",
+                        "growth_speed":  "medium",
+                        "confidence":  "low",
+                        "notes":  "Needs swimming length and hiding places; nocturnal. Territorial toward its own kind and sensitive to water quality and medications.",
+                        "fishbase":  {
+                                         "vb_growth":  "none",
+                                         "length_type":  "TL",
+                                         "common_length_cm":  null,
+                                         "speccode":  12220,
+                                         "max_length_cm":  50
+                                     }
+                    },
+                    {
+                        "id":  "oscar",
+                        "name":  "Oscar",
+                        "scientific_name":  "Astronotus ocellatus",
+                        "L_inf_cm":  35,
+                        "k":  0.8,
+                        "t0":  -0.1,
+                        "sold_size_cm":  5,
+                        "typical_adult_cm_captive":  "28-35",
+                        "length_multiplier":  3.5,
+                        "width_multiplier":  1.5,
+                        "min_group_size":  1,
+                        "behavior_type":  "bottom",
+                        "growth_speed":  "very fast",
+                        "confidence":  "medium",
+                        "notes":  "About 20 cm in year one, then slows sharply. Heavy bioload; plan for 75 gal as a minimum and 125+ gal for a pair. Often sold in big-box stores at 2 inches.",
+                        "fishbase":  {
+                                         "length_type":  "TL",
+                                         "common_length_cm":  24,
+                                         "note":  "Biology text also says 40 cm TL max. Lm 12 cm.",
+                                         "speccode":  3612,
+                                         "max_length_cm":  45.7,
+                                         "vb_growth":  "none"
+                                     },
+                        "sources":  [
+                                        {
+                                            "title":  "FishBase oscar",
+                                            "url":  "https://www.fishbase.se/summary/SpeciesSummary.php?id=3612",
+                                            "quality":  "Biology text: slow growth in aquaculture, no parameters"
+                                        },
+                                        {
+                                            "title":  "PMC feeding trial (63 d, 6-7 g start)",
+                                            "url":  "https://pmc.ncbi.nlm.nih.gov/articles/PMC10415086/table/tab3",
+                                            "quality":  "weight gain only, no VBGF"
+                                        }
+                                    ]
+                    },
+                    {
+                        "id":  "bala-shark",
+                        "name":  "Bala shark",
+                        "scientific_name":  "Balantiocheilos melanopterus",
+                        "L_inf_cm":  30,
+                        "k":  0.5,
+                        "t0":  -0.1,
+                        "sold_size_cm":  5,
+                        "typical_adult_cm_captive":  "25-30",
+                        "length_multiplier":  4,
+                        "width_multiplier":  1.5,
+                        "min_group_size":  5,
+                        "behavior_type":  "active",
+                        "growth_speed":  "medium-fast",
+                        "confidence":  "medium",
+                        "notes":  "Fast open-water schooling fish. Often kept alone or in pairs and then stressed; a group of 5+ needs a long tank (6 ft+) as adults.",
+                        "fishbase":  {
+                                         "vb_growth":  "none",
+                                         "length_type":  "SL",
+                                         "common_length_cm":  null,
+                                         "speccode":  6089,
+                                         "max_length_cm":  35
+                                     }
+                    },
+                    {
+                        "id":  "comet-goldfish",
+                        "name":  "Comet goldfish",
+                        "scientific_name":  "Carassius auratus (comet variety)",
+                        "L_inf_cm":  33,
+                        "k":  0.5,
+                        "t0":  -0.1,
+                        "sold_size_cm":  5,
+                        "typical_adult_cm_captive":  "25-35",
+                        "length_multiplier":  4,
+                        "width_multiplier":  1.5,
+                        "min_group_size":  2,
+                        "behavior_type":  "active",
+                        "growth_speed":  "fast",
+                        "confidence":  "low",
+                        "notes":  "Sold as a cheap 5 cm feeder or prize fish. Reaches 25-35 cm (10-14 in) in 2-3 years in a pond or large tank; 18 in is reported outdoors. Very heavy bioload, so plan for a pond or 75+ gal. Prefers company, so a pair is the realistic minimum. Lives 10-20+ years. Claims that a small tank keeps the fish small are disputed; stunting hurts the fish internally.",
+                        "fishbase":  {
+                                         "speccode":  271,
+                                         "max_length_cm":  48,
+                                         "length_type":  "TL",
+                                         "common_length_cm":  10,
+                                         "vb_growth":  "2 wild records only",
+                                         "records":  [
+                                                         {
+                                                             "Linf":  25.8,
+                                                             "K":  0.165,
+                                                             "length_type":  "SL",
+                                                             "locality":  "Dongjiang River, China",
+                                                             "wild":  true
+                                                         },
+                                                         {
+                                                             "Linf":  28.9,
+                                                             "K":  0.284,
+                                                             "length_type":  "TL",
+                                                             "locality":  "Amur River, Russia",
+                                                             "wild":  true
+                                                         }
+                                                     ],
+                                         "note":  "Wild river fish from cold climates, so they grow slower and smaller than pond or aquarium goldfish. Comet is a variety; FishBase does not separate it."
+                                     },
+                        "sources":  [
+                                        {
+                                            "title":  "FishBase goldfish growth list",
+                                            "url":  "https://www.fishbase.se/popdyn/PopGrowthList.php?ID=271",
+                                            "quality":  "wild only"
+                                        },
+                                        {
+                                            "title":  "Comet goldfish guide (Hepper)",
+                                            "url":  "https://www.hepper.com/comet/",
+                                            "quality":  "retailer; adult 10-14 in"
+                                        },
+                                        {
+                                            "title":  "Comet goldfish 101 (AquariumSource)",
+                                            "url":  "https://www.aquariumsource.com/comet-goldfish/",
+                                            "quality":  "retailer; 40-50 gal minimum"
+                                        }
+                                    ]
+                    }
+                ]
+}
