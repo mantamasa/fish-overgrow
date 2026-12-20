@@ -186,10 +186,18 @@
   .callout b { display: block; font-size: 1.1rem; font-weight: 800; letter-spacing: -.01em; margin-bottom: 2px; }
   .stats { display: grid; grid-template-columns: repeat(4, 1fr); margin-bottom: 24px; background: var(--card);
     border: 2px solid var(--line-hi); border-radius: var(--r); box-shadow: 4px 4px 0 var(--edge); overflow: hidden; }
-  .stat { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; text-align: left; padding: 15px 18px; border-right: 1px solid var(--line-hi); }
+  .stat { display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start; text-align: left; padding: 15px 18px; border-right: 1px solid var(--line-hi); }
   .stat:last-child { border-right: 0; }
   .stat .l { order: 1; font-size: .7rem; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .09em; }
   .stat .v { order: 2; font-size: 1.8rem; font-weight: 800; line-height: 1.2; margin: 5px 0 3px; letter-spacing: -.04em; color: var(--accent); }
+  .stat .vrow { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 14px; }
+  .stat { position: relative; }
+  .stat .cmp, .stat .tkicons { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); }   /* in the empty space to the right of the number */
+  .cmp { position: relative; flex: none; display: block; }
+  .cmpicon { position: absolute; left: 50%; top: 0; transform: translateX(-50%); fill: #7aa6a3; }
+  .cmpfish { position: absolute; left: 50%; transform: translateX(-50%); image-rendering: pixelated; }
+  .tkicons { display: inline-flex; align-items: flex-end; gap: 6px; }
+  .tkicons .plus { font-size: 1.5rem; line-height: 1; color: var(--accent); }
   .stat .s { order: 3; font-size: .82rem; color: var(--muted); }
 
   /* charts */
@@ -268,6 +276,7 @@
     .stats { box-shadow: 3px 3px 0 var(--edge); }
     .stat { padding: 13px 14px; }
     .stat .v { font-size: 1.45rem; }
+    .stat .cmp, .stat .tkicons { position: relative; right: auto; top: auto; transform: none; }   /* phone cells are narrow, so the picture sits beside the number */
     .stat .l { font-size: .66rem; }
     .stat .s { font-size: .76rem; }
     .addhead { grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -1204,9 +1213,9 @@ function render() {
   out.innerHTML = `
     <div class="callout ${cls}"><b>${head}</b>${body}</div>
     <div class="stats">
-      <div class="stat"><div class="v">${fl(mid.Linf)}</div><div class="l">Typical adult size</div><div class="s">Range ${fl(P.slow.Linf)} to ${fl(P.fast.Linf)}</div></div>
+      <div class="stat"><div class="v vrow"><span>${fl(mid.Linf)}</span>${cmpHTML(sp, mid.Linf)}</div><div class="l">Typical adult size</div><div class="s">Range ${fl(P.slow.Linf)} to ${fl(P.fast.Linf)}</div></div>
       <div class="stat"><div class="v">${fmtMonths(m90)}</div><div class="l">To reach 90% of adult size</div><div class="s">${dateAt(m90 * 0.75)} to ${dateAt(m90 * 1.4)}</div></div>
-      <div class="stat"><div class="v">${purchases.length}${beyond ? '+' : ''}</div><div class="l">Tanks to buy</div><div class="s">${usd(upgradeCost)}${beyond ? '+' : ''} in tanks (rough)</div></div>
+      <div class="stat"><div class="v vrow"><span>${purchases.length}${beyond ? '+' : ''}</span><span class="tkicons" aria-hidden="true">${purchases.map(s => tankIcon(s.tank.gal)).join('')}${beyond ? '<b class="plus">+</b>' : ''}</span></div><div class="l">Tanks to buy</div><div class="s">${usd(upgradeCost)}${beyond ? '+' : ''} in tanks (rough)</div></div>
       <div class="stat"><div class="v">${fmtAge(ageNowYrs)}</div><div class="l">Est. age at purchase</div><div class="s">Backed out from its size</div></div>
     </div>
     <div class="card">
@@ -1225,7 +1234,29 @@ function render() {
       <p>Behavior type: <b>${sp.behavior_type}</b>. Footprint rule: tank length at least ${sp.length_multiplier}&times; and width at least ${sp.width_multiplier}&times; the fish's length.${n > 1 ? ` For ${n} fish, volume is scaled up; the footprint is set by the largest fish.` : ''}</p>
       ${srcs ? `<div>Sources:<ul class="sources">${srcs}</ul></div>` : ''}
     </div>`;
-  paintUpgradePics(out);
+  paintUpgradePics(out); paintCompare(out);
+}
+
+// Adult size next to a person (170 cm), or next to a hand (about 19 cm) for fish under 30 cm, with the fish drawn to the same scale in front.
+const MAN_SVG = '<svg viewBox="0 0 24 60" class="cmpicon" aria-hidden="true"><circle cx="12" cy="5" r="4.6"/><rect x="6.5" y="11" width="11" height="21" rx="2.4"/><rect x="2.6" y="11.5" width="3.2" height="19" rx="1.6"/><rect x="18.2" y="11.5" width="3.2" height="19" rx="1.6"/><rect x="7" y="33" width="4.3" height="26" rx="1.7"/><rect x="12.7" y="33" width="4.3" height="26" rx="1.7"/></svg>';
+const HAND_SVG = '<svg viewBox="0 0 40 48" class="cmpicon" aria-hidden="true"><rect x="9" y="22" width="23" height="25" rx="9"/><rect x="9" y="7" width="4.6" height="24" rx="2.3"/><rect x="14.8" y="2" width="4.6" height="28" rx="2.3"/><rect x="20.6" y="3" width="4.6" height="27" rx="2.3"/><rect x="26.4" y="9" width="4.6" height="22" rx="2.3"/><rect x="2.5" y="22" width="4.8" height="17" rx="2.4" transform="rotate(-32 5 31)"/></svg>';
+function cmpHTML(sp, cm) {
+  const hand = cm < 30, ph = phoneMQ.matches, H = hand ? (ph ? 44 : 64) : (ph ? 58 : 84);
+  const fw = Math.max(10, Math.round(cm * H / (hand ? 19 : 170))), iw = Math.round(H * (hand ? 40 / 48 : 24 / 60)), W = Math.max(iw, fw);
+  const what = hand ? 'a hand (about 19 cm long)' : 'a 170 cm person';
+  return `<span class="cmp" style="width:${W}px;height:${H}px" role="img" aria-label="Adult ${esc(sp.name)}, ${fl(cm)} long, next to ${what}" title="Drawn to scale next to ${what}">${hand ? HAND_SVG : MAN_SVG.replace('class="cmpicon"', `class="cmpicon" style="width:${iw}px;height:${H}px"`)}<canvas class="cmpfish" data-sp="${sp.id}" data-w="${fw}" data-h="${H}" data-hand="${hand ? 1 : 0}"></canvas></span>`.replace(HAND_SVG, HAND_SVG.replace('class="cmpicon"', `class="cmpicon" style="width:${iw}px;height:${H}px"`));
+}
+function paintCompare(root) {
+  root.querySelectorAll('canvas.cmpfish').forEach(cv => {
+    const bmp = fishBitmap(cv.dataset.sp, +cv.dataset.w); cv.width = bmp.width; cv.height = bmp.height;
+    cv.getContext('2d').drawImage(bmp, 0, 0);
+    cv.style.top = Math.round(+cv.dataset.h * (cv.dataset.hand === '1' ? .5 : .44) - cv.height / 2) + 'px';
+  });
+}
+// A little tank for each tank you would buy, wider for bigger tanks.
+function tankIcon(gal) {
+  const w = Math.round((20 + 16 * Math.log(gal / 10) / Math.log(100)) * (phoneMQ.matches ? .85 : 1.2)), h = Math.round(w * 26 / 36);
+  return `<svg class="tkicon" viewBox="0 0 36 26" width="${w}" height="${h}"><rect x="3" y="20.5" width="30" height="5" rx="1" fill="#3a5159"/><rect x="1.5" y="2" width="33" height="19" rx="2" fill="#2d7d8b" stroke="#8fdad3" stroke-width="2"/><rect x="2.5" y="3" width="31" height="3.4" fill="#0c2b31"/><path d="M9 19c1.4-4 1.4-7 0-10M15 19c1.2-3 1.2-5 0-8M27 19c1.2-4 1.2-6 0-9" stroke="#3f9d5c" stroke-width="1.7" fill="none" stroke-linecap="round"/></svg>`;
 }
 
 function row(s, i) {
