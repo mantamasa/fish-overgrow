@@ -85,6 +85,53 @@
   button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .samplebar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; padding: 10px 14px;
     border: 2px dashed var(--line-hi); border-radius: var(--r); color: var(--muted); font-size: .92rem; }
+  .addhead { display: grid; grid-template-columns: minmax(150px, 240px) 1fr; gap: 16px; align-items: start; margin-bottom: 14px; }
+  .fishpic { position: relative; overflow: hidden; display: grid; place-items: center; align-content: center; gap: 6px; min-height: 124px; padding: 10px 8px 18px;
+    background: linear-gradient(180deg, var(--field), #0c2a30); border: 2px solid var(--line-hi); border-radius: 8px; }
+  .fishpic::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: repeating-linear-gradient(90deg, #14343a 0 6px, #102c32 6px 12px); }
+  .fishpic canvas { image-rendering: pixelated; display: block; height: auto; animation: bob 2.6s step-end infinite; }
+  .fishpic .cap { position: relative; z-index: 1; font-size: .78rem; font-style: italic; color: var(--muted); text-align: center; line-height: 1.2; margin-bottom: -6px; }
+  @keyframes bob { 50% { transform: translateY(calc(var(--s, 3) * -1px)); } }
+  @media (prefers-reduced-motion: reduce) { .fishpic canvas { animation: none; } }
+  .tankbox { max-width: 720px; margin: 0 auto 22px; }
+  .tankpic { overflow: hidden; background: linear-gradient(180deg, var(--field), #0c2a30); border: 2px solid var(--line-hi); border-radius: 8px; box-shadow: 4px 4px 0 var(--edge); }
+  .tankpic canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+  .tankcap { text-align: center; margin-top: 12px; font-weight: 700; line-height: 1.35; }
+  .tankcap small { display: block; font-weight: 500; color: var(--muted); font-size: .85rem; }
+  .sizebar { margin-top: 16px; padding: 14px 16px 12px; background: var(--card); border: 2px solid var(--line-hi); border-radius: var(--r); box-shadow: 4px 4px 0 var(--edge); }
+  .sbtitle { font-size: .74rem; font-weight: 800; text-transform: uppercase; letter-spacing: .12em; color: var(--accent); margin-bottom: 10px; }
+  .sbtitle::before { content: "// "; opacity: .55; }
+  /* fish-contest style measuring ruler: sand-coloured board, ink tick marks with numbers, and a sliding marker */
+  .ruler { --rh: 74px; position: relative; height: var(--rh); margin: 6px 0 4px; }
+  .rbody { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(180deg, #ddd4a6, #cfc594); border: 2px solid #04100f; border-radius: 6px; box-shadow: 3px 3px 0 var(--edge); }
+  .rfill { position: absolute; left: 0; top: 0; bottom: 0; width: calc((100% - 10px) * var(--pct, 0) + 5px); background: rgba(98, 201, 176, .42); border-right: 1px solid rgba(4, 16, 15, .45); }
+  .rticks { position: absolute; inset: 0; color: #1d190c; }
+  .rticks i { position: absolute; top: 0; width: 1px; background: #1d190c; transform: translateX(-50%); }
+  .rticks i.mj { width: 2px; height: 34px; } .rticks i.hf { height: 24px; } .rticks i.qt { height: 17px; } .rticks i.mn { height: 11px; }
+  .rticks em { position: absolute; top: 38px; transform: translateX(-50%); font-style: normal; font-weight: 800; font-size: .8rem; line-height: 1; font-variant-numeric: tabular-nums; }
+  .sizebar input[type=range] { -webkit-appearance: none; appearance: none; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; background: transparent; cursor: ew-resize; }
+  .sizebar input[type=range]::-webkit-slider-runnable-track { height: var(--rh); background: transparent; border: 0; }
+  .sizebar input[type=range]::-moz-range-track { height: var(--rh); background: transparent; border: 0; }
+  .sizebar input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; box-sizing: border-box; width: 10px; height: calc(var(--rh) + 12px); margin-top: -6px; background: var(--accent); border: 2px solid #04100f; border-radius: 4px; box-shadow: 2px 2px 0 var(--edge); }
+  .sizebar input[type=range]::-moz-range-thumb { box-sizing: border-box; width: 10px; height: calc(var(--rh) + 12px); background: var(--accent); border: 2px solid #04100f; border-radius: 4px; box-shadow: 2px 2px 0 var(--edge); }
+  .sizebar input[type=range]:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; border-radius: 6px; }
+  .sblab { margin-top: 14px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
+  .sblab b { font-size: 1.5rem; font-weight: 800; letter-spacing: -.02em; color: var(--ink); }
+  .sblab span { color: var(--muted); }
+  .sblab .sbwarn { flex-basis: 100%; color: var(--warn-ink); font-weight: 700; }
+  .sbnote { margin-top: 8px; }
+  .tchips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
+  .tchips:empty { display: none; }
+  .tchips button { border: 2px solid var(--line-hi); border-radius: 8px; background: var(--card); color: var(--muted); padding: 5px 12px; min-height: 36px;
+    font: inherit; font-size: .88rem; font-weight: 700; cursor: pointer; box-shadow: 2px 2px 0 var(--edge); }
+  .tchips button:hover { color: var(--ink); }
+  .tchips button.on { background: var(--accent); border-color: #04100f; color: var(--accent-ink); }
+  .fishhead { display: flex; align-items: center; gap: 20px; padding: 14px; }
+  .fishhead .fishpic { flex: none; width: 216px; }
+  .fhname { font-size: 1.4rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; overflow-wrap: anywhere; }
+  .fhsp { font-weight: 700; color: var(--accent); margin-top: 2px; }
+  .fhsci { font-style: italic; color: var(--muted); font-size: .92rem; }
+  .fhmeta { color: var(--muted); font-size: .85rem; margin-top: 10px; }
   .hint { font-size: .85rem; color: var(--muted); margin-top: 6px; }
   .hint:empty { display: none; }
 
@@ -165,6 +212,11 @@
     .stat .v { font-size: 1.45rem; }
     .stat .l { font-size: .66rem; }
     .stat .s { font-size: .76rem; }
+    .addhead { grid-template-columns: 1fr 1fr; gap: 12px; }
+    .fishpic { min-height: 104px; }
+    .fishhead { gap: 14px; }
+    .fishhead .fishpic { width: 144px; }
+    .fhname { font-size: 1.15rem; }
     .grid > .row { grid-column: 1 / -1; }
     .grid > .row .btn { flex: 1; }
     .callout { padding: 12px 14px; font-size: .95rem; box-shadow: 3px 3px 0 var(--edge); }
@@ -209,6 +261,7 @@
   <h1>Before you buy: how big, how fast, what tank?</h1>
   <p class="sub">Pick a fish and the size you'd buy it at. See its predicted growth and when each tank stops being enough.</p>
 
+  <div id="tkBuy"></div>
   <div class="card controls">
     <div>
       <label for="species_q">Species</label>
@@ -234,23 +287,23 @@
 </main>
 
 <script>
-const DATA = {"_meta":{"units":"L_inf_cm and sold_size_cm in centimetres; k per year; t0 in years","model":"L(t) = L_inf * (1 - exp(-k * (t - t0)))","status":"Checked 2026-12-18. L_inf/k/t0 remain my estimates except the common pleco, which is now anchored on three wild Pterygoplichthys studies (L_inf 39-45, K 0.34-0.48). FishBase has VB parameters only for Florida gar (wild). Bichir, clown loach, oscar and red tail catfish have no growth data beyond anecdotes. See each species\u0027 fishbase and sources fields.","behavior_types":["active","bottom","social","surface"],"footprint_rule":"tank length \u003e= length_multiplier * predicted fish length; tank width \u003e= width_multiplier * predicted fish length"},"species":[{"id":"red-tail-catfish","name":"Red tail catfish","scientific_name":"Phractocephalus hemioliferus","L_inf_cm":120,"k":0.5,"t0":0.0,"sold_size_cm":7,"typical_adult_cm_captive":"90-120","length_multiplier":3,"width_multiplier":1.5,"min_group_size":1,"behavior_type":"bottom","growth_speed":"very fast","confidence":"low","notes":"Roughly 45-50 cm in year one. No realistic home aquarium as an adult: needs a custom tank or indoor pond (about 4 m x 1.5 m footprint or more).","fishbase":{"vb_growth":"none","max_length_cm":135,"length_type":"TL","common_length_cm":60,"speccode":6421,"name_on_fishbase":"Phractocephalus hemioliopterus","note":"FishBase spells the species hemioliopterus. Maturity Lm 85+ cm. No growth parameters listed."},"sources":[{"title":"FishBase redtail catfish","url":"https://fishbase.se/summary/6421","quality":"size only"},{"title":"Wikipedia redtail catfish","url":"https://en.wikipedia.org/wiki/Redtail_catfish","quality":"general: grows rapidly, up to 1.8 m, no numbers"}]},{"id":"endlicheri-bichir","name":"Saddled bichir","scientific_name":"Polypterus endlicheri","L_inf_cm":70,"k":0.4,"t0":-0.1,"sold_size_cm":8,"typical_adult_cm_captive":"50-70","length_multiplier":2.5,"width_multiplier":1.5,"min_group_size":1,"behavior_type":"bottom","growth_speed":"fast","confidence":"low","notes":"Floor space matters more than height, but needs air access. Can reach 60 cm+ in a large tank. Big 6 ft+ tank as an adult.","fishbase":{"length_type":"SL","common_length_cm":null,"note":"Listed as P. endlicherii. Lm 32 cm.","speccode":2385,"max_length_cm":65.5,"vb_growth":"none"},"sources":[{"title":"MFK growth rates in polypterids","url":"https://www.monsterfishkeepers.com/forums/threads/growth-rates-in-polypterids.173088","quality":"anecdotal"},{"title":"MFK endli grow rate","url":"https://www.monsterfishkeepers.com/forums/threads/endli-grow-rate.52025","quality":"anecdotal: ~1 in/month to ~12 in, slows, little growth after yr 3; bursty and variable"}]},{"id":"florida-gar","name":"Florida gar","scientific_name":"Lepisosteus platyrhincus","L_inf_cm":100,"k":0.4,"t0":0.0,"sold_size_cm":8,"typical_adult_cm_captive":"60-90","length_multiplier":4,"width_multiplier":1.5,"min_group_size":1,"behavior_type":"surface","growth_speed":"fast","confidence":"low","notes":"Surface-oriented ambush predator that also needs swimming length. Often outgrows home tanks within 1-2 years; pond is the realistic adult home. Females get larger than males.","fishbase":{"length_type":"TL","common_length_cm":59.5,"records":[{"t0":-0.74,"Linf":40.3,"K":0.701,"sex":"M","questionable":true},{"t0":-1.33,"Linf":52.3,"K":0.37,"sex":"M","questionable":true},{"t0":-2.01,"Linf":62,"K":0.24,"sex":"F","questionable":true},{"t0":-2.16,"Linf":76.2,"K":0.15,"sex":"F","questionable":false}],"note":"All wild, none captive. Summary L_inf 62 cm, K 0.2. Females grow larger and slower.","speccode":2598,"max_length_cm":132,"vb_growth":"4 wild Everglades records, all TL"},"sources":[{"title":"Murie et al. 2009, Fish. Manag. Ecol. 16(4) (DOI 10.1111/j.1365-2400.2009.00678.x)","url":"https://www.usgs.gov/publications/age-differential-growth-and-mortality-rates-unexploited-populations-florida-gar-apex","quality":"wild Everglades; females larger at age; likely the source of FishBase records"}],"notes_data":"My L_inf 100 / k 0.4 is faster and larger than every FishBase wild record (L_inf 40-76, K 0.15-0.70). Assumes captive fish outgrow wild ones; unverified."},{"id":"clown-loach","name":"Clown loach","scientific_name":"Chromobotia macracanthus","L_inf_cm":30,"k":0.2,"t0":-0.1,"sold_size_cm":4,"typical_adult_cm_captive":"20-28","length_multiplier":4,"width_multiplier":1.5,"min_group_size":5,"behavior_type":"social","growth_speed":"slow","confidence":"medium","notes":"Slow, so owners assume it stays small: about 6 cm at 1 yr, ~19 cm at 5 yr, ~26 cm at 10 yr. Lives 15-25+ years. Needs a group, so size the tank for 5+ adults.","fishbase":{"vb_growth":"none","length_type":"TL","common_length_cm":null,"speccode":10897,"max_length_cm":30.5},"sources":[{"title":"Clown loach size chart","url":"https://fishkeepingacademy.com/clown-loaches-size-how-big-do-they-grow/","quality":"retailer; main growth yrs 1-5, full size ~10 yr"},{"title":"Loaches.com growth thread","url":"https://forums.loaches.com/viewtopic.php?p=148820","quality":"anecdotal; very variable; slows to 0.5-2 in/yr at 6-8 in"}]},{"id":"common-pleco","name":"Common pleco (Pterygoplichthys)","scientific_name":"Pterygoplichthys spp. (the fish usually sold as \"common pleco\"; FishBase Hypostomus plecostomus is smaller)","L_inf_cm":45,"k":0.4,"t0":-0.1,"sold_size_cm":8,"typical_adult_cm_captive":"35-50","length_multiplier":3.5,"width_multiplier":1.5,"min_group_size":1,"behavior_type":"bottom","growth_speed":"fast","confidence":"medium","notes":"Three wild studies give L_inf 39-45 cm, K 0.34-0.48. Captive fish are often reported at 40-50 cm. Heavy bioload; sold as a cheap algae eater, a classic tank buster.","fishbase":{"length_type":"SL","common_length_cm":28,"note":"FishBase H. plecostomus is much smaller than the 40-50 cm fish sold as common pleco. Stores often sell Pterygoplichthys spp. under this name. Decide which species to model.","speccode":3057,"max_length_cm":25,"vb_growth":"none"},"wild_vb_studies":[{"species":"P. pardalis","locality":"Lower Amazon, Brazil","Linf_cm":38.85,"K":0.41,"method":"fishery landings"},{"species":"P. pardalis","locality":"Bengawan Solo R., Indonesia","Linf_cm":41.75,"K":0.48,"method":"length-frequency (FISAT)"},{"species":"Pterygoplichthys sp.","locality":"Champayan Lagoon, Mexico","Linf_cm":45.36,"K":0.34,"t0":-0.636,"method":"length-frequency"},{"species":"P. disjunctivus","locality":"Vietnam (river / reservoir)","Linf_cm":"unclear (possibly ~48 / ~35)","K":"0.71 / 1.01","method":"VBGF; equations garbled in source, verify"}],"sources":[{"title":"P. disjunctivus, Water 2023","url":"https://mdpi.com/2073-4441/15/20/3616","quality":"wild; verify L_inf"},{"title":"P. pardalis, Boletim do Instituto de Pesca 2019","url":"https://doaj.org/article/45be8f110f78492289fa8fed580e3b52","quality":"wild fishery"}]},{"id":"black-ghost-knifefish","name":"Black ghost knifefish","scientific_name":"Apteronotus albifrons","L_inf_cm":45,"k":0.3,"t0":-0.1,"sold_size_cm":8,"typical_adult_cm_captive":"30-45","length_multiplier":4,"width_multiplier":1.5,"min_group_size":1,"behavior_type":"active","growth_speed":"medium","confidence":"low","notes":"Needs swimming length and hiding places; nocturnal. Territorial toward its own kind and sensitive to water quality and medications.","fishbase":{"vb_growth":"none","length_type":"TL","common_length_cm":null,"speccode":12220,"max_length_cm":50}},{"id":"oscar","name":"Oscar","scientific_name":"Astronotus ocellatus","L_inf_cm":35,"k":0.8,"t0":-0.1,"sold_size_cm":5,"typical_adult_cm_captive":"28-35","length_multiplier":3.5,"width_multiplier":1.5,"min_group_size":1,"behavior_type":"bottom","growth_speed":"very fast","confidence":"medium","notes":"About 20 cm in year one, then slows sharply. Heavy bioload; plan for 75 gal as a minimum and 125+ gal for a pair. Often sold in big-box stores at 2 inches.","fishbase":{"length_type":"TL","common_length_cm":24,"note":"Biology text also says 40 cm TL max. Lm 12 cm.","speccode":3612,"max_length_cm":45.7,"vb_growth":"none"},"sources":[{"title":"FishBase oscar","url":"https://www.fishbase.se/summary/SpeciesSummary.php?id=3612","quality":"Biology text: slow growth in aquaculture, no parameters"},{"title":"PMC feeding trial (63 d, 6-7 g start)","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC10415086/table/tab3","quality":"weight gain only, no VBGF"}]},{"id":"bala-shark","name":"Bala shark","scientific_name":"Balantiocheilos melanopterus","L_inf_cm":30,"k":0.5,"t0":-0.1,"sold_size_cm":5,"typical_adult_cm_captive":"25-30","length_multiplier":4,"width_multiplier":1.5,"min_group_size":5,"behavior_type":"active","growth_speed":"medium-fast","confidence":"medium","notes":"Fast open-water schooling fish. Often kept alone or in pairs and then stressed; a group of 5+ needs a long tank (6 ft+) as adults.","fishbase":{"vb_growth":"none","length_type":"SL","common_length_cm":null,"speccode":6089,"max_length_cm":35}},{"id":"comet-goldfish","name":"Comet goldfish","scientific_name":"Carassius auratus (comet variety)","L_inf_cm":33,"k":0.5,"t0":-0.1,"sold_size_cm":5,"typical_adult_cm_captive":"25-35","length_multiplier":4,"width_multiplier":1.5,"min_group_size":2,"behavior_type":"active","growth_speed":"fast","confidence":"low","notes":"Sold as a cheap 5 cm feeder or prize fish. Reaches 25-35 cm (10-14 in) in 2-3 years in a pond or large tank; 18 in is reported outdoors. Very heavy bioload, so plan for a pond or 75+ gal. Prefers company, so a pair is the realistic minimum. Lives 10-20+ years. Claims that a small tank keeps the fish small are disputed; stunting hurts the fish internally.","fishbase":{"speccode":271,"max_length_cm":48,"length_type":"TL","common_length_cm":10,"vb_growth":"2 wild records only","records":[{"Linf":25.8,"K":0.165,"length_type":"SL","locality":"Dongjiang River, China","wild":true},{"Linf":28.9,"K":0.284,"length_type":"TL","locality":"Amur River, Russia","wild":true}],"note":"Wild river fish from cold climates, so they grow slower and smaller than pond or aquarium goldfish. Comet is a variety; FishBase does not separate it."},"sources":[{"title":"FishBase goldfish growth list","url":"https://www.fishbase.se/popdyn/PopGrowthList.php?ID=271","quality":"wild only"},{"title":"Comet goldfish guide (Hepper)","url":"https://www.hepper.com/comet/","quality":"retailer; adult 10-14 in"},{"title":"Comet goldfish 101 (AquariumSource)","url":"https://www.aquariumsource.com/comet-goldfish/","quality":"retailer; 40-50 gal minimum"}]}]};
+const DATA = {"_meta":{"units":"L_inf_cm and sold_size_cm in centimetres; k per year; t0 in years","model":"L(t) = L_inf * (1 - exp(-k * (t - t0)))","status":"Checked 2026-12-18. L_inf/k/t0 remain my estimates except the common pleco, which is now anchored on three wild Pterygoplichthys studies (L_inf 39-45, K 0.34-0.48). FishBase has VB parameters only for Florida gar (wild). Bichir, clown loach, oscar and red tail catfish have no growth data beyond anecdotes. See each species\u0027 fishbase and sources fields.","behavior_types":["active","bottom","social","surface"],"footprint_rule":"tank length \u003e= length_multiplier * predicted fish length; tank width \u003e= width_multiplier * predicted fish length"},"species":[{"id":"red-tail-catfish","name":"Red tail catfish","scientific_name":"Phractocephalus hemioliopterus","scientific_aliases":["Phractocephalus hemioliferus"],"L_inf_cm":120,"k":0.5,"t0":0.0,"sold_size_cm":7,"typical_adult_cm_captive":"90-120","length_multiplier":3,"width_multiplier":1.5,"min_group_size":1,"behavior_type":"bottom","growth_speed":"very fast","confidence":"low","notes":"Roughly 45-50 cm in year one. No realistic home aquarium as an adult: needs a custom tank or indoor pond (about 4 m x 1.5 m footprint or more).","fishbase":{"vb_growth":"none","max_length_cm":135,"length_type":"TL","common_length_cm":60,"speccode":6421,"name_on_fishbase":"Phractocephalus hemioliopterus","note":"Often misspelled hemioliferus in the trade; the accepted name (FishBase, GBIF) is hemioliopterus. Maturity Lm 85+ cm. No growth parameters listed."},"sources":[{"title":"FishBase redtail catfish","url":"https://fishbase.se/summary/6421","quality":"size only"},{"title":"Wikipedia redtail catfish","url":"https://en.wikipedia.org/wiki/Redtail_catfish","quality":"general: grows rapidly, up to 1.8 m, no numbers"}]},{"id":"endlicheri-bichir","name":"Saddled bichir","scientific_name":"Polypterus endlicherii","scientific_aliases":["Polypterus endlicheri"],"L_inf_cm":70,"k":0.4,"t0":-0.1,"sold_size_cm":8,"typical_adult_cm_captive":"50-70","length_multiplier":2.5,"width_multiplier":1.5,"min_group_size":1,"behavior_type":"bottom","growth_speed":"fast","confidence":"low","notes":"Floor space matters more than height, but needs air access. Can reach 60 cm+ in a large tank. Big 6 ft+ tank as an adult.","fishbase":{"length_type":"SL","common_length_cm":null,"note":"Spelled endlicherii (two i\u0027s) by FishBase, GBIF and the original description. Lm 32 cm.","speccode":2385,"max_length_cm":65.5,"vb_growth":"none"},"sources":[{"title":"MFK growth rates in polypterids","url":"https://www.monsterfishkeepers.com/forums/threads/growth-rates-in-polypterids.173088","quality":"anecdotal"},{"title":"MFK endli grow rate","url":"https://www.monsterfishkeepers.com/forums/threads/endli-grow-rate.52025","quality":"anecdotal: ~1 in/month to ~12 in, slows, little growth after yr 3; bursty and variable"}]},{"id":"florida-gar","name":"Florida gar","scientific_name":"Lepisosteus platyrhincus","L_inf_cm":100,"k":0.4,"t0":0.0,"sold_size_cm":8,"typical_adult_cm_captive":"60-90","length_multiplier":4,"width_multiplier":1.5,"min_group_size":1,"behavior_type":"surface","growth_speed":"fast","confidence":"low","notes":"Surface-oriented ambush predator that also needs swimming length. Often outgrows home tanks within 1-2 years; pond is the realistic adult home. Females get larger than males.","fishbase":{"length_type":"TL","common_length_cm":59.5,"records":[{"t0":-0.74,"Linf":40.3,"K":0.701,"sex":"M","questionable":true},{"t0":-1.33,"Linf":52.3,"K":0.37,"sex":"M","questionable":true},{"t0":-2.01,"Linf":62,"K":0.24,"sex":"F","questionable":true},{"t0":-2.16,"Linf":76.2,"K":0.15,"sex":"F","questionable":false}],"note":"All wild, none captive. Summary L_inf 62 cm, K 0.2. Females grow larger and slower.","speccode":2598,"max_length_cm":132,"vb_growth":"4 wild Everglades records, all TL"},"sources":[{"title":"Murie et al. 2009, Fish. Manag. Ecol. 16(4) (DOI 10.1111/j.1365-2400.2009.00678.x)","url":"https://www.usgs.gov/publications/age-differential-growth-and-mortality-rates-unexploited-populations-florida-gar-apex","quality":"wild Everglades; females larger at age; likely the source of FishBase records"}],"notes_data":"My L_inf 100 / k 0.4 is faster and larger than every FishBase wild record (L_inf 40-76, K 0.15-0.70). Assumes captive fish outgrow wild ones; unverified."},{"id":"clown-loach","name":"Clown loach","scientific_name":"Chromobotia macracanthus","L_inf_cm":30,"k":0.2,"t0":-0.1,"sold_size_cm":4,"typical_adult_cm_captive":"20-28","length_multiplier":4,"width_multiplier":1.5,"min_group_size":5,"behavior_type":"social","growth_speed":"slow","confidence":"medium","notes":"Slow, so owners assume it stays small: about 6 cm at 1 yr, ~19 cm at 5 yr, ~26 cm at 10 yr. Lives 15-25+ years. Needs a group, so size the tank for 5+ adults.","fishbase":{"vb_growth":"none","length_type":"TL","common_length_cm":null,"speccode":10897,"max_length_cm":30.5},"sources":[{"title":"Clown loach size chart","url":"https://fishkeepingacademy.com/clown-loaches-size-how-big-do-they-grow/","quality":"retailer; main growth yrs 1-5, full size ~10 yr"},{"title":"Loaches.com growth thread","url":"https://forums.loaches.com/viewtopic.php?p=148820","quality":"anecdotal; very variable; slows to 0.5-2 in/yr at 6-8 in"}]},{"id":"common-pleco","name":"Common pleco","scientific_name":"Pterygoplichthys spp.","scientific_aliases":["Hypostomus plecostomus"],"scientific_note":"The fish usually sold as common pleco is a Pterygoplichthys species. The true common pleco, Hypostomus plecostomus, stays much smaller.","L_inf_cm":45,"k":0.4,"t0":-0.1,"sold_size_cm":8,"typical_adult_cm_captive":"35-50","length_multiplier":3.5,"width_multiplier":1.5,"min_group_size":1,"behavior_type":"bottom","growth_speed":"fast","confidence":"medium","notes":"Three wild studies give L_inf 39-45 cm, K 0.34-0.48. Captive fish are often reported at 40-50 cm. Heavy bioload; sold as a cheap algae eater, a classic tank buster.","fishbase":{"length_type":"SL","common_length_cm":28,"note":"FishBase H. plecostomus is much smaller than the 40-50 cm fish sold as common pleco. Stores often sell Pterygoplichthys spp. under this name. Decide which species to model.","speccode":3057,"max_length_cm":25,"vb_growth":"none"},"wild_vb_studies":[{"species":"P. pardalis","locality":"Lower Amazon, Brazil","Linf_cm":38.85,"K":0.41,"method":"fishery landings"},{"species":"P. pardalis","locality":"Bengawan Solo R., Indonesia","Linf_cm":41.75,"K":0.48,"method":"length-frequency (FISAT)"},{"species":"Pterygoplichthys sp.","locality":"Champayan Lagoon, Mexico","Linf_cm":45.36,"K":0.34,"t0":-0.636,"method":"length-frequency"},{"species":"P. disjunctivus","locality":"Vietnam (river / reservoir)","Linf_cm":"unclear (possibly ~48 / ~35)","K":"0.71 / 1.01","method":"VBGF; equations garbled in source, verify"}],"sources":[{"title":"P. disjunctivus, Water 2023","url":"https://mdpi.com/2073-4441/15/20/3616","quality":"wild; verify L_inf"},{"title":"P. pardalis, Boletim do Instituto de Pesca 2019","url":"https://doaj.org/article/45be8f110f78492289fa8fed580e3b52","quality":"wild fishery"}]},{"id":"black-ghost-knifefish","name":"Black ghost knifefish","scientific_name":"Apteronotus albifrons","L_inf_cm":45,"k":0.3,"t0":-0.1,"sold_size_cm":8,"typical_adult_cm_captive":"30-45","length_multiplier":4,"width_multiplier":1.5,"min_group_size":1,"behavior_type":"active","growth_speed":"medium","confidence":"low","notes":"Needs swimming length and hiding places; nocturnal. Territorial toward its own kind and sensitive to water quality and medications.","fishbase":{"vb_growth":"none","length_type":"TL","common_length_cm":null,"speccode":12220,"max_length_cm":50}},{"id":"oscar","name":"Oscar","scientific_name":"Astronotus ocellatus","L_inf_cm":35,"k":0.8,"t0":-0.1,"sold_size_cm":5,"typical_adult_cm_captive":"28-35","length_multiplier":3.5,"width_multiplier":1.5,"min_group_size":1,"behavior_type":"bottom","growth_speed":"very fast","confidence":"medium","notes":"About 20 cm in year one, then slows sharply. Heavy bioload; plan for 75 gal as a minimum and 125+ gal for a pair. Often sold in big-box stores at 2 inches.","fishbase":{"length_type":"TL","common_length_cm":24,"note":"Biology text also says 40 cm TL max. Lm 12 cm.","speccode":3612,"max_length_cm":45.7,"vb_growth":"none"},"sources":[{"title":"FishBase oscar","url":"https://www.fishbase.se/summary/SpeciesSummary.php?id=3612","quality":"Biology text: slow growth in aquaculture, no parameters"},{"title":"PMC feeding trial (63 d, 6-7 g start)","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC10415086/table/tab3","quality":"weight gain only, no VBGF"}]},{"id":"bala-shark","name":"Bala shark","scientific_name":"Balantiocheilos melanopterus","L_inf_cm":30,"k":0.5,"t0":-0.1,"sold_size_cm":5,"typical_adult_cm_captive":"25-30","length_multiplier":4,"width_multiplier":1.5,"min_group_size":5,"behavior_type":"active","growth_speed":"medium-fast","confidence":"medium","notes":"Fast open-water schooling fish. Often kept alone or in pairs and then stressed; a group of 5+ needs a long tank (6 ft+) as adults.","fishbase":{"vb_growth":"none","length_type":"SL","common_length_cm":null,"speccode":6089,"max_length_cm":35}},{"id":"comet-goldfish","name":"Comet goldfish","scientific_name":"Carassius auratus","scientific_note":"Comet is a goldfish variety, not a separate species.","L_inf_cm":33,"k":0.5,"t0":-0.1,"sold_size_cm":5,"typical_adult_cm_captive":"25-35","length_multiplier":4,"width_multiplier":1.5,"min_group_size":2,"behavior_type":"active","growth_speed":"fast","confidence":"low","notes":"Sold as a cheap 5 cm feeder or prize fish. Reaches 25-35 cm (10-14 in) in 2-3 years in a pond or large tank; 18 in is reported outdoors. Very heavy bioload, so plan for a pond or 75+ gal. Prefers company, so a pair is the realistic minimum. Lives 10-20+ years. Claims that a small tank keeps the fish small are disputed; stunting hurts the fish internally.","fishbase":{"speccode":271,"max_length_cm":48,"length_type":"TL","common_length_cm":10,"vb_growth":"2 wild records only","records":[{"Linf":25.8,"K":0.165,"length_type":"SL","locality":"Dongjiang River, China","wild":true},{"Linf":28.9,"K":0.284,"length_type":"TL","locality":"Amur River, Russia","wild":true}],"note":"Wild river fish from cold climates, so they grow slower and smaller than pond or aquarium goldfish. Comet is a variety; FishBase does not separate it."},"sources":[{"title":"FishBase goldfish growth list","url":"https://www.fishbase.se/popdyn/PopGrowthList.php?ID=271","quality":"wild only"},{"title":"Comet goldfish guide (Hepper)","url":"https://www.hepper.com/comet/","quality":"retailer; adult 10-14 in"},{"title":"Comet goldfish 101 (AquariumSource)","url":"https://www.aquariumsource.com/comet-goldfish/","quality":"retailer; 40-50 gal minimum"}]}]};
 const SP = DATA.species;
 
 // Tank ladder (inches). Costs: rough placeholder USD for tank + stand.
 const LADDER = [
-  {label:'10 gal',            gal:10,   l:20,  w:10, cost:40},
-  {label:'20 gal long',       gal:20,   l:30,  w:12, cost:90},
-  {label:'40 gal breeder',    gal:40,   l:36,  w:18, cost:200},
-  {label:'55 gal',            gal:55,   l:48,  w:13, cost:300},
-  {label:'75 gal',            gal:75,   l:48,  w:18, cost:400},
-  {label:'120 gal (4 ft, 2 ft wide)', gal:120, l:48, w:24, cost:700},
-  {label:'125 gal',           gal:125,  l:72,  w:18, cost:900},
-  {label:'180 gal',           gal:180,  l:72,  w:24, cost:1500},
-  {label:'220 gal',           gal:220,  l:96,  w:24, cost:2200},
-  {label:'300 gal',           gal:300,  l:96,  w:30, cost:3000},
-  {label:'500 gal custom',    gal:500,  l:120, w:36, cost:6000},
-  {label:'1,000 gal custom / indoor pond', gal:1000, l:168, w:48, cost:12000}
+  {label:'10 gal',            gal:10,   l:20,  w:10, h:12, cost:40},
+  {label:'20 gal long',       gal:20,   l:30,  w:12, h:12, cost:90},
+  {label:'40 gal breeder',    gal:40,   l:36,  w:18, h:16, cost:200},
+  {label:'55 gal',            gal:55,   l:48,  w:13, h:21, cost:300},
+  {label:'75 gal',            gal:75,   l:48,  w:18, h:21, cost:400},
+  {label:'120 gal (4 ft, 2 ft wide)', gal:120, l:48, w:24, h:24, cost:700},
+  {label:'125 gal',           gal:125,  l:72,  w:18, h:22, cost:900},
+  {label:'180 gal',           gal:180,  l:72,  w:24, h:25, cost:1500},
+  {label:'220 gal',           gal:220,  l:96,  w:24, h:25, cost:2200},
+  {label:'300 gal',           gal:300,  l:96,  w:30, h:24, cost:3000},
+  {label:'500 gal custom',    gal:500,  l:120, w:36, h:28, cost:6000},
+  {label:'1,000 gal custom / indoor pond', gal:1000, l:168, w:48, h:29, cost:12000}
 ];
 const SCEN = { slow:{k:.7, L:.9}, mid:{k:1, L:1}, fast:{k:1.3, L:1.1} };
 const HORIZON_MONTHS = 240;
@@ -354,7 +407,8 @@ function fmtAge(years) {
 // ---------- species search combobox ----------
 // Fish show by English name; the query also matches scientific names (ignoring case and accents).
 const fold = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-const sciShort = s => (s.scientific_name || '').replace(/\s*\(.*$/, '');   // drop trailing remarks in parentheses
+const sciShort = s => s.scientific_name || '';
+const sciAll = s => (s.scientific_name || '') + ' ' + (s.scientific_aliases || []).join(' ');   // accepted name plus old/trade spellings, for search
 const SORTED = SP.slice().sort((a, b) => a.name.localeCompare(b.name));
 function searchSpecies(q) {
   const toks = fold(q).split(/[^a-z0-9]+/).filter(Boolean);
@@ -362,7 +416,7 @@ function searchSpecies(q) {
   const whole = fold(q).trim();
   const hits = [];
   for (const s of SORTED) {
-    const nm = fold(s.name), sc = fold(s.scientific_name || '');
+    const nm = fold(s.name), sc = fold(sciAll(s));
     let score = nm.startsWith(whole) ? -5 : 0, ok = true;
     for (const t of toks) {
       const wordStart = new RegExp('(^|[^a-z0-9])' + t);
@@ -409,7 +463,11 @@ function mountCombo(hidden) {
   function open(q) {
     const r = searchSpecies(q); hits = r.hits;
     list.innerHTML = hits.length
-      ? hits.map((s, i) => `<li role="option" id="${hidden.id}_o${i}" data-i="${i}" aria-selected="${s.id === hidden.value}"><span class="nm">${hilite(s.name, r.toks)}</span><span class="sc">${hilite(sciShort(s), r.toks)}</span></li>`).join('')
+      ? hits.map((s, i) => {
+          const main = fold(s.name + ' ' + sciShort(s));
+          const aka = r.toks.length && !r.toks.every(t => main.includes(t)) ? (s.scientific_aliases || []).find(a => r.toks.some(t => fold(a).includes(t))) : null;
+          return `<li role="option" id="${hidden.id}_o${i}" data-i="${i}" aria-selected="${s.id === hidden.value}"><span class="nm">${hilite(s.name, r.toks)}</span><span class="sc">${hilite(sciShort(s), r.toks)}</span>${aka ? `<span class="sc">aka ${hilite(aka, r.toks)}</span>` : ''}</li>`;
+        }).join('')
       : `<li class="none" role="option" aria-disabled="true">No species match &ldquo;${esc(q.trim())}&rdquo;</li>`;
     active = r.toks.length ? (hits.length ? 0 : -1) : hits.findIndex(s => s.id === hidden.value);
     list.hidden = false; root.classList.add('open'); input.setAttribute('aria-expanded', 'true');
@@ -445,13 +503,450 @@ function mountCombo(hidden) {
   list.addEventListener('mousemove', e => { const li = e.target.closest('li[data-i]'); if (li && +li.dataset.i !== active) { active = +li.dataset.i; paint(false); } });
 }
 
+// ---------- pixel-art fish sprites ----------
+// Each species is a small spec (body profile, fins, colours, markings). The outline, eye and shading are added in code,
+// so every fish shares one look. Fish face right. Grid is 60 x 30 pixels.
+const SPR_W = 60, SPR_H = 30, SPR_OUT = '#0b1013';
+function sprHash(x, y, s) {
+  let n = (Math.imul(x + 17, 374761393) + Math.imul(y + 31, 668265263) + Math.imul(s + 7, 1442695041)) >>> 0;
+  n = Math.imul(n ^ (n >>> 13), 1274126177) >>> 0;
+  return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
+}
+function sprProfile(pts, x) {   // [x, halfHeightAbove, halfHeightBelow] control points, smoothly interpolated
+  if (x < pts[0][0] || x > pts[pts.length - 1][0]) return null;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p = pts[i], q = pts[i + 1];
+    if (x >= p[0] && x <= q[0]) {
+      const u = q[0] === p[0] ? 0 : (x - p[0]) / (q[0] - p[0]), s = (1 - Math.cos(u * Math.PI)) / 2;
+      return [p[1] + (q[1] - p[1]) * s, p[2] + (q[2] - p[2]) * s];
+    }
+  }
+  return null;
+}
+function sprInPoly(poly, x, y) {
+  const px = x + .5, py = y + .5; let c = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i], b = poly[j];
+    if ((a[1] > py) !== (b[1] > py) && px < (b[0] - a[0]) * (py - a[1]) / (b[1] - a[1]) + a[0]) c = !c;
+  }
+  return c;
+}
+function buildSprite(spec) {
+  const g = Array.from({length: SPR_H}, () => Array(SPR_W).fill(null));
+  const set = (x, y, c) => { x = Math.round(x); y = Math.round(y); if (x >= 0 && x < SPR_W && y >= 0 && y < SPR_H) g[y][x] = c; };
+  const cy = spec.cy || 15, top = {}, bot = {};
+  for (let x = spec.x0; x <= spec.x1; x++) {
+    const h = sprProfile(spec.prof, x); if (!h) continue;
+    top[x] = Math.round(cy - h[0]); bot[x] = Math.round(cy + h[1]);
+  }
+  const ctx = {top, bot, cy, set};
+  const fins = list => (typeof list === 'function' ? list(ctx) : list || []).forEach(f => {
+    const m = Array.from({length: SPR_H}, (_, y) => Array.from({length: SPR_W}, (_, x) => sprInPoly(f.p, x, y)));
+    for (let y = 0; y < SPR_H; y++) for (let x = 0; x < SPR_W; x++) if (m[y][x]) {
+      const edge = f.e && [[1,0],[-1,0],[0,1],[0,-1]].some(([dx, dy]) => !(m[y + dy] && m[y + dy][x + dx]));
+      set(x, y, edge ? f.e : (f.pat && f.pat(x, y)) || f.c);
+    }
+  });
+  fins(spec.back);
+  for (let x = spec.x0; x <= spec.x1; x++) {
+    if (top[x] === undefined) continue;
+    for (let y = top[x]; y <= bot[x]; y++) {
+      const t = bot[x] === top[x] ? .5 : (y - top[x]) / (bot[x] - top[x]), u = (x - spec.x0) / (spec.x1 - spec.x0);
+      const base = t < (spec.cut ? spec.cut[0] : .3) ? spec.cols[0] : t < (spec.cut ? spec.cut[1] : .66) ? spec.cols[1] : spec.cols[2];
+      set(x, y, (spec.pat && spec.pat(x, y, t, u)) || base);
+    }
+  }
+  fins(spec.front);
+  if (spec.detail) spec.detail(ctx);
+  // outline: every empty pixel touching the fish becomes ink
+  const ink = [];
+  for (let y = 0; y < SPR_H; y++) for (let x = 0; x < SPR_W; x++) if (!g[y][x] &&
+    [[1,0],[-1,0],[0,1],[0,-1]].some(([dx, dy]) => g[y + dy] && g[y + dy][x + dx])) ink.push([x, y]);
+  ink.forEach(([x, y]) => g[y][x] = SPR_OUT);
+  if (spec.post) spec.post(ctx);
+  return g;
+}
+// eye: dark square with a white glint
+function sprEye(set, x, y, n, ring) {
+  if (ring) for (let i = -1; i <= n; i++) for (let j = -1; j <= n; j++) set(x + i, y + j, ring);
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) set(x + i, y + j, SPR_OUT);
+  set(x + n - 1, y, '#ffffff');
+}
+// gill cover: a curved line from y0 to y1, bulging toward the tail
+function sprGill(set, x, y0, y1, c, bulge) {
+  for (let y = y0; y <= y1; y++) set(x - Math.round((bulge || 2) * Math.sin(Math.PI * (y - y0) / (y1 - y0))), y, c);
+}
+function sprLine(set, pts, c) { pts.forEach(([x, y]) => set(x, y, c)); }
+
+const FISH_SPRITES = {
+  'oscar': {
+    x0: 8, x1: 55, cy: 15,
+    prof: [[8,2,2],[12,4,4],[18,8,8],[28,10,9],[38,10,9],[46,8,7],[51,5,4],[55,2,2]],
+    cols: ['#2f3028', '#454236', '#74664a'],
+    pat: (x, y, t, u) => sprHash(x >> 1, y >> 1, 3) > .84 && u > .2 && u < .85 && t < .8 ? '#d8702a' : null,
+    back: [
+      {p: [[11,13],[3,9],[2,15],[3,21],[11,17]], c: '#3a382d', e: '#d8702a'},
+      {p: [[17,9],[22,3],[32,1],[40,3],[43,8]], c: '#3a382d', e: '#b8582a'},
+      {p: [[20,21],[27,27],[36,28],[42,23]], c: '#3a382d', e: '#b8582a'}],
+    front: [{p: [[40,18],[35,22],[40,23],[43,20]], c: '#5e4a30', e: '#2f3028'}],
+    detail: ({set}) => {
+      sprGill(set, 43, 8, 20, '#1d1d17', 2);
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) if (i === 0 || j === 0 || i === 3 || j === 3) set(10 + i, 13 + j, '#e0761f');
+      sprEye(set, 46, 10, 2, '#c9632a');
+    },
+    post: ({set}) => sprLine(set, [[55,17],[54,17],[53,17]], SPR_OUT)
+  },
+  'clown-loach': {
+    x0: 10, x1: 56, cy: 15,
+    prof: [[10,3,3],[16,5,4],[26,7,5],[38,7,5],[46,6,4],[52,4,3],[56,2,2]],
+    cols: ['#e07a1f', '#f0982f', '#f8c466'],
+    pat: (x, y, t, u) => ((x >= 43 && x <= 46) || (x >= 28 && x <= 31) || (x >= 14 && x <= 16)) ? '#1c1511' : null,
+    back: [
+      {p: [[12,13],[3,5],[6,15],[3,25],[12,17]], c: '#d83a2b', e: '#9c2418'},
+      {p: [[24,9],[28,2],[37,3],[40,9]], c: '#d83a2b', e: '#9c2418'},
+      {p: [[26,20],[29,26],[37,25],[40,19]], c: '#d83a2b', e: '#9c2418'}],
+    front: [{p: [[38,18],[34,24],[42,23]], c: '#d83a2b', e: '#9c2418'}],
+    detail: ({set}) => { sprEye(set, 49, 11, 2, null); },
+    post: ({set}) => sprLine(set, [[56,17],[57,18],[55,18],[55,19],[56,19]], SPR_OUT)
+  },
+  'bala-shark': {
+    x0: 10, x1: 56, cy: 15,
+    prof: [[10,2,2],[16,5,5],[26,7,6],[38,7,6],[46,6,5],[52,4,3],[56,2,2]],
+    cols: ['#7d98a6', '#c3d2da', '#eef3f5'],
+    back: [
+      {p: [[12,13],[2,3],[6,15],[2,27],[12,17]], c: '#e9e6c8', e: '#16191c'},
+      {p: [[25,9],[32,1],[38,9]], c: '#e9e6c8', e: '#16191c'},
+      {p: [[27,21],[33,27],[38,21]], c: '#e9e6c8', e: '#16191c'}],
+    front: [{p: [[40,19],[36,24],[44,23]], c: '#e9e6c8', e: '#16191c'}],
+    detail: ({set}) => { sprEye(set, 48, 10, 3, '#eef3f5'); sprGill(set, 44, 9, 19, '#7d98a6', 2); },
+    post: ({set}) => sprLine(set, [[56,16],[55,16]], SPR_OUT)
+  },
+  'black-ghost-knifefish': {
+    x0: 6, x1: 57, cy: 12,
+    prof: [[6,.5,.5],[12,2,2],[20,5,3],[32,7,3.5],[42,7,3.5],[49,6,3.5],[54,4,3],[57,1.5,1.5]],
+    cols: ['#1f2028', '#2b2c37', '#363846'],
+    pat: (x, y, t, u) => (x === 10 || x === 11) ? '#e6e6ee' : (y === 8 && x >= 52 && x <= 55) ? '#e6e6ee' : null,
+    back: [
+      {p: [[44,15],[40,21],[30,23],[20,21],[12,17],[6,13]], c: '#4a4d62', e: '#7b8296', pat: (x, y) => x % 2 === 0 ? '#5a5e76' : null},
+      {p: [[8,12],[2,9],[2,15],[8,13]], c: '#3a3c4c', e: '#8f96ab'}],
+    front: [{p: [[45,14],[41,19],[48,18]], c: '#6a6f8a'}],
+    detail: ({set, bot}) => { for (let x = 13; x <= 44; x++) if (bot[x] !== undefined) set(x, bot[x], '#14151b'); sprEye(set, 51, 9, 2, '#7b8296'); },
+    post: ({set}) => {}
+  },
+  'common-pleco': {
+    x0: 10, x1: 55, cy: 17,
+    prof: [[10,3,2],[16,7,3],[26,10,3],[38,10,3],[46,8,3],[51,5,2],[55,2,1.5]],
+    cols: ['#5e4d37', '#82704f', '#b49d74'],
+    cut: [.45, .8],
+    pat: (x, y, t, u) => sprHash(x >> 1, y >> 1, 5) > .8 && u > .1 && t < .9 ? '#3a2e20' : null,
+    back: [
+      {p: [[11,14],[3,9],[2,19],[11,19]], c: '#7a6747', e: '#3a2e20'},
+      {p: [[23,8],[28,0],[37,0],[41,8]], c: '#7a6747', e: '#3a2e20', pat: (x, y) => sprHash(x, y, 9) > .82 ? '#3a2e20' : null},
+      {p: [[22,19],[26,24],[31,24],[33,19]], c: '#7a6747', e: '#3a2e20'}],
+    front: [{p: [[43,19],[33,27],[46,26],[48,20]], c: '#8f7b57', e: '#3a2e20', pat: (x, y) => sprHash(x, y, 4) > .86 ? '#3a2e20' : null}],
+    detail: ({set}) => { sprEye(set, 47, 9, 2, null); sprGill(set, 43, 8, 20, '#3a2e20', 2); },
+    post: ({set}) => sprLine(set, [[55,19],[54,19],[53,19],[53,20],[54,20]], '#d9c9a0')
+  },
+  'comet-goldfish': {
+    x0: 14, x1: 54, cy: 15,
+    prof: [[14,2,2],[18,5,5],[26,8,8],[36,9,8],[44,7,6],[50,4,4],[54,2,2]],
+    cols: ['#d9461a', '#ee6a25', '#f9c9a2'],
+    pat: (x, y, t, u) => (sprHash(x >> 2, y >> 2, 2) > .62 && u > .3 && u < .9) ? '#fbeede' : null,
+    back: [
+      {p: [[16,13],[1,3],[5,15],[1,27],[16,17]], c: '#f58a3f', e: '#d9461a'},
+      {p: [[26,9],[29,2],[39,3],[41,9]], c: '#f58a3f', e: '#d9461a'},
+      {p: [[27,21],[31,26],[36,25],[38,20]], c: '#f58a3f', e: '#d9461a'}],
+    front: [{p: [[40,18],[36,22],[43,22]], c: '#f9b277'}],
+    detail: ({set}) => { sprEye(set, 47, 11, 2, null); sprGill(set, 43, 9, 20, '#b8381a', 2); },
+    post: ({set}) => {}
+  },
+  'endlicheri-bichir': {
+    x0: 6, x1: 57, cy: 17,
+    prof: [[6,2,2],[12,4,3],[24,5,4],[38,5,4],[46,5,4],[52,4,3],[57,2,2]],
+    cols: ['#555a39', '#78794d', '#cdc296'],
+    cut: [.35, .7],
+    pat: (x, y, t, u) => (t < .75 && x > 14 && x < 46 && (x % 6 === 0 || x % 6 === 1)) ? '#33351f' : null,
+    back: ({top}) => {
+      const f = [{p: [[8,15],[2,13],[2,20],[8,19]], c: '#6b6c42', e: '#33351f'}];
+      for (let x = 16; x <= 42; x += 3) f.push({p: [[x, top[x] + 2], [x + 1, top[x] - 4], [x + 3, top[x] + 2]], c: '#6b6c42', e: '#33351f'});
+      return f;
+    },
+    front: [{p: [[44,19],[38,25],[45,26],[48,21]], c: '#a99d6a', e: '#33351f'}],
+    detail: ({set}) => { sprEye(set, 51, 12, 2, null); sprGill(set, 47, 11, 22, '#33351f', 2); },
+    post: ({set}) => sprLine(set, [[57,19],[56,19],[55,19]], SPR_OUT)
+  },
+  'florida-gar': {
+    x0: 5, x1: 58, cy: 15,
+    prof: [[5,2,2],[10,4,3],[20,4,3],[34,4,3],[44,3,3],[48,1.5,1.5],[58,1,1]],
+    cols: ['#686a39', '#898a52', '#d9d3a9'],
+    pat: (x, y, t, u) => sprHash(x, y, 7) > .86 && t < .8 ? '#34351d' : null,
+    back: [
+      {p: [[6,13],[1,11],[1,19],[6,17]], c: '#898a52', e: '#34351d', pat: (x, y) => sprHash(x, y, 1) > .8 ? '#34351d' : null},
+      {p: [[11,12],[14,6],[21,6],[23,12]], c: '#898a52', e: '#34351d', pat: (x, y) => sprHash(x, y, 2) > .8 ? '#34351d' : null},
+      {p: [[12,18],[15,24],[21,24],[24,18]], c: '#898a52', e: '#34351d', pat: (x, y) => sprHash(x, y, 3) > .8 ? '#34351d' : null}],
+    front: [{p: [[40,17],[36,21],[42,20]], c: '#b3ad7d', e: '#34351d'}],
+    detail: ({set}) => { sprEye(set, 46, 12, 2, '#d6b24a'); sprGill(set, 42, 11, 18, '#34351d', 2); for (let x = 48; x <= 58; x++) set(x, 16, '#34351d'); },
+    post: ({set}) => {}
+  },
+  'red-tail-catfish': {
+    x0: 9, x1: 55, cy: 15,
+    prof: [[9,2,2],[15,4,4],[24,6,5],[34,7,6],[43,7,6],[49,5,5],[53,3,3],[55,1.5,1.5]],
+    cols: ['#2d313e', '#454a59', '#efe6cf'],
+    cut: [.34, .56],
+    pat: (x, y, t, u) => (t >= .5 && t < .66 && u > .12) ? '#e6d9b8' : null,
+    back: [
+      {p: [[10,13],[1,5],[4,15],[1,25],[10,17]], c: '#d2492f', e: '#8e2a1b'},
+      {p: [[27,9],[32,1],[39,4],[41,9]], c: '#c2432c', e: '#8e2a1b'},
+      {p: [[19,20],[24,26],[32,26],[34,20]], c: '#d2492f', e: '#8e2a1b'}],
+    front: [{p: [[41,18],[35,25],[45,23]], c: '#d2492f', e: '#8e2a1b'}],
+    detail: ({set}) => { sprEye(set, 46, 10, 2, null); sprGill(set, 41, 9, 21, '#1b1e27', 3); },
+    post: ({set}) => {
+      sprLine(set, [[55,17],[56,18],[57,19],[58,20],[58,21],[53,19],[53,21],[52,23],[52,24],[51,26],[51,27],[55,19],[55,21],[54,23]], SPR_OUT);
+      sprLine(set, [[55,12],[56,12],[57,13],[58,13],[58,14]], SPR_OUT);
+    }
+  }
+};
+const FISH_FALLBACK = {
+  x0: 10, x1: 54, cy: 15,
+  prof: [[10,2,2],[16,5,5],[28,8,7],[40,7,6],[48,5,4],[54,2,2]],
+  cols: ['#6f8c99', '#a9c0ca', '#e2ecef'],
+  back: [{p: [[12,13],[3,6],[6,15],[3,24],[12,17]], c: '#8aa5b1', e: '#16191c'}, {p: [[26,9],[31,3],[38,9]], c: '#8aa5b1', e: '#16191c'}],
+  detail: ({set}) => sprEye(set, 47, 11, 2, null)
+};
+const spriteCache = {};
+function spriteGrid(id) { return spriteCache[id] || (spriteCache[id] = buildSprite(FISH_SPRITES[id] || FISH_FALLBACK)); }
+function paintFish(canvas, id) {
+  const g = spriteGrid(id);
+  canvas.width = SPR_W; canvas.height = SPR_H;
+  const ctx = canvas.getContext('2d'); ctx.clearRect(0, 0, SPR_W, SPR_H);
+  g.forEach((row, y) => row.forEach((c, x) => { if (c) { ctx.fillStyle = c; ctx.fillRect(x, y, 1, 1); } }));
+}
+
+// Picture beside the Name field in the add form: redrawn whenever the species changes.
+function paintPic(pic, id) {   // draw a species sprite into a .fishpic box at a whole-number scale
+  const cv = pic.querySelector('canvas'), s = phoneMQ.matches ? 2 : 3;
+  paintFish(cv, id);
+  cv.style.width = SPR_W * s + 'px'; cv.style.setProperty('--s', s);
+}
+function showNfFish() {
+  const h = $('nf_species'), pic = $('nf_pic'); if (!h || !pic) return;
+  paintPic(pic, h.value);
+  pic.querySelector('.cap').textContent = sciShort(SP.find(x => x.id === h.value) || SP[0]);
+}
+
+// ---------- tank scene (Before you buy) ----------
+// A side view of the tank for the chosen step of the plan, with the fish drawn to the same scale as the tank.
+const TK_C = {glass: '#5aa39d', trim: '#34494f', trimHi: '#46616a', stand: '#27363c', standHi: '#33464d', floor: '#0a2429', floorHi: '#17454c',
+  air: '#0c2b31', surf: '#8fdad3', water: ['#2d7d8b', '#276f7d', '#205f6c', '#1a505c'], gravel: ['#8a7a5c', '#6e6048', '#a39577', '#5a4e3b'],
+  rock: ['#7f8d8f', '#5d6c6f'], plant: ['#3f9d5c', '#2d7a47'], dim: '#7fa8a5'};
+const PIX_FONT = {'0':'111101101101111','1':'010110010010111','2':'111001111100111','3':'111001111001111','4':'101101111001001','5':'111100111001111','6':'111100111101111',
+  '7':'111001001001001','8':'111101111101111','9':'111101111001111','i':'010000010010010','n':'000111101101101','c':'000111100100111','m':'000111111101101',',':'000000000010100'};
+function tkText(ctx, str, cx, y, c) {   // tiny 3x5 pixel text, centred on cx
+  const w = str.length * 4 - 1; let x = Math.round(cx - w / 2);
+  ctx.fillStyle = c;
+  for (const ch of str) {
+    const gl = PIX_FONT[ch]; if (gl) for (let i = 0; i < 15; i++) if (gl[i] === '1') ctx.fillRect(x + i % 3, y + Math.floor(i / 3), 1, 1);
+    x += 4;
+  }
+  return w;
+}
+function tkBox(ctx, x, y, w, h, c) {   // filled rectangle with a 1px ink outline around it
+  ctx.fillStyle = SPR_OUT; ctx.fillRect(x - 1, y - 1, w + 2, h + 2);
+  ctx.fillStyle = c; ctx.fillRect(x, y, w, h);
+}
+function spriteBox(id) {   // bounding box of the painted pixels in the 60x30 sprite
+  let x0 = SPR_W, x1 = -1, y0 = SPR_H, y1 = -1;
+  spriteGrid(id).forEach((row, y) => row.forEach((c, x) => { if (c) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }));
+  return {x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1};
+}
+// Resample a species sprite to fw pixels wide. Shrinking keeps hard pixel edges by thresholding the blended alpha and redrawing the outline.
+function fishBitmap(id, fw) {
+  const b = spriteBox(id), fh = Math.max(3, Math.round(fw * b.h / b.w));
+  const src = document.createElement('canvas'); paintFish(src, id);
+  const out = document.createElement('canvas'); out.width = fw; out.height = fh;
+  const c = out.getContext('2d'), shrink = fw < b.w;
+  c.imageSmoothingEnabled = shrink; c.imageSmoothingQuality = 'high';
+  c.drawImage(src, b.x, b.y, b.w, b.h, 0, 0, fw, fh);
+  if (shrink) {
+    const im = c.getImageData(0, 0, fw, fh), d = im.data, a = (x, y) => x >= 0 && y >= 0 && x < fw && y < fh && d[(y * fw + x) * 4 + 3] >= 110;
+    const solid = []; for (let y = 0; y < fh; y++) for (let x = 0; x < fw; x++) solid.push(a(x, y));
+    const ink = [parseInt(SPR_OUT.slice(1, 3), 16), parseInt(SPR_OUT.slice(3, 5), 16), parseInt(SPR_OUT.slice(5, 7), 16)];
+    for (let y = 0; y < fh; y++) for (let x = 0; x < fw; x++) {
+      const i = (y * fw + x) * 4;
+      d[i + 3] = solid[y * fw + x] ? 255 : 0;
+      if (fw >= 20 && solid[y * fw + x] && ![[1,0],[-1,0],[0,1],[0,-1]].every(([dx, dy]) => a(x + dx, y + dy))) { d[i] = ink[0]; d[i + 1] = ink[1]; d[i + 2] = ink[2]; }
+    }
+    c.putImageData(im, 0, 0);
+  }
+  return out;
+}
+function paintTank(canvas, tank, sp, Lcm, n) {
+  const TK_W = phoneMQ.matches ? 240 : 360, TK_H = phoneMQ.matches ? 142 : 176;   // phones get a smaller canvas, so the same picture is drawn larger
+  const ctx = canvas.getContext('2d'); canvas.width = TK_W; canvas.height = TK_H; ctx.clearRect(0, 0, TK_W, TK_H);
+  const px = (x, y, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, 1, 1); };
+  // scale: pixels per inch, so a bigger tank is drawn bigger until it fills the picture
+  const s = Math.min((TK_W - 40) / tank.l, (TK_H - 42) / (tank.h * 1.16), 9);
+  const tw = Math.round(tank.l * s), th = Math.round(tank.h * s), stand = Math.max(5, Math.round(th * .16));
+  // tank, stand and the width label are centred up and down as one block, so a short tank doesn't sit at the bottom of an empty frame
+  const tx = Math.round((TK_W - tw) / 2), ty = Math.round((TK_H - (th + stand + 20)) / 2), standY = ty + th, floorY = standY + stand;
+  // shelf the tank stands on
+  ctx.fillStyle = TK_C.floor; ctx.fillRect(Math.max(0, tx - 16), floorY, Math.min(TK_W, tw + 32), 3);
+  ctx.fillStyle = TK_C.floorHi; ctx.fillRect(Math.max(0, tx - 16), floorY, Math.min(TK_W, tw + 32), 1);
+  // stand with two door seams
+  tkBox(ctx, tx - 3, standY, tw + 6, stand, TK_C.stand);
+  ctx.fillStyle = TK_C.standHi; ctx.fillRect(tx - 3, standY, tw + 6, 1);
+  if (tw > 60) { ctx.fillStyle = SPR_OUT; ctx.fillRect(tx + Math.round(tw / 3), standY + 2, 1, stand - 3); ctx.fillRect(tx + Math.round(tw * 2 / 3), standY + 2, 1, stand - 3); }
+  // glass box: glass-coloured frame, dark hood on top, then the water inside
+  tkBox(ctx, tx, ty, tw, th, TK_C.glass);
+  const g = tw > 140 ? 2 : 1, hood = Math.max(3, Math.round(th * .07));
+  ctx.fillStyle = TK_C.trim; ctx.fillRect(tx, ty, tw, hood);
+  ctx.fillStyle = TK_C.trimHi; ctx.fillRect(tx, ty, tw, 1);
+  const ix = tx + g, iw = tw - 2 * g, iy = ty + hood, ih = th - hood - g;
+  ctx.fillStyle = TK_C.air; ctx.fillRect(ix, iy, iw, ih);
+  const wTop = iy + Math.max(2, Math.round(ih * .07)), wH = iy + ih - wTop;
+  for (let y = 0; y < wH; y++) {   // water in four bands, dithered where they meet
+    const f = y / wH * 4, b = Math.min(3, Math.floor(f)), edge = b > 0 && f - b < .12;
+    for (let x = 0; x < iw; x++) px(ix + x, wTop + y, TK_C.water[edge && (x + y) % 2 ? b - 1 : b]);
+  }
+  ctx.fillStyle = TK_C.surf; ctx.fillRect(ix, wTop, iw, 1);
+  for (let x = 1; x < iw; x += 2) px(ix + x, wTop + 1, TK_C.surf);
+  // gravel with an uneven top edge
+  const gh = Math.max(3, Math.round(wH * .1)), gTop = iy + ih - gh;
+  for (let x = 0; x < iw; x++) {
+    const bump = sprHash(x, 3, 9) < .3 ? 1 : 0;
+    for (let y = gTop - bump; y < iy + ih; y++) px(ix + x, y, TK_C.gravel[Math.floor(sprHash(x, y, 5) * 4)]);
+  }
+  // plants and rocks, sized from the tank and kept at fixed fractions of its width
+  const wd = wTop + 3;
+  [[.07, .5, 11], [.5, .34, 23], [.93, .45, 37], [.62, .3, 41]].forEach(([fx, fh, seed], k) => {
+    if (k === 3 && iw < 200) return;
+    const bx = ix + Math.round(iw * fx), top = Math.round(gTop - Math.max(6, (gTop - wd) * fh)), wide = iw > 150 ? 2 : 1;
+    for (let blade = -1; blade <= 1; blade++) {
+      const bt = top + Math.round(Math.abs(blade) * (gTop - top) * .25);
+      for (let y = gTop; y >= bt; y--) {
+        const sway = Math.round(Math.sin((gTop - y) / 5 + seed + blade) * 1.4) + blade * (wide + 1);
+        ctx.fillStyle = TK_C.plant[(y + blade + 2) % 2]; ctx.fillRect(Math.max(ix, Math.min(ix + iw - wide, bx + sway)), y, wide, 1);
+      }
+    }
+  });
+  [[.26, .09], [.78, .07]].forEach(([fx, fw], k) => {
+    const rw = Math.max(7, Math.round(iw * fw)), rh = Math.max(4, Math.round(rw * .55)), rx = ix + Math.round(iw * fx);
+    for (let y = 0; y < rh; y++) {
+      const half = Math.round(rw / 2 * Math.sqrt(1 - Math.pow((rh - y - .5) / rh, 2)));
+      for (let x = -half; x < half; x++) px(rx + x, gTop - rh + y + 2, y < rh * .45 ? TK_C.rock[0] : TK_C.rock[1]);
+      px(rx - half - 1, gTop - rh + y + 2, SPR_OUT); px(rx + half, gTop - rh + y + 2, SPR_OUT);
+    }
+    ctx.fillStyle = SPR_OUT; ctx.fillRect(rx - Math.round(rw / 4), gTop - rh + 1, Math.round(rw / 2), 1);
+  });
+  // fish, to the same scale as the tank
+  const shown = Math.min(n, 14), b = spriteBox(sp.id), wy0 = wTop + 3, wy1 = gTop + 1;
+  let fw = Math.max(6, Math.round(Lcm / 2.54 * s));
+  fw = Math.min(fw, Math.round((iw - 4) * .96), Math.round((wy1 - wy0) * b.w / b.h));
+  const bmp = fishBitmap(sp.id, fw), fh = bmp.height;
+  const regionW = iw - 4 - fw, regionH = Math.max(0, wy1 - wy0 - fh);
+  const cols = Math.max(1, Math.min(shown, Math.round(Math.sqrt(shown * (iw / Math.max(1, wy1 - wy0)))))), rows = Math.ceil(shown / cols);
+  for (let i = 0; i < shown; i++) {
+    const col = i % cols, row = Math.floor(i / cols);
+    const fx = shown === 1 ? .5 : (col + .5 + (sprHash(i, 1, 4) - .5) * .7) / cols;
+    const fyy = shown === 1 ? .45 : (row + .5 + (sprHash(i, 2, 4) - .5) * .6) / rows;
+    const x = Math.round(ix + 2 + Math.max(0, Math.min(1, fx)) * regionW), y = Math.round(wy0 + Math.max(0, Math.min(1, fyy)) * regionH);
+    if (shown > 1 && sprHash(i, 7, 3) > .5) { ctx.save(); ctx.translate(x + fw, y); ctx.scale(-1, 1); ctx.drawImage(bmp, 0, 0); ctx.restore(); }
+    else ctx.drawImage(bmp, x, y);
+  }
+  // glass shine over the water
+  ctx.fillStyle = 'rgba(255,255,255,.10)';
+  ctx.fillRect(ix + 3, wTop + 3, 2, Math.max(0, Math.round(wH * .5))); ctx.fillRect(ix + 7, wTop + 3, 1, Math.max(0, Math.round(wH * .3)));
+  // width label under the tank
+  const lab = unit === 'cm' ? Math.round(tank.l * 2.54) + ' cm' : tank.l + ' in';
+  const ty2 = floorY + 9, lw = lab.length * 4 - 1, mid = TK_W / 2;
+  ctx.fillStyle = TK_C.dim;
+  ctx.fillRect(tx, ty2 + 2, Math.max(0, Math.round(mid - lw / 2 - 4) - tx), 1); ctx.fillRect(Math.round(mid + lw / 2 + 4), ty2 + 2, Math.max(0, tx + tw - Math.round(mid + lw / 2 + 4)), 1);
+  ctx.fillRect(tx, ty2, 1, 5); ctx.fillRect(tx + tw - 1, ty2, 1, 5);
+  tkText(ctx, lab, mid, ty2, TK_C.dim);
+  return shown;
+}
+// The same widget serves both pages: p is the id prefix ('tk' on Before you buy, 'fk' on My fish).
+function tankWidgetHTML(p, chips, note) {
+  return `<div class="tankbox"><div class="tankpic"><canvas id="${p}_cv" role="img"></canvas></div>
+    <div class="sizebar"><div class="sbtitle">Approximate preview</div>
+      <div class="ruler" id="${p}_rl"><div class="rbody"><div class="rfill"></div><div class="rticks" id="${p}_tk" aria-hidden="true"></div></div>
+        <input type="range" id="${p}_sl" aria-label="Fish length for the preview"></div>
+      <div class="sblab" id="${p}_lab" aria-live="polite"></div>
+      <div class="hint sbnote">${note}</div></div>
+    <div class="tankcap" id="${p}_cap"></div>
+    ${chips ? `<div class="tchips" id="${p}_chips"></div>` : ''}</div>`;
+}
+const TKW = {}, tkMem = {};   // TKW: what each widget is showing. tkMem: the length (cm) the person dragged to, kept across redraws
+// cfg: tank, sp, n, Linf and k (the growth curve), nowT (curve time of "now"), lo/hi/def (cm range and default), line1, dims
+function tkSetup(p, cfg) {
+  TKW[p] = cfg;
+  const sl = $(p + '_sl'), c = cm => unit === 'cm' ? cm : cm / 2.54;
+  const lo = Math.floor(c(cfg.lo) * 10) / 10, hi = Math.max(lo + .5, Math.ceil(c(cfg.hi) * 10) / 10);
+  sl.min = lo; sl.max = hi; sl.step = .1;
+  sl.value = Math.max(lo, Math.min(hi, +c(tkMem[p] != null ? tkMem[p] : cfg.def).toFixed(1)));
+  $(p + '_tk').innerHTML = rulerTicks(lo, hi, ($(p + '_rl').clientWidth || (phoneMQ.matches ? 320 : 700)) - 14);
+  tkRefresh(p);
+}
+function tkRefresh(p) {
+  const cfg = TKW[p], sl = $(p + '_sl'); if (!cfg || !sl) return;
+  const v = parseFloat(sl.value), cm = toCm(v), {sp, tank, n} = cfg;
+  $(p + '_rl').style.setProperty('--pct', (v - sl.min) / (sl.max - sl.min));
+  const shown = paintTank($(p + '_cv'), tank, sp, cm, n);
+  // how old the fish is at this length: invert the growth curve (age counts from the species' t0)
+  const tt = -Math.log(1 - Math.min(cm / cfg.Linf, .995)) / cfg.k, age = tt + sp.t0, m = (tt - cfg.nowT) * 12;
+  const when = m > 1 ? ` It gets there around ${dateAt(m)}.` : m < -1 ? ` It passed this size about ${fmtMonths(-m)} ago.` : ' About where it is now.';
+  const tight = !adequate(tank, cm, n, sp) ? `<span class="sbwarn">&#9888; Too big for this tank at this size.</span>` : '';
+  $(p + '_lab').innerHTML = `<b>${v.toFixed(1)} ${unit}</b><span>Estimated age at this size: ${esc(fmtAge(age))}.${when}</span>${tight}`;
+  $(p + '_cap').innerHTML = `${esc(cfg.line1)}<small>${esc(cfg.dims + (n > shown ? `. Showing ${shown} of ${n} fish.` : ''))}</small>`;
+  $(p + '_cv').setAttribute('aria-label', `${cfg.line1}, ${v.toFixed(1)} ${unit} long. ${cfg.dims}`);
+}
+// Tick marks for the ruler between lo and hi (display units): numbered majors, half marks and fine marks, spaced to suit the width.
+function rulerTicks(lo, hi, W) {
+  const ppu = W / (hi - lo), M = [1, 2, 5, 10, 20, 50, 100].find(m => m * ppu >= 34) || 100;
+  const fine = {1: unit === 'cm' ? .1 : .125, 2: unit === 'cm' ? .2 : .5, 5: 1, 10: 1, 20: 2, 50: 5, 100: 10}[M], step = fine * ppu >= 3.5 ? fine : M / 2;
+  const mul = (v, d) => Math.abs(v / d - Math.round(v / d)) < 1e-6;
+  let h = '';
+  for (let i = Math.ceil(lo / step - 1e-9); i * step <= hi + 1e-9; i++) {
+    const v = i * step, left = `calc(5px + (100% - 10px) * ${((v - lo) / (hi - lo)).toFixed(5)})`;
+    const cls = mul(v, M) ? 'mj' : mul(v, M / 2) ? 'hf' : (M === 1 && unit === 'in' && mul(v, .25)) ? 'qt' : 'mn';
+    h += `<i class="${cls}" style="left:${left}"></i>`;
+    if (cls === 'mj') h += `<em style="left:${left}">${Math.round(v * 1000) / 1000}</em>`;
+  }
+  return h;
+}
+function tkDims(tank) { return unit === 'cm' ? [tank.l, tank.w, tank.h].map(v => Math.round(v * 2.54)).join(' \u00d7 ') + ' cm' : `${tank.l} \u00d7 ${tank.w} \u00d7 ${tank.h} in`; }
+function tkWire(p) {   // attach the slider listener (called whenever the widget is rebuilt)
+  $(p + '_sl').addEventListener('input', () => { tkMem[p] = toCm(parseFloat($(p + '_sl').value)); tkRefresh(p); });
+}
+
+// Before you buy: one tank per step of the plan; the slider starts at the size the fish would be when it moves in.
+let tankStep = 0, tankCtx = null;
+function showTank() {
+  if (!tankCtx) return;
+  const {P, sp, n} = tankCtx, steps = P.steps;
+  tankStep = Math.max(0, Math.min(tankStep, steps.length - 1));
+  const st = steps[tankStep], tank = st.beyond ? LADDER[LADDER.length - 1] : st.tank, mid = P.mid;
+  const line1 = st.beyond ? `The biggest tank on our list (${tn(tank)}) is too small by then` : `${n} ${sp.name} in a ${tn(tank)}`;
+  tkSetup('tk', {tank, sp, n, Linf: mid.Linf, k: mid.k, nowT: mid.a0, lo: mid.at(0), hi: Math.max(.97 * mid.Linf, mid.at(0) * 1.02), def: mid.at(st.start), line1, dims: tkDims(tank)});
+  $('tk_chips').innerHTML = steps.length < 2 ? '' : steps.map((s, i) =>
+    `<button type="button" data-i="${i}" aria-pressed="${i === tankStep}" class="${i === tankStep ? 'on' : ''}">${i + 1}. ${s.beyond ? 'Too big' : esc(tn(s.tank))}</button>`).join('');
+}
+
 // ---------- UI ----------
 function init() {
+  $('tkBuy').innerHTML = tankWidgetHTML('tk', true, 'Drag to see how big it gets and roughly how old it will be. Ages use the species average growth, so real fish vary.');
+  tkWire('tk');
+  $('tk_chips').addEventListener('click', e => {
+    const b = e.target.closest('button[data-i]'); if (!b) return;
+    tankStep = +b.dataset.i; tkMem.tk = null; showTank();
+    const nb = $('tk_chips').querySelector(`[data-i="${tankStep}"]`); if (nb) nb.focus();   // chips are rebuilt, so keep keyboard focus on the same one
+  });
   $('speciesCombo').innerHTML = comboHTML('species', SP[0].id);
   mountCombo($('species'));
   $('species').addEventListener('change', resetInputs);
-  $('size').addEventListener('input', render);
-  $('group').addEventListener('input', render);
+  const fresh = () => { tkMem.tk = null; render(); };   // a new size or count starts the preview over
+  $('size').addEventListener('input', fresh);
+  $('group').addEventListener('input', fresh);
   $('units').addEventListener('click', e => {
     const u = e.target.dataset.u; if (!u || u === unit) return;
     const v = parseFloat($('size').value);
@@ -487,6 +982,7 @@ function resetInputs() {
   const s = cur();
   $('size').value = unit === 'cm' ? s.sold_size_cm : +(s.sold_size_cm / 2.54).toFixed(1);
   $('group').value = s.min_group_size;
+  tankStep = 0; tkMem.tk = null;
   render();
 }
 
@@ -503,6 +999,7 @@ function render() {
   $('inputHint').innerHTML = hint.join(' ');
 
   const P = buildPlan(sp, L0, n);
+  tankCtx = {P, sp, n}; showTank();
   const mid = P.mid, last = P.steps[P.steps.length - 1];
   const beyond = !!last.beyond;
   const finalTank = beyond ? null : (last.end === null ? last.tank : null);
@@ -564,7 +1061,7 @@ function render() {
     </div>
     <div class="card notes">
       <h2>About this species <span class="tag ${conf === 'low' ? 'low' : ''}">${conf} confidence data</span></h2>
-      <p class="sci">${esc(sciShort(sp))}</p>
+      <p class="sci">${esc(sciShort(sp))}</p>${sp.scientific_note ? `<p class="hint" style="margin:-4px 0 12px">${esc(sp.scientific_note)}</p>` : ''}
       <p style="margin-top:0">${sp.notes}</p>
       <p>Behavior type: <b>${sp.behavior_type}</b>. Footprint rule: tank length at least ${sp.length_multiplier}&times; and width at least ${sp.width_multiplier}&times; the fish's length.${n > 1 ? ` For ${n} fish, volume is scaled up; the footprint is set by the largest fish.` : ''}</p>
       ${srcs ? `<div>Sources:<ul class="sources">${srcs}</ul></div>` : ''}
@@ -762,8 +1259,9 @@ function renderFish() {
       `<div class="row"><button class="btn primary" onclick="toggleAdd()">+ Add fish</button></div></div>`;
   } else {
     h += `<h2>Add a fish</h2>`;
-    h += `<div class="grid">
-      <div><label for="nf_name">Name</label><input type="text" id="nf_name" placeholder="e.g. Rex"></div>
+    h += `<div class="addhead"><div><label for="nf_name">Name</label><input type="text" id="nf_name" placeholder="e.g. Rex"></div>
+      <div class="fishpic" id="nf_pic" aria-hidden="true"><canvas></canvas><div class="cap"></div></div></div>
+    <div class="grid">
       <div style="grid-column: 1 / -1"><label for="nf_species_q">Species</label>${comboHTML('nf_species', SP[0].id)}</div>
       <div><label for="nf_date">Date you got it</label><input type="date" id="nf_date" max="${todayISO()}" value="${todayISO()}"></div>
       <div><label for="nf_size">Length then (${unit})</label><input type="number" id="nf_size" min="0.5" step="0.1"></div>
@@ -809,6 +1307,10 @@ function renderFish() {
     notes.push(`&#9888; Latest length is ${Math.round(-pctVsSpecies)}% below the species curve. Natural variation is common, but check water quality, feeding, temperature and whether the tank is cramped.`);
   if (A.obs.length >= 1 && daysSince > 56) notes.push(`It has been ${Math.round(daysSince / 7)} weeks since the last log. Time to measure again.`);
 
+  h += `<div class="card fishhead"><div class="fishpic" id="fh_pic" aria-hidden="true"><canvas></canvas></div>
+    <div class="fhinfo"><div class="fhname">${esc(f.name)}</div><div class="fhsp">${esc(sp.name)}</div><div class="fhsci">${esc(sciShort(sp))}</div>
+    <div class="fhmeta">Got it ${showDate(f.acquired)} &middot; ${tn(A.tank)} &middot; ${f.count} fish</div></div></div>`;
+  h += tankWidgetHTML('fk', false, `Drag to see how big your fish gets and roughly how old it will be. Ages come from the growth curve fitted to your fish.`);
   if (isSample(f)) h += `<div class="samplebar"><span>This is sample data that shows how the log works.</span><button class="btn small" onclick="delFish(true)">Remove sample</button></div>`;
   h += `<div class="callout ${cls}"><b>${head}</b>${body}</div>
     <div class="stats">
@@ -836,22 +1338,26 @@ function renderFish() {
       <p class="hint">Species: ${sp.name}. Data is saved only in this browser. The ${sp.confidence}-confidence species values are a starting guess; your measurements override them as you log more.</p></div>`;
   v.innerHTML = h;
   restore(v, keep);
+  paintPic($('fh_pic'), sp.id);
+  tkWire('fk');
+  tkSetup('fk', {tank: A.tank, sp, n: f.count, Linf: A.map.Linf, k: A.map.k, nowT: A.map.a0 + A.eNow, lo: Math.min(f.startCm, latestL),
+    hi: Math.max(.97 * A.map.Linf, latestL * 1.03), def: latestL, line1: `${f.count} ${sp.name} in a ${tn(A.tank)}`, dims: tkDims(A.tank)});
 }
 function restore(v, keep) {
   // the search box text (*_q) is rebuilt from the hidden species value, so it is not restored directly
   Object.keys(keep).forEach(id => { const el = v.querySelector('#' + id); if (el && keep[id] !== '' && !/^(fishSel|st_)|_q$/.test(id)) el.value = keep[id]; });
-  const nf = v.querySelector('#nf_species'); if (nf) mountCombo(nf);
+  const nf = v.querySelector('#nf_species'); if (nf) { mountCombo(nf); nf.addEventListener('change', showNfFish); showNfFish(); }
 }
 
 function toggleAdd() { adding = !adding; renderFish(); }
-function selectFish(id) { DB.sel = id; save(); renderFish(); }
+function selectFish(id) { DB.sel = id; tkMem.fk = null; save(); renderFish(); }
 function addFish() {
   const name = $('nf_name').value.trim() || 'My fish', size = parseFloat($('nf_size').value), date = $('nf_date').value;
   const msg = $('nf_msg');
   if (!(size > 0)) { msg.textContent = 'Enter the length when you got it.'; return; }
   if (!date || isoDate(date) > new Date()) { msg.textContent = 'Pick a date that is not in the future.'; return; }
   const f = { id: uid(), name, speciesId: $('nf_species').value, acquired: date, startCm: toCm(size), tank: $('nf_tank').value, count: Math.max(1, parseInt($('nf_count').value) || 1), measurements: [] };
-  DB.fish.push(f); DB.sel = f.id; adding = false; save(); renderFish();
+  DB.fish.push(f); DB.sel = f.id; adding = false; tkMem.fk = null; save(); renderFish();
 }
 function addMeasurement() {
   const f = DB.fish.find(x => x.id === DB.sel), msg = $('lg_msg');
@@ -860,9 +1366,9 @@ function addMeasurement() {
   if (!date || isoDate(date) > new Date()) { msg.textContent = 'Pick a date that is not in the future.'; return; }
   if (isoDate(date) <= isoDate(f.acquired)) { msg.textContent = 'Pick a date after the day you got the fish.'; return; }
   f.measurements.push({ id: uid(), date, cm: toCm(size) });
-  save(); renderFish();
+  tkMem.fk = null; save(); renderFish();
 }
-function delMeasurement(id) { const f = DB.fish.find(x => x.id === DB.sel); f.measurements = f.measurements.filter(m => m.id !== id); save(); renderFish(); }
+function delMeasurement(id) { const f = DB.fish.find(x => x.id === DB.sel); f.measurements = f.measurements.filter(m => m.id !== id); tkMem.fk = null; save(); renderFish(); }
 function updateFish(key, val) { const f = DB.fish.find(x => x.id === DB.sel); f[key] = key === 'count' ? Math.max(1, parseInt(val) || 1) : val; save(); renderFish(); }
 // The sample fish is flagged; ones saved before the flag existed are recognised by their name.
 const isSample = f => !!f.sample || /\(sample data\)$/.test(f.name);
@@ -886,7 +1392,7 @@ function loadExample() {
   const days = [30, 58, 100, 140, 185, 232];
   const f = { id: uid(), name: 'Example oscar (sample data)', sample: true, speciesId: 'oscar', acquired: iso(acq), startCm: L0, tank: '40 gal breeder', count: 1,
     measurements: days.map((d, i) => { const dt = new Date(acq); dt.setDate(dt.getDate() + d); return { id: uid(), date: iso(dt), cm: +(curve.at(d / 30.44) + noise[i]).toFixed(1) }; }) };
-  DB.fish.push(f); DB.sel = f.id; adding = false; save(); renderFish();
+  DB.fish.push(f); DB.sel = f.id; adding = false; tkMem.fk = null; save(); renderFish();
 }
 
 phoneMQ.addEventListener('change', () => { render(); renderFish(); });   // redraw charts and tables when crossing the phone breakpoint

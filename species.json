@@ -15,7 +15,8 @@
                     {
                         "id":  "red-tail-catfish",
                         "name":  "Red tail catfish",
-                        "scientific_name":  "Phractocephalus hemioliferus",
+                        "scientific_name":  "Phractocephalus hemioliopterus",
+                        "scientific_aliases":  ["Phractocephalus hemioliferus"],
                         "L_inf_cm":  120,
                         "k":  0.5,
                         "t0":  0.0,
@@ -35,7 +36,7 @@
                                          "common_length_cm":  60,
                                          "speccode":  6421,
                                          "name_on_fishbase":  "Phractocephalus hemioliopterus",
-                                         "note":  "FishBase spells the species hemioliopterus. Maturity Lm 85+ cm. No growth parameters listed."
+                                         "note":  "Often misspelled hemioliferus in the trade; the accepted name (FishBase, GBIF) is hemioliopterus. Maturity Lm 85+ cm. No growth parameters listed."
                                      },
                         "sources":  [
                                         {
@@ -53,7 +54,8 @@
                     {
                         "id":  "endlicheri-bichir",
                         "name":  "Saddled bichir",
-                        "scientific_name":  "Polypterus endlicheri",
+                        "scientific_name":  "Polypterus endlicherii",
+                        "scientific_aliases":  ["Polypterus endlicheri"],
                         "L_inf_cm":  70,
                         "k":  0.4,
                         "t0":  -0.1,
@@ -69,7 +71,7 @@
                         "fishbase":  {
                                          "length_type":  "SL",
                                          "common_length_cm":  null,
-                                         "note":  "Listed as P. endlicherii. Lm 32 cm.",
+                                         "note":  "Spelled endlicherii (two i's) by FishBase, GBIF and the original description. Lm 32 cm.",
                                          "speccode":  2385,
                                          "max_length_cm":  65.5,
                                          "vb_growth":  "none"
@@ -188,8 +190,10 @@
                     },
                     {
                         "id":  "common-pleco",
-                        "name":  "Common pleco (Pterygoplichthys)",
-                        "scientific_name":  "Pterygoplichthys spp. (the fish usually sold as \"common pleco\"; FishBase Hypostomus plecostomus is smaller)",
+                        "name":  "Common pleco",
+                        "scientific_name":  "Pterygoplichthys spp.",
+                        "scientific_aliases":  ["Hypostomus plecostomus"],
+                        "scientific_note":  "The fish usually sold as common pleco is a Pterygoplichthys species. The true common pleco, Hypostomus plecostomus, stays much smaller.",
                         "L_inf_cm":  45,
                         "k":  0.4,
                         "t0":  -0.1,
@@ -342,7 +346,8 @@
                     {
                         "id":  "comet-goldfish",
                         "name":  "Comet goldfish",
-                        "scientific_name":  "Carassius auratus (comet variety)",
+                        "scientific_name":  "Carassius auratus",
+                        "scientific_note":  "Comet is a goldfish variety, not a separate species.",
                         "L_inf_cm":  33,
                         "k":  0.5,
                         "t0":  -0.1,
