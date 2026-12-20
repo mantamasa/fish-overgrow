@@ -120,6 +120,12 @@
   .sblab span { color: var(--muted); }
   .sblab .sbwarn { flex-basis: 100%; color: var(--warn-ink); font-weight: 700; }
   .sbnote { margin-top: 8px; }
+  .spcell { display: flex; align-items: center; gap: 12px; }
+  .spcell canvas { flex: none; width: 60px; height: auto; image-rendering: pixelated; }
+  .spname b { display: block; }
+  .ed { cursor: text; border-bottom: 1px dashed var(--line-hi); padding: 1px 2px; transition: color .15s, border-color .15s; }
+  .ed:hover, .ed:focus-visible { color: var(--accent); border-bottom-color: var(--accent); outline: none; }
+  table input.edin { width: 100px; min-height: 34px; padding: 3px 8px; font-size: .95rem; }
   .tchips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
   .tchips:empty { display: none; }
   .tchips button { border: 2px solid var(--line-hi); border-radius: 8px; background: var(--card); color: var(--muted); padding: 5px 12px; min-height: 36px;
@@ -1039,6 +1045,8 @@ function init() {
     if (t === 'fish') renderFish();
     if (t === 'tanks') renderTanks();
   });
+  $('tanksView').addEventListener('click', e => { const sp = e.target.closest('.ed'); if (sp) startEdit(sp); });
+  $('tanksView').addEventListener('keydown', e => { const sp = e.target.closest && e.target.closest('.ed'); if (sp && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); startEdit(sp); } });
   resetInputs();
   renderFish();
 }
@@ -1473,7 +1481,9 @@ function tankModel(T) {
   const tank = LADDER.find(t => t.label === T.tank) || LADDER[0], now = Date.now();
   const gs = T.fish.map(e => {
     const sp = SP.find(s => s.id === e.speciesId); if (!sp) return null;
-    const cur = makeCurve(sp, e.startCm, SCEN.mid), m0 = Math.max(0, (now - isoDate(e.added)) / (YR / 12));
+    // e.anchor (a size set later on) replaces the size when added; e.adultCm and e.k are the person's own adult size and growth rate
+    const a = e.anchor || {date: e.added, cm: e.startCm};
+    const cur = makeCurve(sp, a.cm, {k: e.k ? e.k / sp.k : 1, L: e.adultCm ? e.adultCm / sp.L_inf_cm : 1}), m0 = Math.max(0, (now - isoDate(a.date)) / (YR / 12));
     return {e, sp, cur, m0, n: e.count, at: m => cur.at(m0 + m)};
   }).filter(Boolean);
   const need = m => {
@@ -1559,23 +1569,11 @@ function renderTanks() {
   }
   const notes = gs.filter(g => g.n < g.sp.min_group_size).map(g => `&#9888; ${esc(g.sp.name)} does best in groups of ${g.sp.min_group_size}+ (you have ${g.n}).`);
   notes.push('This checks space only. It does not check whether these species get along or want the same water.');
+  const ed = (g, k, txt) => `<span class="ed" tabindex="0" role="button" title="Tap to edit" data-id="${g.e.id}" data-k="${k}">${txt}</span>`;
   const dims = tkDims(tank), spCount = new Set(gs.map(g => g.sp.id)).size;
 
   h += `<div class="card fishhead"><div class="fhinfo"><div class="fhname">${esc(T.name)}</div><div class="fhsp">${esc(tn(tank))}</div>
     <div class="fhmeta">${dims} &middot; ${total} fish &middot; ${spCount} species</div></div></div>`;
-  h += tankWidgetHTML('tm', false, 'Drag to see how the fish grow and when the tank gets crowded. Sizes use the species average growth, so real fish vary.');
-  if (T.sample) h += `<div class="samplebar"><span>This is sample data that shows how My tanks works.</span><button class="btn small" onclick="delTank(true)">Remove sample</button></div>`;
-  h += `<div class="callout ${cls}"><b>${head}</b>${body}</div>`;
-  if (gs.length) h += `<div class="stats">
-      <div class="stat"><div class="v">${total}</div><div class="l">Fish in tank</div><div class="s">${spCount} species</div></div>
-      <div class="stat"><div class="v">${Math.round(nd0.vol / tank.gal * 100)}%</div><div class="l">Space used today</div><div class="s">${volTxt(round5(nd0.vol))} of ${volTxt(tank.gal)}</div></div>
-      <div class="stat"><div class="v">${volTxt(round5(M.peak.vol))}</div><div class="l">Needed as adults</div><div class="s">${ft(M.peak.l)} &times; ${ft(M.peak.w)} ft footprint</div></div>
-      <div class="stat"><div class="v">${M.outgrown === null ? 'Not needed' : M.outgrown <= 0 ? 'Now' : dateAt(M.outgrown)}</div><div class="l">Upgrade by</div><div class="s">&nbsp;</div></div></div>`;
-  h += `<div class="card"><h2>Fish in this tank</h2>`;
-  if (gs.length) h += `<table class="resp"><thead><tr><th>Species</th><th>How many</th><th>Size now</th><th>Adult size</th><th>Est. age</th><th></th></tr></thead><tbody>${gs.map(g =>
-    `<tr><td class="ttl"><b>${esc(g.sp.name)}</b><br><span class="foot">added ${showDate(g.e.added)}</span></td><td class="n" data-label="How many"><span>${g.n}</span></td><td class="n" data-label="Size now"><span>${fl(g.at(0))}</span></td><td class="n" data-label="Adult size"><span>${fl(g.cur.Linf)}</span></td><td class="n" data-label="Est. age"><span>${fmtAge(g.cur.a0 + g.sp.t0 + g.m0 / 12)}</span></td><td data-label=""><span><button class="btn small danger" onclick="delTankFish('${g.e.id}')">Remove</button></span></td></tr>`).join('')}</tbody></table>`;
-  else h += `<p class="hint" style="margin-top:0">No fish in this tank yet. Add some below.</p>`;
-  h += notes.map(n => `<p class="hint insight">${n}</p>`).join('') + `</div>`;
   h += `<div class="card"><h2>Add fish to this tank</h2><div class="grid">
       <div style="grid-column: 1 / -1"><label for="mt_species_q">Species</label>${comboHTML('mt_species', SP[0].id)}</div>
       <div><label for="mt_count">How many</label><input type="number" id="mt_count" min="1" value="1"></div>
@@ -1587,9 +1585,24 @@ function renderTanks() {
       <div><label for="ts_tank">Tank size</label><select id="ts_tank" onchange="updateTank('tank', this.value)">${LADDER.map(t => `<option value="${t.label}" ${t.label === T.tank ? 'selected' : ''}>${tn(t)}</option>`).join('')}</select></div>
       <div class="row" style="align-items:end"><button class="btn danger" onclick="delTank()">Delete this tank</button></div></div>
       <p class="hint">Data is saved only in this browser.</p></div>`;
+  h += tankWidgetHTML('tm', false, 'Drag to see how the fish grow and when the tank gets crowded. Sizes use the species average growth, so real fish vary.');
+  if (T.sample) h += `<div class="samplebar"><span>This is sample data that shows how My tanks works.</span><button class="btn small" onclick="delTank(true)">Remove sample</button></div>`;
+  h += `<div class="callout ${cls}"><b>${head}</b>${body}</div>`;
+  if (gs.length) h += `<div class="stats">
+      <div class="stat"><div class="v">${total}</div><div class="l">Fish in tank</div><div class="s">${spCount} species</div></div>
+      <div class="stat"><div class="v">${Math.round(nd0.vol / tank.gal * 100)}%</div><div class="l">Space used today</div><div class="s">${volTxt(round5(nd0.vol))} of ${volTxt(tank.gal)}</div></div>
+      <div class="stat"><div class="v">${volTxt(round5(M.peak.vol))}</div><div class="l">Needed as adults</div><div class="s">${ft(M.peak.l)} &times; ${ft(M.peak.w)} ft footprint</div></div>
+      <div class="stat"><div class="v">${M.outgrown === null ? 'Not needed' : M.outgrown <= 0 ? 'Now' : dateAt(M.outgrown)}</div><div class="l">Upgrade by</div><div class="s">&nbsp;</div></div></div>`;
+  h += `<div class="card"><h2>Fish in this tank</h2>`;
+  if (gs.length) h += `<table class="resp"><thead><tr><th>Species</th><th>How many</th><th>Size now</th><th>Adult size</th><th>Est. age</th><th></th></tr></thead><tbody>${gs.map(g =>
+    `<tr><td class="ttl"><div class="spcell"><canvas class="rowfish" data-sp="${g.sp.id}" aria-hidden="true"></canvas><div class="spname"><b>${esc(g.sp.name)}</b><span class="foot">added ${showDate(g.e.added)}</span></div></div></td><td class="n" data-label="How many"><span>${ed(g, 'count', g.n)}</span></td><td class="n" data-label="Size now"><span>${ed(g, 'size', fl(g.at(0)))}</span></td><td class="n" data-label="Adult size"><span>${ed(g, 'adult', fl(g.cur.Linf))}</span></td><td class="n" data-label="Est. age"><span>${ed(g, 'age', fmtAge(g.cur.a0 + g.sp.t0 + g.m0 / 12))}</span></td><td data-label=""><span><button class="btn small danger" onclick="delTankFish('${g.e.id}')">Remove</button></span></td></tr>`).join('')}</tbody></table>`;
+  else h += `<p class="hint" style="margin-top:0">No fish in this tank yet. Add some below.</p>`;
+  if (gs.length) notes.unshift('Tap or click any number to change it. Setting the size or age re-anchors that fish to today.');
+  h += notes.map(n => `<p class="hint insight">${n}</p>`).join('') + `</div>`;
   v.innerHTML = h;
   restoreT(v, keep);
   tkWireT();
+  v.querySelectorAll('canvas.rowfish').forEach(c => { const bmp = fishBitmap(c.dataset.sp, 60); c.width = bmp.width; c.height = bmp.height; c.getContext('2d').drawImage(bmp, 0, 0); });
   tmSetup(M);
   if (!gs.length) $('tm_sl').closest('.sizebar').hidden = true;
 }
@@ -1603,6 +1616,47 @@ function restoreT(v, keep) {
     if (!$('mt_size').value) defaults();
     sp.addEventListener('change', defaults);
   }
+}
+// Tap or click a number in the fish table to edit it in place.
+function parseAge(t) {   // "7 months", "1.8 yr", "6 weeks", "10 days"; a bare number counts as months
+  const m = String(t).toLowerCase().match(/([\d.]+)\s*([a-z]*)/); if (!m || !(parseFloat(m[1]) > 0)) return null;
+  const n = parseFloat(m[1]), u = m[2];
+  return /^y/.test(u) ? n : /^w/.test(u) ? n / 52.18 : /^d/.test(u) ? n / 365.25 : n / 12;
+}
+function startEdit(span) {
+  const T = TDB.tanks.find(x => x.id === TDB.sel), g = tankModel(T).gs.find(x => x.e.id === span.dataset.id), k = span.dataset.k; if (!g) return;
+  const disp = cm => +(unit === 'cm' ? cm : cm / 2.54).toFixed(1);
+  const val = k === 'count' ? g.n : k === 'size' ? disp(g.at(0)) : k === 'adult' ? disp(g.cur.Linf) : fmtAge(g.cur.a0 + g.sp.t0 + g.m0 / 12).replace('about ', '');
+  const inp = document.createElement('input');
+  inp.className = 'edin'; inp.type = k === 'age' ? 'text' : 'number'; inp.value = val;
+  if (k !== 'age') { inp.min = k === 'count' ? 1 : .1; inp.step = k === 'count' ? 1 : .1; inp.inputMode = k === 'count' ? 'numeric' : 'decimal'; }
+  inp.setAttribute('aria-label', { count: 'How many', size: `Size now (${unit})`, adult: `Adult size (${unit})`, age: 'Estimated age, e.g. 7 months or 1.8 yr' }[k]);
+  span.replaceWith(inp); inp.focus(); inp.select();
+  let done = false;
+  const finish = ok => { if (done) return; done = true; if (ok) applyEdit(span.dataset.id, k, inp.value); else renderTanks(); };
+  inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') finish(true); else if (ev.key === 'Escape') finish(false); });
+  inp.addEventListener('blur', () => finish(true));
+}
+function applyEdit(id, k, raw) {
+  const T = TDB.tanks.find(x => x.id === TDB.sel), e = T.fish.find(x => x.id === id), g = tankModel(T).gs.find(x => x.e.id === id), today = todayISO();
+  if (e && g) {
+    if (k === 'count') { const n = parseInt(raw); if (n >= 1) e.count = n; }
+    else if (k === 'size') { const v = parseFloat(raw); if (v > 0) e.anchor = {date: today, cm: toCm(v)}; }
+    else if (k === 'adult') {   // new adult size; keep today's size and age, and refit the growth rate to them
+      const v = parseFloat(raw);
+      if (v > 0) {
+        const A = g.cur.a0 + g.sp.t0 + g.m0 / 12, L = g.at(0), Linf = Math.max(toCm(v), L * 1.02);
+        e.adultCm = toCm(v);
+        if (A - g.sp.t0 >= .02) { e.k = -Math.log(1 - L / Linf) / (A - g.sp.t0); e.anchor = {date: today, cm: L}; }
+      }
+    }
+    else {   // age: keep today's size and change the growth rate so the curve lands on that age
+      const A = parseAge(raw), L = g.at(0);
+      if (A !== null && A - g.sp.t0 >= .02) { e.k = -Math.log(1 - L / g.cur.Linf) / (A - g.sp.t0); e.anchor = {date: today, cm: L}; }
+    }
+    saveT();
+  }
+  renderTanks();
 }
 function toggleAddTank() { addingTank = !addingTank; renderTanks(); }
 function selectTank(id) { TDB.sel = id; tkMem.tm = null; saveT(); renderTanks(); }
