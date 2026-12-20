@@ -12,7 +12,9 @@ Many fish are sold at about an inch, then outgrow home tanks within a year or tw
 
 - **Before you buy:** growth curve, adult size, and a tank upgrade timeline with rough costs.
 - **My fish:** a measurement log. Each entry refits the curve to your fish and updates the upgrade date (as a range).
+- Searchable species picker: fish show by English name, and typing a scientific name (e.g. "astronotus") finds them too.
 - Inches/cm and gallons/litres.
+- Works on phones: tables turn into stacked cards and the charts keep readable text.
 - Data is stored in your own browser (local storage). Use "Export data" to keep a copy.
 
 ## How it works
