@@ -395,11 +395,15 @@ function rangeText(a, b) {
   return A === B ? A : A + ' to ' + B;
 }
 function ft(inches) { return (inches / 12).toFixed(1).replace(/\.0$/, ''); }
+// a length x width footprint in the chosen length unit: "4 x 2 ft" or "122 x 61 cm"
+function fp(l, w) { return unit === 'cm' ? `${Math.round(l * 2.54)} &times; ${Math.round(w * 2.54)} cm` : `${ft(l)} &times; ${ft(w)} ft`; }
 // Tank volume display: tanks are stored in US gallons; show gallons or litres.
 const L_PER_GAL = 3.78541;
 function volTxt(gal) { return vunit === 'gal' ? Math.round(gal).toLocaleString('en-US') + ' gal' : Math.round(gal * L_PER_GAL).toLocaleString('en-US') + ' L'; }
-function tn(t) {
-  return vunit === 'gal' ? t.label : t.label.replace(/^([\d,]+) gal/, (m, n) => Math.round(parseInt(n.replace(/,/g, '')) * L_PER_GAL).toLocaleString('en-US') + ' L');
+function tn(t) {   // tank name in the chosen units: litres for volume, and cm for the "(4 ft, 2 ft wide)" note
+  let n = vunit === 'gal' ? t.label : t.label.replace(/^([\d,]+) gal/, (m, g) => Math.round(parseInt(g.replace(/,/g, '')) * L_PER_GAL).toLocaleString('en-US') + ' L');
+  if (unit === 'cm') n = n.replace(/\((\d+) ft, (\d+) ft wide\)/, (m, a, b) => `(${Math.round(a * 30.48)} cm, ${Math.round(b * 30.48)} cm wide)`);
+  return n;
 }
 function usd(v) { return '$' + v.toLocaleString('en-US'); }
 // Ages under a year read as days, weeks or months; a year or more reads as years.
@@ -1092,7 +1096,7 @@ function render() {
   const firstEnd = firstStep.beyond ? 0 : firstStep.end;
   if (beyond) {
     cls = 'bad'; head = 'No realistic home aquarium for this fish as an adult.';
-    body = `Expect an adult around ${fl(mid.Linf)}, needing roughly ${ft(needL)} &times; ${ft(needW)} ft of floor space (about ${volTxt(needGal)}). That means a custom tank or indoor pond. Don't buy this fish unless that's your plan.`;
+    body = `Expect an adult around ${fl(mid.Linf)}, needing roughly ${fp(needL, needW)} of floor space (about ${volTxt(needGal)}). That means a custom tank or indoor pond. Don't buy this fish unless that's your plan.`;
   } else if (finalTank && finalTank.gal >= 300) {
     cls = 'warn'; head = `Plan for a ${tn(finalTank)} or bigger.`;
     body = `Adult size around ${fl(mid.Linf)}. Most home setups can't hold this fish long term.`;
@@ -1101,7 +1105,7 @@ function render() {
     body = `This fish grows fast. Consider buying the bigger tank first. Final adult size is around ${fl(mid.Linf)}.`;
   } else {
     head = `Adult size around ${fl(mid.Linf)}; plan for about ${volTxt(needGal)}.`;
-    body = `That is a ${ft(needL)} &times; ${ft(needW)} ft footprint at minimum.`;
+    body = `That is a ${fp(needL, needW)} footprint at minimum.`;
   }
 
   // chart horizon
@@ -1150,7 +1154,7 @@ function row(s, i) {
   const until = s.end === null ? '<b>Final home</b> (adequate as an adult)' :
     `<b>${dateAt(s.end)}</b><br><span class="foot">range: ${rangeText(s.endFast, s.endSlow)}</span>`;
   // Cell contents sit in a <span> so the phone layout (label left, value right) treats each as one item.
-  return `<tr><td class="ttl"><b>${tn(t)}</b></td><td class="n" data-label="Footprint"><span>${ft(t.l)} &times; ${ft(t.w)} ft</span></td><td class="n" data-label="Use it"><span>${from}</span></td><td data-label="Outgrown around"><span>${until}</span></td><td class="n" data-label="Cost"><span>${usd(t.cost)}</span></td></tr>`;
+  return `<tr><td class="ttl"><b>${tn(t)}</b></td><td class="n" data-label="Footprint"><span>${fp(t.l, t.w)}</span></td><td class="n" data-label="Use it"><span>${from}</span></td><td data-label="Outgrown around"><span>${until}</span></td><td class="n" data-label="Cost"><span>${usd(t.cost)}</span></td></tr>`;
 }
 
 // Phones get a narrower chart canvas so the axis text stays legible instead of shrinking with the SVG.
@@ -1558,11 +1562,11 @@ function renderTanks() {
   if (!gs.length) { head = 'Add fish to see how well this tank holds them.'; }
   else if (!M.fits(0)) {
     cls = 'bad'; head = `The ${tn(tank)} is already too small for this stock.`;
-    body = `Today's sizes need about ${volTxt(round5(nd0.vol))} and a ${ft(nd0.l)} &times; ${ft(nd0.w)} ft footprint. As adults they need about ${volTxt(round5(M.peak.vol))}, so plan on ${recText}.`;
+    body = `Today's sizes need about ${volTxt(round5(nd0.vol))} and a ${fp(nd0.l, nd0.w)} footprint. As adults they need about ${volTxt(round5(M.peak.vol))}, so plan on ${recText}.`;
   } else if (M.outgrown !== null) {
     cls = M.outgrown <= 6 ? 'bad' : M.outgrown <= 12 ? 'warn' : 'ok';
     head = `Everyone fits now, but plan to upgrade around ${dateAt(M.outgrown)}.`;
-    body = `As adults they need about ${volTxt(round5(M.peak.vol))} and a ${ft(M.peak.l)} &times; ${ft(M.peak.w)} ft footprint, so plan on ${recText}.`;
+    body = `As adults they need about ${volTxt(round5(M.peak.vol))} and a ${fp(M.peak.l, M.peak.w)} footprint, so plan on ${recText}.`;
   } else {
     head = `The ${tn(tank)} should be big enough for everyone as adults.`;
     body = `Fully grown, the group needs about ${volTxt(round5(M.peak.vol))} of the tank's ${volTxt(tank.gal)}.`;
@@ -1591,7 +1595,7 @@ function renderTanks() {
   if (gs.length) h += `<div class="stats">
       <div class="stat"><div class="v">${total}</div><div class="l">Fish in tank</div><div class="s">${spCount} species</div></div>
       <div class="stat"><div class="v">${Math.round(nd0.vol / tank.gal * 100)}%</div><div class="l">Space used today</div><div class="s">${volTxt(round5(nd0.vol))} of ${volTxt(tank.gal)}</div></div>
-      <div class="stat"><div class="v">${volTxt(round5(M.peak.vol))}</div><div class="l">Needed as adults</div><div class="s">${ft(M.peak.l)} &times; ${ft(M.peak.w)} ft footprint</div></div>
+      <div class="stat"><div class="v">${volTxt(round5(M.peak.vol))}</div><div class="l">Needed as adults</div><div class="s">${fp(M.peak.l, M.peak.w)} footprint</div></div>
       <div class="stat"><div class="v">${M.outgrown === null ? 'Not needed' : M.outgrown <= 0 ? 'Now' : dateAt(M.outgrown)}</div><div class="l">Upgrade by</div><div class="s">&nbsp;</div></div></div>`;
   h += `<div class="card"><h2>Fish in this tank</h2>`;
   if (gs.length) h += `<table class="resp"><thead><tr><th>Species</th><th>How many</th><th>Size now</th><th>Adult size</th><th>Est. age</th><th></th></tr></thead><tbody>${gs.map(g =>
