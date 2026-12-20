@@ -258,8 +258,8 @@
       <div><b>Fish Growth Planner</b><small>Size, speed and tank upgrades</small></div>
     </div>
     <div class="row">
-      <div class="seg" id="units" aria-label="Length units"><button data-u="in" class="on">in</button><button data-u="cm">cm</button></div>
-      <div class="seg" id="vunits" aria-label="Volume units"><button data-v="gal" class="on">gal</button><button data-v="L">L</button></div>
+      <div class="seg" id="units" aria-label="Length units"><button data-u="in">in</button><button data-u="cm" class="on">cm</button></div>
+      <div class="seg" id="vunits" aria-label="Volume units"><button data-v="gal">gal</button><button data-v="L" class="on">L</button></div>
     </div>
   </header>
   <nav class="tabs" id="tabs"><button data-t="buy" class="on">Before you buy</button><button data-t="fish">My fish</button><button data-t="tanks">My tanks</button></nav>
@@ -317,8 +317,8 @@ const SCEN = { slow:{k:.7, L:.9}, mid:{k:1, L:1}, fast:{k:1.3, L:1.1} };
 const HORIZON_MONTHS = 240;
 const BUFFER_MONTHS = 3;
 
-let unit = 'in';
-let vunit = 'gal';
+let unit = 'cm';
+let vunit = 'L';
 const $ = id => document.getElementById(id);
 
 function makeCurve(sp, L0, sc) {
