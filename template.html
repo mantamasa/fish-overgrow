@@ -56,12 +56,14 @@
   .seg { display: inline-flex; padding: 2px; gap: 2px; background: var(--card); border: 2px solid var(--line-hi); border-radius: 8px; box-shadow: 3px 3px 0 var(--edge); }
   .seg button { border: 0; border-radius: 5px; background: transparent; color: var(--muted); padding: 6px 12px; min-width: 40px;
     font: inherit; font-size: .92rem; font-weight: 700; cursor: pointer; transition: background .15s, color .15s; }
+  .unitslot .row { display: flex; gap: 8px; }
+  .unitslot .seg button { padding: 9px 13px; }
   .seg button:hover { color: var(--ink); }
   .seg button.on { background: var(--accent); color: var(--accent-ink); }
 
   /* cards */
   .card { background: var(--card); border: 2px solid var(--line-hi); border-radius: var(--r); padding: 18px 20px; margin-bottom: 24px; box-shadow: 4px 4px 0 var(--edge); }
-  .controls { display: grid; grid-template-columns: 2fr 1.2fr 1fr; gap: 16px; align-items: end; }
+  .controls { display: grid; grid-template-columns: 1.7fr auto 1.1fr .9fr; gap: 16px; align-items: end; }
   .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); align-items: end; }
   .empty { text-align: center; color: var(--muted); padding: 22px 20px; }
 
@@ -118,6 +120,7 @@
   .sblab { margin-top: 14px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
   .sblab b { font-size: 1.5rem; font-weight: 800; letter-spacing: -.02em; color: var(--ink); }
   .sblab span { color: var(--muted); }
+  .sblab .sbwhen { color: var(--accent); background: var(--accent-soft); border: 1px solid currentColor; border-radius: 6px; padding: 1px 9px; font-weight: 800; font-size: .95rem; white-space: nowrap; }
   .sblab .sbwarn { flex-basis: 100%; color: var(--warn-ink); font-weight: 700; }
   .sbnote { margin-top: 8px; }
   .linkbar .row { gap: 8px; flex-wrap: wrap; }
@@ -259,7 +262,9 @@
     .tabs button { padding: 10px 4px; font-size: .9rem; }
     .card { padding: 16px 14px; box-shadow: 3px 3px 0 var(--edge); }
     .controls { grid-template-columns: 1fr 1fr; gap: 14px; }
-    .controls > :first-child { grid-column: 1 / -1; }
+    .controls > :first-child, .controls > .unitslot { grid-column: 1 / -1; }
+    .unitslot .seg { flex: 1; }
+    .unitslot .seg button { flex: 1; }
     .stats { box-shadow: 3px 3px 0 var(--edge); }
     .stat { padding: 13px 14px; }
     .stat .v { font-size: 1.45rem; }
@@ -309,7 +314,7 @@
       <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M3 16C7 8.5 16 7 22 12l7-5v18l-7-5C16 25 7 23.5 3 16Z"/><circle cx="9.5" cy="14.2" r="1.5" fill="#0d232b"/></svg></div>
       <div><b>Fish Growth Planner</b><small>Size, speed and tank upgrades</small></div>
     </div>
-    <div class="row">
+    <div class="row" id="unitRow">
       <div class="seg" id="units" aria-label="Length units"><button data-u="in">in</button><button data-u="cm" class="on">cm</button></div>
       <div class="seg" id="vunits" aria-label="Volume units"><button data-v="gal">gal</button><button data-v="L" class="on">L</button></div>
     </div>
@@ -325,6 +330,7 @@
       <label for="species_q">Species</label>
       <div id="speciesCombo"></div>
     </div>
+    <div class="unitslot" id="unitSlot"><label>Units</label></div>
     <div>
       <label for="size">Size when you'd buy it</label>
       <input type="number" id="size" min="0.5" step="0.5">
@@ -1033,7 +1039,9 @@ function tkRefresh(p) {
   const tt = -Math.log(1 - Math.min(cm / cfg.Linf, .995)) / cfg.k, age = tt + sp.t0, m = (tt - cfg.nowT) * 12;
   const when = m > 1 ? ` It gets there around ${dateAt(m)}.` : m < -1 ? ` It passed this size about ${fmtMonths(-m)} ago.` : ' About where it is now.';
   const tight = !adequate(tank, cm, n, sp) ? `<span class="sbwarn">&#9888; Too big for this tank at this size.</span>` : '';
-  $(p + '_lab').innerHTML = `<b>${v.toFixed(1)} ${unit}</b><span>Estimated age at this size: ${esc(fmtAge(age))}.${when}</span>${tight}`;
+  const span = x => { const a = Math.abs(x); return a < 24 ? `${Math.round(a)} month${Math.round(a) === 1 ? '' : 's'}` : `${(a / 12).toFixed(1).replace(/\.0$/, '')} years`; };
+  const chip = Math.abs(m) < 1 ? '&asymp; right about now' : m > 0 ? `&asymp; ${span(m)} from now` : `&asymp; ${span(m)} ago`;
+  $(p + '_lab').innerHTML = `<b>${v.toFixed(1)} ${unit}</b><span class="sbwhen">${chip}</span><span>Estimated age at this size: ${esc(fmtAge(age))}.${when}</span>${tight}`;
   $(p + '_cap').innerHTML = `${esc(cfg.line1)}<small>${esc(cfg.dims + (n > shown ? `. Showing ${shown} of ${n} fish.` : ''))}</small>`;
   $(p + '_cv').setAttribute('aria-label', `${cfg.line1}, ${v.toFixed(1)} ${unit} long. ${cfg.dims}`);
 }
@@ -1113,13 +1121,20 @@ function init() {
     $('buyView').classList.toggle('hidden', t !== 'buy');
     $('fishView').classList.toggle('hidden', t !== 'fish');
     $('tanksView').classList.toggle('hidden', t !== 'tanks');
+    placeUnits(t);
     if (t === 'fish') renderFish();
     if (t === 'tanks') renderTanks();
   });
   $('tanksView').addEventListener('click', e => { const sp = e.target.closest('.ed'); if (sp) startEdit(sp); });
   $('tanksView').addEventListener('keydown', e => { const sp = e.target.closest && e.target.closest('.ed'); if (sp && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); startEdit(sp); } });
+  placeUnits('buy');
   resetInputs();
   renderFish();
+}
+// The unit switches sit beside the size boxes on Before you buy, and in the header on the other tabs.
+function placeUnits(tab) {
+  const row = $('unitRow'), to = tab === 'buy' ? $('unitSlot') : document.querySelector('.top');
+  if (row.parentElement !== to) to.appendChild(row);
 }
 function cur() { return SP.find(s => s.id === $('species').value); }
 function resetInputs() {
