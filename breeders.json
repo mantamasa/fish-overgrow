@@ -1,0 +1,202 @@
+{
+  "about": "Rough defaults for the Breeding tab. A species is listed only if its breeding timing, newborn size (from a study or breeding manual) and adult size have a source.",
+  "reference_temp_c": 25,
+  "percent_faster_per_degree": 3.8,
+  "temp_rule_source": {
+    "title": "Vondracek, Wurtsbaugh & Cech 1988 (mosquitofish): time between broods was 22.6 days at 25 C and 18.6 days at 30 C",
+    "url": "https://link.springer.com/article/10.1007/BF02984442"
+  },
+  "species": [
+    {
+      "id": "guppy",
+      "name": "Guppy",
+      "scientific_name": "Poecilia reticulata",
+      "gestation_days": [
+        28,
+        42
+      ],
+      "gestation_basis": "Seriously Fish: 4 to 6 weeks.",
+      "temp_c": [
+        17,
+        28
+      ],
+      "ph": [
+        7.0,
+        8.5
+      ],
+      "separate_to": "a breeder box or birthing tank",
+      "sources": [
+        {
+          "title": "Seriously Fish: guppy",
+          "url": "https://www.seriouslyfish.com/species/poecilia-reticulata"
+        }
+      ],
+      "birth_cm": 0.65,
+      "adult_cm": 6,
+      "safe_fraction": 0.33,
+      "fry_basis": "Birth size: studies report 4.5 to 8.5 mm. Adult size: Seriously Fish lists up to 6 cm.",
+      "fry_k": 1.9,
+      "growth_basis": "Growth speed is fitted to one guppy study (4.5 to 5 mm at birth, 11.9 to 13.5 mm at day 30).",
+      "fry_source": {
+        "title": "Guppy larvae study",
+        "url": "https://www.academia.edu/61712139/Growth_and_morphological_development_of_guppy_Poecilia_reticulata_Cyprinodontiformes_Poeciliidae_larvae"
+      }
+    },
+    {
+      "id": "molly",
+      "name": "Molly (short-finned)",
+      "scientific_name": "Poecilia sphenops",
+      "gestation_days": [
+        49,
+        63
+      ],
+      "gestation_basis": "Seriously Fish: around 8 weeks. The one week either side is an added margin. It also advises against breeder traps for this species.",
+      "temp_c": [
+        21,
+        28
+      ],
+      "ph": [
+        7.0,
+        8.5
+      ],
+      "separate_to": "a separate birthing tank",
+      "sources": [
+        {
+          "title": "Seriously Fish: molly",
+          "url": "https://www.seriouslyfish.com/species/poecilia-sphenops"
+        }
+      ],
+      "birth_cm": 1.0,
+      "adult_cm": 8,
+      "safe_fraction": 0.33,
+      "fry_basis": "Newborn size about 1 cm: a study of wild fish measured embryos at 10.9 mm on average. Adult size: Seriously Fish lists up to 8 cm.",
+      "fry_k": 1.5,
+      "growth_basis": "Growth speed is an estimate: no growth curve was found for mollies, so log lengths to fit it.",
+      "fry_source": {
+        "title": "Gomez-Marquez et al. 2016, reproduction of Poecilia sphenops",
+        "url": "https://www.scielo.br/j/ni/a/k8KDwdzPd87QF6bsJ3dMGVd/?lang=en"
+      }
+    },
+    {
+      "id": "swordtail",
+      "name": "Swordtail",
+      "scientific_name": "Xiphophorus hellerii",
+      "gestation_days": [
+        26,
+        30
+      ],
+      "gestation_basis": "CTSA breeding manual: 26 to 30 days at 22 to 26 C. Published reports range from 26 to 63 days, longer in cool water.",
+      "temp_c": [
+        16,
+        28
+      ],
+      "ph": [
+        7.0,
+        8.0
+      ],
+      "separate_to": "a breeder box or birthing tank",
+      "sources": [
+        {
+          "title": "CTSA manual: commercial production of the swordtail",
+          "url": "http://www.ctsa.org/files/publications/CTSA_1286316728616527475841.pdf"
+        },
+        {
+          "title": "Seriously Fish: swordtail (temperature, pH)",
+          "url": "https://www.seriouslyfish.com/species/xiphophorus-hellerii"
+        }
+      ],
+      "birth_cm": 0.87,
+      "adult_cm": 10,
+      "safe_fraction": 0.33,
+      "fry_basis": "Newborns about 8.7 mm: from the manual's growth curve. Adult size: Seriously Fish lists up to 14 cm for wild fish; 10 cm is used here for home tanks.",
+      "fry_source": {
+        "title": "CTSA manual: commercial production of the swordtail",
+        "url": "http://www.ctsa.org/files/publications/CTSA_1286316728616527475841.pdf"
+      },
+      "fry_k": 2.4,
+      "growth_basis": "Growth speed is fitted to the growth curve in the same manual (day 0 to 90)."
+    },
+    {
+      "id": "endler",
+      "name": "Endler's livebearer",
+      "scientific_name": "Poecilia wingei",
+      "gestation_days": [
+        22,
+        26
+      ],
+      "gestation_basis": "Seriously Fish: a new brood every 23 to 24 days. The range was widened slightly.",
+      "temp_c": [
+        24,
+        30
+      ],
+      "ph": [
+        7.0,
+        8.5
+      ],
+      "separate_to": "a breeder box or birthing tank",
+      "sources": [
+        {
+          "title": "Seriously Fish: Endler's livebearer",
+          "url": "https://www.seriouslyfish.com/species/poecilia-wingei"
+        }
+      ],
+      "birth_cm": 0.8,
+      "adult_cm": 4,
+      "safe_fraction": 0.33,
+      "fry_basis": "Birth size: a lab study measured 7.75 mm on average. Adult size: Seriously Fish lists 2.5 cm, which is small for a female, so 4 cm is used here as a judgement call.",
+      "fry_source": {
+        "title": "Hernandez-Lopez & Luna-Vivaldo 2021, life history of Endler's fish",
+        "url": "https://bioflux.com.ro/docs/2021.1727-1733.pdf"
+      },
+      "fry_k": 1.9,
+      "growth_basis": "Growth speed is borrowed from a guppy study, its close relative, so log lengths to fit it."
+    },
+    {
+      "id": "betta",
+      "name": "Betta",
+      "scientific_name": "Betta splendens",
+      "kind": "eggs",
+      "hatch_days": [
+        1,
+        2
+      ],
+      "free_swim_days": [
+        4,
+        6
+      ],
+      "separate_weeks": [
+        8,
+        13
+      ],
+      "temp_c": [
+        22,
+        30
+      ],
+      "ph": [
+        6.0,
+        8.0
+      ],
+      "birth_cm": 0.25,
+      "adult_cm": 6,
+      "fry_k": 3.0,
+      "timing_basis": "Seriously Fish: eggs hatch in 24 to 48 hours and stay in the nest 3 to 4 more days until the fry swim. The father guards the nest and loses interest once they swim.",
+      "separate_basis": "Young males are usually moved to their own containers between 8 and 13 weeks, sooner if they flare or nip. This comes from a hobby guide.",
+      "fry_basis": "Newly hatched fry are roughly 2.5 mm (seen in a search summary only). Adult size: Seriously Fish lists up to 7 cm.",
+      "growth_basis": "Growth speed is an estimate, so log lengths to fit it.",
+      "sources": [
+        {
+          "title": "Seriously Fish: betta",
+          "url": "https://www.seriouslyfish.com/species/betta-splendens"
+        },
+        {
+          "title": "Duarte et al. 2012, betta embryos (hatched at 38 hours)",
+          "url": "https://www.scielo.br/j/rbspa/a/mWf4tFHd44XSWqxTJFcwyWr/?lang=en"
+        },
+        {
+          "title": "Betta Care Fish Guide: separating fry",
+          "url": "https://www.bettacarefishguide.com/how-long-can-you-keep-betta-fry-together/"
+        }
+      ]
+    }
+  ]
+}

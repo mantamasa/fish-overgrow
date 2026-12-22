@@ -2,7 +2,7 @@
     "_meta":  {
                   "units":  "L_inf_cm and sold_size_cm in centimetres; k per year; t0 in years",
                   "model":  "L(t) = L_inf * (1 - exp(-k * (t - t0)))",
-                  "status":  "Checked 2026-12-18. L_inf/k/t0 remain my estimates except the common pleco, which is now anchored on three wild Pterygoplichthys studies (L_inf 39-45, K 0.34-0.48). FishBase has VB parameters only for Florida gar (wild). Bichir, clown loach, oscar and red tail catfish have no growth data beyond anecdotes. See each species\u0027 fishbase and sources fields.",
+                  "status":  "Checked 2026-12-18. L_inf/k/t0 remain my estimates except the common pleco, which is now anchored on three wild Pterygoplichthys studies (L_inf 39-45, K 0.34-0.48). FishBase has VB parameters only for Florida gar (wild). Bichir, clown loach, oscar and red tail catfish have no growth data beyond anecdotes. The small fish added 2026-12-21 use rough growth values; see each entry's notes. See each species\u0027 fishbase and sources fields.",
                   "behavior_types":  [
                                          "active",
                                          "bottom",
@@ -401,6 +401,152 @@
                                             "quality":  "retailer; 40-50 gal minimum"
                                         }
                                     ]
-                    }
-                ]
+                    },
+{
+  "id": "guppy",
+  "name": "Guppy",
+  "scientific_name": "Poecilia reticulata",
+  "L_inf_cm": 5,
+  "k": 2.3,
+  "t0": 0,
+  "sold_size_cm": 2.5,
+  "typical_adult_cm_captive": "3-5",
+  "length_multiplier": 9,
+  "width_multiplier": 5,
+  "min_group_size": 3,
+  "behavior_type": "social",
+  "growth_speed": "fast",
+  "confidence": "medium",
+  "notes": "Females grow larger than males. Keep several females to each male. Growth is fitted to lab-reared fry up to 30 days.",
+  "fishbase": {
+    "note": "Not checked for this species."
+  },
+  "sources": [
+    {
+      "title": "Seriously Fish: guppy",
+      "url": "https://www.seriouslyfish.com/species/poecilia-reticulata",
+      "quality": "Max 60 mm, tank base 45 x 30 cm"
+    },
+    {
+      "title": "Guppy larvae study",
+      "url": "https://www.academia.edu/61712139/Growth_and_morphological_development_of_guppy_Poecilia_reticulata_Cyprinodontiformes_Poeciliidae_larvae",
+      "quality": "4.5-5 mm at birth, 11.9-13.5 mm at day 30"
+    }
+  ]
+},
+{
+  "id": "molly",
+  "name": "Molly (short-finned)",
+  "scientific_name": "Poecilia sphenops",
+  "L_inf_cm": 8,
+  "k": 1.5,
+  "t0": 0,
+  "sold_size_cm": 3.5,
+  "typical_adult_cm_captive": "6-8",
+  "length_multiplier": 11,
+  "width_multiplier": 3.5,
+  "min_group_size": 3,
+  "behavior_type": "social",
+  "growth_speed": "medium-fast",
+  "confidence": "low",
+  "notes": "Needs hard, alkaline water. Growth speed is an estimate: no growth curve was found for this species.",
+  "fishbase": {
+    "note": "Not checked for this species."
+  },
+  "sources": [
+    {
+      "title": "Seriously Fish: molly",
+      "url": "https://www.seriouslyfish.com/species/poecilia-sphenops",
+      "quality": "Max 80 mm, tank base 90 x 30 cm; no growth data"
+    }
+  ]
+},
+{
+  "id": "swordtail",
+  "name": "Swordtail",
+  "scientific_name": "Xiphophorus hellerii",
+  "L_inf_cm": 10,
+  "k": 2.4,
+  "t0": 0,
+  "sold_size_cm": 4,
+  "typical_adult_cm_captive": "8-10",
+  "length_multiplier": 12,
+  "width_multiplier": 3,
+  "min_group_size": 3,
+  "behavior_type": "active",
+  "growth_speed": "fast",
+  "confidence": "medium",
+  "notes": "Active and needs a long tank. Lengths here do not count the male's sword. Growth is fitted to a 90-day farm trial.",
+  "fishbase": {
+    "note": "Not checked for this species."
+  },
+  "sources": [
+    {
+      "title": "Seriously Fish: swordtail",
+      "url": "https://www.seriouslyfish.com/species/xiphophorus-hellerii",
+      "quality": "Max 140 mm in the wild, tank base 120 x 30 cm"
+    },
+    {
+      "title": "CTSA swordtail production manual",
+      "url": "http://www.ctsa.org/files/publications/CTSA_1286316728616527475841.pdf",
+      "quality": "Fry growth curve from birth to day 90"
+    }
+  ]
+},
+{
+  "id": "betta",
+  "name": "Betta (Siamese fighting fish)",
+  "scientific_name": "Betta splendens",
+  "L_inf_cm": 6,
+  "k": 3.0,
+  "t0": 0,
+  "sold_size_cm": 4.5,
+  "typical_adult_cm_captive": "5-6",
+  "length_multiplier": 7,
+  "width_multiplier": 4,
+  "min_group_size": 1,
+  "behavior_type": "surface",
+  "growth_speed": "fast",
+  "confidence": "low",
+  "notes": "Best kept alone: males fight each other and may attack long-finned fish. Growth speed is an estimate.",
+  "keep_alone": true,
+  "fishbase": {
+    "note": "Not checked for this species."
+  },
+  "sources": [
+    {
+      "title": "Seriously Fish: betta",
+      "url": "https://www.seriouslyfish.com/species/betta-splendens",
+      "quality": "Max 70 mm, tank base 45 x 30 cm; no growth curve"
+    }
+  ]
+},
+{
+  "id": "platy",
+  "name": "Platy",
+  "scientific_name": "Xiphophorus maculatus",
+  "L_inf_cm": 5,
+  "k": 2.0,
+  "t0": 0,
+  "sold_size_cm": 3,
+  "typical_adult_cm_captive": "4-5",
+  "length_multiplier": 12,
+  "width_multiplier": 5,
+  "min_group_size": 3,
+  "behavior_type": "social",
+  "growth_speed": "fast",
+  "confidence": "low",
+  "notes": "Peaceful community fish. Needs moderately hard water. Growth speed is an estimate.",
+  "fishbase": {
+    "note": "Not checked for this species."
+  },
+  "sources": [
+    {
+      "title": "Seriously Fish: platy",
+      "url": "https://www.seriouslyfish.com/species/xiphophorus-maculatus",
+      "quality": "Max 50 mm, tank base 60 x 30 cm; no growth data"
+    }
+  ]
+}
+]
 }

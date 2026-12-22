@@ -32,12 +32,15 @@ The species values in `species.json` are mostly estimates. FishBase has growth p
 | `index.html` | The app (single file, data embedded). This is what gets deployed. |
 | `template.html` | Editable source for the app. |
 | `species.json` | Species data. |
-| `build.ps1` | Rebuilds `index.html` from `template.html` + `species.json` (PowerShell). |
+| `myfish.js`, `care.json` | The My fish screens and the care notes (with sources). |
+| `breeding.js`, `breeding.css`, `breeders.json` | The Breeding tab: pregnancy, spawn and fry tracker. |
+| `theme.css` | The look shared by every tab. |
+| `build.ps1` | Rebuilds `index.html` from the files above (PowerShell). |
 | `Fish Growth App - Project Spec.md` | Project spec and plans. |
 
 ## Editing
 
-1. Edit `template.html` or `species.json`.
+1. Edit `template.html` or any of the files above.
 2. Run `./build.ps1` to regenerate `index.html`.
 3. Open `index.html` in a browser.
 

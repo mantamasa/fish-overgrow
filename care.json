@@ -1,0 +1,613 @@
+{
+ "red-tail-catfish": {
+  "temp": [
+   21,
+   26
+  ],
+  "ph": [
+   6.0,
+   7.5
+  ],
+  "feed_every_days": 2,
+  "feed_note": "Juveniles: every other day. Feed less often as it grows; adults once a week at most.",
+  "foods": [
+   "Prawns",
+   "Mussels",
+   "Earthworms",
+   "White fish"
+  ],
+  "avoid": [
+   "Beef or chicken",
+   "Feeder fish"
+  ],
+  "habits": [
+   [
+    "Swallows gravel",
+    "Use sand, big smooth pebbles or a bare floor"
+   ],
+   [
+    "Eats small fish",
+    "Anything that fits in its mouth"
+   ],
+   [
+    "Messy eater",
+    "Needs a large, strong filter"
+   ],
+   [
+    "Breaks heaters",
+    "Big ones can smash glass equipment"
+   ]
+  ],
+  "sources": [
+   [
+    "Seriously Fish",
+    "https://www.seriouslyfish.com/species/phractocephalus-hemioliopterus"
+   ]
+  ]
+ },
+ "endlicheri-bichir": {
+  "temp": [
+   22,
+   27
+  ],
+  "ph": [
+   6.0,
+   8.0
+  ],
+  "feed_every_days": null,
+  "feed_note": "The source gives no schedule. Set one that suits your fish.",
+  "foods": [
+   "Prawns",
+   "Earthworms",
+   "Mussels",
+   "Lancefish"
+  ],
+  "avoid": [
+   "Relying on dry food"
+  ],
+  "habits": [
+   [
+    "Escape artist",
+    "Needs a tight-fitting lid"
+   ],
+   [
+    "Floor space first",
+    "Matters more than depth"
+   ],
+   [
+    "Likes cover",
+    "Soft floor, driftwood and smooth rocks"
+   ],
+   [
+    "Eats small fish",
+    "Not safe with anything it can swallow"
+   ]
+  ],
+  "sources": [
+   [
+    "Seriously Fish",
+    "https://www.seriouslyfish.com/species/polypterus-endlicherii"
+   ]
+  ]
+ },
+ "florida-gar": {
+  "temp": [
+   20,
+   28
+  ],
+  "ph": [
+   6.0,
+   8.0
+  ],
+  "feed_every_days": null,
+  "feed_note": "The source gives no schedule. Set one that suits your fish.",
+  "foods": [
+   "Frozen foods",
+   "Live foods"
+  ],
+  "avoid": [],
+  "habits": [
+   [
+    "Jumper",
+    "Needs a tight, weighted lid"
+   ],
+   [
+    "Air breather",
+    "Leave a small gap above the water"
+   ],
+   [
+    "Messy eater",
+    "Strong filter and frequent water changes"
+   ],
+   [
+    "Eats small fish",
+    "Tankmates must be too big to swallow"
+   ]
+  ],
+  "sources": [
+   [
+    "Fishkeeper",
+    "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/florida-garfish"
+   ]
+  ]
+ },
+ "clown-loach": {
+  "temp": [
+   24,
+   30
+  ],
+  "ph": [
+   5.0,
+   7.0
+  ],
+  "feed_every_days": null,
+  "feed_note": "The source gives no schedule. Set one that suits your fish.",
+  "foods": [
+   "Bloodworm",
+   "Brine shrimp",
+   "Quality dry food",
+   "Cucumber",
+   "Spinach"
+  ],
+  "avoid": [
+   "Too much earthworm"
+  ],
+  "habits": [
+   [
+    "Smooth floor",
+    "Sand or fine gravel with rounded rocks"
+   ],
+   [
+    "Shady spots",
+    "Driftwood, roots and low light"
+   ],
+   [
+    "May nip fins",
+    "Avoid slow, long-finned tankmates"
+   ],
+   [
+    "Eats snails",
+    "Will prey on aquatic snails"
+   ]
+  ],
+  "sources": [
+   [
+    "Seriously Fish",
+    "https://www.seriouslyfish.com/species/chromobotia-macracanthus"
+   ]
+  ]
+ },
+ "common-pleco": {
+  "temp": [
+   23,
+   27
+  ],
+  "ph": [
+   6.5,
+   7.8
+  ],
+  "feed_every_days": 1,
+  "feed_note": "Daily meals; algae in the tank is not enough on its own. Feeding after lights out suits a night fish.",
+  "foods": [
+   "Algae wafers",
+   "Gel foods",
+   "Frozen bloodworm",
+   "Vegetables"
+  ],
+  "avoid": [
+   "Relying on tank algae"
+  ],
+  "habits": [
+   [
+    "Night feeder",
+    "Most active after lights out"
+   ],
+   [
+    "Grows large",
+    "Needs far more room than shops suggest"
+   ],
+   [
+    "Hides",
+    "Give it wood or caves to shelter in"
+   ],
+   [
+    "Clean water",
+    "Hardy, but still needs steady conditions"
+   ]
+  ],
+  "sources": [
+   [
+    "Aquarium Co-Op",
+    "https://www.aquariumcoop.com/blogs/aquarium/pleco-care-guide"
+   ],
+   [
+    "Practical Fishkeeping",
+    "https://www.practicalfishkeeping.co.uk/features/the-common-plec-a-big-problem/"
+   ]
+  ]
+ },
+ "black-ghost-knifefish": {
+  "temp": [
+   23,
+   28
+  ],
+  "ph": [
+   6.0,
+   8.0
+  ],
+  "feed_every_days": null,
+  "feed_note": "The source gives no schedule. Set one that suits your fish.",
+  "foods": [
+   "Prawns",
+   "Earthworms",
+   "Insect foods",
+   "Carnivore pellets"
+  ],
+  "avoid": [],
+  "habits": [
+   [
+    "Dim light",
+    "Much more active when it is shaded"
+   ],
+   [
+    "Plenty of cover",
+    "Roots, bogwood, stones and plants"
+   ],
+   [
+    "Sandy floor",
+    "It mostly feeds from the bottom"
+   ],
+   [
+    "Eats small fish",
+    "Keep tankmates over about 15 cm"
+   ]
+  ],
+  "sources": [
+   [
+    "Seriously Fish",
+    "https://www.seriouslyfish.com/species/apteronotus-albifrons"
+   ]
+  ]
+ },
+ "oscar": {
+  "temp": [
+   20,
+   28
+  ],
+  "ph": [
+   6.0,
+   7.5
+  ],
+  "feed_every_days": null,
+  "feed_note": "The source gives no schedule. Set one that suits your fish.",
+  "foods": [
+   "Prawns",
+   "Insects",
+   "High-protein pellets",
+   "Some greens"
+  ],
+  "avoid": [],
+  "habits": [
+   [
+    "Digs",
+    "Rearranges the floor and plants"
+   ],
+   [
+    "Breaks heaters",
+    "Put the heater outside the tank if you can"
+   ],
+   [
+    "Water changes",
+    "30 to 50% every week"
+   ],
+   [
+    "Eats small fish",
+    "Not for tiny tankmates"
+   ]
+  ],
+  "sources": [
+   [
+    "Seriously Fish",
+    "https://www.seriouslyfish.com/species/astronotus-ocellatus"
+   ]
+  ]
+ },
+ "bala-shark": {
+  "temp": [
+   20,
+   28
+  ],
+  "ph": [
+   6.0,
+   8.0
+  ],
+  "feed_every_days": null,
+  "feed_note": "The source gives no schedule. Set one that suits your fish.",
+  "foods": [
+   "Bloodworm",
+   "Daphnia",
+   "Flakes and granules",
+   "Peas",
+   "Spinach"
+  ],
+  "avoid": [],
+  "habits": [
+   [
+    "Very active",
+    "Needs a lot of open swimming space"
+   ],
+   [
+    "Upsets shy fish",
+    "Its activity can stress timid tankmates"
+   ],
+   [
+    "Clean water",
+    "Quite intolerant of poor water"
+   ],
+   [
+    "Eats tiny fish",
+    "Not for very small tankmates"
+   ]
+  ],
+  "sources": [
+   [
+    "Seriously Fish",
+    "https://www.seriouslyfish.com/species/balantiocheilos-melanopterus"
+   ]
+  ]
+ },
+ "comet-goldfish": {
+  "temp": [
+   20,
+   24
+  ],
+  "ph": [
+   6.5,
+   7.5
+  ],
+  "feed_every_days": 1,
+  "feed_note": "Once a day, only what is eaten in under two minutes.",
+  "foods": [
+   "Goldfish pellets",
+   "Flakes"
+  ],
+  "avoid": [
+   "Overfeeding",
+   "Beef heart and meat"
+  ],
+  "habits": [
+   [
+    "Cool water",
+    "No tropical temperatures"
+   ],
+   [
+    "Messy",
+    "Needs strong filtering and water changes"
+   ],
+   [
+    "Greedy",
+    "Feed in a few spots so all get some"
+   ],
+   [
+    "Big space",
+    "Outgrows bowls and small tanks"
+   ]
+  ],
+  "sources": [
+   [
+    "RSPCA Australia",
+    "https://kb.rspca.org.au/categories/companion-animals/fish/how-should-i-care-for-my-goldfish"
+   ]
+  ]
+ },
+ "guppy": {
+  "temp": [
+   17,
+   28
+  ],
+  "ph": [
+   7.0,
+   8.5
+  ],
+  "feed_every_days": null,
+  "feed_note": "The source gives no schedule. Set one that suits your fish.",
+  "foods": [
+   "Most foods"
+  ],
+  "avoid": [],
+  "habits": [
+   [
+    "Hard water",
+    "Soft, acid water harms it over time"
+   ],
+   [
+    "Gentle flow",
+    "Avoid strong currents"
+   ],
+   [
+    "Breeds readily",
+    "Buy one sex if you do not want fry"
+   ],
+   [
+    "Nippy tankmates",
+    "Avoid tiger barbs and similar"
+   ]
+  ],
+  "sources": [
+   [
+    "Seriously Fish",
+    "https://www.seriouslyfish.com/species/poecilia-reticulata"
+   ]
+  ]
+ },
+ "molly": {
+  "temp": [
+   21,
+   28
+  ],
+  "ph": [
+   7.0,
+   8.5
+  ],
+  "feed_every_days": null,
+  "feed_note": "The source gives no schedule. Set one that suits your fish.",
+  "foods": [
+   "Dried food",
+   "Algae wafers",
+   "Vegetables"
+  ],
+  "avoid": [],
+  "habits": [
+   [
+    "Hard water",
+    "Weakens quickly in soft, acid water"
+   ],
+   [
+    "Likes greens",
+    "Much of the diet should be plants"
+   ],
+   [
+    "Males chase",
+    "Keep several females per male"
+   ],
+   [
+    "Eats fry",
+    "Separate the mother to save them"
+   ]
+  ],
+  "sources": [
+   [
+    "Seriously Fish",
+    "https://www.seriouslyfish.com/species/poecilia-sphenops"
+   ]
+  ]
+ },
+ "swordtail": {
+  "temp": [
+   16,
+   28
+  ],
+  "ph": [
+   7.0,
+   8.0
+  ],
+  "feed_every_days": null,
+  "feed_note": "The source gives no schedule. Set one that suits your fish.",
+  "foods": [
+   "Dried food",
+   "Daphnia",
+   "Brine shrimp",
+   "Bloodworm"
+  ],
+  "avoid": [],
+  "habits": [
+   [
+    "Long tank",
+    "At least 120 x 30 cm of floor"
+   ],
+   [
+    "Males compete",
+    "Groups sort out a pecking order"
+   ],
+   [
+    "Eats most things",
+    "Offer a balanced mix"
+   ],
+   [
+    "Shade",
+    "Floating plants soften the light"
+   ]
+  ],
+  "sources": [
+   [
+    "Seriously Fish",
+    "https://www.seriouslyfish.com/species/xiphophorus-hellerii"
+   ]
+  ]
+ },
+ "betta": {
+  "temp": [
+   22,
+   30
+  ],
+  "ph": [
+   6.0,
+   8.0
+  ],
+  "feed_every_days": null,
+  "feed_note": "The source gives no schedule. Set one that suits your fish.",
+  "foods": [
+   "Dried food",
+   "Daphnia",
+   "Brine shrimp",
+   "Bloodworm"
+  ],
+  "avoid": [],
+  "habits": [
+   [
+    "Keep alone",
+    "Most do not tolerate tankmates"
+   ],
+   [
+    "Surface cover",
+    "Floating and tall plants"
+   ],
+   [
+    "Small jars",
+    "The source advises against them"
+   ],
+   [
+    "Bubble nests",
+    "Males build them at the surface"
+   ]
+  ],
+  "sources": [
+   [
+    "Seriously Fish",
+    "https://www.seriouslyfish.com/species/betta-splendens"
+   ]
+  ]
+ },
+ "platy": {
+  "temp": [
+   20,
+   26
+  ],
+  "ph": [
+   7.0,
+   8.2
+  ],
+  "feed_every_days": null,
+  "feed_note": "The source gives no schedule. Set one that suits your fish.",
+  "foods": [
+   "Dried food",
+   "Frozen food",
+   "Live food"
+  ],
+  "avoid": [],
+  "habits": [
+   [
+    "Hard water",
+    "Does not thrive in soft, acid water"
+   ],
+   [
+    "Peaceful",
+    "Suits most community fish"
+   ],
+   [
+    "Males chase",
+    "Keep more females than males"
+   ],
+   [
+    "Planted tank",
+    "Looks and does best with plants"
+   ]
+  ],
+  "sources": [
+   [
+    "Seriously Fish",
+    "https://www.seriouslyfish.com/species/xiphophorus-maculatus"
+   ]
+  ]
+ }
+}

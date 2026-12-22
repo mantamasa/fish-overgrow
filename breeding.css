@@ -1,0 +1,27 @@
+  /* Breeding tab */
+  .tabs { max-width: 720px; }
+  .tabs button { white-space: nowrap; }
+  .bchecks { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+  .bchecks label { display: flex; align-items: center; gap: 8px; margin: 0; text-transform: none; letter-spacing: 0; font-size: .95rem; color: var(--ink); cursor: pointer; }
+  .bchecks input { width: 18px; height: 18px; min-height: 0; margin: 0; padding: 0; accent-color: var(--accent); box-shadow: none; }
+  .bworking { margin: 0; display: grid; gap: 8px; }
+  .bworking div { display: grid; grid-template-columns: 170px 1fr; gap: 12px; }
+  .bworking dt { color: var(--muted); }
+  .bworking dd { margin: 0; font-weight: 700; }
+  .bhistory { list-style: none; margin: 0; padding: 0; }
+  .bhistory li { display: grid; grid-template-columns: 110px 1fr auto; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px dashed var(--line-hi); }
+  .bhistory li:first-child { border-top: 0; }
+  .bhistory li > span { min-width: 0; overflow-wrap: anywhere; }
+  .bdate { color: var(--muted); font-size: .9rem; }
+  .bsrc { margin: 0 0 8px; font-size: .9rem; color: var(--muted); overflow-wrap: anywhere; }
+  .bsrc b { color: var(--ink); }
+  @media (max-width: 640px) {
+    .tabs { gap: 6px; }
+    .bpick { grid-column: 1 / -1; }
+    .tabs button { padding: 8px 2px; font-size: .8rem; }
+    .bworking div { grid-template-columns: 1fr; gap: 0; }
+    .bhistory li { grid-template-columns: 1fr auto; }
+    .bhistory .bdate { grid-column: 1; }
+    .bhistory li > span:nth-child(2) { grid-column: 1; grid-row: 2; }
+    .bhistory li > button { grid-column: 2; grid-row: 1 / span 2; }
+  }

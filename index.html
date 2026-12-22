@@ -154,6 +154,9 @@
   .combo.open .combo-chev { transform: rotate(180deg); }
   .combo-in { cursor: pointer; caret-color: transparent; }
   .combo-in:hover { border-color: var(--accent); }
+  .custrow { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr) auto; gap: 14px; align-items: end; padding: 12px 14px; border: 2px dashed var(--line-hi); border-radius: var(--r); }
+  .custrow[hidden] { display: none; }
+  .custvol { align-self: center; font-weight: 800; color: var(--accent); white-space: nowrap; }
   .pickov { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(3,10,12,.82); }
   .pickov[hidden] { display: none; }
   .pickdlg { width: min(900px, 100%); max-height: min(760px, 100%); display: flex; flex-direction: column; background: var(--card); border: 2px solid var(--line-hi);
@@ -284,6 +287,8 @@
     .fishhead { gap: 14px; }
     .fishhead .fishpic { width: 144px; }
     .fhname { font-size: 1.15rem; }
+    .custrow { grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 10px; }
+    .custvol { grid-column: 1 / -1; }
     .pickov { padding: 0; align-items: stretch; }
     .pickdlg { max-height: none; height: 100%; border-width: 0; border-radius: 0; box-shadow: none; padding: 14px 14px 10px; }
     .pickgrid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
@@ -314,6 +319,179 @@
     .brand small { display: none; }
     .controls { grid-template-columns: 1fr; }
   }
+  /* Breeding tab */
+  .tabs { max-width: 720px; }
+  .tabs button { white-space: nowrap; }
+  .bchecks { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+  .bchecks label { display: flex; align-items: center; gap: 8px; margin: 0; text-transform: none; letter-spacing: 0; font-size: .95rem; color: var(--ink); cursor: pointer; }
+  .bchecks input { width: 18px; height: 18px; min-height: 0; margin: 0; padding: 0; accent-color: var(--accent); box-shadow: none; }
+  .bworking { margin: 0; display: grid; gap: 8px; }
+  .bworking div { display: grid; grid-template-columns: 170px 1fr; gap: 12px; }
+  .bworking dt { color: var(--muted); }
+  .bworking dd { margin: 0; font-weight: 700; }
+  .bhistory { list-style: none; margin: 0; padding: 0; }
+  .bhistory li { display: grid; grid-template-columns: 110px 1fr auto; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px dashed var(--line-hi); }
+  .bhistory li:first-child { border-top: 0; }
+  .bhistory li > span { min-width: 0; overflow-wrap: anywhere; }
+  .bdate { color: var(--muted); font-size: .9rem; }
+  .bsrc { margin: 0 0 8px; font-size: .9rem; color: var(--muted); overflow-wrap: anywhere; }
+  .bsrc b { color: var(--ink); }
+  @media (max-width: 640px) {
+    .tabs { gap: 6px; }
+    .bpick { grid-column: 1 / -1; }
+    .tabs button { padding: 8px 2px; font-size: .8rem; }
+    .bworking div { grid-template-columns: 1fr; gap: 0; }
+    .bhistory li { grid-template-columns: 1fr auto; }
+    .bhistory .bdate { grid-column: 1; }
+    .bhistory li > span:nth-child(2) { grid-column: 1; grid-row: 2; }
+    .bhistory li > button { grid-column: 2; grid-row: 1 / span 2; }
+  }
+  /* ===== Theme: soft rounded dark look ===== */
+  :root { --r: 22px; --card: #0f272d; --card-hi: #163b43; --line-hi: #2f5a63; --peach: #ffc99f; }
+  body { background: var(--bg); }
+  h2::before, .sbtitle::before { content: none; }
+  .card, .callout, .stats, .tankpic, .sizebar, .tcard, .fishpic, .samplebar, .pickdlg, .pickcard, table.resp tr { border-width: 1px; box-shadow: none; }
+  .card, .sizebar, .callout, .tankpic, .samplebar, .pickdlg { border-radius: var(--r); }
+  .fishpic, .tcard, .pickcard { border-radius: 18px; }
+  .brand .logo { border-radius: 14px; box-shadow: none; border-width: 0; }
+  select, input[type=number], input[type=date], input[type=text] { border-width: 1px; border-radius: 14px; }
+  select:focus, input:focus { box-shadow: 0 0 0 3px rgba(98,201,176,.3); }
+  .btn, .btn:hover, .btn:active, .btn.small { border-width: 1px; border-radius: 999px; box-shadow: none; transform: none; }
+  .btn.primary { border-color: var(--accent); }
+  .btn:disabled { opacity: .6; cursor: default; }
+  .seg { border-width: 1px; border-radius: 999px; box-shadow: none; }
+  .seg button, .seg button:hover { border-radius: 999px; }
+  .tchips button, .tchips button:hover { border-width: 1px; border-radius: 999px; box-shadow: none; }
+  .utag, .sblab .sbwhen, .tag { border-radius: 999px; }
+  .ruler .rbody { border-radius: 14px; box-shadow: none; }
+
+  /* main navigation: a pill bar */
+  .tabs, .tabs button, .tabs button:hover, .tabs button:active { box-shadow: none; transform: none; }
+  .tabs { gap: 4px; max-width: 640px; padding: 5px; background: var(--card); border: 1px solid var(--line-hi); border-radius: 999px; }
+  .tabs button { border: 0; border-radius: 999px; background: transparent; white-space: nowrap; }
+  .tabs button.on { background: var(--accent); color: var(--accent-ink); }
+  .ticon { display: none; }
+  @media (min-width: 641px) {
+    .tabs { margin-left: auto; margin-right: auto; }
+    .opt { display: grid; grid-template-columns: 250px 1fr; gap: 16px; align-items: center; }
+    .opt canvas { margin: 0; }
+  }
+
+  /* stats become separate tiles */
+  .stats { gap: 10px; background: none; border: 0; overflow: visible; }
+  .stat, .stat:last-child, .stat:nth-child(n) { background: var(--card); border: 1px solid var(--line-hi); border-radius: var(--r); }
+
+  /* My fish header, fish switcher and view switcher */
+  #fishView, #breedView { max-width: 640px; margin: 0 auto; }
+  .vhead { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .vhead h1 { font-weight: 500; overflow-wrap: anywhere; }
+  .vhead h1 span { font-weight: 800; }
+  .vhead .sub { margin-bottom: 14px; }
+  .round { flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--card-hi); color: var(--ok-ink); font: 800 1.3rem/1 var(--font); cursor: pointer; }
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px; }
+  .chip { flex: none; display: flex; align-items: center; gap: 8px; min-height: 44px; min-width: 52px; justify-content: center; padding: 0 14px; border: 1px solid var(--line-hi); border-radius: 999px; background: var(--card); color: var(--ink); font: 800 .88rem var(--font); cursor: pointer; }
+  .chip.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .chip canvas { image-rendering: pixelated; }
+  .subtabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; margin-bottom: 16px; background: var(--card); border: 1px solid var(--line-hi); border-radius: 999px; }
+  .subtabs button { border: 0; border-radius: 999px; background: transparent; color: var(--muted); padding: 8px 4px; min-height: 38px; font: 800 .85rem var(--font); cursor: pointer; }
+  .subtabs button.on { background: var(--card-hi); color: var(--accent); }
+  h2.sect { margin: 20px 4px 8px; }
+
+  /* the big fish with a hand or a person for scale */
+  .hero { position: relative; height: 320px; margin-bottom: 14px; overflow: hidden; border-radius: 30px; background: radial-gradient(circle at 55% 45%, #2f8089 0, #17515b 45%, #0d2f36 100%); }
+  .heroicon { position: absolute; fill: #bfe3dd; opacity: .8; }
+  .herofish { position: absolute; image-rendering: pixelated; filter: drop-shadow(0 4px 6px rgba(0,0,0,.45)); }
+  .htag { position: absolute; top: 14px; padding: 4px 12px; border-radius: 999px; background: rgba(3,16,18,.65); color: var(--accent); font-weight: 800; font-size: .8rem; white-space: nowrap; }
+  .htag.l { left: 14px; } .htag.r { right: 14px; }
+  .bubble { position: absolute; border-radius: 50%; border: 2px solid rgba(230,255,250,.5); }
+  .bubble.b1 { right: 34px; top: 58px; width: 18px; height: 18px; } .bubble.b2 { right: 66px; top: 88px; width: 8px; height: 8px; }
+  .hstep { position: absolute; left: 12px; right: 12px; bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 5px; border-radius: 999px; background: rgba(3,16,18,.72); font-weight: 800; font-size: .88rem; text-align: center; }
+  .hstep button { flex: none; width: 58px; height: 36px; border: 0; border-radius: 999px; background: #1c4650; color: var(--ink); font: 800 1.2rem/1 var(--font); cursor: pointer; }
+  .hstep button:disabled { opacity: .35; cursor: default; }
+
+  /* the peach "what to do next" card */
+  .upcard { display: block; width: 100%; margin: 0 0 14px; padding: 16px 18px; border: 0; border-radius: 26px; background: linear-gradient(135deg, #ffdcc0, #ffbd8a); color: #1d2a2c; text-align: left; font: inherit; }
+  button.upcard { cursor: pointer; }
+  .upcard.calm { background: linear-gradient(135deg, #cdeee6, #9fdccd); }
+  .upcard > span { display: block; }
+  .ul { font-size: .74rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+  .ub { font-size: 2.4rem; font-weight: 800; line-height: 1.1; letter-spacing: -.03em; }
+  .ut { font-size: .92rem; font-weight: 700; margin: 2px 0 10px; }
+  .um { height: 10px; border-radius: 6px; overflow: hidden; background: rgba(29,42,44,.18); }
+  .um i { display: block; height: 100%; background: #b4472f; }
+  .upcard > .ue { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; font-size: .76rem; font-weight: 800; }
+  .upcard .megawarn { margin-top: 10px; padding-top: 8px; border-top: 1px dashed rgba(29,42,44,.35); font-size: .84rem; font-weight: 700; }
+  .subtabs.two { grid-template-columns: 1fr 1fr; }
+  .brood { margin: -6px 0 12px; color: var(--muted); font-size: .92rem; }
+  .brood b { color: var(--ink); }
+  .grid > div:first-child:nth-last-child(2) { grid-column: 1 / -1; }
+
+  /* small tiles */
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .mini { display: block; min-width: 0; padding: 12px 14px; border: 1px solid var(--line-hi); border-radius: 22px; background: var(--card); color: var(--ink); text-align: left; font: inherit; }
+  button.mini { cursor: pointer; }
+  .mini small { display: block; font-size: .68rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .mini b { display: block; font-size: 1.3rem; font-weight: 800; color: var(--accent); overflow-wrap: anywhere; }
+  .mini em { display: block; font-style: normal; font-size: .78rem; line-height: 1.4; color: var(--muted); }
+
+  /* tank plan */
+  .nowcard p { margin: 8px 0 0; }
+  .pill { display: inline-block; padding: 3px 12px; border-radius: 999px; font-size: .76rem; font-weight: 800; background: var(--peach); color: #1d2a2c; }
+  .pill.bad { background: var(--bad-ink); }
+  .opt { position: relative; margin-bottom: 12px; }
+  .opt canvas { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 auto 10px; border-radius: 14px; image-rendering: pixelated; }
+  .opt b { display: block; font-size: 1.15rem; line-height: 1.25; }
+  .opt span { display: block; font-size: .85rem; color: var(--muted); line-height: 1.45; }
+  .opt.best { border: 2px solid var(--accent); }
+  .opt .flag { position: absolute; right: 16px; top: -10px; padding: 1px 10px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: .68rem; font-weight: 800; }
+  .road { display: flex; gap: 3px; }
+  .road div { display: grid; place-items: center; min-width: 0; height: 34px; padding: 0 6px; overflow: hidden; white-space: nowrap; font-size: .75rem; font-weight: 800; color: #04201b; background: var(--accent); }
+  .road div:first-child { background: var(--peach); border-radius: 16px 4px 4px 16px; }
+  .road div:last-child { border-radius: 4px 16px 16px 4px; }
+  .road div:nth-child(3) { background: #3d6d77; color: var(--ink); }
+  .when { display: flex; justify-content: space-between; gap: 8px; margin: 4px 0 18px; font-size: .75rem; font-weight: 700; color: var(--muted); }
+  .forever p { margin: 0; }
+
+  /* growth and care */
+  .bignum { font-size: 1.6rem; font-weight: 800; line-height: 1.2; color: var(--accent); }
+  .bars { display: flex; align-items: flex-end; gap: 4px; height: 64px; margin-top: 10px; }
+  .bars i { flex: 1; min-height: 3px; border-radius: 4px 4px 0 0; background: var(--accent); }
+  .feedhead { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .feedhead .hint { margin-top: 0; }
+  .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 12px; text-align: center; }
+  .week div { padding: 7px 0; border-radius: 16px; background: var(--bg); font-size: .72rem; font-weight: 800; color: var(--muted); }
+  .week i { display: block; width: 10px; height: 10px; margin: 5px auto 0; border-radius: 50%; background: #21434b; }
+  .week div.f { background: #1c4650; color: var(--ink); }
+  .week div.f i { background: var(--peach); }
+  .week div.done i { background: var(--accent); }
+  .food { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .food span { padding: 3px 11px; border-radius: 999px; background: #143a35; color: var(--ok-ink); font-size: .78rem; font-weight: 800; }
+  .food span.no { background: #3a201c; color: #ffb4a0; }
+  .feedpick { max-width: 240px; margin-top: 12px; }
+  .habits { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .habits .mini b { font-size: .95rem; color: var(--ink); }
+  .caresrc { margin: 8px 4px 20px; font-size: .78rem; color: var(--muted); }
+  .fishfoot { justify-content: center; flex-wrap: wrap; margin-top: 8px; }
+
+  @media (max-width: 640px) {
+    main { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+    .card { box-shadow: none; }
+    .tabs { position: fixed; z-index: 40; left: 10px; right: 10px; bottom: calc(8px + env(safe-area-inset-bottom)); max-width: none; margin: 0; gap: 2px; box-shadow: 0 8px 24px rgba(0,0,0,.45); }
+    .tabs button { display: flex; justify-content: center; align-items: center; min-height: 46px; padding: 5px 2px; }
+    .ticon { display: block; opacity: .8; }
+    .tabs button.on .ticon { opacity: 1; }
+    .ticon svg { width: 48px; height: 36px; }
+    .tabs button[data-t="breed"] { padding-top: 2px; padding-bottom: 2px; }
+    [data-t="breed"] .ticon svg { width: 56px; height: 42px; }   /* finer drawing, so a bit bigger */
+    .tword { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .stats, .callout { box-shadow: none; }
+    .stats { gap: 8px; }
+    .hero { height: 300px; }
+    .htag { font-size: .74rem; }
+    .top .row { width: auto; margin-left: auto; gap: 6px; }
+    .top .seg { flex: none; }
+    .top .seg button { flex: none; padding: 3px 11px; min-width: 34px; font-size: .8rem; }
+  }
 </style>
 </head>
 <body>
@@ -328,7 +506,7 @@
       <div class="seg" id="vunits" aria-label="Volume units"><button data-v="gal">gal</button><button data-v="L" class="on">L</button></div>
     </div>
   </header>
-  <nav class="tabs" id="tabs"><button data-t="buy" class="on">Before you buy</button><button data-t="fish">My fish</button><button data-t="tanks">My tanks</button></nav>
+  <nav class="tabs" id="tabs"><button data-t="buy" class="on" title="Before you buy"><span class="ticon" aria-hidden="true"></span><span class="tword">Before you buy</span></button><button data-t="fish" title="My fish"><span class="ticon" aria-hidden="true"></span><span class="tword">My fish</span></button><button data-t="tanks" title="My tanks"><span class="ticon" aria-hidden="true"></span><span class="tword">My tanks</span></button><button data-t="breed" title="Breeding"><span class="ticon" aria-hidden="true"></span><span class="tword">Breeding</span></button></nav>
 
   <section id="buyView">
   <h1>Before you buy: how big, how fast, what tank?</h1>
@@ -357,12 +535,13 @@
 
   <section id="fishView" class="hidden"></section>
   <section id="tanksView" class="hidden"></section>
+  <section id="breedView" class="hidden"></section>
 
   <p class="foot"><b>Estimates only, not a guarantee.</b> Growth in real tanks varies with feeding, water quality and temperature, and several species values here have low confidence. Your fish are saved only in this browser on this device (use Export data to keep a copy). Prototype. Growth uses the von Bertalanffy curve with species values that are mostly estimates (see the confidence tag and sources). Dates are ranges: the shaded band is a slower-to-faster growth scenario (growth rate &plusmn;30%, adult size &plusmn;10%). Tank costs are rough placeholder prices in USD, not quotes. Tank sizing uses footprint rules from the spec plus a rough volume rule of thumb (0.5 &times; length&sup2; gallons for one fish, +30% per extra fish).</p>
 </main>
 
 <script>
-const DATA = {"_meta":{"units":"L_inf_cm and sold_size_cm in centimetres; k per year; t0 in years","model":"L(t) = L_inf * (1 - exp(-k * (t - t0)))","status":"Checked 2026-12-18. L_inf/k/t0 remain my estimates except the common pleco, which is now anchored on three wild Pterygoplichthys studies (L_inf 39-45, K 0.34-0.48). FishBase has VB parameters only for Florida gar (wild). Bichir, clown loach, oscar and red tail catfish have no growth data beyond anecdotes. See each species\u0027 fishbase and sources fields.","behavior_types":["active","bottom","social","surface"],"footprint_rule":"tank length \u003e= length_multiplier * predicted fish length; tank width \u003e= width_multiplier * predicted fish length"},"species":[{"id":"red-tail-catfish","name":"Red tail catfish","scientific_name":"Phractocephalus hemioliopterus","scientific_aliases":["Phractocephalus hemioliferus"],"L_inf_cm":120,"k":0.5,"t0":0.0,"sold_size_cm":7,"typical_adult_cm_captive":"90-120","length_multiplier":3,"width_multiplier":1.5,"min_group_size":1,"behavior_type":"bottom","growth_speed":"very fast","confidence":"low","notes":"Roughly 45-50 cm in year one. No realistic home aquarium as an adult: needs a custom tank or indoor pond (about 4 m x 1.5 m footprint or more).","fishbase":{"vb_growth":"none","max_length_cm":135,"length_type":"TL","common_length_cm":60,"speccode":6421,"name_on_fishbase":"Phractocephalus hemioliopterus","note":"Often misspelled hemioliferus in the trade; the accepted name (FishBase, GBIF) is hemioliopterus. Maturity Lm 85+ cm. No growth parameters listed."},"sources":[{"title":"FishBase redtail catfish","url":"https://fishbase.se/summary/6421","quality":"size only"},{"title":"Wikipedia redtail catfish","url":"https://en.wikipedia.org/wiki/Redtail_catfish","quality":"general: grows rapidly, up to 1.8 m, no numbers"}]},{"id":"endlicheri-bichir","name":"Saddled bichir","scientific_name":"Polypterus endlicherii","scientific_aliases":["Polypterus endlicheri"],"L_inf_cm":70,"k":0.4,"t0":-0.1,"sold_size_cm":8,"typical_adult_cm_captive":"50-70","length_multiplier":2.5,"width_multiplier":1.5,"min_group_size":1,"behavior_type":"bottom","growth_speed":"fast","confidence":"low","notes":"Floor space matters more than height, but needs air access. Can reach 60 cm+ in a large tank. Big 6 ft+ tank as an adult.","fishbase":{"length_type":"SL","common_length_cm":null,"note":"Spelled endlicherii (two i\u0027s) by FishBase, GBIF and the original description. Lm 32 cm.","speccode":2385,"max_length_cm":65.5,"vb_growth":"none"},"sources":[{"title":"MFK growth rates in polypterids","url":"https://www.monsterfishkeepers.com/forums/threads/growth-rates-in-polypterids.173088","quality":"anecdotal"},{"title":"MFK endli grow rate","url":"https://www.monsterfishkeepers.com/forums/threads/endli-grow-rate.52025","quality":"anecdotal: ~1 in/month to ~12 in, slows, little growth after yr 3; bursty and variable"}]},{"id":"florida-gar","name":"Florida gar","scientific_name":"Lepisosteus platyrhincus","L_inf_cm":100,"k":0.4,"t0":0.0,"sold_size_cm":8,"typical_adult_cm_captive":"60-90","length_multiplier":4,"width_multiplier":1.5,"min_group_size":1,"behavior_type":"surface","growth_speed":"fast","confidence":"low","notes":"Surface-oriented ambush predator that also needs swimming length. Often outgrows home tanks within 1-2 years; pond is the realistic adult home. Females get larger than males.","fishbase":{"length_type":"TL","common_length_cm":59.5,"records":[{"t0":-0.74,"Linf":40.3,"K":0.701,"sex":"M","questionable":true},{"t0":-1.33,"Linf":52.3,"K":0.37,"sex":"M","questionable":true},{"t0":-2.01,"Linf":62,"K":0.24,"sex":"F","questionable":true},{"t0":-2.16,"Linf":76.2,"K":0.15,"sex":"F","questionable":false}],"note":"All wild, none captive. Summary L_inf 62 cm, K 0.2. Females grow larger and slower.","speccode":2598,"max_length_cm":132,"vb_growth":"4 wild Everglades records, all TL"},"sources":[{"title":"Murie et al. 2009, Fish. Manag. Ecol. 16(4) (DOI 10.1111/j.1365-2400.2009.00678.x)","url":"https://www.usgs.gov/publications/age-differential-growth-and-mortality-rates-unexploited-populations-florida-gar-apex","quality":"wild Everglades; females larger at age; likely the source of FishBase records"}],"notes_data":"My L_inf 100 / k 0.4 is faster and larger than every FishBase wild record (L_inf 40-76, K 0.15-0.70). Assumes captive fish outgrow wild ones; unverified."},{"id":"clown-loach","name":"Clown loach","scientific_name":"Chromobotia macracanthus","L_inf_cm":30,"k":0.2,"t0":-0.1,"sold_size_cm":4,"typical_adult_cm_captive":"20-28","length_multiplier":4,"width_multiplier":1.5,"min_group_size":5,"behavior_type":"social","growth_speed":"slow","confidence":"medium","notes":"Slow, so owners assume it stays small: about 6 cm at 1 yr, ~19 cm at 5 yr, ~26 cm at 10 yr. Lives 15-25+ years. Needs a group, so size the tank for 5+ adults.","fishbase":{"vb_growth":"none","length_type":"TL","common_length_cm":null,"speccode":10897,"max_length_cm":30.5},"sources":[{"title":"Clown loach size chart","url":"https://fishkeepingacademy.com/clown-loaches-size-how-big-do-they-grow/","quality":"retailer; main growth yrs 1-5, full size ~10 yr"},{"title":"Loaches.com growth thread","url":"https://forums.loaches.com/viewtopic.php?p=148820","quality":"anecdotal; very variable; slows to 0.5-2 in/yr at 6-8 in"}]},{"id":"common-pleco","name":"Common pleco","scientific_name":"Pterygoplichthys spp.","scientific_aliases":["Hypostomus plecostomus"],"scientific_note":"The fish usually sold as common pleco is a Pterygoplichthys species. The true common pleco, Hypostomus plecostomus, stays much smaller.","L_inf_cm":45,"k":0.4,"t0":-0.1,"sold_size_cm":8,"typical_adult_cm_captive":"35-50","length_multiplier":3.5,"width_multiplier":1.5,"min_group_size":1,"behavior_type":"bottom","growth_speed":"fast","confidence":"medium","notes":"Three wild studies give L_inf 39-45 cm, K 0.34-0.48. Captive fish are often reported at 40-50 cm. Heavy bioload; sold as a cheap algae eater, a classic tank buster.","fishbase":{"length_type":"SL","common_length_cm":28,"note":"FishBase H. plecostomus is much smaller than the 40-50 cm fish sold as common pleco. Stores often sell Pterygoplichthys spp. under this name. Decide which species to model.","speccode":3057,"max_length_cm":25,"vb_growth":"none"},"wild_vb_studies":[{"species":"P. pardalis","locality":"Lower Amazon, Brazil","Linf_cm":38.85,"K":0.41,"method":"fishery landings"},{"species":"P. pardalis","locality":"Bengawan Solo R., Indonesia","Linf_cm":41.75,"K":0.48,"method":"length-frequency (FISAT)"},{"species":"Pterygoplichthys sp.","locality":"Champayan Lagoon, Mexico","Linf_cm":45.36,"K":0.34,"t0":-0.636,"method":"length-frequency"},{"species":"P. disjunctivus","locality":"Vietnam (river / reservoir)","Linf_cm":"unclear (possibly ~48 / ~35)","K":"0.71 / 1.01","method":"VBGF; equations garbled in source, verify"}],"sources":[{"title":"P. disjunctivus, Water 2023","url":"https://mdpi.com/2073-4441/15/20/3616","quality":"wild; verify L_inf"},{"title":"P. pardalis, Boletim do Instituto de Pesca 2019","url":"https://doaj.org/article/45be8f110f78492289fa8fed580e3b52","quality":"wild fishery"}]},{"id":"black-ghost-knifefish","name":"Black ghost knifefish","scientific_name":"Apteronotus albifrons","L_inf_cm":45,"k":0.3,"t0":-0.1,"sold_size_cm":8,"typical_adult_cm_captive":"30-45","length_multiplier":4,"width_multiplier":1.5,"min_group_size":1,"behavior_type":"active","growth_speed":"medium","confidence":"low","notes":"Needs swimming length and hiding places; nocturnal. Territorial toward its own kind and sensitive to water quality and medications.","fishbase":{"vb_growth":"none","length_type":"TL","common_length_cm":null,"speccode":12220,"max_length_cm":50}},{"id":"oscar","name":"Oscar","scientific_name":"Astronotus ocellatus","L_inf_cm":35,"k":0.8,"t0":-0.1,"sold_size_cm":5,"typical_adult_cm_captive":"28-35","length_multiplier":3.5,"width_multiplier":1.5,"min_group_size":1,"behavior_type":"bottom","growth_speed":"very fast","confidence":"medium","notes":"About 20 cm in year one, then slows sharply. Heavy bioload; plan for 75 gal as a minimum and 125+ gal for a pair. Often sold in big-box stores at 2 inches.","fishbase":{"length_type":"TL","common_length_cm":24,"note":"Biology text also says 40 cm TL max. Lm 12 cm.","speccode":3612,"max_length_cm":45.7,"vb_growth":"none"},"sources":[{"title":"FishBase oscar","url":"https://www.fishbase.se/summary/SpeciesSummary.php?id=3612","quality":"Biology text: slow growth in aquaculture, no parameters"},{"title":"PMC feeding trial (63 d, 6-7 g start)","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC10415086/table/tab3","quality":"weight gain only, no VBGF"}]},{"id":"bala-shark","name":"Bala shark","scientific_name":"Balantiocheilos melanopterus","L_inf_cm":30,"k":0.5,"t0":-0.1,"sold_size_cm":5,"typical_adult_cm_captive":"25-30","length_multiplier":4,"width_multiplier":1.5,"min_group_size":5,"behavior_type":"active","growth_speed":"medium-fast","confidence":"medium","notes":"Fast open-water schooling fish. Often kept alone or in pairs and then stressed; a group of 5+ needs a long tank (6 ft+) as adults.","fishbase":{"vb_growth":"none","length_type":"SL","common_length_cm":null,"speccode":6089,"max_length_cm":35}},{"id":"comet-goldfish","name":"Comet goldfish","scientific_name":"Carassius auratus","scientific_note":"Comet is a goldfish variety, not a separate species.","L_inf_cm":33,"k":0.5,"t0":-0.1,"sold_size_cm":5,"typical_adult_cm_captive":"25-35","length_multiplier":4,"width_multiplier":1.5,"min_group_size":2,"behavior_type":"active","growth_speed":"fast","confidence":"low","notes":"Sold as a cheap 5 cm feeder or prize fish. Reaches 25-35 cm (10-14 in) in 2-3 years in a pond or large tank; 18 in is reported outdoors. Very heavy bioload, so plan for a pond or 75+ gal. Prefers company, so a pair is the realistic minimum. Lives 10-20+ years. Claims that a small tank keeps the fish small are disputed; stunting hurts the fish internally.","fishbase":{"speccode":271,"max_length_cm":48,"length_type":"TL","common_length_cm":10,"vb_growth":"2 wild records only","records":[{"Linf":25.8,"K":0.165,"length_type":"SL","locality":"Dongjiang River, China","wild":true},{"Linf":28.9,"K":0.284,"length_type":"TL","locality":"Amur River, Russia","wild":true}],"note":"Wild river fish from cold climates, so they grow slower and smaller than pond or aquarium goldfish. Comet is a variety; FishBase does not separate it."},"sources":[{"title":"FishBase goldfish growth list","url":"https://www.fishbase.se/popdyn/PopGrowthList.php?ID=271","quality":"wild only"},{"title":"Comet goldfish guide (Hepper)","url":"https://www.hepper.com/comet/","quality":"retailer; adult 10-14 in"},{"title":"Comet goldfish 101 (AquariumSource)","url":"https://www.aquariumsource.com/comet-goldfish/","quality":"retailer; 40-50 gal minimum"}]}]};
+const DATA = {"_meta":{"units":"L_inf_cm and sold_size_cm in centimetres; k per year; t0 in years","model":"L(t) = L_inf * (1 - exp(-k * (t - t0)))","status":"Checked 2026-12-18. L_inf/k/t0 remain my estimates except the common pleco, which is now anchored on three wild Pterygoplichthys studies (L_inf 39-45, K 0.34-0.48). FishBase has VB parameters only for Florida gar (wild). Bichir, clown loach, oscar and red tail catfish have no growth data beyond anecdotes. The small fish added 2026-12-21 use rough growth values; see each entry\u0027s notes. See each species\u0027 fishbase and sources fields.","behavior_types":["active","bottom","social","surface"],"footprint_rule":"tank length \u003e= length_multiplier * predicted fish length; tank width \u003e= width_multiplier * predicted fish length"},"species":[{"id":"red-tail-catfish","name":"Red tail catfish","scientific_name":"Phractocephalus hemioliopterus","scientific_aliases":["Phractocephalus hemioliferus"],"L_inf_cm":120,"k":0.5,"t0":0.0,"sold_size_cm":7,"typical_adult_cm_captive":"90-120","length_multiplier":3,"width_multiplier":1.5,"min_group_size":1,"behavior_type":"bottom","growth_speed":"very fast","confidence":"low","notes":"Roughly 45-50 cm in year one. No realistic home aquarium as an adult: needs a custom tank or indoor pond (about 4 m x 1.5 m footprint or more).","fishbase":{"vb_growth":"none","max_length_cm":135,"length_type":"TL","common_length_cm":60,"speccode":6421,"name_on_fishbase":"Phractocephalus hemioliopterus","note":"Often misspelled hemioliferus in the trade; the accepted name (FishBase, GBIF) is hemioliopterus. Maturity Lm 85+ cm. No growth parameters listed."},"sources":[{"title":"FishBase redtail catfish","url":"https://fishbase.se/summary/6421","quality":"size only"},{"title":"Wikipedia redtail catfish","url":"https://en.wikipedia.org/wiki/Redtail_catfish","quality":"general: grows rapidly, up to 1.8 m, no numbers"}]},{"id":"endlicheri-bichir","name":"Saddled bichir","scientific_name":"Polypterus endlicherii","scientific_aliases":["Polypterus endlicheri"],"L_inf_cm":70,"k":0.4,"t0":-0.1,"sold_size_cm":8,"typical_adult_cm_captive":"50-70","length_multiplier":2.5,"width_multiplier":1.5,"min_group_size":1,"behavior_type":"bottom","growth_speed":"fast","confidence":"low","notes":"Floor space matters more than height, but needs air access. Can reach 60 cm+ in a large tank. Big 6 ft+ tank as an adult.","fishbase":{"length_type":"SL","common_length_cm":null,"note":"Spelled endlicherii (two i\u0027s) by FishBase, GBIF and the original description. Lm 32 cm.","speccode":2385,"max_length_cm":65.5,"vb_growth":"none"},"sources":[{"title":"MFK growth rates in polypterids","url":"https://www.monsterfishkeepers.com/forums/threads/growth-rates-in-polypterids.173088","quality":"anecdotal"},{"title":"MFK endli grow rate","url":"https://www.monsterfishkeepers.com/forums/threads/endli-grow-rate.52025","quality":"anecdotal: ~1 in/month to ~12 in, slows, little growth after yr 3; bursty and variable"}]},{"id":"florida-gar","name":"Florida gar","scientific_name":"Lepisosteus platyrhincus","L_inf_cm":100,"k":0.4,"t0":0.0,"sold_size_cm":8,"typical_adult_cm_captive":"60-90","length_multiplier":4,"width_multiplier":1.5,"min_group_size":1,"behavior_type":"surface","growth_speed":"fast","confidence":"low","notes":"Surface-oriented ambush predator that also needs swimming length. Often outgrows home tanks within 1-2 years; pond is the realistic adult home. Females get larger than males.","fishbase":{"length_type":"TL","common_length_cm":59.5,"records":[{"t0":-0.74,"Linf":40.3,"K":0.701,"sex":"M","questionable":true},{"t0":-1.33,"Linf":52.3,"K":0.37,"sex":"M","questionable":true},{"t0":-2.01,"Linf":62,"K":0.24,"sex":"F","questionable":true},{"t0":-2.16,"Linf":76.2,"K":0.15,"sex":"F","questionable":false}],"note":"All wild, none captive. Summary L_inf 62 cm, K 0.2. Females grow larger and slower.","speccode":2598,"max_length_cm":132,"vb_growth":"4 wild Everglades records, all TL"},"sources":[{"title":"Murie et al. 2009, Fish. Manag. Ecol. 16(4) (DOI 10.1111/j.1365-2400.2009.00678.x)","url":"https://www.usgs.gov/publications/age-differential-growth-and-mortality-rates-unexploited-populations-florida-gar-apex","quality":"wild Everglades; females larger at age; likely the source of FishBase records"}],"notes_data":"My L_inf 100 / k 0.4 is faster and larger than every FishBase wild record (L_inf 40-76, K 0.15-0.70). Assumes captive fish outgrow wild ones; unverified."},{"id":"clown-loach","name":"Clown loach","scientific_name":"Chromobotia macracanthus","L_inf_cm":30,"k":0.2,"t0":-0.1,"sold_size_cm":4,"typical_adult_cm_captive":"20-28","length_multiplier":4,"width_multiplier":1.5,"min_group_size":5,"behavior_type":"social","growth_speed":"slow","confidence":"medium","notes":"Slow, so owners assume it stays small: about 6 cm at 1 yr, ~19 cm at 5 yr, ~26 cm at 10 yr. Lives 15-25+ years. Needs a group, so size the tank for 5+ adults.","fishbase":{"vb_growth":"none","length_type":"TL","common_length_cm":null,"speccode":10897,"max_length_cm":30.5},"sources":[{"title":"Clown loach size chart","url":"https://fishkeepingacademy.com/clown-loaches-size-how-big-do-they-grow/","quality":"retailer; main growth yrs 1-5, full size ~10 yr"},{"title":"Loaches.com growth thread","url":"https://forums.loaches.com/viewtopic.php?p=148820","quality":"anecdotal; very variable; slows to 0.5-2 in/yr at 6-8 in"}]},{"id":"common-pleco","name":"Common pleco","scientific_name":"Pterygoplichthys spp.","scientific_aliases":["Hypostomus plecostomus"],"scientific_note":"The fish usually sold as common pleco is a Pterygoplichthys species. The true common pleco, Hypostomus plecostomus, stays much smaller.","L_inf_cm":45,"k":0.4,"t0":-0.1,"sold_size_cm":8,"typical_adult_cm_captive":"35-50","length_multiplier":3.5,"width_multiplier":1.5,"min_group_size":1,"behavior_type":"bottom","growth_speed":"fast","confidence":"medium","notes":"Three wild studies give L_inf 39-45 cm, K 0.34-0.48. Captive fish are often reported at 40-50 cm. Heavy bioload; sold as a cheap algae eater, a classic tank buster.","fishbase":{"length_type":"SL","common_length_cm":28,"note":"FishBase H. plecostomus is much smaller than the 40-50 cm fish sold as common pleco. Stores often sell Pterygoplichthys spp. under this name. Decide which species to model.","speccode":3057,"max_length_cm":25,"vb_growth":"none"},"wild_vb_studies":[{"species":"P. pardalis","locality":"Lower Amazon, Brazil","Linf_cm":38.85,"K":0.41,"method":"fishery landings"},{"species":"P. pardalis","locality":"Bengawan Solo R., Indonesia","Linf_cm":41.75,"K":0.48,"method":"length-frequency (FISAT)"},{"species":"Pterygoplichthys sp.","locality":"Champayan Lagoon, Mexico","Linf_cm":45.36,"K":0.34,"t0":-0.636,"method":"length-frequency"},{"species":"P. disjunctivus","locality":"Vietnam (river / reservoir)","Linf_cm":"unclear (possibly ~48 / ~35)","K":"0.71 / 1.01","method":"VBGF; equations garbled in source, verify"}],"sources":[{"title":"P. disjunctivus, Water 2023","url":"https://mdpi.com/2073-4441/15/20/3616","quality":"wild; verify L_inf"},{"title":"P. pardalis, Boletim do Instituto de Pesca 2019","url":"https://doaj.org/article/45be8f110f78492289fa8fed580e3b52","quality":"wild fishery"}]},{"id":"black-ghost-knifefish","name":"Black ghost knifefish","scientific_name":"Apteronotus albifrons","L_inf_cm":45,"k":0.3,"t0":-0.1,"sold_size_cm":8,"typical_adult_cm_captive":"30-45","length_multiplier":4,"width_multiplier":1.5,"min_group_size":1,"behavior_type":"active","growth_speed":"medium","confidence":"low","notes":"Needs swimming length and hiding places; nocturnal. Territorial toward its own kind and sensitive to water quality and medications.","fishbase":{"vb_growth":"none","length_type":"TL","common_length_cm":null,"speccode":12220,"max_length_cm":50}},{"id":"oscar","name":"Oscar","scientific_name":"Astronotus ocellatus","L_inf_cm":35,"k":0.8,"t0":-0.1,"sold_size_cm":5,"typical_adult_cm_captive":"28-35","length_multiplier":3.5,"width_multiplier":1.5,"min_group_size":1,"behavior_type":"bottom","growth_speed":"very fast","confidence":"medium","notes":"About 20 cm in year one, then slows sharply. Heavy bioload; plan for 75 gal as a minimum and 125+ gal for a pair. Often sold in big-box stores at 2 inches.","fishbase":{"length_type":"TL","common_length_cm":24,"note":"Biology text also says 40 cm TL max. Lm 12 cm.","speccode":3612,"max_length_cm":45.7,"vb_growth":"none"},"sources":[{"title":"FishBase oscar","url":"https://www.fishbase.se/summary/SpeciesSummary.php?id=3612","quality":"Biology text: slow growth in aquaculture, no parameters"},{"title":"PMC feeding trial (63 d, 6-7 g start)","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC10415086/table/tab3","quality":"weight gain only, no VBGF"}]},{"id":"bala-shark","name":"Bala shark","scientific_name":"Balantiocheilos melanopterus","L_inf_cm":30,"k":0.5,"t0":-0.1,"sold_size_cm":5,"typical_adult_cm_captive":"25-30","length_multiplier":4,"width_multiplier":1.5,"min_group_size":5,"behavior_type":"active","growth_speed":"medium-fast","confidence":"medium","notes":"Fast open-water schooling fish. Often kept alone or in pairs and then stressed; a group of 5+ needs a long tank (6 ft+) as adults.","fishbase":{"vb_growth":"none","length_type":"SL","common_length_cm":null,"speccode":6089,"max_length_cm":35}},{"id":"comet-goldfish","name":"Comet goldfish","scientific_name":"Carassius auratus","scientific_note":"Comet is a goldfish variety, not a separate species.","L_inf_cm":33,"k":0.5,"t0":-0.1,"sold_size_cm":5,"typical_adult_cm_captive":"25-35","length_multiplier":4,"width_multiplier":1.5,"min_group_size":2,"behavior_type":"active","growth_speed":"fast","confidence":"low","notes":"Sold as a cheap 5 cm feeder or prize fish. Reaches 25-35 cm (10-14 in) in 2-3 years in a pond or large tank; 18 in is reported outdoors. Very heavy bioload, so plan for a pond or 75+ gal. Prefers company, so a pair is the realistic minimum. Lives 10-20+ years. Claims that a small tank keeps the fish small are disputed; stunting hurts the fish internally.","fishbase":{"speccode":271,"max_length_cm":48,"length_type":"TL","common_length_cm":10,"vb_growth":"2 wild records only","records":[{"Linf":25.8,"K":0.165,"length_type":"SL","locality":"Dongjiang River, China","wild":true},{"Linf":28.9,"K":0.284,"length_type":"TL","locality":"Amur River, Russia","wild":true}],"note":"Wild river fish from cold climates, so they grow slower and smaller than pond or aquarium goldfish. Comet is a variety; FishBase does not separate it."},"sources":[{"title":"FishBase goldfish growth list","url":"https://www.fishbase.se/popdyn/PopGrowthList.php?ID=271","quality":"wild only"},{"title":"Comet goldfish guide (Hepper)","url":"https://www.hepper.com/comet/","quality":"retailer; adult 10-14 in"},{"title":"Comet goldfish 101 (AquariumSource)","url":"https://www.aquariumsource.com/comet-goldfish/","quality":"retailer; 40-50 gal minimum"}]},{"id":"guppy","name":"Guppy","scientific_name":"Poecilia reticulata","L_inf_cm":5,"k":2.3,"t0":0,"sold_size_cm":2.5,"typical_adult_cm_captive":"3-5","length_multiplier":9,"width_multiplier":5,"min_group_size":3,"behavior_type":"social","growth_speed":"fast","confidence":"medium","notes":"Females grow larger than males. Keep several females to each male. Growth is fitted to lab-reared fry up to 30 days.","fishbase":{"note":"Not checked for this species."},"sources":[{"title":"Seriously Fish: guppy","url":"https://www.seriouslyfish.com/species/poecilia-reticulata","quality":"Max 60 mm, tank base 45 x 30 cm"},{"title":"Guppy larvae study","url":"https://www.academia.edu/61712139/Growth_and_morphological_development_of_guppy_Poecilia_reticulata_Cyprinodontiformes_Poeciliidae_larvae","quality":"4.5-5 mm at birth, 11.9-13.5 mm at day 30"}]},{"id":"molly","name":"Molly (short-finned)","scientific_name":"Poecilia sphenops","L_inf_cm":8,"k":1.5,"t0":0,"sold_size_cm":3.5,"typical_adult_cm_captive":"6-8","length_multiplier":11,"width_multiplier":3.5,"min_group_size":3,"behavior_type":"social","growth_speed":"medium-fast","confidence":"low","notes":"Needs hard, alkaline water. Growth speed is an estimate: no growth curve was found for this species.","fishbase":{"note":"Not checked for this species."},"sources":[{"title":"Seriously Fish: molly","url":"https://www.seriouslyfish.com/species/poecilia-sphenops","quality":"Max 80 mm, tank base 90 x 30 cm; no growth data"}]},{"id":"swordtail","name":"Swordtail","scientific_name":"Xiphophorus hellerii","L_inf_cm":10,"k":2.4,"t0":0,"sold_size_cm":4,"typical_adult_cm_captive":"8-10","length_multiplier":12,"width_multiplier":3,"min_group_size":3,"behavior_type":"active","growth_speed":"fast","confidence":"medium","notes":"Active and needs a long tank. Lengths here do not count the male\u0027s sword. Growth is fitted to a 90-day farm trial.","fishbase":{"note":"Not checked for this species."},"sources":[{"title":"Seriously Fish: swordtail","url":"https://www.seriouslyfish.com/species/xiphophorus-hellerii","quality":"Max 140 mm in the wild, tank base 120 x 30 cm"},{"title":"CTSA swordtail production manual","url":"http://www.ctsa.org/files/publications/CTSA_1286316728616527475841.pdf","quality":"Fry growth curve from birth to day 90"}]},{"id":"betta","name":"Betta (Siamese fighting fish)","scientific_name":"Betta splendens","L_inf_cm":6,"k":3.0,"t0":0,"sold_size_cm":4.5,"typical_adult_cm_captive":"5-6","length_multiplier":7,"width_multiplier":4,"min_group_size":1,"behavior_type":"surface","growth_speed":"fast","confidence":"low","notes":"Best kept alone: males fight each other and may attack long-finned fish. Growth speed is an estimate.","keep_alone":true,"fishbase":{"note":"Not checked for this species."},"sources":[{"title":"Seriously Fish: betta","url":"https://www.seriouslyfish.com/species/betta-splendens","quality":"Max 70 mm, tank base 45 x 30 cm; no growth curve"}]},{"id":"platy","name":"Platy","scientific_name":"Xiphophorus maculatus","L_inf_cm":5,"k":2.0,"t0":0,"sold_size_cm":3,"typical_adult_cm_captive":"4-5","length_multiplier":12,"width_multiplier":5,"min_group_size":3,"behavior_type":"social","growth_speed":"fast","confidence":"low","notes":"Peaceful community fish. Needs moderately hard water. Growth speed is an estimate.","fishbase":{"note":"Not checked for this species."},"sources":[{"title":"Seriously Fish: platy","url":"https://www.seriouslyfish.com/species/xiphophorus-maculatus","quality":"Max 50 mm, tank base 60 x 30 cm; no growth data"}]}]};
 const SP = DATA.species;
 
 // Tank ladder (inches). Costs: rough placeholder USD for tank + stand.
@@ -467,7 +646,44 @@ function fp(l, w) { return unit === 'cm' ? `${Math.round(l * 2.54)} &times; ${Ma
 // Tank volume display: tanks are stored in US gallons; show gallons or litres.
 const L_PER_GAL = 3.78541;
 function volTxt(gal) { return vunit === 'gal' ? Math.round(gal).toLocaleString('en-US') + ' gal' : Math.round(gal * L_PER_GAL).toLocaleString('en-US') + ' L'; }
+// A tank can be one of the standard sizes, or a custom one typed in as length x width x height (stored in inches).
+const CUSTOM = '__custom';
+function customTank(c) { return {label: 'Custom tank', custom: true, gal: c.l * c.w * c.h / 231, l: c.l, w: c.w, h: c.h, cost: 0}; }
+function tankFor(o) { return o.tank === CUSTOM && o.custom ? customTank(o.custom) : (LADDER.find(t => t.label === o.tank) || LADDER[0]); }
+const toIn = v => unit === 'cm' ? v / 2.54 : v, fromIn = v => +(unit === 'cm' ? v * 2.54 : v).toFixed(unit === 'cm' ? 0 : 1);
+function tankOptions(cur) { return LADDER.map(t => `<option value="${t.label}" ${t.label === cur ? 'selected' : ''}>${tn(t)}</option>`).join('') + `<option value="${CUSTOM}" ${cur === CUSTOM ? 'selected' : ''}>Custom size&hellip;</option>`; }
+function customDimsHTML(p, c, onchange) {
+  const f = (k, name) => `<div><label for="${p}_c${k}">${name} (${unit})</label><input type="number" id="${p}_c${k}" min="1" step="any" inputmode="decimal" value="${c ? fromIn(c[k]) : ''}" oninput="custVol('${p}')"${onchange ? ` onchange="${onchange}"` : ''}></div>`;
+  return `<div class="custrow" id="${p}_cust" ${c ? '' : 'hidden'}>${f('l', 'Length')}${f('w', 'Width')}${f('h', 'Height')}<div class="custvol" id="${p}_cvol">${c ? '&asymp; ' + volTxt(customTank(c).gal) : ''}</div></div>`;
+}
+function readCustom(p) {   // the three boxes as inches, or null if they are blank or silly
+  const g = k => $(p + '_c' + k) ? toIn(parseFloat($(p + '_c' + k).value)) : NaN, l = g('l'), w = g('w'), h = g('h');
+  return l >= 5 && w >= 5 && h >= 5 && l <= 1000 && w <= 1000 && h <= 400 ? {l: +l.toFixed(2), w: +w.toFixed(2), h: +h.toFixed(2)} : null;
+}
+function custVol(p) { const c = readCustom(p), el = $(p + '_cvol'); if (el) el.innerHTML = c ? '&asymp; ' + volTxt(customTank(c).gal) : ''; }
+function tankPick(p) {   // the tank menu on an add form: show the size boxes for "Custom size", starting from the last standard tank
+  const sel = $(p + '_tank'), row = $(p + '_cust'); if (!sel || !row) return;
+  const on = sel.value === CUSTOM; row.hidden = !on;
+  if (!on) { sel.dataset.last = sel.value; return; }
+  if (!$(p + '_cl').value) {
+    const t = LADDER.find(x => x.label === sel.dataset.last) || LADDER[0];
+    $(p + '_cl').value = fromIn(t.l); $(p + '_cw').value = fromIn(t.w); $(p + '_ch').value = fromIn(t.h);
+  }
+  custVol(p);
+}
+// The settings boxes save straight away.
+function settingsTank(kind, val) {
+  const o = kind === 'fish' ? DB.fish.find(x => x.id === DB.sel) : TDB.tanks.find(x => x.id === TDB.sel);
+  if (val === CUSTOM && !o.custom) { const t = tankFor(o); o.custom = {l: t.l, w: t.w, h: t.h}; }
+  o.tank = val; if (kind === 'fish') { save(); renderFish(); } else { saveT(); renderTanks(); }
+}
+function saveCustom(kind) {
+  const c = readCustom(kind === 'fish' ? 'st' : 'ts'), o = kind === 'fish' ? DB.fish.find(x => x.id === DB.sel) : TDB.tanks.find(x => x.id === TDB.sel);
+  if (c) { o.custom = c; if (kind === 'fish') save(); else saveT(); }
+  if (kind === 'fish') renderFish(); else renderTanks();
+}
 function tn(t) {   // tank name in the chosen units: litres for volume, and cm for the "(4 ft, 2 ft wide)" note
+  if (t.custom) return volTxt(t.gal) + ' custom tank';
   let n = vunit === 'gal' ? t.label : t.label.replace(/^([\d,]+) gal/, (m, g) => Math.round(parseInt(g.replace(/,/g, '')) * L_PER_GAL).toLocaleString('en-US') + ' L');
   if (unit === 'cm') n = n.replace(/\((\d+) ft, (\d+) ft wide\)/, (m, a, b) => `(${Math.round(a * 30.48)} cm, ${Math.round(b * 30.48)} cm wide)`);
   return n;
@@ -673,6 +889,67 @@ function sprGill(set, x, y0, y1, c, bulge) {
 function sprLine(set, pts, c) { pts.forEach(([x, y]) => set(x, y, c)); }
 
 const FISH_SPRITES = {
+  'guppy': {   // small body, big patterned fan tail
+    x0: 24, x1: 51, cy: 15,
+    prof: [[24,2,2],[30,3,3],[38,5,5],[44,4.5,4.5],[49,3,3],[51,1,1.5]],
+    cols: ['#5f8d86', '#9cc3b4', '#e4ecd9'],
+    pat: (x, y, t, u) => (x >= 31 && x <= 38 && t > .34 && t < .7) ? (sprHash(x, y, 5) > .5 ? '#3f7fd6' : '#57c7c0') : null,
+    back: [
+      {p: [[26,13],[19,6],[11,3],[6,8],[5,15],[6,23],[11,27],[19,24],[26,17]], c: '#ee6a2c', e: '#9a2f1d', pat: (x, y) => sprHash(x >> 1, y >> 1, 9) > .72 ? '#27317a' : (y % 4 === 0 ? '#f89a3c' : null)},
+      {p: [[37,11],[31,5],[21,5],[24,9],[30,12]], c: '#f0a030', e: '#9a2f1d'}],
+    front: [{p: [[40,17],[36,18],[35,21],[39,20],[42,18]], c: '#8fb9ab'}],
+    detail: ({set}) => { sprGill(set, 43, 12, 18, '#3d625d', 1); sprEye(set, 45, 12, 2, '#d9c25a'); set(50, 16, '#1d1d17'); set(51, 16, '#1d1d17'); }
+  },
+  'molly': {   // dalmatian form: pale with black speckles and a tall dorsal fin
+    x0: 14, x1: 53, cy: 15,
+    prof: [[14,3,3],[20,3.5,4],[29,7.5,7],[37,8,7.5],[45,6,6],[50,3.5,3.5],[53,1.5,2]],
+    cols: ['#a7b1b3', '#d3dad8', '#f0f1ea'],
+    pat: (x, y) => sprHash(x >> 1, y >> 1, 11) > .76 ? '#1b2024' : null,
+    back: [
+      {p: [[15,12],[10,8],[6,10],[4,15],[6,20],[10,22],[15,18]], c: '#c3cccd', e: '#596669', pat: (x, y) => sprHash(x >> 1, y >> 1, 4) > .75 ? '#1b2024' : null},
+      {p: [[41,9],[36,3],[26,2],[21,8],[28,10]], c: '#c3cccd', e: '#d99437', pat: (x, y) => sprHash(x >> 1, y >> 1, 8) > .72 ? '#1b2024' : null},
+      {p: [[28,21],[23,26],[31,24],[34,21]], c: '#c3cccd', e: '#596669'}],
+    front: [{p: [[41,16],[37,18],[37,21],[41,20],[43,18]], c: '#b9c3c4'}],
+    detail: ({set}) => { sprGill(set, 44, 10, 20, '#6c787b', 2); sprEye(set, 46, 11, 2, '#c7ccd0'); set(52, 16, '#1d1d17'); set(53, 16, '#1d1d17'); }
+  },
+  'swordtail': {   // red male with the long lower tail ray
+    x0: 20, x1: 54, cy: 13,
+    prof: [[20,3,3],[28,4.5,4.5],[37,6,6],[45,5.5,5.5],[51,3,3.5],[54,1,1.5]],
+    cols: ['#b8321f', '#e24b2b', '#f68c4d'],
+    pat: (x, y, t, u) => (t > .34 && t < .5 && x < 44 && sprHash(x, y, 2) > .55) ? '#a82a1c' : null,
+    back: [
+      {p: [[21,11],[14,6],[10,8],[9,13],[12,17],[21,16]], c: '#e2542c', e: '#8e2414'},
+      {p: [[21,15],[13,16],[5,21],[1,26],[5,26],[13,21],[21,18]], c: '#f4cf45', e: '#171311'},
+      {p: [[38,8],[33,3],[27,4],[29,9]], c: '#e2542c', e: '#8e2414'},
+      {p: [[30,18],[27,23],[33,22],[36,18]], c: '#e2542c', e: '#8e2414'}],
+    front: [{p: [[42,15],[38,17],[39,20],[43,18]], c: '#f2a26a'}],
+    detail: ({set}) => { sprGill(set, 45, 9, 17, '#7d1f12', 1); sprEye(set, 47, 10, 2, '#f4cf45'); set(53, 14, '#1d1d17'); set(54, 14, '#1d1d17'); }
+  },
+  'betta': {   // flowing fins much bigger than the body
+    x0: 27, x1: 53, cy: 14,
+    prof: [[27,2.5,2.5],[34,4.5,4.5],[43,5,4.5],[49,3.5,3.5],[53,1,2]],
+    cols: ['#1c3a86', '#2f62c8', '#6f9ce6'],
+    pat: (x, y) => sprHash(x, y, 13) > .84 ? '#57c7d6' : null,
+    back: [
+      {p: [[29,11],[21,3],[13,1],[6,4],[3,11],[3,19],[7,26],[14,29],[22,26],[29,17]], c: '#c93343', e: '#701822', pat: (x, y) => (x > 22 || (x > 16 && (x + y) % 2 === 0)) ? '#6a3fa0' : ((x + 2 * y) % 5 === 0 ? '#9d2233' : null)},
+      {p: [[42,10],[36,3],[25,1],[19,3],[24,8],[31,11]], c: '#8a3a9c', e: '#511a5c', pat: (x, y) => (x % 3 === 0 ? '#c93343' : null)},
+      {p: [[45,17],[41,24],[33,29],[23,28],[22,23],[30,17]], c: '#8a3a9c', e: '#511a5c', pat: (x, y) => (x % 3 === 0 ? '#c93343' : null)}],
+    front: [
+      {p: [[44,17],[40,26],[39,29],[42,27],[47,18]], c: '#c93343'},
+      {p: [[42,14],[37,16],[38,20],[43,17]], c: '#7fa6e8'}],
+    detail: ({set}) => { sprGill(set, 45, 10, 18, '#122559', 2); sprEye(set, 47, 11, 2, '#e8c15a'); set(52, 13, '#0b1013'); set(53, 13, '#0b1013'); }
+  },
+  'platy': {   // deep orange body with a dark tail
+    x0: 17, x1: 51, cy: 15,
+    prof: [[17,3.5,3.5],[23,5.5,5.5],[32,8.5,8],[40,8,7],[46,5.5,5],[51,1.5,2.5]],
+    cols: ['#d65b18', '#f38d29', '#fac65e'],
+    back: [
+      {p: [[18,12],[13,8],[9,10],[7,15],[9,20],[13,22],[18,18]], c: '#2a2f33', e: '#101315'},
+      {p: [[37,7],[31,3],[24,4],[26,10]], c: '#f38d29', e: '#2a2f33'},
+      {p: [[28,21],[25,26],[32,24],[35,21]], c: '#f38d29', e: '#2a2f33'}],
+    front: [{p: [[39,16],[35,18],[36,21],[40,19]], c: '#f7ad4a'}],
+    detail: ({set}) => { sprGill(set, 42, 9, 20, '#9d3f0e', 2); sprEye(set, 44, 11, 2, '#f7d77a'); set(50, 16, '#1d1d17'); set(51, 16, '#1d1d17'); }
+  },
   'oscar': {
     x0: 13, x1: 54, cy: 14,
     prof: [[13,3,3],[17,4.5,4.5],[24,7.5,7],[32,8.5,8],[39,8.5,8],[45,7,7],[50,5,5.5],[53,3,4],[54,1.5,2.5]],
@@ -982,7 +1259,7 @@ function paintTank(canvas, tank, groups, small) {
   const fx2 = fgc.getContext('2d'); fx2.fillStyle = 'rgba(255,255,255,.10)';
   fx2.fillRect(ix + 3, wTop + 3, 2, Math.max(0, Math.round(wH * .5))); fx2.fillRect(ix + 7, wTop + 3, 1, Math.max(0, Math.round(wH * .3)));
   // width label under the tank
-  const lab = unit === 'cm' ? Math.round(tank.l * 2.54) + ' cm' : tank.l + ' in';
+  const lab = unit === 'cm' ? Math.round(tank.l * 2.54) + ' cm' : Math.round(tank.l) + ' in';
   const ty2 = floorY + 9, lw = lab.length * 4 - 1, mid = TK_W / 2;
   ctx.fillStyle = TK_C.dim;
   ctx.fillRect(tx, ty2 + 2, Math.max(0, Math.round(mid - lw / 2 - 4) - tx), 1); ctx.fillRect(Math.round(mid + lw / 2 + 4), ty2 + 2, Math.max(0, tx + tw - Math.round(mid + lw / 2 + 4)), 1);
@@ -1068,7 +1345,7 @@ function rulerTicks(lo, hi, W) {
   }
   return h;
 }
-function tkDims(tank) { return unit === 'cm' ? [tank.l, tank.w, tank.h].map(v => Math.round(v * 2.54)).join(' \u00d7 ') + ' cm' : `${tank.l} \u00d7 ${tank.w} \u00d7 ${tank.h} in`; }
+function tkDims(tank) { return unit === 'cm' ? [tank.l, tank.w, tank.h].map(v => Math.round(v * 2.54)).join(' \u00d7 ') + ' cm' : [tank.l, tank.w, tank.h].map(v => +v.toFixed(1)).join(' \u00d7 ') + ' in'; }
 function tkWire(p) {   // attach the slider listener (called whenever the widget is rebuilt)
   $(p + '_sl').addEventListener('input', () => { tkMem[p] = toCm(parseFloat($(p + '_sl').value)); tkRefresh(p); });
 }
@@ -1084,6 +1361,33 @@ function showTank() {
   tkSetup('tk', {tank, sp, n, Linf: mid.Linf, k: mid.k, nowT: mid.a0, lo: mid.at(0), hi: Math.max(.97 * mid.Linf, mid.at(0) * 1.02), def: mid.at(st.start), line1, dims: tkDims(tank)});
   $('tk_chips').innerHTML = steps.length < 2 ? '' : steps.map((s, i) =>
     `<button type="button" data-i="${i}" aria-pressed="${i === tankStep}" class="${i === tankStep ? 'on' : ''}">${i + 1}. ${s.beyond ? 'Too big' : esc(tn(s.tank))}</button>`).join('');
+}
+
+// ---------- tab icons (pixel art, shown in place of the words on phones) ----------
+const ICON_INK = {k: '#0b1013', p: '#ffc99f', q: '#d39466', o: '#f28c28', y: '#f9c25a', w: '#f4f6ee', b: '#4aa3b5', g: '#b3a37f', n: '#57c777', r: '#ee6f86', t: '#8fdad3', c: 'currentColor', d: '#37808f'};
+const TAB_ICONS = {
+  buy: [   // shopping bag with a fish on it
+    '.....qqqqqq.....', '....qq....qq....', '....q......q....', '..kkkkkkkkkkkk..', '..kppppppppppk..', '..kpoppooooppk..',
+    '..kpooooookopk..', '..kpoppooooppk..', '..kppppppppppk..', '..kppppppppppk..', '..kkkkkkkkkkkk..', '................'],
+  fish: [
+    '................', '.......kkkk.....', '.kk...kooook....', 'kook.kooooookk..', 'kooookoooooowok.', '.koooooooookoook',
+    '.koooooooooooook', 'koookkyyyyyyyyk.', 'kook..kyyyyyk...', '.kk....kkkkk....', '................', '................'],
+  tanks: [   // aquarium with a fish, plants and gravel
+    'kkkkkkkkkkkkkkkk', 'kttttttttttttttk', 'kbbbbbbbbbbbbbbk', 'kbbbobbooobbbbbk', 'kbbboooookobbbbk', 'kbbbobbooobbbbbk',
+    'kbnbbbbbbbbbbbbk', 'kbnbbbbbbbbbnbbk', 'kbnnbbbbbbbnnbbk', 'kggggggggggggggk', 'kggggggggggggggk', 'kkkkkkkkkkkkkkkk'],
+  breed: [   // two fish kissing in front of an outline heart (c follows the button's text colour)
+    '...ccccc........ccccc...', '..c.....cc....cc.....c..', '.c........c..c........c.',
+    'c..........cc..........c', 'c....kkkk......kkkk....c', 'ckk.kqqqqk....kddddk.kkc',
+    'ckqkooooook..kbbbbbbkdkc', 'ckqqooowkok..kbkwbbbddkc', 'ckqqooooookrrkbbbbbbddkc',
+    '.kqqooooookrrkbbbbbbddk.', '.kqkyyyyyk....ktttttkdk.', '.kk.kyyyyk....kttttk.kk.',
+    '...c.kkkk......kkkk.c...', '....cc............cc....', '......c..........c......',
+    '.......cc......cc.......', '.........c....c.........', '..........cccc..........'
+  ]
+};
+function pixIcon(rows) {   // one rectangle per run of same-coloured pixels
+  let h = '';
+  rows.forEach((row, y) => row.replace(/([^.])\1*/g, (run, c, x) => { h += `<rect x="${x}" y="${y}" width="${run.length}" height="1" fill="${ICON_INK[c]}"/>`; }));
+  return `<svg viewBox="0 0 ${rows[0].length} ${rows.length}" shape-rendering="crispEdges">${h}</svg>`;
 }
 
 // ---------- UI ----------
@@ -1107,6 +1411,7 @@ function init() {
     const nv = $('nf_size') ? parseFloat($('nf_size').value) : NaN;
     const lv = $('lg_size') ? parseFloat($('lg_size').value) : NaN;
     const mv = $('mt_size') ? parseFloat($('mt_size').value) : NaN;
+    const cd = ['nf', 'nt'].map(p => [p, readCustom(p)]);   // typed tank sizes, in inches, before the unit changes
     unit = u;
     const conv = x => unit === 'cm' ? +(x * 2.54).toFixed(1) : +(x / 2.54).toFixed(1);
     document.querySelectorAll('#units button').forEach(b => b.classList.toggle('on', b.dataset.u === unit));
@@ -1117,6 +1422,7 @@ function init() {
     if ($('mt_size') && !isNaN(mv)) $('mt_size').value = conv(mv);
     if (!isNaN(nv) && $('nf_size')) $('nf_size').value = conv(nv);
     if (!isNaN(lv) && $('lg_size')) $('lg_size').value = conv(lv);
+    cd.forEach(([p, c]) => { if (c && $(p + '_cl')) { $(p + '_cl').value = fromIn(c.l); $(p + '_cw').value = fromIn(c.w); $(p + '_ch').value = fromIn(c.h); custVol(p); } });
   });
   $('vunits').addEventListener('click', e => {
     const u = e.target.dataset.v; if (!u || u === vunit) return;
@@ -1124,15 +1430,19 @@ function init() {
     document.querySelectorAll('#vunits button').forEach(b => b.classList.toggle('on', b.dataset.v === vunit));
     render(); renderFish(); renderTanks();
   });
+  document.querySelectorAll('#tabs button').forEach(b => b.querySelector('.ticon').innerHTML = pixIcon(TAB_ICONS[b.dataset.t]));
   $('tabs').addEventListener('click', e => {
-    const t = e.target.dataset.t; if (!t) return;
+    const tab = e.target.closest('button[data-t]'), t = tab && tab.dataset.t; if (!t) return;
     document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
     $('buyView').classList.toggle('hidden', t !== 'buy');
     $('fishView').classList.toggle('hidden', t !== 'fish');
     $('tanksView').classList.toggle('hidden', t !== 'tanks');
+    $('breedView').classList.toggle('hidden', t !== 'breed');
+    $('unitRow').classList.toggle('hidden', t === 'breed');   // nothing on Breeding uses length or volume
     placeUnits(t);
     if (t === 'fish') renderFish();
     if (t === 'tanks') renderTanks();
+    if (t === 'breed') renderBreeding();
   });
   $('tanksView').addEventListener('click', e => { const sp = e.target.closest('.ed'); if (sp) startEdit(sp); });
   $('tanksView').addEventListener('keydown', e => { const sp = e.target.closest && e.target.closest('.ed'); if (sp && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); startEdit(sp); } });
@@ -1159,6 +1469,7 @@ function render() {
   const v = parseFloat($('size').value), n = Math.max(1, Math.round(parseFloat($('group').value) || 1));
   const out = $('out');
   const hint = [];
+  if (sp.keep_alone && n > 1) hint.push(`&#9888; ${sp.name} is best kept alone.`);
   if (n < sp.min_group_size) hint.push(`&#9888; ${sp.name} does best in groups of ${sp.min_group_size}+. Fewer fish risks stress and aggression.`);
   else if (sp.min_group_size > 1) hint.push(`Social species: default group is ${sp.min_group_size}.`);
   if (!(v > 0)) { out.innerHTML = '<div class="card">Enter a starting size.</div>'; $('inputHint').innerHTML = hint.join(' '); return; }
@@ -1198,7 +1509,7 @@ function render() {
     cls = 'warn'; head = `Your first tank lasts only about ${fmtMonths(firstEnd)}.`;
     body = `This fish grows fast. Consider buying the bigger tank first. Final adult size is around ${fl(mid.Linf)}.`;
   } else {
-    head = `Adult size around ${fl(mid.Linf)}; plan for about ${volTxt(needGal)}.`;
+    head = `Adult size around ${fl(mid.Linf)}; plan for about ${volTxt(finalTank ? Math.max(needGal, finalTank.gal) : needGal)}.`;
     body = `That is a ${fp(needL, needW)} footprint at minimum.`;
   }
 
@@ -1387,7 +1698,7 @@ function analyse(f) {
   const ks = [], Ls = [];
   for (let i = 0; i <= 44; i++) ks.push(k0 * Math.exp(-1.1 + 2.2 * i / 44));
   if (mode === 'full') for (let j = 0; j <= 24; j++) Ls.push(Linf0 * Math.exp(-0.3 + 0.65 * j / 24)); else Ls.push(Linf0);
-  const tank = LADDER.find(t => t.label === f.tank) || LADDER[0];
+  const tank = tankFor(f);
   const Lc = critLength(tank, f.count, sp);
   const cells = [];
   for (const k of ks) for (const Linf of Ls) {
@@ -1454,6 +1765,197 @@ function fishChart(A) {
     ${pts}</svg>`;
 }
 
+// ---------- My fish: overview, tank plan, growth and care ----------
+const CARE = {"red-tail-catfish":{"temp":[21,26],"ph":[6.0,7.5],"feed_every_days":2,"feed_note":"Juveniles: every other day. Feed less often as it grows; adults once a week at most.","foods":["Prawns","Mussels","Earthworms","White fish"],"avoid":["Beef or chicken","Feeder fish"],"habits":[["Swallows gravel","Use sand, big smooth pebbles or a bare floor"],["Eats small fish","Anything that fits in its mouth"],["Messy eater","Needs a large, strong filter"],["Breaks heaters","Big ones can smash glass equipment"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/phractocephalus-hemioliopterus"]]},"endlicheri-bichir":{"temp":[22,27],"ph":[6.0,8.0],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Prawns","Earthworms","Mussels","Lancefish"],"avoid":["Relying on dry food"],"habits":[["Escape artist","Needs a tight-fitting lid"],["Floor space first","Matters more than depth"],["Likes cover","Soft floor, driftwood and smooth rocks"],["Eats small fish","Not safe with anything it can swallow"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/polypterus-endlicherii"]]},"florida-gar":{"temp":[20,28],"ph":[6.0,8.0],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Frozen foods","Live foods"],"avoid":[],"habits":[["Jumper","Needs a tight, weighted lid"],["Air breather","Leave a small gap above the water"],["Messy eater","Strong filter and frequent water changes"],["Eats small fish","Tankmates must be too big to swallow"]],"sources":[["Fishkeeper","https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/florida-garfish"]]},"clown-loach":{"temp":[24,30],"ph":[5.0,7.0],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Bloodworm","Brine shrimp","Quality dry food","Cucumber","Spinach"],"avoid":["Too much earthworm"],"habits":[["Smooth floor","Sand or fine gravel with rounded rocks"],["Shady spots","Driftwood, roots and low light"],["May nip fins","Avoid slow, long-finned tankmates"],["Eats snails","Will prey on aquatic snails"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/chromobotia-macracanthus"]]},"common-pleco":{"temp":[23,27],"ph":[6.5,7.8],"feed_every_days":1,"feed_note":"Daily meals; algae in the tank is not enough on its own. Feeding after lights out suits a night fish.","foods":["Algae wafers","Gel foods","Frozen bloodworm","Vegetables"],"avoid":["Relying on tank algae"],"habits":[["Night feeder","Most active after lights out"],["Grows large","Needs far more room than shops suggest"],["Hides","Give it wood or caves to shelter in"],["Clean water","Hardy, but still needs steady conditions"]],"sources":[["Aquarium Co-Op","https://www.aquariumcoop.com/blogs/aquarium/pleco-care-guide"],["Practical Fishkeeping","https://www.practicalfishkeeping.co.uk/features/the-common-plec-a-big-problem/"]]},"black-ghost-knifefish":{"temp":[23,28],"ph":[6.0,8.0],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Prawns","Earthworms","Insect foods","Carnivore pellets"],"avoid":[],"habits":[["Dim light","Much more active when it is shaded"],["Plenty of cover","Roots, bogwood, stones and plants"],["Sandy floor","It mostly feeds from the bottom"],["Eats small fish","Keep tankmates over about 15 cm"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/apteronotus-albifrons"]]},"oscar":{"temp":[20,28],"ph":[6.0,7.5],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Prawns","Insects","High-protein pellets","Some greens"],"avoid":[],"habits":[["Digs","Rearranges the floor and plants"],["Breaks heaters","Put the heater outside the tank if you can"],["Water changes","30 to 50% every week"],["Eats small fish","Not for tiny tankmates"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/astronotus-ocellatus"]]},"bala-shark":{"temp":[20,28],"ph":[6.0,8.0],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Bloodworm","Daphnia","Flakes and granules","Peas","Spinach"],"avoid":[],"habits":[["Very active","Needs a lot of open swimming space"],["Upsets shy fish","Its activity can stress timid tankmates"],["Clean water","Quite intolerant of poor water"],["Eats tiny fish","Not for very small tankmates"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/balantiocheilos-melanopterus"]]},"comet-goldfish":{"temp":[20,24],"ph":[6.5,7.5],"feed_every_days":1,"feed_note":"Once a day, only what is eaten in under two minutes.","foods":["Goldfish pellets","Flakes"],"avoid":["Overfeeding","Beef heart and meat"],"habits":[["Cool water","No tropical temperatures"],["Messy","Needs strong filtering and water changes"],["Greedy","Feed in a few spots so all get some"],["Big space","Outgrows bowls and small tanks"]],"sources":[["RSPCA Australia","https://kb.rspca.org.au/categories/companion-animals/fish/how-should-i-care-for-my-goldfish"]]},"guppy":{"temp":[17,28],"ph":[7.0,8.5],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Most foods"],"avoid":[],"habits":[["Hard water","Soft, acid water harms it over time"],["Gentle flow","Avoid strong currents"],["Breeds readily","Buy one sex if you do not want fry"],["Nippy tankmates","Avoid tiger barbs and similar"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/poecilia-reticulata"]]},"molly":{"temp":[21,28],"ph":[7.0,8.5],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Dried food","Algae wafers","Vegetables"],"avoid":[],"habits":[["Hard water","Weakens quickly in soft, acid water"],["Likes greens","Much of the diet should be plants"],["Males chase","Keep several females per male"],["Eats fry","Separate the mother to save them"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/poecilia-sphenops"]]},"swordtail":{"temp":[16,28],"ph":[7.0,8.0],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Dried food","Daphnia","Brine shrimp","Bloodworm"],"avoid":[],"habits":[["Long tank","At least 120 x 30 cm of floor"],["Males compete","Groups sort out a pecking order"],["Eats most things","Offer a balanced mix"],["Shade","Floating plants soften the light"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/xiphophorus-hellerii"]]},"betta":{"temp":[22,30],"ph":[6.0,8.0],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Dried food","Daphnia","Brine shrimp","Bloodworm"],"avoid":[],"habits":[["Keep alone","Most do not tolerate tankmates"],["Surface cover","Floating and tall plants"],["Small jars","The source advises against them"],["Bubble nests","Males build them at the surface"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/betta-splendens"]]},"platy":{"temp":[20,26],"ph":[7.0,8.2],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Dried food","Frozen food","Live food"],"avoid":[],"habits":[["Hard water","Does not thrive in soft, acid water"],["Peaceful","Suits most community fish"],["Males chase","Keep more females than males"],["Planted tank","Looks and does best with plants"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/xiphophorus-maculatus"]]}};
+let fishTab = 'home', heroStep = null, heroFish = null;   // which of the three views; how far the − / + buttons have moved (months from now)
+const FISH_TABS = [['home', 'Overview'], ['tank', 'Tank plan'], ['care', 'Growth &amp; care']];
+const setFishTab = t => { fishTab = t; renderFish(); };
+const localISO = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const monthWords = m => { const n = Math.round(m); return n < 24 ? `${n} month${n === 1 ? '' : 's'}` : `${(m / 12).toFixed(1).replace(/\.0$/, '')} years`; };
+const countdown = m => { const w = Math.max(1, Math.round(m * 4.345)); return w <= 16 ? `${w} week${w === 1 ? '' : 's'}` : monthWords(m); };
+const smallFish = (id, w) => `<canvas class="chipfish" data-sp="${id}" data-w="${w}" aria-hidden="true"></canvas>`;
+function paintChipFish(root) {
+  root.querySelectorAll('canvas.chipfish').forEach(c => { const b = fishBitmap(c.dataset.sp, +c.dataset.w); c.width = b.width; c.height = b.height; c.getContext('2d').drawImage(b, 0, 0); });
+}
+
+// Everything the three views need, worked out from the fitted growth curve.
+function fishFacts(f) {
+  const A = analyse(f), sp = A.sp, inf = 1e8;
+  const last = A.obs.length ? A.obs[A.obs.length - 1] : null;
+  const at = m => A.mapAt(Math.max(0, A.eNow + m / 12));             // predicted length m months from now
+  const fresh = last && (Date.now() - isoDate(last.date)) / DAY < 45;
+  const now = fresh ? last.L : Math.max(at(0), last ? last.L : A.L0);   // a recent measurement beats the curve
+  const q = A.q, need = q.p50 < inf;
+  const soon = Math.max(now, at((need ? q.p50 : 0) + BUFFER_MONTHS));
+  const lasts = t => outgrow({at}, t, f.count, sp, 0);                 // null = never outgrown
+  const bigger = LADDER.filter(t => t.gal > A.tank.gal && adequate(t, soon, f.count, sp));
+  const step = bigger[0] || null;
+  let longest = step;
+  bigger.forEach(t => { const a = lasts(t), b = lasts(longest); if (b !== null && (a === null || a > b)) longest = t; });
+  const rate = Math.max(0, at(1) - at(0));
+  return {A, sp, inf, last, at, now, q, need, step, longest, lasts, rate, age: Math.max(0, A.map.a0 + sp.t0 + A.eNow)};
+}
+
+// Feeding: a schedule in days (from the care notes unless changed) counted from the last "fed today".
+function feeding(f) {
+  const care = CARE[f.speciesId], every = f.feedEvery !== undefined ? f.feedEvery : care.feed_every_days;
+  const since = f.lastFed ? Math.round((isoDate(todayISO()) - isoDate(f.lastFed)) / DAY) : null;
+  const wait = !every ? null : since === null ? 0 : Math.max(0, every - since);
+  const next = !every ? 'Not set' : since === 0 ? 'Done' : wait === 0 ? 'Today' : wait === 1 ? 'Tomorrow' : `In ${wait} days`;
+  const rule = !every ? 'choose a schedule' : every === 1 ? 'feeds every day' : every === 7 ? 'feeds once a week' : `feeds every ${every} days`;
+  const week = Array.from({length: 7}, (_, i) => {
+    const d = new Date(); d.setDate(d.getDate() + i);
+    const on = every && (since === null ? i % every === 0 : (since + i) % every === 0 || (since + i > every && i === wait));
+    return `<div class="${on ? 'f' : ''}${i === 0 && since === 0 ? ' done' : ''}">${d.toLocaleDateString('en-US', {weekday: 'short'})}<i></i></div>`;
+  }).join('');
+  return {care, every, since, next, rule, week};
+}
+function setFeed(v) { const f = curFish(); f.feedEvery = v ? +v : null; save(); renderFish(); }
+function fedToday() { const f = curFish(); f.lastFed = todayISO(); save(); renderFish(); }
+const curFish = () => DB.fish.find(x => x.id === DB.sel);
+
+// The points the − / + buttons step through, as months from now.
+function heroStops(f, F) {
+  const got = -F.A.eNow * 12, stops = [{m: got, label: 'The day you got it', cm: F.A.L0}];
+  [-12, -6, -3, -1].forEach(m => { if (m > got + .5) stops.push({m, label: `${monthWords(-m)} ago`, cm: F.at(m)}); });
+  stops.push({m: 0, label: 'Today', cm: F.now});
+  [1, 3, 6, 12, 24, 36, 60].forEach(m => stops.push({m, label: `In ${m < 12 ? monthWords(m) : m / 12 + (m === 12 ? ' year' : ' years')}`, cm: Math.max(F.now, F.at(m))}));
+  stops.push({m: 1e6, label: 'Fully grown', cm: Math.max(F.now, F.A.map.Linf)});
+  return stops;
+}
+function moveHero(d) { heroStep += d; drawHero(); }
+// The fish next to an adult hand (under 30 cm) or a 170 cm person, drawn to scale.
+function drawHero() {
+  const box = $('hero'), f = curFish(); if (!box || !f) return;
+  const F = fishFacts(f), stops = heroStops(f, F), today = stops.findIndex(s => s.m === 0);
+  if (heroStep === null) heroStep = today;
+  heroStep = Math.max(0, Math.min(stops.length - 1, heroStep));
+  const s = stops[heroStep], hand = s.cm < 30;
+  const W = box.clientWidth, base = hand ? 150 : 190, perCm = base / (hand ? 19 : 170);
+  const iw0 = base * (hand ? 40 / 48 : 24 / 60), fw0 = s.cm * perCm, overlap = hand ? .3 : .42;
+  const k = Math.min(1, (W - 28) / (iw0 + fw0 - iw0 * overlap));      // shrink both together if they would not fit
+  const H = Math.round(base * k), iw = Math.round(iw0 * k), fw = Math.max(8, Math.round(fw0 * k));
+  const left = Math.round((W - (iw + fw - iw * overlap)) / 2), floor = 66;
+  $('hero_art').innerHTML = (hand ? HAND_SVG : MAN_SVG).replace('class="cmpicon"', `class="heroicon" style="left:${left}px;bottom:${floor}px;width:${iw}px;height:${H}px"`) + '<canvas class="herofish"></canvas>';
+  const c = $('hero_art').querySelector('canvas'), bmp = fishBitmap(f.speciesId, fw);
+  c.width = bmp.width; c.height = bmp.height; c.getContext('2d').drawImage(bmp, 0, 0);
+  c.style.left = Math.round(left + iw * (1 - overlap)) + 'px';
+  c.style.bottom = Math.max(floor, Math.round(floor + H * (hand ? .5 : .55) - bmp.height / 2)) + 'px';
+  $('hero_len').textContent = (s.m === 0 && F.last ? '' : s.m === heroStops(f, F)[0].m ? '' : '\u2248 ') + fl(s.cm);
+  $('hero_scale').textContent = hand ? 'Next to an adult hand' : 'Next to a 170 cm person';
+  $('hero_when').textContent = s.label;
+  $('hero_prev').disabled = heroStep === 0; $('hero_next').disabled = heroStep === stops.length - 1;
+  box.setAttribute('aria-label', `${f.name}, ${s.label.toLowerCase()}, ${fl(s.cm)}, ${hand ? 'next to an adult hand' : 'next to a 170 cm person'}`);
+}
+
+function logCard(f) {
+  return `<div class="card"><h2>Log a length</h2>
+    <div class="grid"><div><label for="lg_date">Date</label><input type="date" id="lg_date" max="${todayISO()}" value="${todayISO()}"></div>
+    <div><label for="lg_size">Length (${unit})</label><input type="number" id="lg_size" min="0.5" step="0.1"></div>
+    <div class="row"><button class="btn primary" onclick="addMeasurement()">Add length</button></div></div><div class="hint" id="lg_msg"></div>
+    <p class="hint">Measure every 4 to 6 weeks. Each one tunes the prediction to your fish.</p></div>`;
+}
+
+function upgradeCard(f, F) {
+  const {A, q, inf, now, step} = F, pct = A.Lc > 0 ? Math.min(100, Math.round(100 * now / A.Lc)) : 100;
+  let title, big, text;
+  if (!F.need) {
+    title = 'Tank upgrade'; big = 'Not needed';
+    text = `The ${tn(A.tank)} ${q.p10 < inf ? 'is probably big enough for this fish as an adult, but it is borderline' : 'should be big enough for this fish as an adult'}.`;
+  } else if (q.p50 <= 0) {
+    title = 'Upgrade the tank'; big = 'Now';
+    text = `The ${tn(A.tank)} is already too small.${step ? ` Next: ${volTxt(step.gal)} or more.` : ' It needs a custom tank or indoor pond.'}`;
+  } else {
+    title = 'Upgrade the tank in'; big = countdown(q.p50);
+    text = `${tn(A.tank)} is fine until about ${dateAt(q.p50)}.${step ? ` Next: ${volTxt(step.gal)} or more.` : ' After that it needs a custom tank or indoor pond.'}`;
+  }
+  return `<button type="button" class="upcard${F.need ? '' : ' calm'}" onclick="setFishTab('tank')"><span class="ul">${title}</span><span class="ub">${big}</span><span class="ut">${text}</span>
+    <span class="um"><i style="width:${pct}%"></i></span><span class="ue"><span>${fl(now)} now</span><span>${A.Lc > 0 ? 'tank limit ' + fl(A.Lc) : 'no room in this tank'}</span></span></button>`;
+}
+
+function homeView(f, F) {
+  const feed = feeding(f);
+  return `<div class="hero" id="hero" role="img"><i class="bubble b1"></i><i class="bubble b2"></i><span class="htag l" id="hero_len"></span><span class="htag r" id="hero_scale"></span>
+      <div id="hero_art"></div>
+      <div class="hstep"><button type="button" id="hero_prev" aria-label="Earlier" onclick="moveHero(-1)">&minus;</button><span id="hero_when" aria-live="polite"></span><button type="button" id="hero_next" aria-label="Later" onclick="moveHero(1)">+</button></div></div>
+    ${upgradeCard(f, F)}
+    <div class="duo"><div class="mini"><small>Growth rate</small><b>+${fl(F.rate)}</b><em>a month, estimated</em></div>
+      <button type="button" class="mini" onclick="setFishTab('care')"><small>Feeding</small><b>${feed.next}</b><em>${feed.rule}</em></button></div>
+    ${logCard(f)}`;
+}
+
+function tankView(f, F) {
+  const {A, sp, now, step, longest, need} = F;
+  const nl = Math.ceil(sp.length_multiplier * now / 2.54), nw = Math.ceil(sp.width_multiplier * now / 2.54);
+  const fitsNow = adequate(A.tank, now, f.count, sp);
+  const option = (t, id, flag) => { const l = F.lasts(t); return `<div class="card opt${flag ? ' best' : ''}">${flag ? `<span class="flag">${flag}</span>` : ''}<canvas id="${id}" aria-hidden="true"></canvas>
+    <div><b>${tn(t)}</b><span>${fp(t.l, t.w)}<br>${l === null ? 'big enough for life' : 'lasts to about ' + dateAt(l)}<br>rough price ${usd(t.cost)}</span></div></div>`; };
+  let next = '';
+  if (need && step) next = `<h2 class="sect">Your next tank</h2>` + (longest === step ? option(step, 'op_long', 'RIGHT SIZE') : option(longest, 'op_long', 'LASTS LONGEST') + option(step, 'op_step', ''));
+  else if (need) next = `<h2 class="sect">Your next tank</h2><div class="card">Nothing on the list is big enough. Plan a custom tank or an indoor pond.</div>`;
+  let road = '';
+  if (need && step) {
+    const a = Math.max(0, F.q.p50), b = F.lasts(longest);
+    const share = [Math.max(2, a), b === null ? 14 : Math.max(4, b - a), 6];
+    const tot = share[0] + share[1] + (b === null ? 0 : share[2]);
+    road = `<h2 class="sect">Roadmap</h2><div class="road"><div style="flex:${Math.max(share[0] / tot, .2)}">${volTxt(A.tank.gal)}</div><div style="flex:${Math.max(share[1] / tot, .3)}">${volTxt(longest.gal)}</div>${b === null ? '' : `<div style="flex:.28">Bigger</div>`}</div>
+      <div class="when"><span>today</span><span>${a > 0 ? dateAt(a) : 'now'}</span><span>${b === null ? 'for life' : dateAt(b)}</span></div>`;
+  }
+  const Lin = A.map.Linf / 2.54;
+  const lk = fishLink(f);
+  return `<h2 class="sect">Right now</h2>
+    <div class="card nowcard"><span class="pill ${fitsNow ? 'ok' : 'bad'}">${!fitsNow ? 'Too small now' : !need ? 'Big enough' : 'OK for ' + countdown(F.q.p50) + ' more'}</span>
+      <p><b>${esc(f.name)}</b> needs at least <b>${volTxt(volNeeded(now / 2.54, f.count))}</b> and a ${fp(nl, nw)} base today. You have ${tn(A.tank)}.</p></div>
+    ${tankWidgetHTML('fk', false, `Drag to see how big your fish gets and roughly how old it will be. Ages come from the growth curve fitted to your fish.`)}
+    ${next}${road}
+    <div class="card forever"><h2>Forever home</h2><p>Fully grown, about ${fl(A.map.Linf)}: at least <b>${volTxt(volNeeded(Lin, f.count))}</b> with a ${fp(sp.length_multiplier * Lin, sp.width_multiplier * Lin)} base, by this app's sizing rule.${f.speciesId === 'red-tail-catfish' ? ' Seriously Fish says about ' + volTxt(10368 / L_PER_GAL) + '.' : ''}</p></div>
+    <div class="samplebar linkbar">` + (lk
+      ? `<span>In My tanks: <b>${esc(lk.T.name)}</b>. New measurements here update that tank.</span><span class="row"><button class="btn small" onclick="openTank('${lk.T.id}')">Open tank</button><button class="btn small danger" onclick="unlinkFish('${f.id}')">Remove from tank</button></span>`
+      : `<span>Not in a tank in My tanks yet.</span><span class="row"><select id="lk_tank" aria-label="Tank">${TDB.tanks.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('')}<option value="__new">+ New tank (${esc(tn(A.tank))})</option></select><button class="btn small primary" onclick="addFishToTank('${f.id}')">Add to tank</button></span>`) + `</div>
+    <div class="card"><h2>Tank settings</h2><div class="grid">
+      <div><label for="st_tank">Current tank</label><select id="st_tank" onchange="settingsTank('fish', this.value)">${tankOptions(f.tank)}</select></div>
+      <div><label for="st_count">Fish of this kind in tank</label><input type="number" id="st_count" min="1" value="${f.count}" onchange="updateFish('count', this.value)"></div>
+      ${customDimsHTML('st', f.tank === CUSTOM ? f.custom : null, "saveCustom('fish')")}</div></div>`;
+}
+
+function careView(f, F) {
+  const {A, sp, at, now, last, q, inf} = F, feed = feeding(f), care = feed.care;
+  const months = Array.from({length: 12}, (_, i) => Math.max(0, at(i + 1) - at(i))), top = Math.max(...months, .01);
+  const latestL = last ? last.L : A.L0, latestE = last ? last.e : 0, expected = A.priorAt(latestE);
+  const vs = latestE > 0 ? (latestL / expected - 1) * 100 : null;
+  const notes = [];
+  if (A.mode === 'prior') notes.push('No measurements yet, so this is the species average. Log a length to start tuning it.');
+  if (A.mode === 'rate') notes.push(`Based on ${A.obs.length} measurement${A.obs.length > 1 ? 's' : ''}: your fish's growth rate is being fitted and adult size is still the species value. The range narrows as you log more.`);
+  if (A.mode === 'full') notes.push(`Based on ${A.obs.length} measurements: both growth rate and adult size are being fitted, anchored on the species values.`);
+  if (A.obs.length >= 2 && Math.abs(A.map.k / A.k0 - 1) >= 0.12) notes.push(`Your fish is growing about ${Math.round(Math.abs(A.map.k / A.k0 - 1) * 100)}% ${A.map.k > A.k0 ? 'faster' : 'slower'} than the species average.`);
+  if (A.obs.length >= 3 && latestE >= 0.4 && latestL < 0.75 * expected) notes.push(`&#9888; Latest length is ${Math.round(-vs)}% below the species curve. Natural variation is common, but check water quality, feeding, temperature and whether the tank is cramped.`);
+  const since = (Date.now() - (last ? isoDate(last.date) : A.acq)) / DAY;
+  if (A.obs.length >= 1 && since > 56) notes.push(`It has been ${Math.round(since / 7)} weeks since the last log. Time to measure again.`);
+  if (F.need && q.p50 > 0) notes.push(`Upgrade date range: ${dateAt(q.p10)} to ${q.p90 >= inf ? 'later than ' + dateAt(240) : dateAt(q.p90)}.`);
+  return `<div class="card"><h2>Estimated growth, next 12 months</h2><div class="bignum">${fl(now)} &rarr; ${fl(Math.max(now, at(12)))}</div>
+      <div class="bars" aria-hidden="true">${months.map(m => `<i style="height:${Math.round(100 * m / top)}%"></i>`).join('')}</div>
+      <p class="hint">+${fl(months[0])} this month, slowing to +${fl(months[11])} by month 12.</p></div>
+    <div class="duo"><div class="mini"><small>Est. age</small><b>${fmtAge(F.age)}</b><em>from the growth curve</em></div>
+      <div class="mini"><small>Vs species curve</small><b>${vs === null ? '&ndash;' : (vs >= 0 ? '+' : '') + Math.round(vs) + '%'}</b><em>${vs === null ? 'needs a measurement' : 'species predicts ' + fl(expected)}</em></div></div>
+    <div class="card"><h2>Feeding</h2><div class="feedhead"><div><div class="bignum">${feed.next}</div><p class="hint">${feed.rule}</p></div>
+      <button class="btn primary" onclick="fedToday()" ${feed.since === 0 ? 'disabled' : ''}>${feed.since === 0 ? 'Fed today &#10003;' : 'Mark as fed'}</button></div>
+      <div class="week">${feed.week}</div>
+      <div class="food">${care.foods.map(x => `<span>${x}</span>`).join('')}${care.avoid.map(x => `<span class="no">Avoid: ${x.toLowerCase()}</span>`).join('')}</div>
+      <p class="hint">${care.feed_note}</p>
+      <div class="feedpick"><label for="st_feed">Schedule</label><select id="st_feed" onchange="setFeed(this.value)">${[['', 'Not set'], [1, 'Every day'], [2, 'Every other day'], [3, 'Every 3 days'], [7, 'Once a week']].map(([v, t]) => `<option value="${v}" ${String(feed.every || '') === String(v) ? 'selected' : ''}>${t}</option>`).join('')}</select></div></div>
+    <h2 class="sect">Habits and setup</h2><div class="habits">${care.habits.map(h => `<div class="mini"><b>${h[0]}</b><em>${h[1]}</em></div>`).join('')}
+      <div class="mini"><b>${care.temp[0]}&ndash;${care.temp[1]} &deg;C</b><em>Water temperature</em></div><div class="mini"><b>pH ${care.ph[0].toFixed(1)}&ndash;${care.ph[1].toFixed(1)}</b><em>Water acidity</em></div></div>
+    <p class="caresrc">Care notes: ${care.sources.map(s => `<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join(' &middot; ')}. Check them against your own fish.</p>
+    <div class="card"><h2>Logged vs predicted</h2>${fishChart(A)}
+      <div class="legend"><span><i style="background:var(--pt);border-radius:50%;width:10px"></i>Your measurements</span><span><i style="background:var(--accent)"></i>Fitted to your fish</span><span><i style="background:var(--band)"></i>Likely range</span><span><i style="border-top:2px dashed var(--muted);height:0"></i>Species average</span><span><i style="border-top:2px dashed var(--bad-ink);height:0"></i>Tank limit</span></div>
+      ${notes.map(n => `<p class="hint insight">${n}</p>`).join('')}</div>
+    ${logCard(f)}
+    <div class="card"><h2>Measurements</h2><table class="logtbl"><thead><tr><th>Date</th><th>Length</th><th></th></tr></thead><tbody>
+      ${f.measurements.slice().sort((a, b) => a.date < b.date ? 1 : -1).map(m => `<tr><td>${showDate(m.date)}</td><td>${fl(m.cm)}</td><td><button class="btn small danger" onclick="delMeasurement('${m.id}')">Delete</button></td></tr>`).join('')}
+      <tr><td>${showDate(f.acquired)}</td><td>${fl(f.startCm)}</td><td class="foot">starting size</td></tr></tbody></table></div>
+    <p class="hint">${esc(sp.name)} growth values are ${sp.confidence}-confidence starting guesses; your measurements override them as you log more.</p>`;
+}
+
 function renderFish() {
   const v = $('fishView');
   // keep half-typed form values across re-renders
@@ -1461,115 +1963,65 @@ function renderFish() {
   const f = DB.fish.find(x => x.id === DB.sel) || DB.fish[0];
   if (f) DB.sel = f.id;
   const showForm = adding || !f;
-  let h = `<h1>My fish</h1><p class="sub">Log a length every 4 to 6 weeks. Each measurement tunes the prediction to your fish.</p>`;
-  h += `<div class="card">`;
-  if (!showForm) {
-    h += `<div class="grid"><div><label for="fishSel">Fish</label><select id="fishSel" onchange="selectFish(this.value)">${DB.fish.map(x => `<option value="${x.id}" ${x.id === DB.sel ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></div>` +
-      `<div class="row"><button class="btn primary" onclick="toggleAdd()">+ Add fish</button></div></div>`;
-  } else {
-    h += `<h2>Add a fish</h2>`;
-    h += `<div class="addhead"><div><label for="nf_name">Name</label><input type="text" id="nf_name" placeholder="e.g. Rex"></div>
+  if (f && heroFish !== f.id) { heroFish = f.id; heroStep = null; }
+  const F = f && !showForm ? fishFacts(f) : null;
+  let h = `<div class="vhead"><div><h1>${F ? `How's <span>${esc(f.name)}?</span>` : 'My fish'}</h1><p class="sub">${F ? `${esc(F.sp.name)} &middot; about ${fmtAge(F.age)} old` : 'Log a length every few weeks and each prediction tunes itself to your fish.'}</p></div>
+    ${F ? '<button class="round" type="button" onclick="toggleAdd()" aria-label="Add a fish">+</button>' : ''}</div>`;
+  if (F) h += `<div class="chips">${DB.fish.map(x => `<button type="button" class="chip${x.id === f.id ? ' on' : ''}" aria-pressed="${x.id === f.id}" aria-label="${esc(x.name)}" onclick="selectFish('${x.id}')">${smallFish(x.speciesId, 34)}${x.id === f.id ? `<span>${esc(x.name)}</span>` : ''}</button>`).join('')}</div>`;
+
+  if (showForm) {
+    h += `<div class="card"><h2>Add a fish</h2><div class="addhead"><div><label for="nf_name">Name</label><input type="text" id="nf_name" placeholder="e.g. Rex"></div>
       <div class="fishpic" id="nf_pic" aria-hidden="true"><canvas></canvas><div class="cap"></div></div></div>
     <div class="grid">
       <div style="grid-column: 1 / -1"><label for="nf_species_q">Species</label>${comboHTML('nf_species', SP[0].id)}</div>
       <div><label for="nf_date">Date you got it</label><input type="date" id="nf_date" max="${todayISO()}" value="${todayISO()}"></div>
       <div><label for="nf_size">Length then (${unit})</label><input type="number" id="nf_size" min="0.5" step="0.1"></div>
-      <div><label for="nf_tank">Tank</label><select id="nf_tank">${LADDER.map(t => `<option value="${t.label}">${tn(t)}</option>`).join('')}</select></div>
+      <div><label for="nf_tank">Tank</label><select id="nf_tank" onchange="tankPick('nf')">${tankOptions('')}</select></div>
       <div><label for="nf_count">Fish of this kind in tank</label><input type="number" id="nf_count" min="1" value="1"></div>
-      <div class="row" style="grid-column: 1 / -1"><button class="btn primary" onclick="addFish()">Save fish</button>${f ? `<button class="btn" onclick="toggleAdd()">Cancel</button>` : ''}</div></div><div class="hint" id="nf_msg"></div>`;
+      ${customDimsHTML('nf', null, '')}
+      <div class="row" style="grid-column: 1 / -1"><button class="btn primary" onclick="addFish()">Save fish</button>${f ? `<button class="btn" onclick="toggleAdd()">Cancel</button>` : ''}</div></div><div class="hint" id="nf_msg"></div></div>`;
+    if (!f) h += `<div class="card empty">No fish yet. Add one above, or see how it works with a sample red tail catfish.<div style="margin-top:14px"><button class="btn" onclick="loadExample()">Load example fish</button></div></div>`;
+    v.innerHTML = h; restore(v, keep); return;
   }
-  h += `</div>`;
 
-  if (!f) { v.innerHTML = h + `<div class="card empty">No fish yet. Add one above, or see how the log works with a sample fish.<div style="margin-top:14px"><button class="btn" onclick="loadExample()">Load example fish</button></div></div>`; restore(v, keep); return; }
-
-  if (adding) { v.innerHTML = h; restore(v, keep); return; }   // adding a fish: show only the form, not the current fish's dashboard
-  const A = analyse(f), sp = A.sp;
-  const last = A.obs.length ? A.obs[A.obs.length - 1] : null;
-  const q = A.q, inf = 1e8;
-  const daysSince = last ? (Date.now() - isoDate(last.date)) / DAY : (Date.now() - A.acq) / DAY;
-  const latestL = last ? last.L : A.L0, latestE = last ? last.e : 0;
-  const expected = A.priorAt(latestE);
-  const pctVsSpecies = latestE > 0 ? (latestL / expected - 1) * 100 : 0;
-
-  let cls, head, body;
-  if (q.p50 >= inf) {
-    cls = q.p10 < inf ? 'warn' : 'ok';
-    head = q.p10 < inf ? `The ${tn(A.tank)} is probably big enough, but it's borderline.` : `The ${tn(A.tank)} should be big enough for this fish as an adult.`;
-    body = `Predicted adult size is around ${fl(A.map.Linf)}.`;
-  } else if (q.p50 <= 0) {
-    cls = 'bad'; head = `The ${tn(A.tank)} is already too small for this fish.`;
-    body = `Its adult tank limit is ${fl(A.Lc)} and your fish is ${fl(latestL)}. Plan the upgrade now.`;
-  } else {
-    cls = q.p50 <= 6 ? 'bad' : q.p50 <= 12 ? 'warn' : 'ok';
-    head = `Upgrade from the ${tn(A.tank)} around ${dateAt(q.p50)}.`;
-    body = `Likely range ${dateAt(q.p10)} to ${q.p90 >= inf ? 'later than ' + dateAt(240) : dateAt(q.p90)}. A tank that lasts until then should be bigger than this one.`;
-  }
-  const notes = [];
-  if (A.mode === 'prior') notes.push('No measurements yet, so this is the species average. Log a length to start tuning it.');
-  if (A.mode === 'rate') notes.push(`Based on ${A.obs.length} measurement${A.obs.length > 1 ? 's' : ''}: your fish's growth rate is being fitted and adult size is still the species value. The range narrows as you log more.`);
-  if (A.mode === 'full') notes.push(`Based on ${A.obs.length} measurements: both growth rate and adult size are being fitted, anchored on the species values.`);
-  if (A.obs.length >= 2 && Math.abs(A.map.k / A.k0 - 1) >= 0.12) {
-    const r = Math.round(Math.abs(A.map.k / A.k0 - 1) * 100);
-    notes.push(`Your fish is growing about ${r}% ${A.map.k > A.k0 ? 'faster' : 'slower'} than the species average.`);
-  }
-  if (A.obs.length >= 3 && latestE >= 0.4 && latestL < 0.75 * expected)
-    notes.push(`&#9888; Latest length is ${Math.round(-pctVsSpecies)}% below the species curve. Natural variation is common, but check water quality, feeding, temperature and whether the tank is cramped.`);
-  if (A.obs.length >= 1 && daysSince > 56) notes.push(`It has been ${Math.round(daysSince / 7)} weeks since the last log. Time to measure again.`);
-
-  h += `<div class="card fishhead"><div class="fishpic" id="fh_pic" aria-hidden="true"><canvas></canvas></div>
-    <div class="fhinfo"><div class="fhname">${esc(f.name)}</div><div class="fhsp">${esc(sp.name)}</div><div class="fhsci">${esc(sciShort(sp))}</div>
-    <div class="fhmeta">Got it ${showDate(f.acquired)} &middot; ${tn(A.tank)} &middot; ${f.count} fish</div></div></div>`;
-  const lk = fishLink(f);
-  h += `<div class="samplebar linkbar">` + (lk
-    ? `<span>In My tanks: <b>${esc(lk.T.name)}</b>. New measurements here update that tank.</span><span class="row"><button class="btn small" onclick="openTank('${lk.T.id}')">Open tank</button><button class="btn small danger" onclick="unlinkFish('${f.id}')">Remove from tank</button></span>`
-    : `<span>Not in a tank in My tanks yet.</span><span class="row"><select id="lk_tank" aria-label="Tank">${TDB.tanks.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('')}<option value="__new">+ New tank (${esc(tn(A.tank))})</option></select><button class="btn small primary" onclick="addFishToTank('${f.id}')">Add to tank</button></span>`) + `</div>`;
-  h += tankWidgetHTML('fk', false, `Drag to see how big your fish gets and roughly how old it will be. Ages come from the growth curve fitted to your fish.`);
-  if (isSample(f)) h += `<div class="samplebar"><span>This is sample data that shows how the log works.</span><button class="btn small" onclick="delFish(true)">Remove sample</button></div>`;
-  h += `<div class="callout ${cls}"><b>${head}</b>${body}</div>
-    <div class="stats">
-      <div class="stat"><div class="v">${fl(latestL)}</div><div class="l">Latest length</div><div class="s">${last ? showDate(last.date) : 'at purchase, ' + showDate(f.acquired)}</div></div>
-      <div class="stat"><div class="v">${A.obs.length && latestE > 0 ? (pctVsSpecies >= 0 ? '+' : '') + Math.round(pctVsSpecies) + '%' : '&ndash;'}</div><div class="l">Vs species curve</div><div class="s">${A.obs.length && latestE > 0 ? 'species predicts ' + fl(expected) : 'needs a measurement'}</div></div>
-      <div class="stat"><div class="v">${q.p50 >= inf ? 'Not needed' : q.p50 <= 0 ? 'Now' : dateAt(q.p50)}</div><div class="l">Upgrade by</div><div class="s">${q.p50 >= inf || q.p50 <= 0 ? '&nbsp;' : dateAt(q.p10) + ' to ' + (q.p90 >= inf ? 'much later' : dateAt(q.p90))}</div></div>
-      <div class="stat"><div class="v">${fmtAge(Math.max(0, A.map.a0 + sp.t0 + A.eNow))}</div><div class="l">Est. age now</div><div class="s">${fl(A.mapAt(A.eNow))} predicted today</div></div>
-    </div>
-    <div class="card"><h2>${esc(f.name)}: logged vs predicted</h2>${fishChart(A)}
-      <div class="legend"><span><i style="background:var(--pt);border-radius:50%;width:10px"></i>Your measurements</span><span><i style="background:var(--accent)"></i>Fitted to your fish</span><span><i style="background:var(--band)"></i>Likely range</span><span><i style="border-top:2px dashed var(--muted);height:0"></i>Species average</span><span><i style="border-top:2px dashed var(--bad-ink);height:0"></i>Tank limit</span></div>
-      ${notes.map(n => `<p class="hint insight">${n}</p>`).join('')}
-    </div>
-    <div class="card"><h2>Log a measurement</h2>
-      <div class="grid"><div><label for="lg_date">Date</label><input type="date" id="lg_date" max="${todayISO()}" value="${todayISO()}"></div>
-      <div><label for="lg_size">Length (${unit})</label><input type="number" id="lg_size" min="0.5" step="0.1"></div>
-      <div><button class="btn primary" onclick="addMeasurement()">Add</button></div></div><div class="hint" id="lg_msg"></div>
-      <table class="logtbl" style="margin-top:12px"><thead><tr><th>Date</th><th>Length</th><th></th></tr></thead><tbody>
-      <tr><td>${showDate(f.acquired)}</td><td>${fl(f.startCm)}</td><td class="foot">starting size</td></tr>
-      ${f.measurements.slice().sort((a, b) => a.date < b.date ? 1 : -1).map(m => `<tr><td>${showDate(m.date)}</td><td>${fl(m.cm)}</td><td><button class="btn small danger" onclick="delMeasurement('${m.id}')">Delete</button></td></tr>`).join('')}
-      </tbody></table></div>
-    <div class="card"><h2>Tank and settings</h2><div class="grid">
-      <div><label for="st_tank">Current tank</label><select id="st_tank" onchange="updateFish('tank', this.value)">${LADDER.map(t => `<option value="${t.label}" ${t.label === f.tank ? 'selected' : ''}>${tn(t)}</option>`).join('')}</select></div>
-      <div><label for="st_count">Fish of this kind in tank</label><input type="number" id="st_count" min="1" value="${f.count}" onchange="updateFish('count', this.value)"></div>
-      <div class="row" style="align-items:end;flex-wrap:wrap"><button class="btn" onclick="exportData()">Export data</button><button class="btn danger" onclick="delFish()">Delete this fish</button></div></div>
-      <p class="hint">Species: ${sp.name}. Data is saved only in this browser. The ${sp.confidence}-confidence species values are a starting guess; your measurements override them as you log more.</p></div>`;
+  h += `<div class="subtabs" role="group" aria-label="View">${FISH_TABS.map(([k, t]) => `<button type="button" class="${k === fishTab ? 'on' : ''}" aria-pressed="${k === fishTab}" onclick="setFishTab('${k}')">${t}</button>`).join('')}</div>`;
+  if (isSample(f)) h += `<div class="samplebar"><span>This is sample data.</span><button class="btn small" onclick="delFish(true)">Remove sample</button></div>`;
+  h += fishTab === 'tank' ? tankView(f, F) : fishTab === 'care' ? careView(f, F) : homeView(f, F);
+  h += `<div class="row fishfoot"><button class="btn" onclick="exportData()">Export data</button><button class="btn danger" onclick="delFish()">Delete this fish</button></div>`;
   v.innerHTML = h;
   restore(v, keep);
-  paintPic($('fh_pic'), sp.id);
-  tkWire('fk');
-  tkSetup('fk', {tank: A.tank, sp, n: f.count, Linf: A.map.Linf, k: A.map.k, nowT: A.map.a0 + A.eNow, lo: Math.min(f.startCm, latestL),
-    hi: Math.max(.97 * A.map.Linf, latestL * 1.03), def: latestL, line1: `${f.count} ${sp.name} in a ${tn(A.tank)}`, dims: tkDims(A.tank)});
+  paintChipFish(v);
+  showChip(v);
+  if (fishTab === 'home') drawHero();
+  if (fishTab === 'tank') {
+    const {A, sp, now, step, longest} = F;
+    [['op_long', longest], ['op_step', step]].forEach(([id, t]) => { if ($(id) && t) paintTank($(id), t, [{sp, Lcm: now, n: f.count}], true); });
+    tkWire('fk');
+    tkSetup('fk', {tank: A.tank, sp, n: f.count, Linf: A.map.Linf, k: A.map.k, nowT: A.map.a0 + A.eNow, lo: Math.min(f.startCm, now),
+      hi: Math.max(.97 * A.map.Linf, now * 1.03), def: now, line1: `${f.count} ${sp.name} in a ${tn(A.tank)}`, dims: tkDims(A.tank)});
+  }
 }
 function restore(v, keep) {
   // the search box text (*_q) is rebuilt from the hidden species value, so it is not restored directly
   Object.keys(keep).forEach(id => { const el = v.querySelector('#' + id); if (el && keep[id] !== '' && !/^(fishSel|st_)|_q$/.test(id)) el.value = keep[id]; });
   const nf = v.querySelector('#nf_species'); if (nf) { mountCombo(nf); nf.addEventListener('change', showNfFish); showNfFish(); }
+  tankPick('nf');
 }
 
-function toggleAdd() { adding = !adding; renderFish(); }
+function showChip(v) {   // keep the chosen fish visible in a long row of chips
+  const on = v.querySelector('.chip.on'); if (!on) return;
+  const row = on.parentElement; row.scrollLeft = on.offsetLeft - row.offsetLeft - (row.clientWidth - on.offsetWidth) / 2;
+}
+function toggleAdd() { adding = !adding; renderFish(); window.scrollTo(0, 0); }
 function selectFish(id) { DB.sel = id; tkMem.fk = null; save(); renderFish(); }
 function addFish() {
   const name = $('nf_name').value.trim() || 'My fish', size = parseFloat($('nf_size').value), date = $('nf_date').value;
   const msg = $('nf_msg');
   if (!(size > 0)) { msg.textContent = 'Enter the length when you got it.'; return; }
   if (!date || isoDate(date) > new Date()) { msg.textContent = 'Pick a date that is not in the future.'; return; }
-  const f = { id: uid(), name, speciesId: $('nf_species').value, acquired: date, startCm: toCm(size), tank: $('nf_tank').value, count: Math.max(1, parseInt($('nf_count').value) || 1), measurements: [] };
+  const tank = $('nf_tank').value, custom = tank === CUSTOM ? readCustom('nf') : null;
+  if (tank === CUSTOM && !custom) { msg.textContent = 'Enter the length, width and height of your tank.'; return; }
+  const f = { id: uid(), name, speciesId: $('nf_species').value, acquired: date, startCm: toCm(size), tank, ...(custom ? {custom} : {}), count: Math.max(1, parseInt($('nf_count').value) || 1), measurements: [] };
   DB.fish.push(f); DB.sel = f.id; adding = false; tkMem.fk = null; save(); renderFish();
 }
 function addMeasurement() {
@@ -1592,20 +2044,19 @@ function delFish(skipConfirm) {
 }
 function exportData() {
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(DB, null, 2)], {type: 'application/json'}));
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({...DB, tanks: TDB.tanks, females: BDB.females}, null, 2)], {type: 'application/json'}));
   a.download = 'fish-growth-data.json'; a.click();
 }
-// Sample fish that grows ~25% faster than the oscar average, so the fit has something to show.
+// Sample red tail catfish growing a little faster than average, so the fit has something to show.
 function loadExample() {
-  const sp = SP.find(s => s.id === 'oscar'), L0 = 5.1;
-  const acq = new Date(); acq.setDate(acq.getDate() - 240);
+  const sp = SP.find(s => s.id === 'red-tail-catfish'), L0 = 7;
+  const acq = new Date(); acq.setDate(acq.getDate() - 120);
   const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  const curve = makeCurve(sp, L0, {k: 1.25, L: 1});
-  const noise = [0.3, -0.5, 0.4, -0.2, 0.5, -0.3];
-  const days = [30, 58, 100, 140, 185, 232];
-  const f = { id: uid(), name: 'Example oscar (sample data)', sample: true, speciesId: 'oscar', acquired: iso(acq), startCm: L0, tank: '40 gal breeder', count: 1,
-    measurements: days.map((d, i) => { const dt = new Date(acq); dt.setDate(dt.getDate() + d); return { id: uid(), date: iso(dt), cm: +(curve.at(d / 30.44) + noise[i]).toFixed(1) }; }) };
-  DB.fish.push(f); DB.sel = f.id; adding = false; tkMem.fk = null; save(); renderFish();
+  const curve = makeCurve(sp, L0, {k: 1.05, L: 1});
+  const noise = [0.3, -0.3, 0.2, 0];
+  const f = { id: uid(), name: 'Rex', sample: true, speciesId: sp.id, acquired: iso(acq), startCm: L0, tank: '75 gal', count: 1,
+    measurements: [28, 56, 84, 113].map((d, i) => { const dt = new Date(acq); dt.setDate(dt.getDate() + d); return { id: uid(), date: iso(dt), cm: +(curve.at(d / 30.44) + noise[i]).toFixed(1) }; }) };
+  DB.fish.push(f); DB.sel = f.id; adding = false; fishTab = 'home'; tkMem.fk = null; save(); renderFish();
 }
 
 // =====================================================================
@@ -1625,7 +2076,7 @@ function fishLink(f) { for (const T of TDB.tanks) { const e = T.fish.find(x => x
 function addFishToTank(fid) {
   const f = DB.fish.find(x => x.id === fid), pick = $('lk_tank').value; if (!f) return;
   let T = TDB.tanks.find(x => x.id === pick);
-  if (!T) { T = { id: uid(), name: `${f.name} tank`, tank: f.tank, fish: [] }; TDB.tanks.push(T); }
+  if (!T) { T = { id: uid(), name: `${f.name} tank`, tank: f.tank, ...(f.custom ? {custom: f.custom} : {}), fish: [] }; TDB.tanks.push(T); }
   T.fish.push({ id: uid(), fishId: f.id, ...fishSnapshot(f) });
   TDB.sel = T.id; tkMem.tm = null; saveT(); renderFish();
 }
@@ -1635,7 +2086,7 @@ function openFish(id) { DB.sel = id; adding = false; tkMem.fk = null; save(); do
 
 // Space check for a whole tank. Each species group needs volume like it would alone; the footprint is set by the biggest fish.
 function tankModel(T) {
-  const tank = LADDER.find(t => t.label === T.tank) || LADDER[0], now = Date.now();
+  const tank = tankFor(T), now = Date.now();
   const gs = T.fish.map(e0 => {
     // an entry linked to a My fish fish follows it: its latest logged length and fitted growth rate, so a new measurement updates the tank
     const f = e0.fishId ? DB.fish.find(x => x.id === e0.fishId) : null;
@@ -1704,7 +2155,8 @@ function renderTanks() {
   } else {
     h += `<h2>Add a tank</h2><div class="grid">
       <div><label for="nt_name">Name</label><input type="text" id="nt_name" placeholder="e.g. Living room"></div>
-      <div><label for="nt_tank">Tank size</label><select id="nt_tank">${LADDER.map(t => `<option value="${t.label}">${tn(t)}</option>`).join('')}</select></div>
+      <div><label for="nt_tank">Tank size</label><select id="nt_tank" onchange="tankPick('nt')">${tankOptions('')}</select></div>
+      ${customDimsHTML('nt', null, '')}
       <div class="row" style="grid-column: 1 / -1"><button class="btn primary" onclick="addTank()">Save tank</button>${T ? `<button class="btn" onclick="toggleAddTank()">Cancel</button>` : ''}</div></div><div class="hint" id="nt_msg"></div>`;
   }
   h += `</div>`;
@@ -1728,6 +2180,7 @@ function renderTanks() {
     body = `Fully grown, the group needs about ${volTxt(round5(M.peak.vol))} of the tank's ${volTxt(tank.gal)}.`;
   }
   const notes = gs.filter(g => g.n < g.sp.min_group_size).map(g => `&#9888; ${esc(g.sp.name)} does best in groups of ${g.sp.min_group_size}+ (you have ${g.n}).`);
+  if (gs.some(g => g.sp.keep_alone) && gs.reduce((a, g) => a + g.n, 0) > 1) notes.push('&#9888; A betta is best kept alone.');
   notes.push('This checks space only. It does not check whether these species get along or want the same water.');
   const ed = (g, k, txt) => g.linked ? txt : `<span class="ed" tabindex="0" role="button" title="Tap to edit" data-id="${g.e.id}" data-k="${k}">${txt}</span>`;
   const dims = tkDims(tank), spCount = new Set(gs.map(g => g.sp.id)).size;
@@ -1742,7 +2195,8 @@ function renderTanks() {
       <div class="row" style="grid-column: 1 / -1"><button class="btn primary" onclick="addTankFish()">Add to tank</button></div></div><div class="hint" id="mt_msg"></div></div>`;
   h += `<div class="card"><h2>Tank settings</h2><div class="grid">
       <div><label for="ts_name">Name</label><input type="text" id="ts_name" value="${esc(T.name)}" onchange="updateTank('name', this.value)"></div>
-      <div><label for="ts_tank">Tank size</label><select id="ts_tank" onchange="updateTank('tank', this.value)">${LADDER.map(t => `<option value="${t.label}" ${t.label === T.tank ? 'selected' : ''}>${tn(t)}</option>`).join('')}</select></div>
+      <div><label for="ts_tank">Tank size</label><select id="ts_tank" onchange="settingsTank('tank', this.value)">${tankOptions(T.tank)}</select></div>
+      ${customDimsHTML('ts', T.tank === CUSTOM ? T.custom : null, "saveCustom('tank')")}
       <div class="row" style="align-items:end"><button class="btn danger" onclick="delTank()">Delete this tank</button></div></div>
       <p class="hint">Data is saved only in this browser.</p></div>`;
   h += tankWidgetHTML('tm', false, 'Drag to see how the fish grow and when the tank gets crowded. Sizes use the species average growth, so real fish vary.');
@@ -1770,6 +2224,7 @@ function renderTanks() {
 function tkWireT() { $('tm_sl').addEventListener('input', () => { tkMem.tm = parseFloat($('tm_sl').value); tmRefresh(); }); }
 function restoreT(v, keep) {
   Object.keys(keep).forEach(id => { const el = v.querySelector('#' + id); if (el && keep[id] !== '' && !/^(tankSel|ts_)|_q$/.test(id)) el.value = keep[id]; });
+  tankPick('nt');
   const sp = v.querySelector('#mt_species');
   if (sp) {
     mountCombo(sp);
@@ -1823,7 +2278,9 @@ function toggleAddTank() { addingTank = !addingTank; renderTanks(); }
 function selectTank(id) { TDB.sel = id; tkMem.tm = null; saveT(); renderTanks(); }
 function addTank() {
   const name = $('nt_name').value.trim() || 'My tank';
-  const T = { id: uid(), name, tank: $('nt_tank').value, fish: [] };
+  const tank = $('nt_tank').value, custom = tank === CUSTOM ? readCustom('nt') : null;
+  if (tank === CUSTOM && !custom) { $('nt_msg').textContent = 'Enter the length, width and height of your tank.'; return; }
+  const T = { id: uid(), name, tank, ...(custom ? {custom} : {}), fish: [] };
   TDB.tanks.push(T); TDB.sel = T.id; addingTank = false; tkMem.tm = null; saveT(); renderTanks();
 }
 function addTankFish() {
@@ -1853,6 +2310,365 @@ function loadExampleTank() {
 
 phoneMQ.addEventListener('change', () => { render(); renderFish(); renderTanks(); });   // redraw charts and tables when crossing the phone breakpoint
 init();
+</script>
+<script>
+// =====================================================================
+// BREEDING: female livebearers, checks, births and the next drop window
+// Uses helpers from the main script: $, esc, uid, todayISO, isoDate, showDate, TDB.
+// =====================================================================
+const LB = {"about":"Rough defaults for the Breeding tab. A species is listed only if its breeding timing, newborn size (from a study or breeding manual) and adult size have a source.","reference_temp_c":25,"percent_faster_per_degree":3.8,"temp_rule_source":{"title":"Vondracek, Wurtsbaugh \u0026 Cech 1988 (mosquitofish): time between broods was 22.6 days at 25 C and 18.6 days at 30 C","url":"https://link.springer.com/article/10.1007/BF02984442"},"species":[{"id":"guppy","name":"Guppy","scientific_name":"Poecilia reticulata","gestation_days":[28,42],"gestation_basis":"Seriously Fish: 4 to 6 weeks.","temp_c":[17,28],"ph":[7.0,8.5],"separate_to":"a breeder box or birthing tank","sources":[{"title":"Seriously Fish: guppy","url":"https://www.seriouslyfish.com/species/poecilia-reticulata"}],"birth_cm":0.65,"adult_cm":6,"safe_fraction":0.33,"fry_basis":"Birth size: studies report 4.5 to 8.5 mm. Adult size: Seriously Fish lists up to 6 cm.","fry_k":1.9,"growth_basis":"Growth speed is fitted to one guppy study (4.5 to 5 mm at birth, 11.9 to 13.5 mm at day 30).","fry_source":{"title":"Guppy larvae study","url":"https://www.academia.edu/61712139/Growth_and_morphological_development_of_guppy_Poecilia_reticulata_Cyprinodontiformes_Poeciliidae_larvae"}},{"id":"molly","name":"Molly (short-finned)","scientific_name":"Poecilia sphenops","gestation_days":[49,63],"gestation_basis":"Seriously Fish: around 8 weeks. The one week either side is an added margin. It also advises against breeder traps for this species.","temp_c":[21,28],"ph":[7.0,8.5],"separate_to":"a separate birthing tank","sources":[{"title":"Seriously Fish: molly","url":"https://www.seriouslyfish.com/species/poecilia-sphenops"}],"birth_cm":1.0,"adult_cm":8,"safe_fraction":0.33,"fry_basis":"Newborn size about 1 cm: a study of wild fish measured embryos at 10.9 mm on average. Adult size: Seriously Fish lists up to 8 cm.","fry_k":1.5,"growth_basis":"Growth speed is an estimate: no growth curve was found for mollies, so log lengths to fit it.","fry_source":{"title":"Gomez-Marquez et al. 2016, reproduction of Poecilia sphenops","url":"https://www.scielo.br/j/ni/a/k8KDwdzPd87QF6bsJ3dMGVd/?lang=en"}},{"id":"swordtail","name":"Swordtail","scientific_name":"Xiphophorus hellerii","gestation_days":[26,30],"gestation_basis":"CTSA breeding manual: 26 to 30 days at 22 to 26 C. Published reports range from 26 to 63 days, longer in cool water.","temp_c":[16,28],"ph":[7.0,8.0],"separate_to":"a breeder box or birthing tank","sources":[{"title":"CTSA manual: commercial production of the swordtail","url":"http://www.ctsa.org/files/publications/CTSA_1286316728616527475841.pdf"},{"title":"Seriously Fish: swordtail (temperature, pH)","url":"https://www.seriouslyfish.com/species/xiphophorus-hellerii"}],"birth_cm":0.87,"adult_cm":10,"safe_fraction":0.33,"fry_basis":"Newborns about 8.7 mm: from the manual\u0027s growth curve. Adult size: Seriously Fish lists up to 14 cm for wild fish; 10 cm is used here for home tanks.","fry_source":{"title":"CTSA manual: commercial production of the swordtail","url":"http://www.ctsa.org/files/publications/CTSA_1286316728616527475841.pdf"},"fry_k":2.4,"growth_basis":"Growth speed is fitted to the growth curve in the same manual (day 0 to 90)."},{"id":"endler","name":"Endler\u0027s livebearer","scientific_name":"Poecilia wingei","gestation_days":[22,26],"gestation_basis":"Seriously Fish: a new brood every 23 to 24 days. The range was widened slightly.","temp_c":[24,30],"ph":[7.0,8.5],"separate_to":"a breeder box or birthing tank","sources":[{"title":"Seriously Fish: Endler\u0027s livebearer","url":"https://www.seriouslyfish.com/species/poecilia-wingei"}],"birth_cm":0.8,"adult_cm":4,"safe_fraction":0.33,"fry_basis":"Birth size: a lab study measured 7.75 mm on average. Adult size: Seriously Fish lists 2.5 cm, which is small for a female, so 4 cm is used here as a judgement call.","fry_source":{"title":"Hernandez-Lopez \u0026 Luna-Vivaldo 2021, life history of Endler\u0027s fish","url":"https://bioflux.com.ro/docs/2021.1727-1733.pdf"},"fry_k":1.9,"growth_basis":"Growth speed is borrowed from a guppy study, its close relative, so log lengths to fit it."},{"id":"betta","name":"Betta","scientific_name":"Betta splendens","kind":"eggs","hatch_days":[1,2],"free_swim_days":[4,6],"separate_weeks":[8,13],"temp_c":[22,30],"ph":[6.0,8.0],"birth_cm":0.25,"adult_cm":6,"fry_k":3.0,"timing_basis":"Seriously Fish: eggs hatch in 24 to 48 hours and stay in the nest 3 to 4 more days until the fry swim. The father guards the nest and loses interest once they swim.","separate_basis":"Young males are usually moved to their own containers between 8 and 13 weeks, sooner if they flare or nip. This comes from a hobby guide.","fry_basis":"Newly hatched fry are roughly 2.5 mm (seen in a search summary only). Adult size: Seriously Fish lists up to 7 cm.","growth_basis":"Growth speed is an estimate, so log lengths to fit it.","sources":[{"title":"Seriously Fish: betta","url":"https://www.seriouslyfish.com/species/betta-splendens"},{"title":"Duarte et al. 2012, betta embryos (hatched at 38 hours)","url":"https://www.scielo.br/j/rbspa/a/mWf4tFHd44XSWqxTJFcwyWr/?lang=en"},{"title":"Betta Care Fish Guide: separating fry","url":"https://www.bettacarefishguide.com/how-long-can-you-keep-betta-fry-together/"}]}]};
+const BKEY = 'fishgrow.breeding.v1';
+let BDB = {females: [], sel: null};
+try { const s = JSON.parse(localStorage.getItem(BKEY)); if (s && Array.isArray(s.females)) BDB = s; } catch (e) {}
+let addingFemale = false;
+function saveB() { try { localStorage.setItem(BKEY, JSON.stringify(BDB)); } catch (e) {} }
+
+const BELLY = ['1 - flat, no dark spot', '2 - slightly rounded', '3 - rounded, spot getting darker', '4 - big belly, dark spot', '5 - very big or boxy, looks ready'];
+// With no birth logged: how much of a pregnancy is probably left at each belly score (a rough guess).
+const BELLY_LEFT = {2: [0.5, 1], 3: [0.3, 0.75], 4: [0.1, 0.4], 5: [0, 0.2]};
+const BEHAVIOUR = ['Hiding', 'Near the heater or surface', 'Not eating'];
+const DAY_MS = 864e5;
+
+const lbSpecies = id => LB.species.find(s => s.id === id) || LB.species[0];
+const addDays = (date, n) => { const d = new Date(date); d.setDate(d.getDate() + Math.round(n)); return d; };
+const daysBetween = (a, b) => Math.round((b - a) / DAY_MS);
+const byDate = list => list.slice().sort((a, b) => a.date.localeCompare(b.date));
+function dateRange(a, b) {
+  const thisYear = new Date().getFullYear();
+  const md = d => d.toLocaleDateString('en-US', {month: 'short', day: 'numeric'}) + (d.getFullYear() !== thisYear ? ', ' + d.getFullYear() : '');
+  if (+a === +b) return md(a);
+  if (a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth())
+    return `${a.toLocaleDateString('en-US', {month: 'short'})} ${a.getDate()}&ndash;${b.getDate()}` + (b.getFullYear() !== thisYear ? ', ' + b.getFullYear() : '');
+  return `${md(a)} &ndash; ${md(b)}`;
+}
+
+// The next drop window. Returns {why} when there is not enough to go on.
+function predictDrop(f, today = isoDate(todayISO())) {
+  const sp = lbSpecies(f.speciesId);
+  const births = byDate(f.births), checks = byDate(f.obs), last = births[births.length - 1];
+  const tempCheck = checks.filter(o => o.temp != null && daysBetween(isoDate(o.date), today) <= 90).pop();
+  const temp = tempCheck ? tempCheck.temp : LB.reference_temp_c;
+  const speed = 1 - LB.percent_faster_per_degree / 100 * (Math.min(30, Math.max(20, temp)) - LB.reference_temp_c);
+  const lo = sp.gestation_days[0] * speed, hi = sp.gestation_days[1] * speed;
+  const base = {sp, temp, tempLogged: !!tempCheck, lo, hi};
+  const after = checks.filter(o => !last || o.date > last.date).pop();   // latest check since the last birth
+  const ready = after && after.belly === 5 ? after : null;
+
+  if (last) {
+    const gaps = births.slice(1).map((b, i) => daysBetween(isoDate(births[i].date), isoDate(b.date)));
+    // Very long gaps usually mean a brood went unnoticed; very short ones are usually a typo.
+    const own = gaps.filter(g => g >= sp.gestation_days[0] * 0.6 && g <= sp.gestation_days[1] * 1.5);
+    const n = own.length, w = n / (n + 2), ownMean = n ? own.reduce((a, b) => a + b, 0) / n : 0;
+    const mid = (lo + hi) / 2, centre = n ? w * ownMean + (1 - w) * mid : mid;
+    let half = (hi - lo) / 2 * (1 - 0.6 * w);
+    if (n >= 2) half = Math.max(half, Math.sqrt(own.reduce((a, g) => a + (g - ownMean) ** 2, 0) / n));
+    half = Math.max(2, half);
+    let start = addDays(isoDate(last.date), centre - half), end = addDays(isoDate(last.date), centre + half), missed = 0;
+    while (daysBetween(end, today) > 7 && missed < 24) { start = addDays(start, centre); end = addDays(end, centre); missed++; }
+    return {...base, start, end, missed, ready, last, n, ownMean, skipped: gaps.length - n,
+      confidence: n >= 3 && !missed ? 'Fair' : n >= 1 && !missed ? 'Low to fair' : 'Low'};
+  }
+
+  if (!after) return {...base, why: 'Log a check or a past birth to get a prediction.'};
+  if (after.belly < 2) return {...base, why: 'She did not look pregnant at the last check. Check again in a week or so.'};
+  const left = BELLY_LEFT[after.belly], seen = isoDate(after.date);
+  const start = addDays(seen, left[0] * lo), end = addDays(seen, left[1] * hi);
+  if (daysBetween(end, today) > 7) return {...base, why: 'The window from the last check has passed. Log a new check, or the birth if you saw one.'};
+  return {...base, start, end, missed: 0, ready, fromBelly: after, confidence: 'Very low'};
+}
+
+function dropCallout(f, p) {
+  const name = esc(f.name);
+  if (p.why) return `<div class="callout warn"><b>No prediction yet</b>${p.why}</div>`;
+  const today = isoDate(todayISO()), toStart = daysBetween(today, p.start), toEnd = daysBetween(today, p.end);
+  const move = addDays(p.start, -3), toMove = daysBetween(today, move);
+  const big = toEnd < 0 ? 'Overdue' : toStart <= 0 ? 'Any day now' : toStart === toEnd ? `${toStart} days` : `${toStart}&ndash;${toEnd} days`;
+  const action = toEnd < 0 ? `The window passed ${-toEnd} day${toEnd === -1 ? '' : 's'} ago. Log the birth if it happened.`
+    : toMove <= 0 ? `Move ${name} to ${p.sp.separate_to} now.` : `Move ${name} to ${p.sp.separate_to} around ${dateRange(move, move)}.`;
+  const extra = [];
+  if (p.ready) extra.push(`Belly score 5 logged ${showDate(p.ready.date)}: watch her closely, it could be sooner.`);
+  if (p.missed) extra.push(`No birth has been logged since ${showDate(p.last.date)}, so this assumes ${p.missed === 1 ? 'one brood' : p.missed + ' broods'} went unnoticed.`);
+  const from = p.last ? isoDate(p.last.date) : isoDate(p.fromBelly.date);
+  const pct = Math.max(4, Math.min(100, Math.round(100 * (today - from) / Math.max(1, p.start - from))));
+  return `<div class="upcard${toMove > 4 ? ' calm' : ''}"><span class="ul">${toStart > 0 ? 'Fry due in' : 'Fry due'}</span><span class="ub">${big}</span>
+    <span class="ut">Likely to drop ${+p.start === +p.end ? 'around' : 'between'} ${dateRange(p.start, p.end)}. ${action}</span>
+    <span class="um"><i style="width:${pct}%"></i></span><span class="ue"><span>${p.last ? 'last birth ' : 'checked '}${dateRange(from, from)}</span><span>${p.confidence} confidence</span></span>
+    ${extra.length ? `<span class="megawarn">${extra.join('<br>')}</span>` : ''}</div>`;
+}
+
+function dropWorking(p) {
+  const days = x => Math.round(x);
+  const rows = [
+    ['Usual pregnancy', `${p.sp.gestation_days[0]} to ${p.sp.gestation_days[1]} days at ${LB.reference_temp_c} &deg;C`],
+    ['Water temperature', p.tempLogged ? `${p.temp} &deg;C, so ${days(p.lo)} to ${days(p.hi)} days` : `not logged, assuming ${LB.reference_temp_c} &deg;C`]
+  ];
+  if (p.last) {
+    rows.push(['Counting from', `her birth on ${showDate(p.last.date)}`]);
+    rows.push(['Her own timing', p.n ? `${p.n} gap${p.n === 1 ? '' : 's'} between births, average ${days(p.ownMean)} days` : 'needs 2 logged births']);
+    if (p.skipped) rows.push(['Ignored', `${p.skipped} unusual gap${p.skipped === 1 ? '' : 's'} (a missed brood or a wrong date)`]);
+  } else if (p.fromBelly) {
+    rows.push(['Counting from', `belly score ${p.fromBelly.belly} on ${showDate(p.fromBelly.date)} (a rough guess, no birth logged)`]);
+  }
+  if (p.confidence) rows.push(['Confidence', p.confidence]);
+  return `<div class="card"><h2>How this was worked out</h2><dl class="bworking">${rows.map(r => `<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('')}</dl></div>`;
+}
+
+const layers = sp => sp.kind === 'eggs';   // bettas lay eggs in a nest; the others give birth
+const bTankName = id => (TDB.tanks.find(t => t.id === id) || {}).name || 'No tank chosen';
+const bTankOptions = cur => `<option value="">No tank chosen</option>` + TDB.tanks.map(t => `<option value="${t.id}" ${t.id === cur ? 'selected' : ''}>${esc(t.name)}</option>`).join('');
+
+// ----- Fry: growth from birth, and when they are too big to be eaten -----
+// The largest fish the fry would meet: the one typed in, or else the biggest of her own kind (adult) and her tank's fish today.
+function biggestMate(f) {
+  const sp = lbSpecies(f.speciesId);
+  if (f.bigCm > 0) return {cm: f.bigCm, what: 'the size you entered', own: true};
+  let out = {cm: sp.adult_cm, what: `an adult ${sp.name.toLowerCase()}`};
+  const T = TDB.tanks.find(t => t.id === f.tankId);
+  if (T) tankModel(T).gs.forEach(g => { if (g.at(0) > out.cm) out = {cm: g.at(0), what: `the ${g.sp.name.toLowerCase()} in ${T.name}`}; });
+  return out;
+}
+// Fit the growth rate to a brood's logged lengths (the species value acts as a soft starting guess), then find when it passes the safe size.
+function fryModel(f, b) {
+  const sp = lbSpecies(f.speciesId), L0 = sp.birth_cm, born = isoDate(b.date), mate = biggestMate(f), safe = mate.cm * sp.safe_fraction;
+  const obs = byDate(b.lengths || []).map(m => ({t: Math.max(0, (isoDate(m.date) - born) / YR), L: m.cm}));
+  const Linf = Math.max(sp.adult_cm, ...obs.map(o => o.L * 1.1));
+  const at = (k, t) => Linf - (Linf - L0) * Math.exp(-k * t);
+  const cells = [];
+  for (let i = 0; i <= 60; i++) {
+    const k = sp.fry_k * Math.exp(-1.2 + 2.4 * i / 60);
+    let cost = (Math.log(k / sp.fry_k) / 0.35) ** 2;
+    obs.forEach(o => cost += ((o.L - at(k, o.t)) / Math.max(0.15, 0.1 * o.L)) ** 2);
+    const days = safe <= L0 ? 0 : safe >= Linf * 0.97 ? 1e9 : -Math.log((Linf - safe) / (Linf - L0)) / k * 365.25;
+    cells.push({k, cost, days});
+  }
+  const min = Math.min(...cells.map(c => c.cost));
+  const ws = cells.map(c => Math.exp(-(c.cost - min) / 2)), ds = cells.map(c => c.days);
+  const best = cells.reduce((a, c) => c.cost < a.cost ? c : a);
+  const age = Math.max(0, daysBetween(born, isoDate(todayISO())));
+  const out = {sp, mate, safe, age, now: at(best.k, age / 365.25), never: wquant(ds, ws, .5) >= 1e8,
+    p10: wquant(ds, ws, .1), p50: wquant(ds, ws, .5), p90: wquant(ds, ws, .9), born};
+  const last = obs[obs.length - 1];
+  if (last && age / 365.25 - last.t < 14 / 365.25) {   // a recent measurement beats the curve
+    out.now = Math.max(out.now, last.L);
+    if (last.L >= safe) { out.never = false; out.p10 = out.p50 = out.p90 = Math.min(out.p50, age); }
+  }
+  return out;
+}
+const ageWords = d => d < 14 ? `${d} day${d === 1 ? '' : 's'}` : d < 120 ? `${Math.round(d / 7)} weeks` : `${Math.round(d / 30.44)} months`;
+
+function fryCard(m) {
+  if (m.never) return `<div class="upcard"><span class="ul">Fry safe to move back</span><span class="ub">Not in this tank</span>
+    <span class="ut">They would need to be about ${fl(m.safe)}, more than a ${esc(m.sp.name.toLowerCase())} fry is likely to reach. Keep them away from ${esc(m.mate.what)}.</span></div>`;
+  const left = m.p50 - m.age, day = d => addDays(m.born, d);
+  const big = left <= 0 ? 'Now' : left < 14 ? `${Math.ceil(left)} days` : `${Math.round(left / 7)} weeks`;
+  return `<div class="upcard${left <= 0 ? ' calm' : ''}"><span class="ul">${left <= 0 ? 'Fry safe to move back' : 'Fry safe to move back in'}</span><span class="ub">${big}</span>
+    <span class="ut">${left <= 0 ? `At about ${fl(m.now)} they should be too big for ${esc(m.mate.what)} to swallow. Look before you move them.`
+      : `Around ${dateRange(day(m.p50), day(m.p50))}, likely between ${dateRange(day(m.p10), day(m.p90))}.`}</span>
+    <span class="um"><i style="width:${Math.min(100, Math.round(100 * m.now / m.safe))}%"></i></span><span class="ue"><span>about ${fl(m.now)} now</span><span>safe at ${fl(m.safe)}</span></span></div>`;
+}
+
+function fryView(f) {
+  const sp = lbSpecies(f.speciesId), broods = byDate(f.births).reverse().slice(0, 4), mate = biggestMate(f);
+  let h = '';
+  if (!broods.length) h += `<div class="card empty">No broods yet. When ${esc(f.name)} gives birth, log it under Pregnancy and it shows up here.</div>`;
+  else {
+    h += fryCard(fryModel(f, broods[0]));
+    broods.forEach(b => {
+      const m = fryModel(f, b);
+      const status = m.never ? 'keep them separate' : m.p50 <= m.age ? 'should be safe now' : `safe around ${dateRange(addDays(m.born, m.p50), addDays(m.born, m.p50))}`;
+      h += broodCard(b, m, `Brood born ${showDate(b.date)}`, status);
+    });
+  }
+  h += `<div class="card"><h2>Who they would meet</h2><div class="grid"><div><label for="fr_big">Largest fish in the main tank (${unit})</label>
+      <input type="number" id="fr_big" min="0" step="0.5" value="${f.bigCm > 0 ? +(unit === 'cm' ? f.bigCm : f.bigCm / 2.54).toFixed(1) : ''}" placeholder="${+(unit === 'cm' ? mate.cm : mate.cm / 2.54).toFixed(1)}" onchange="setBig(this.value)"></div></div>
+    <p class="hint">Using ${fl(mate.cm)}: ${esc(mate.what)}. Fry count as safe once they are about a third of that length. That third is this app's rough rule, not a measured one.</p></div>
+    <div class="card"><h2>Where these numbers come from</h2><p class="bsrc"><b>${esc(sp.name)}.</b> ${sp.fry_basis} ${sp.fry_source ? `<a href="${sp.fry_source.url}" target="_blank" rel="noopener">${esc(sp.fry_source.title)}</a>` : ''}
+      <a href="${sp.sources[sp.sources.length - 1].url}" target="_blank" rel="noopener">${esc(sp.sources[sp.sources.length - 1].title)}</a></p>
+      <p class="bsrc">${sp.growth_basis}</p></div>`;
+  return h;
+}
+function broodCard(b, m, title, status, extra = '') {
+  return `<div class="card"><h2>${title}</h2><p class="brood">${b.count != null ? `About ${b.count} fry &middot; ` : ''}${ageWords(m.age)} old &middot; about <b>${fl(m.now)}</b>${status ? ` &middot; ${status}` : ''}</p>
+    <div class="grid"><div><label for="fr_date_${b.id}">Date measured</label><input type="date" id="fr_date_${b.id}" min="${b.date}" max="${todayISO()}" value="${todayISO()}"></div>
+    <div><label for="fr_size_${b.id}">Fry length (${unit})</label><input type="number" id="fr_size_${b.id}" min="0.1" step="0.1" placeholder="optional"></div>
+    <div class="row"><button class="btn" onclick="addFryLength('${b.id}')">Add length</button></div></div><div class="hint" id="fr_msg_${b.id}"></div>
+    ${(b.lengths || []).length ? `<ul class="bhistory">${byDate(b.lengths).reverse().map(x => `<li><span class="bdate">${showDate(x.date)}</span><span>${fl(x.cm)}</span><button class="btn small danger" aria-label="Delete length from ${showDate(x.date)}" onclick="delFryLength('${b.id}','${x.id}')">&times;</button></li>`).join('')}</ul>` : ''}${extra}</div>`;
+}
+
+// ----- Egg layers (betta): what to do next after a spawn -----
+function spawnCard(sp, b) {
+  const born = isoDate(b.date), age = Math.max(0, daysBetween(born, isoDate(todayISO()))), day = n => addDays(born, n);
+  const [s0, s1] = sp.free_swim_days, [w0, w1] = sp.separate_weeks, j0 = w0 * 7, j1 = w1 * 7;
+  const span = (a, z) => a === z ? `${a}` : `${a}&ndash;${z}`;
+  let title, big, text, calm = false;
+  if (age < s0) {
+    title = 'Fry swimming in'; big = `${span(s0 - age, s1 - age)} days`;
+    text = `${age <= sp.hatch_days[1] ? `Eggs hatch around ${dateRange(day(sp.hatch_days[0]), day(sp.hatch_days[1]))}. ` : 'They should have hatched. '}Leave the father to look after the nest.`;
+  } else if (age <= s1) {
+    title = 'Remove the father'; big = 'Now'; text = 'Once the fry are swimming freely, move him out.';
+  } else if (age < j0) {
+    const w = Math.ceil((j0 - age) / 7); calm = w > 1;
+    title = 'Separate young males in'; big = `${w} week${w === 1 ? '' : 's'}`;
+    text = `Between ${dateRange(day(j0), day(j1))}, sooner if they flare or nip. The father should be out by now.`;
+  } else {
+    title = 'Separate young males'; big = age <= j1 ? 'Now' : 'Overdue'; calm = false;
+    text = 'Give each male his own space. Check the others for flaring and nipping.';
+  }
+  return `<div class="upcard${calm ? ' calm' : ''}"><span class="ul">${title}</span><span class="ub">${big}</span><span class="ut">${text}</span>
+    <span class="um"><i style="width:${Math.max(3, Math.min(100, Math.round(100 * age / j0)))}%"></i></span><span class="ue"><span>spawned ${dateRange(born, born)}</span><span>${ageWords(age)} old</span></span></div>`;
+}
+
+function spawnView(f) {
+  const sp = lbSpecies(f.speciesId), spawns = byDate(f.births).reverse();
+  let h = spawns.length ? spawnCard(sp, spawns[0]) : `<div class="card empty">No spawns yet. Log one when you see eggs in the bubble nest.</div>`;
+  h += `<div class="card"><h2>Log a spawn</h2><div class="grid">
+    <div><label for="bb_date">Date of the eggs</label><input type="date" id="bb_date" max="${todayISO()}" value="${todayISO()}"></div>
+    <div><label for="bb_count">About how many fry (optional)</label><input type="number" id="bb_count" min="0" step="1"></div>
+    <div class="row" style="grid-column: 1 / -1"><button class="btn primary" onclick="addBirth()">Save spawn</button></div></div><div class="hint" id="bb_msg"></div></div>`;
+  spawns.slice(0, 4).forEach(b => h += broodCard(b, fryModel(f, b), `Spawn on ${showDate(b.date)}`, '', `<div class="row fishfoot"><button class="btn small danger" onclick="delEntry('births','${b.id}')">Delete this spawn</button></div>`));
+  h += femaleSettings(f);
+  h += `<div class="card"><h2>Where these numbers come from</h2><p class="bsrc"><b>${esc(sp.name)}.</b> ${sp.timing_basis} ${sp.separate_basis}</p>
+    <p class="bsrc">${sp.fry_basis} ${sp.growth_basis} Water: ${sp.temp_c[0]} to ${sp.temp_c[1]} &deg;C, pH ${sp.ph[0].toFixed(1)} to ${sp.ph[1].toFixed(1)}.</p>
+    <p class="bsrc">${sp.sources.map(x => `<a href="${x.url}" target="_blank" rel="noopener">${esc(x.title)}</a>`).join(' &middot; ')}</p></div>`;
+  return h;
+}
+
+function femaleSettings(f) {
+  return `<div class="card"><h2>Settings</h2><div class="grid">
+    <div><label for="bs_name">Nickname</label><input type="text" id="bs_name" value="${esc(f.name)}" onchange="updateFemale('name', this.value)"></div>
+    <div><label for="bs_tank">Tank</label><select id="bs_tank" onchange="updateFemale('tankId', this.value)">${bTankOptions(f.tankId)}</select></div>
+    <div class="row" style="align-items:end;flex-wrap:wrap"><button class="btn" onclick="exportData()">Export data</button><button class="btn danger" onclick="delFemale()">Delete</button></div></div>
+    <p class="hint">Data is saved only in this browser.</p></div>`;
+}
+
+function addFryLength(bid) {
+  const f = curFemale(), b = f.births.find(x => x.id === bid), date = $('fr_date_' + bid).value, v = parseFloat($('fr_size_' + bid).value), msg = $('fr_msg_' + bid);
+  if (!(v > 0)) { msg.textContent = 'Enter a length.'; return; }
+  if (!date || date > todayISO() || date < b.date) { msg.textContent = 'Pick a date between the birth and today.'; return; }
+  const cm = toCm(v);
+  if (cm > lbSpecies(f.speciesId).adult_cm * 1.3) { msg.textContent = 'That is longer than an adult. Check the number.'; return; }
+  (b.lengths = b.lengths || []).push({id: uid(), date, cm});
+  saveB(); renderBreeding(false);
+}
+function delFryLength(bid, id) {
+  const b = curFemale().births.find(x => x.id === bid); if (!confirm('Delete this length?')) return;
+  b.lengths = b.lengths.filter(x => x.id !== id); saveB(); renderBreeding(false);
+}
+function setBig(v) { const f = curFemale(), n = parseFloat(v); if (n > 0) f.bigCm = toCm(n); else delete f.bigCm; saveB(); renderBreeding(false); }
+
+function pregnancyView(f) {
+  const p = predictDrop(f), sp = p.sp;
+  let h = dropCallout(f, p);
+  h += `<div class="card"><h2>Log a check</h2><div class="grid">
+    <div><label for="bo_date">Date</label><input type="date" id="bo_date" max="${todayISO()}" value="${todayISO()}"></div>
+    <div class="bpick"><label for="bo_belly">Belly and gravid spot</label><select id="bo_belly">${BELLY.map((t, i) => `<option value="${i + 1}" ${i === 1 ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+    <div><label for="bo_temp">Water temperature (&deg;C, optional)</label><input type="number" id="bo_temp" min="10" max="35" step="0.5"></div>
+    <div class="bchecks" style="grid-column: 1 / -1">${BEHAVIOUR.map((b, i) => `<label><input type="checkbox" id="bo_b${i}"> ${b}</label>`).join('')}</div>
+    <div style="grid-column: 1 / -1"><label for="bo_note">Note (optional)</label><input type="text" id="bo_note" maxlength="200"></div>
+    <div class="row" style="grid-column: 1 / -1"><button class="btn primary" onclick="addCheck()">Save check</button></div></div><div class="hint" id="bo_msg"></div></div>`;
+  h += `<div class="card"><h2>Log a birth</h2><div class="grid">
+    <div><label for="bb_date">Date she gave birth</label><input type="date" id="bb_date" max="${todayISO()}" value="${todayISO()}"></div>
+    <div><label for="bb_count">About how many fry (optional)</label><input type="number" id="bb_count" min="0" step="1"></div>
+    <div class="row" style="grid-column: 1 / -1"><button class="btn primary" onclick="addBirth()">Save birth</button></div></div><div class="hint" id="bb_msg"></div></div>`;
+  h += dropWorking(p);
+
+  const history = [
+    ...f.births.map(b => ({...b, kind: 'births', what: `<b>Birth</b>${b.count != null ? ` &middot; about ${b.count} fry` : ''}`})),
+    ...f.obs.map(o => ({...o, kind: 'obs', what: `Belly ${o.belly}${o.temp != null ? ` &middot; ${o.temp} &deg;C` : ''}${o.behaviour.length ? ' &middot; ' + o.behaviour.join(', ').toLowerCase() : ''}${o.note ? ' &middot; ' + esc(o.note) : ''}`}))
+  ].sort((a, b) => b.date.localeCompare(a.date));
+  h += `<div class="card"><h2>History</h2>${history.length ? `<ul class="bhistory">${history.map(e => `<li><span class="bdate">${showDate(e.date)}</span><span>${e.what}</span>
+    <button class="btn small danger" aria-label="Delete entry from ${showDate(e.date)}" onclick="delEntry('${e.kind}','${e.id}')">&times;</button></li>`).join('')}</ul>` : '<p class="hint">Nothing logged yet.</p>'}</div>`;
+
+  h += femaleSettings(f);
+  h += `<div class="card"><h2>Where these numbers come from</h2><p class="bsrc"><b>${esc(sp.name)}.</b> ${sp.gestation_basis} Water: ${sp.temp_c[0]} to ${sp.temp_c[1]} &deg;C, pH ${sp.ph[0].toFixed(1)} to ${sp.ph[1].toFixed(1)}.
+    ${sp.sources.map(s => `<a href="${s.url}" target="_blank" rel="noopener">${esc(s.title)}</a>`).join(' &middot; ')}</p>
+    <p class="bsrc">Warmer water: about ${LB.percent_faster_per_degree}% shorter per &deg;C. This comes from mosquitofish, a related livebearer, not from these species.
+    <a href="${LB.temp_rule_source.url}" target="_blank" rel="noopener">${esc(LB.temp_rule_source.title)}</a></p>
+    <p class="bsrc">Treating the time between births as about one pregnancy (females can store sperm), and assuming the listed pregnancy lengths apply at ${LB.reference_temp_c} &deg;C, are this app's own simplifications.</p></div>`;
+  return h;
+}
+
+let breedTab = 'preg';
+function setBreedTab(t) { breedTab = t; renderBreeding(false); }
+function renderBreeding(keepTyped = true) {
+  const v = $('breedView'); if (!v) return;
+  const keep = {};
+  if (keepTyped) v.querySelectorAll('input,select,textarea').forEach(el => { if (el.id) keep[el.id] = el.type === 'checkbox' ? el.checked : el.value; });
+  const f = BDB.females.find(x => x.id === BDB.sel) || BDB.females[0];
+  if (f) BDB.sel = f.id;
+  const showForm = addingFemale || !f;
+  const sp = f && lbSpecies(f.speciesId);
+  const known = f && LB.species.some(s => s.id === f.speciesId);   // species can be dropped when its data is too thin
+  let h = `<div class="vhead"><div><h1>${showForm ? 'Breeding' : `How's <span>${esc(f.name)}?</span>`}</h1><p class="sub">${showForm
+      ? 'Track breeding fish: when fry are due or hatching, and what to do next.'
+      : `${known ? esc(sp.name) + ' &middot; ' : ''}${esc(bTankName(f.tankId))} &middot; ${f.births.length} ${known && layers(sp) ? 'spawn' : 'birth'}${f.births.length === 1 ? '' : 's'} logged`}</p></div>
+    ${showForm ? '' : '<button class="round" type="button" onclick="toggleAddFemale()" aria-label="Add a female">+</button>'}</div>`;
+
+  if (showForm) {
+    h += `<div class="card"><h2>Add a female or pair</h2><div class="grid">
+      <div><label for="bn_name">Nickname</label><input type="text" id="bn_name" placeholder="e.g. Bella"></div>
+      <div><label for="bn_species">Species</label><select id="bn_species">${LB.species.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></div>
+      <div><label for="bn_tank">Tank</label><select id="bn_tank">${bTankOptions('')}</select></div>
+      <div><label for="bn_birth">Last birth or spawn (if you know it)</label><input type="date" id="bn_birth" max="${todayISO()}"></div>
+      <div class="row" style="grid-column: 1 / -1"><button class="btn primary" onclick="addFemale()">Save</button>${f ? `<button class="btn" onclick="toggleAddFemale()">Cancel</button>` : ''}</div></div>
+      <p class="hint">Tanks come from the My tanks tab.</p></div>`;
+    if (!f) h += `<div class="card empty">No females yet. Add one above, or see how it works with a sample guppy.<div style="margin-top:14px"><button class="btn" onclick="loadExampleFemale()">Load example female</button></div></div>`;
+  } else {
+    h += `<div class="chips">${BDB.females.map(x => `<button type="button" class="chip${x.id === f.id ? ' on' : ''}" aria-pressed="${x.id === f.id}" onclick="selectFemale('${x.id}')">${esc(x.name)}</button>`).join('')}</div>`;
+    if (!known) h += `<div class="card">Breeding data for this species was too thin, so it is no longer tracked here. You can still follow the fish under My fish.</div>${femaleSettings(f)}`;
+    else if (layers(sp)) h += spawnView(f);
+    else {
+    h += `<div class="subtabs two" role="group" aria-label="View">${[['preg', 'Pregnancy'], ['fry', 'Fry']].map(([k, t]) => `<button type="button" class="${k === breedTab ? 'on' : ''}" aria-pressed="${k === breedTab}" onclick="setBreedTab('${k}')">${t}</button>`).join('')}</div>`;
+    h += breedTab === 'fry' ? fryView(f) : pregnancyView(f);
+    }
+  }
+  v.innerHTML = h;
+  showChip(v);
+  Object.entries(keep).forEach(([id, val]) => { const el = $(id); if (el && id !== 'bs_name' && id !== 'bs_tank' && id !== 'fr_big') { if (el.type === 'checkbox') el.checked = val; else el.value = val; } });
+}
+
+const curFemale = () => BDB.females.find(x => x.id === BDB.sel);
+function selectFemale(id) { BDB.sel = id; saveB(); renderBreeding(false); }
+function toggleAddFemale() { addingFemale = !addingFemale; renderBreeding(false); }
+function addFemale() {
+  const speciesId = $('bn_species').value, birth = $('bn_birth').value;
+  const name = $('bn_name').value.trim() || `${lbSpecies(speciesId).name} ${BDB.females.length + 1}`;
+  const f = {id: uid(), name, speciesId, tankId: $('bn_tank').value, births: birth && birth <= todayISO() ? [{id: uid(), date: birth, count: null}] : [], obs: []};
+  BDB.females.push(f); BDB.sel = f.id; addingFemale = false; saveB(); renderBreeding(false);
+}
+function addCheck() {
+  const f = curFemale(), date = $('bo_date').value, raw = $('bo_temp').value, temp = raw === '' ? null : parseFloat(raw);
+  if (!date || date > todayISO()) { $('bo_msg').textContent = 'Pick a date that is not in the future.'; return; }
+  if (temp !== null && !(temp >= 10 && temp <= 35)) { $('bo_msg').textContent = 'Enter the temperature in \u00b0C, between 10 and 35.'; return; }
+  f.obs.push({id: uid(), date, belly: +$('bo_belly').value, temp, behaviour: BEHAVIOUR.filter((b, i) => $('bo_b' + i).checked), note: $('bo_note').value.trim()});
+  saveB(); renderBreeding(false);
+}
+function addBirth() {
+  const f = curFemale(), date = $('bb_date').value, n = parseInt($('bb_count').value, 10);
+  if (!date || date > todayISO()) { $('bb_msg').textContent = 'Pick a date that is not in the future.'; return; }
+  if (f.births.some(b => b.date === date)) { $('bb_msg').textContent = 'A birth is already logged on that date.'; return; }
+  f.births.push({id: uid(), date, count: n >= 0 ? n : null});
+  saveB(); renderBreeding(false);
+}
+function delEntry(kind, id) {
+  const f = curFemale(); if (!confirm('Delete this entry?')) return;
+  f[kind] = f[kind].filter(e => e.id !== id); saveB(); renderBreeding(false);
+}
+function updateFemale(key, value) {
+  const f = curFemale(); f[key] = key === 'name' ? (value.trim() || f.name) : value;
+  saveB(); renderBreeding(false);
+}
+function delFemale() {
+  const f = curFemale(); if (!confirm(`Delete ${f.name} and everything logged for her?`)) return;
+  BDB.females = BDB.females.filter(x => x.id !== f.id); BDB.sel = null; saveB(); renderBreeding(false);
+}
+function loadExampleFemale() {
+  const ago = n => { const d = addDays(isoDate(todayISO()), -n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const f = {id: uid(), name: 'Bella (sample)', speciesId: 'guppy', tankId: '',
+    births: [[85, 30], [53, 24], [22, 36]].map(([n, count]) => ({id: uid(), date: ago(n), count})),
+    obs: [{id: uid(), date: ago(2), belly: 3, temp: 26, behaviour: [], note: ''}]};
+  BDB.females.push(f); BDB.sel = f.id; addingFemale = false; saveB(); renderBreeding(false);
+}
 </script>
 </body>
 </html>
