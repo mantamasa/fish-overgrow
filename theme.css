@@ -2,7 +2,8 @@
   :root {
     --bg: #081a1f; --card: #102a31; --card-hi: #1a434c; --field: #0b2127; --line: #1f4a53; --line-hi: #27545e; --edge: rgba(0,0,0,.35);
     --ink: #eaf6f3; --muted: #93b4b5; --accent: #6fd3bb; --accent-ink: #06231c; --accent-soft: rgba(111,211,187,.14);
-    --mint: #d3f0ea; --mint2: #b2dfd6; --sky: #4b3f74; --sky2: #352c56; --skylight: #66579a; --lilac: #c9b8ec; --peach: #ffc99f; --peach2: #ffe2cc; --dk: #0d2b31; --dkmuted: #44666b;
+    --mint: #d3f0ea; --mint2: #b2dfd6; --sky: #1f6a70; --aqua: #b4ebe0;
+    --window: radial-gradient(125% 100% at 60% 44%, #5fc0b4 0, #35958f 24%, #1f6a72 52%, #144956 78%, #0f3743 100%); --peach: #ffc99f; --peach2: #ffe2cc; --dk: #0d2b31; --dkmuted: #44666b;
     --deep: linear-gradient(170deg, #146771, #0a3f47); --hair: rgba(150,224,212,.14); --lift: 0 10px 26px rgba(0,0,0,.24);
     --r: 24px;
   }
@@ -63,6 +64,8 @@
   .pickdlg { border: 1px solid var(--hair); border-radius: 28px; }
   .fishhead { background: var(--deep); border-color: transparent; padding: 16px 20px; }
   .fishhead .fhsp { color: var(--peach); }
+  .fishhead .fhinfo { flex: 1; min-width: 0; }
+  .fishhead .fhtank { flex: none; width: 46%; max-width: 250px; height: auto; image-rendering: pixelated; }
   .fishhead .fhmeta { color: #c3e2df; margin-top: 4px; }
 
   /* page header, switchers */
@@ -94,7 +97,7 @@
   .pill.deep { background: #0f5a63; color: #fff; }
 
   /* the fish, big, with a time control under it */
-  .hero { position: relative; overflow: hidden; padding: 16px 14px 14px; border-radius: 32px; color: #fff; background: radial-gradient(circle at 62% 46%, var(--skylight) 0, var(--sky) 46%, var(--sky2) 100%); border: 1px solid rgba(201,184,236,.18); touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+  .hero { position: relative; overflow: hidden; padding: 16px 14px 14px; border-radius: 32px; color: #fff; background: var(--window); border: 1px solid rgba(180,235,224,.18); touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
   .hero:active { cursor: grabbing; }
   .hwhen { position: absolute; left: 20px; top: 16px; line-height: 1; }
   .hwhen small { display: block; font-size: .95rem; font-weight: 700; }
@@ -102,8 +105,12 @@
   .hpills { position: absolute; right: 16px; top: 16px; display: flex; flex-direction: column; align-items: flex-end; gap: 7px; }
   .hstage { display: grid; place-items: center; height: 172px; margin-top: 62px; }
   .hstage canvas { image-rendering: pixelated; filter: drop-shadow(0 8px 8px rgba(8,4,24,.45)); animation: bob 2.6s step-end infinite; }
-  .bubble { position: absolute; border-radius: 50%; background: rgba(255,255,255,.14); border: 2px solid rgba(255,255,255,.4); }
+  .bubble { position: absolute; pointer-events: none; border-radius: 50%; background: rgba(255,255,255,.14); border: 2px solid rgba(255,255,255,.4); }
   .bubble.b1 { right: 30px; top: 92px; width: 22px; height: 22px; } .bubble.b2 { right: 62px; top: 124px; width: 10px; height: 10px; } .bubble.b3 { left: 30px; top: 148px; width: 7px; height: 7px; }
+  .bubble.b4 { left: 18px; top: 100px; width: 15px; height: 15px; } .bubble.b5 { left: 52px; top: 190px; width: 19px; height: 19px; } .bubble.b6 { right: 20px; top: 178px; width: 13px; height: 13px; }
+  .bubble.b7 { left: 44%; top: 24px; width: 12px; height: 12px; } .bubble.b8 { left: 37%; top: 54px; width: 6px; height: 6px; } .bubble.b9 { right: 36%; top: 76px; width: 17px; height: 17px; }
+  .bubble.b10 { left: 92px; top: 112px; width: 9px; height: 9px; } .bubble.b11 { right: 84px; top: 214px; width: 8px; height: 8px; } .bubble.b12 { left: 22%; top: 226px; width: 11px; height: 11px; }
+  .bubble.b13 { right: 27%; top: 232px; width: 6px; height: 6px; }
   .hline { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; padding: 8px 8px 8px 20px; border: 0; border-radius: 999px; background: #fff; color: var(--dk); font: inherit; text-align: left; cursor: pointer; }
   .hline small { display: block; font-size: .72rem; color: var(--dkmuted); line-height: 1.3; }
   .hline b { display: block; font-size: 1.12rem; font-weight: 800; line-height: 1.3; }
@@ -120,8 +127,8 @@
   .timebar input::-moz-range-thumb { width: 16px; height: 16px; border: 3px solid #fff; border-radius: 50%; background: var(--peach); }
   @media (prefers-reduced-motion: reduce) { .hstage canvas { animation: none; } }
 
-  .hero .pill.deep, .hline .go { background: var(--lilac); color: #261c48; }
-  .hero .hwhen em { color: var(--lilac); }
+  .hero .pill.deep, .hline .go { background: var(--aqua); color: var(--dk); }
+  .hero .hwhen em { color: var(--aqua); }
 
   /* the same window on Breeding: nothing to drag, and three figures along the bottom */
   .hero.still { margin-bottom: 14px; cursor: default; touch-action: auto; user-select: auto; -webkit-user-select: auto; }
@@ -148,6 +155,7 @@
   .upline.on { border-color: var(--peach); background: var(--peach); color: var(--dk); border-radius: 20px; }
 
   /* the peach "what to do next" card */
+  .addfry { display: block; width: 100%; margin: 0 0 14px; }
   .upcard { display: block; width: 100%; margin: 0 0 14px; padding: 18px 20px; border: 0; border-radius: 28px; background: linear-gradient(135deg, var(--peach2), #ffbd8a); color: var(--dk); text-align: left; font: inherit; }
   button.upcard { cursor: pointer; }
   .upcard.calm { background: linear-gradient(135deg, #e3f8f3, var(--mint2)); }
@@ -160,7 +168,6 @@
   .upcard.calm .um i { background: #0f5a63; }
   .upcard > .ue { display: flex; justify-content: space-between; gap: 8px; margin-top: 5px; font-size: .76rem; font-weight: 800; }
   .upcard .megawarn { margin-top: 10px; padding-top: 8px; border-top: 1px dashed rgba(13,43,49,.35); font-size: .84rem; font-weight: 700; }
-  .upcard .feednote { margin-top: 10px; font-size: .8rem; font-weight: 700; opacity: .8; }
   .brood { margin: -6px 0 12px; color: var(--muted); font-size: .92rem; }
   .brood b { color: var(--ink); }
   .grid > div:first-child:nth-last-child(2) { grid-column: 1 / -1; }
@@ -186,7 +193,7 @@
   /* all fish at a glance */
   .allfish { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
   .afish { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; padding: 0 0 14px; overflow: hidden; border: 1px solid var(--hair); border-radius: 28px; background: var(--card); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
-  .afish .apic { display: grid; place-items: center; align-self: stretch; height: 100px; margin-bottom: 8px; background: radial-gradient(circle at 62% 46%, var(--skylight) 0, var(--sky) 44%, var(--sky2) 100%); }
+  .afish .apic { display: grid; place-items: center; align-self: stretch; height: 100px; margin-bottom: 8px; background: var(--window); }
   .afish .apic canvas { image-rendering: pixelated; }
   .afish > b, .afish > small, .afish > .pill { margin: 0 14px; }
   .afish small { color: var(--muted); font-size: .78rem; line-height: 1.35; }
@@ -269,8 +276,9 @@
     .iconbar button { flex: 1; display: flex; justify-content: center; align-items: center; min-height: 46px; padding: 5px 2px; border: 0; border-radius: 999px; background: transparent; color: #5c99b3; cursor: pointer; }
     .iconbar button.on { background: rgba(111,184,214,.16); color: #9fd6ea; }
     .iconbar svg { width: 44px; height: 33px; }
-    .iconbar button[data-t="breed"] { padding-top: 2px; padding-bottom: 2px; }
-    .iconbar [data-t="breed"] svg { width: 52px; height: 39px; }   /* finer drawing, so a bit bigger */
+    .iconbar button[data-t="buy"], .iconbar button[data-t="breed"] { padding-top: 2px; padding-bottom: 2px; }
+    .iconbar [data-t="buy"] svg { width: 44px; height: 40px; }
+    .iconbar [data-t="breed"] svg { width: 52px; height: 42px; }   /* finer drawing, so a bit bigger */
     .stats, .callout { box-shadow: none; }
     .stats { gap: 8px; }
     /* header on one line: small brand, then the unit switches */

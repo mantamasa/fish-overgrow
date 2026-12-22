@@ -189,7 +189,7 @@ function homeView(f, F) {
   const used = A.Lc > 0 ? Math.round(100 * now / A.Lc) : null;
   const prev = last ? (A.obs.length > 1 ? A.obs[A.obs.length - 2].L : A.L0) : null, gain = last ? last.L - prev : 0;
   return `<div class="hero" id="hero" role="group">
-      <i class="bubble b1"></i><i class="bubble b2"></i><i class="bubble b3"></i>
+      ${bubbles()}
       <div class="hwhen"><small id="h_unit"></small><b id="h_age"></b></div>
       <div class="hpills"><span class="pill white" id="h_like"></span><span class="pill deep" id="h_pace"></span></div>
       <div class="hstage" id="h_stage"><canvas id="h_fish" aria-hidden="true"></canvas></div>
@@ -326,6 +326,9 @@ function allView() {
     return `<button type="button" class="afish" onclick="selectFish('${x.id}')"><span class="apic">${smallFish(x.speciesId, 96)}</span><b>${esc(x.name)}</b><small>${esc(F.sp.name)}<br>${fl(F.now)} &middot; ${esc(volTxt(F.A.tank.gal))} tank</small><span class="pill ${cls}">${text}</span></button>`;
   }).join('')}</div>`;
 }
+
+// The bubbles in a fish window; where each one sits is set in theme.css.
+function bubbles() { return Array.from({length: 13}, (_, i) => `<i class="bubble b${i + 1}"></i>`).join(''); }
 
 function renderFish() {
   const v = $('fishView');

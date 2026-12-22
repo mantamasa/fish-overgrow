@@ -1172,7 +1172,7 @@ const calmMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
 setInterval(() => {   // about 8 frames a second, only for visible tanks
   if (calmMQ.matches || document.hidden) return;
   const t = performance.now() / 1000;
-  ['tk_cv', 'fk_cv', 'tm_cv'].forEach(id => { const c = document.getElementById(id); if (c && c._scene && c.offsetParent) drawScene(c, t); });
+  ['tk_cv', 'fk_cv', 'tm_cv', 'th_cv'].forEach(id => { const c = document.getElementById(id); if (c && c._scene && c.offsetParent) drawScene(c, t); });
 }, 125);
 // The same widget serves both pages: p is the id prefix ('tk' on Before you buy, 'fk' on My fish).
 function tankWidgetHTML(p, chips, note) {
@@ -1245,24 +1245,27 @@ function showTank() {
 
 // ---------- tab icons (pixel art, in the bar at the bottom on phones) ----------
 // One blue for all of them: each pixel colour is just a lighter or stronger shade of the button's colour.
-const ICON_SHADE = {k: 1, c: 1, r: 1, o: .9, d: .7, q: .7, n: .65, t: .5, y: .35, b: .18, p: .14, g: .4, w: .08};
+const ICON_SHADE = {f: 1, h: .6, k: 1, c: 1, r: 1, o: .9, d: .7, q: .7, n: .65, t: .5, y: .35, b: .18, p: .14, g: .4, w: .08};
 const TAB_ICONS = {
-  buy: [   // shopping bag with a fish on it
-    '.....qqqqqq.....', '....qq....qq....', '....q......q....', '..kkkkkkkkkkkk..', '..kppppppppppk..', '..kpoppooooppk..',
-    '..kpooooookopk..', '..kpoppooooppk..', '..kppppppppppk..', '..kppppppppppk..', '..kkkkkkkkkkkk..', '................'],
+  buy: [   // a tied bag of water with bubbles and a fish, as you carry one home from the shop
+    '......kkkkkkkkkk......', '.....k..........k.....', '......k...kk...k......', '.......kk....kk.......',
+    '........kkkkkk........', '.......k......k.......', '.....kk........kk.....', '...kk............kk...',
+    '..k.......kk.......k..', '.k.......k..k.......k.', '.k..kk....kk........k.', 'k..k..k..............k',
+    'k..k..k...ffff.......k', 'k...kk..ffffff..ff...k', 'k......ff.ffffffff...k', 'k.......ffffff..ff...k',
+    '.k........ffff......k.', '.k..................k.', '..kk..............kk..', '....kkkkkkkkkkkkkk....'],
   fish: [
     '................', '.......kkkk.....', '.kk...kooook....', 'kook.kooooookk..', 'kooookoooooowok.', '.koooooooookoook',
     '.koooooooooooook', 'koookkyyyyyyyyk.', 'kook..kyyyyyk...', '.kk....kkkkk....', '................', '................'],
   tanks: [   // aquarium with a fish, plants and gravel
     'kkkkkkkkkkkkkkkk', 'kttttttttttttttk', 'kbbbbbbbbbbbbbbk', 'kbbbobbooobbbbbk', 'kbbboooookobbbbk', 'kbbbobbooobbbbbk',
     'kbnbbbbbbbbbbbbk', 'kbnbbbbbbbbbnbbk', 'kbnnbbbbbbbnnbbk', 'kggggggggggggggk', 'kggggggggggggggk', 'kkkkkkkkkkkkkkkk'],
-  breed: [   // two fish kissing in front of an outline heart (c follows the button's text colour)
-    '...ccccc........ccccc...', '..c.....cc....cc.....c..', '.c........c..c........c.',
-    'c..........cc..........c', 'c....kkkk......kkkk....c', 'ckk.kqqqqk....kddddk.kkc',
-    'ckqkooooook..kbbbbbbkdkc', 'ckqqooowkok..kbkwbbbddkc', 'ckqqooooookrrkbbbbbbddkc',
-    '.kqqooooookrrkbbbbbbddk.', '.kqkyyyyyk....ktttttkdk.', '.kk.kyyyyk....kttttk.kk.',
-    '...c.kkkk......kkkk.c...', '....cc............cc....', '......c..........c......',
-    '.......cc......cc.......', '.........c....c.........', '..........cccc..........'
+  breed: [   // two fish, one above the other, in front of an outline heart (drawn fainter so the fish stand out)
+    '.....hhhhh......hhhhh.....', '...hh.....hh..hh.....hh...', '..h.........hh.........h..', '.h......................h.',
+    '....ffff................h.', '..ffffffff...ff..........h', '.ff.ffffff..fff..........h', 'ffffffffffffff...........h',
+    '.fffffffff..fff.........h.', '..ffffffff...ff.........h.', '....ffff...............h..', '...............ffff...h...',
+    '....h........ffffffff...ff', '.....h......ff.ffffff..fff', '......h....ffffffffffffff.', '.......h....fffffffff..fff',
+    '........h....ffffffff...ff', '.........h.....ffff.......', '..........h...............', '...........h..h...........',
+    '............hh............'
   ]
 };
 function pixIcon(rows) {   // one rectangle per run of same-coloured pixels
@@ -1414,13 +1417,15 @@ function render() {
       <div class="stat"><div class="v">${fmtAge(ageNowYrs)}</div><div class="l">Est. age at purchase</div><div class="s">Backed out from its size</div></div>
     </div>
     <div class="card">
-      <h2>Growth and tank timeline</h2>
-      ${chart(P, sp, T)}
-      <div class="legend"><span><i style="background:var(--accent)"></i>Predicted length</span><span><i style="background:var(--band)"></i>Slower to faster growth</span><span><i style="background:var(--shade);border:1px solid var(--line)"></i>Tank adequate</span></div>
-      <h3 class="tlh">Your tanks, in order</h3>
+      <h2>Your tanks, in order</h2>
       <div class="tlwrap"><div class="tline" tabindex="0" aria-label="Tank steps from now to adult, left to right">${P.steps.map((s, i) => row(s, i)).join('')}</div></div>
       ${P.steps.length > 1 ? '<p class="hint tlswipe">Swipe sideways to follow the steps &rarr;</p>' : ''}
       <p class="hint"><span class="utag sug">Suggested starter</span> is optional: a smaller tank you could begin with, but you'll outgrow it, so you can skip it and buy the final tank first. <span class="utag req">Required for adult size</span> is what the full-grown fish needs. Fish are drawn at the size they will be when you outgrow that tank.</p>
+    </div>
+    <div class="card">
+      <h2>Growth and tank timeline</h2>
+      ${chart(P, sp, T)}
+      <div class="legend"><span><i style="background:var(--accent)"></i>Predicted length</span><span><i style="background:var(--band)"></i>Slower to faster growth</span><span><i style="background:var(--shade);border:1px solid var(--line)"></i>Tank adequate</span></div>
     </div>
     <div class="card notes">
       <h2>About this species <span class="tag ${conf === 'low' ? 'low' : ''}">${conf} confidence data</span></h2>
@@ -1843,7 +1848,8 @@ function renderTanks() {
   const dims = tkDims(tank), spCount = new Set(gs.map(g => g.sp.id)).size;
 
   h += `<div class="card fishhead"><div class="fhinfo"><div class="fhname">${esc(T.name)}</div><div class="fhsp">${esc(tn(tank))}</div>
-    <div class="fhmeta">${dims} &middot; ${total} fish &middot; ${spCount} species</div></div></div>`;
+    <div class="fhmeta">${dims} &middot; ${total} fish &middot; ${spCount} species</div></div>
+    <canvas id="th_cv" class="fhtank" role="img" aria-label="Picture of the ${esc(tn(tank))} with its ${total} fish"></canvas></div>`;
   h += `<div class="card"><h2>Add fish to this tank</h2><div class="grid">
       <div style="grid-column: 1 / -1"><label for="mt_species_q">Species</label>${comboHTML('mt_species', SP[0].id)}</div>
       <div><label for="mt_count">How many</label><input type="number" id="mt_count" min="1" value="1"></div>
@@ -1875,6 +1881,7 @@ function renderTanks() {
   restoreT(v, keep);
   showChip(v);
   tkWireT();
+  paintTank($('th_cv'), tank, gs.map(g => ({sp: g.sp, Lcm: g.at(0), n: g.n})), 'thumb');   // the tank as it is today, beside its name
   v.querySelectorAll('canvas.rowfish').forEach(c => { const bmp = fishBitmap(c.dataset.sp, 60); c.width = bmp.width; c.height = bmp.height; c.getContext('2d').drawImage(bmp, 0, 0); });
   tmSetup(M);
   if (!gs.length) $('tm_sl').closest('.sizebar').hidden = true;
