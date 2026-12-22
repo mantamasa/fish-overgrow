@@ -134,6 +134,7 @@
   table input.edin { width: 100px; min-height: 34px; padding: 3px 8px; font-size: .95rem; }
   .tchips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
   .tchips:empty { display: none; }
+  .tchips + .tankcap { margin: 10px 0; }
   .tchips button { border: 2px solid var(--line-hi); border-radius: 8px; background: var(--card); color: var(--muted); padding: 5px 12px; min-height: 36px;
     font: inherit; font-size: .88rem; font-weight: 700; cursor: pointer; box-shadow: 2px 2px 0 var(--edge); }
   .tchips button:hover { color: var(--ink); }
@@ -197,7 +198,7 @@
   .stat { position: relative; }
   .stat .cmp, .stat .tkicons { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); }   /* in the empty space to the right of the number */
   .cmp { position: relative; flex: none; display: block; }
-  .cmpicon { position: absolute; left: 50%; top: 0; transform: translateX(-50%); fill: #7aa6a3; }
+  .cmpicon { position: absolute; left: 50%; top: 0; transform: translateX(-50%); fill: #5ac1f0; }
   .cmpfish { position: absolute; left: 50%; transform: translateX(-50%); image-rendering: pixelated; }
   .tkicons { display: inline-flex; align-items: flex-end; gap: 6px; }
   .tkicons .plus { font-size: 1.5rem; line-height: 1; color: var(--accent); }
@@ -346,151 +347,297 @@
     .bhistory li > span:nth-child(2) { grid-column: 1; grid-row: 2; }
     .bhistory li > button { grid-column: 2; grid-row: 1 / span 2; }
   }
-  /* ===== Theme: soft rounded dark look ===== */
-  :root { --r: 22px; --card: #0f272d; --card-hi: #163b43; --line-hi: #2f5a63; --peach: #ffc99f; }
-  body { background: var(--bg); }
-  h2::before, .sbtitle::before { content: none; }
-  .card, .callout, .stats, .tankpic, .sizebar, .tcard, .fishpic, .samplebar, .pickdlg, .pickcard, table.resp tr { border-width: 1px; box-shadow: none; }
-  .card, .sizebar, .callout, .tankpic, .samplebar, .pickdlg { border-radius: var(--r); }
-  .fishpic, .tcard, .pickcard { border-radius: 18px; }
-  .brand .logo { border-radius: 14px; box-shadow: none; border-width: 0; }
-  select, input[type=number], input[type=date], input[type=text] { border-width: 1px; border-radius: 14px; }
-  select:focus, input:focus { box-shadow: 0 0 0 3px rgba(98,201,176,.3); }
-  .btn, .btn:hover, .btn:active, .btn.small { border-width: 1px; border-radius: 999px; box-shadow: none; transform: none; }
-  .btn.primary { border-color: var(--accent); }
-  .btn:disabled { opacity: .6; cursor: default; }
-  .seg { border-width: 1px; border-radius: 999px; box-shadow: none; }
-  .seg button, .seg button:hover { border-radius: 999px; }
-  .tchips button, .tchips button:hover { border-width: 1px; border-radius: 999px; box-shadow: none; }
-  .utag, .sblab .sbwhen, .tag { border-radius: 999px; }
-  .ruler .rbody { border-radius: 14px; box-shadow: none; }
-
-  /* main navigation: a pill bar */
-  .tabs, .tabs button, .tabs button:hover, .tabs button:active { box-shadow: none; transform: none; }
-  .tabs { gap: 4px; max-width: 640px; padding: 5px; background: var(--card); border: 1px solid var(--line-hi); border-radius: 999px; }
-  .tabs button { border: 0; border-radius: 999px; background: transparent; white-space: nowrap; }
-  .tabs button.on { background: var(--accent); color: var(--accent-ink); }
-  .ticon { display: none; }
-  @media (min-width: 641px) {
-    .tabs { margin-left: auto; margin-right: auto; }
-    .opt { display: grid; grid-template-columns: 250px 1fr; gap: 16px; align-items: center; }
-    .opt canvas { margin: 0; }
+  /* ===== Theme: deep teal page, mint and peach feature cards ===== */
+  :root {
+    --bg: #081a1f; --card: #102a31; --card-hi: #1a434c; --field: #0b2127; --line: #1f4a53; --line-hi: #27545e; --edge: rgba(0,0,0,.35);
+    --ink: #eaf6f3; --muted: #93b4b5; --accent: #6fd3bb; --accent-ink: #06231c; --accent-soft: rgba(111,211,187,.14);
+    --mint: #d3f0ea; --mint2: #b2dfd6; --sky: #4b3f74; --sky2: #352c56; --skylight: #66579a; --lilac: #c9b8ec; --peach: #ffc99f; --peach2: #ffe2cc; --dk: #0d2b31; --dkmuted: #44666b;
+    --deep: linear-gradient(170deg, #146771, #0a3f47); --hair: rgba(150,224,212,.14); --lift: 0 10px 26px rgba(0,0,0,.24);
+    --r: 24px;
   }
+  body { background: linear-gradient(180deg, #123841 0, rgba(8,26,31,0) 440px) no-repeat, var(--bg); }
+  h2 { font-size: .76rem; }
+  h2::before, .sbtitle::before { content: none; }
+  .brand .logo { border: 0; border-radius: 16px; box-shadow: none; background: var(--mint); color: var(--dk); }
+  .brand .logo svg circle { fill: var(--mint); }
 
-  /* stats become separate tiles */
-  .stats { gap: 10px; background: none; border: 0; overflow: visible; }
-  .stat, .stat:last-child, .stat:nth-child(n) { background: var(--card); border: 1px solid var(--line-hi); border-radius: var(--r); }
+  /* surfaces */
+  .card, .sizebar, .tankpic, .fishpic, .tcard, .pickcard, .pickdlg, table.resp tr, .stats { box-shadow: none; }
+  .card, .sizebar { border: 1px solid var(--hair); border-radius: var(--r); box-shadow: var(--lift); }
+  .card { margin-bottom: 16px; }
+  .tankpic, .fishpic { border: 1px solid var(--hair); border-radius: 20px; }
+  .samplebar { border-width: 1px; border-radius: var(--r); margin-bottom: 16px; }
 
-  /* My fish header, fish switcher and view switcher */
+  /* controls */
+  select, input[type=number], input[type=date], input[type=text] { border: 1px solid var(--line-hi); border-radius: 16px; }
+  select:focus, input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(111,211,187,.28); }
+  .btn, .btn:hover, .btn:active, .btn.small { border: 1px solid var(--line-hi); border-radius: 999px; box-shadow: none; transform: none; }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary, .btn.primary:hover, .btn.primary:active { background: var(--peach); border-color: var(--peach); color: var(--dk); font-weight: 800; }
+  .btn.danger:hover { border-color: var(--bad-line); }
+  .btn:disabled { opacity: .6; cursor: default; }
+  .seg { border: 1px solid var(--line-hi); border-radius: 999px; box-shadow: none; }
+  .seg button, .seg button:hover { border-radius: 999px; }
+  .seg button.on { background: var(--mint); color: var(--dk); }
+  .tchips button, .tchips button:hover { border: 1px solid var(--line-hi); border-radius: 999px; box-shadow: none; }
+  .tchips button.on { background: var(--mint); border-color: var(--mint); color: var(--dk); }
+  .utag, .sblab .sbwhen, .tag { border-radius: 999px; }
+  .ruler .rbody { border: 0; border-radius: 16px; box-shadow: none; }
+  .sizebar input[type=range]::-webkit-slider-thumb { background: var(--peach); border-radius: 6px; box-shadow: none; }
+  .sizebar input[type=range]::-moz-range-thumb { background: var(--peach); border-radius: 6px; box-shadow: none; }
+
+  /* main navigation */
+  .tabs, .tabs button, .tabs button:hover, .tabs button:active { box-shadow: none; transform: none; }
+  .tabs { gap: 4px; max-width: 640px; padding: 5px; background: var(--card); border: 1px solid var(--hair); border-radius: 999px; }
+  .tabs button { border: 0; border-radius: 999px; background: transparent; white-space: nowrap; }
+  .tabs button.on { background: var(--mint); color: var(--dk); }
+  .iconbar { display: none; }
+  @media (min-width: 641px) { .tabs { margin-left: auto; margin-right: auto; } }
+
+  /* headlines and stat tiles on Before you buy and My tanks */
+  .callout, .callout.ok, .callout.warn, .callout.bad { border: 0; border-radius: 28px; box-shadow: none; color: var(--dk); padding: 18px 20px; margin-bottom: 16px; }
+  .callout.ok { background: linear-gradient(135deg, #e3f8f3, var(--mint2)); }
+  .callout.warn { background: linear-gradient(135deg, var(--peach2), #ffbd8a); }
+  .callout.bad { background: linear-gradient(135deg, #ffd9d0, #ffa995); }
+  .callout b { font-size: 1.25rem; line-height: 1.3; margin-bottom: 4px; }
+  .stats { gap: 10px; background: none; border: 0; overflow: visible; margin-bottom: 16px; }
+  .stat, .stat:last-child, .stat:nth-child(n) { background: var(--card); border: 1px solid var(--hair); border-radius: var(--r); }
+  .stat .v { color: var(--ink); }
+  .tcard { border: 1px solid var(--hair); border-radius: 22px; background: var(--field); }
+  .tnum { background: var(--peach); color: var(--dk); }
+  .tdot { background: var(--peach); box-shadow: 0 0 0 2px var(--peach); }
+  canvas.steppic { border-radius: 14px; }
+  .pickcard { border: 1px solid var(--line-hi); border-radius: 20px; }
+  .pickcard:hover, .pickcard:focus-visible { box-shadow: none; transform: none; }
+  .pickdlg { border: 1px solid var(--hair); border-radius: 28px; }
+  .fishhead { background: var(--deep); border-color: transparent; padding: 16px 20px; }
+  .fishhead .fhsp { color: var(--peach); }
+  .fishhead .fhmeta { color: #c3e2df; margin-top: 4px; }
+
+  /* page header, switchers */
   #fishView, #breedView { max-width: 640px; margin: 0 auto; }
-  .vhead { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-  .vhead h1 { font-weight: 500; overflow-wrap: anywhere; }
-  .vhead h1 span { font-weight: 800; }
-  .vhead .sub { margin-bottom: 14px; }
-  .round { flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--card-hi); color: var(--ok-ink); font: 800 1.3rem/1 var(--font); cursor: pointer; }
-  .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px; }
-  .chip { flex: none; display: flex; align-items: center; gap: 8px; min-height: 44px; min-width: 52px; justify-content: center; padding: 0 14px; border: 1px solid var(--line-hi); border-radius: 999px; background: var(--card); color: var(--ink); font: 800 .88rem var(--font); cursor: pointer; }
-  .chip.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .vhead { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 14px; }
+  .vhead h1 { display: flex; gap: .27em; font-size: clamp(1.25rem, 6.2vw, 1.75rem); font-weight: 500; line-height: 1.25; margin: 0; white-space: nowrap; }
+  .vhead h1 span { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 800; }   /* a very long name is cut short so the title stays on one line */
+  .vhead .sub { margin: 2px 0 0; font-size: .9rem; }
+  .vhead > div:first-child { min-width: 0; }
+  .ava { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--sky); }
+  .ava canvas { width: 42px; height: auto; image-rendering: pixelated; }
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: none; display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 48px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: rgba(255,201,159,.14); color: var(--ink); font: 800 .88rem var(--font); cursor: pointer; }
+  .chip.on { background: var(--mint); color: var(--dk); }
+  .chip.add { font-size: 1.35rem; color: var(--peach); }
   .chip canvas { image-rendering: pixelated; }
-  .subtabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; margin-bottom: 16px; background: var(--card); border: 1px solid var(--line-hi); border-radius: 999px; }
+  .subtabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; margin-bottom: 14px; background: var(--card); border: 1px solid var(--hair); border-radius: 999px; }
+  .subtabs.two { grid-template-columns: 1fr 1fr; }
   .subtabs button { border: 0; border-radius: 999px; background: transparent; color: var(--muted); padding: 8px 4px; min-height: 38px; font: 800 .85rem var(--font); cursor: pointer; }
-  .subtabs button.on { background: var(--card-hi); color: var(--accent); }
-  h2.sect { margin: 20px 4px 8px; }
+  .subtabs button.on { background: var(--mint); color: var(--dk); }
+  h2.sect { margin: 22px 6px 10px; }
+  .ic { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .ico { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--peach); color: var(--dk); font-style: normal; }
+  .pill { display: inline-block; padding: 4px 13px; border-radius: 999px; font-size: .76rem; font-weight: 800; background: var(--peach); color: var(--dk); white-space: nowrap; }
+  .pill.ok { background: var(--mint); }
+  .pill.bad { background: #ffa995; }
+  .pill.white { background: #fff; }
+  .pill.deep { background: #0f5a63; color: #fff; }
 
-  /* the big fish with a hand or a person for scale */
-  .hero { position: relative; height: 320px; margin-bottom: 14px; overflow: hidden; border-radius: 30px; background: radial-gradient(circle at 55% 45%, #2f8089 0, #17515b 45%, #0d2f36 100%); }
-  .heroicon { position: absolute; fill: #bfe3dd; opacity: .8; }
-  .herofish { position: absolute; image-rendering: pixelated; filter: drop-shadow(0 4px 6px rgba(0,0,0,.45)); }
-  .htag { position: absolute; top: 14px; padding: 4px 12px; border-radius: 999px; background: rgba(3,16,18,.65); color: var(--accent); font-weight: 800; font-size: .8rem; white-space: nowrap; }
-  .htag.l { left: 14px; } .htag.r { right: 14px; }
-  .bubble { position: absolute; border-radius: 50%; border: 2px solid rgba(230,255,250,.5); }
-  .bubble.b1 { right: 34px; top: 58px; width: 18px; height: 18px; } .bubble.b2 { right: 66px; top: 88px; width: 8px; height: 8px; }
-  .hstep { position: absolute; left: 12px; right: 12px; bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 5px; border-radius: 999px; background: rgba(3,16,18,.72); font-weight: 800; font-size: .88rem; text-align: center; }
-  .hstep button { flex: none; width: 58px; height: 36px; border: 0; border-radius: 999px; background: #1c4650; color: var(--ink); font: 800 1.2rem/1 var(--font); cursor: pointer; }
-  .hstep button:disabled { opacity: .35; cursor: default; }
+  /* the fish, big, with a time control under it */
+  .hero { position: relative; overflow: hidden; padding: 16px 14px 14px; border-radius: 32px; color: #fff; background: radial-gradient(circle at 62% 46%, var(--skylight) 0, var(--sky) 46%, var(--sky2) 100%); border: 1px solid rgba(201,184,236,.18); touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+  .hero:active { cursor: grabbing; }
+  .hwhen { position: absolute; left: 20px; top: 16px; line-height: 1; }
+  .hwhen small { display: block; font-size: .95rem; font-weight: 700; }
+  .hwhen b { display: block; font-size: 3rem; font-weight: 800; letter-spacing: -.04em; line-height: 1.05; }
+  .hpills { position: absolute; right: 16px; top: 16px; display: flex; flex-direction: column; align-items: flex-end; gap: 7px; }
+  .hstage { display: grid; place-items: center; height: 172px; margin-top: 62px; }
+  .hstage canvas { image-rendering: pixelated; filter: drop-shadow(0 8px 8px rgba(8,4,24,.45)); animation: bob 2.6s step-end infinite; }
+  .bubble { position: absolute; border-radius: 50%; background: rgba(255,255,255,.14); border: 2px solid rgba(255,255,255,.4); }
+  .bubble.b1 { right: 30px; top: 92px; width: 22px; height: 22px; } .bubble.b2 { right: 62px; top: 124px; width: 10px; height: 10px; } .bubble.b3 { left: 30px; top: 148px; width: 7px; height: 7px; }
+  .hline { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; padding: 8px 8px 8px 20px; border: 0; border-radius: 999px; background: #fff; color: var(--dk); font: inherit; text-align: left; cursor: pointer; }
+  .hline small { display: block; font-size: .72rem; color: var(--dkmuted); line-height: 1.3; }
+  .hline b { display: block; font-size: 1.12rem; font-weight: 800; line-height: 1.3; }
+  .hline .go { flex: none; display: grid; place-items: center; width: 64px; height: 40px; border-radius: 999px; background: #0f5a63; color: #fff; }
+  .timebar { display: flex; align-items: center; gap: 10px; margin: 10px 0 14px; padding: 8px; border-radius: 999px; background: var(--deep); }
+  .timebar > button { flex: none; width: 48px; height: 48px; border: 0; border-radius: 50%; background: var(--mint); color: var(--dk); font: 800 1.4rem/1 var(--font); cursor: pointer; }
+  .timebar > button:disabled { opacity: .35; cursor: default; }
+  .timebar > div { flex: 1; min-width: 0; text-align: center; }
+  .timebar span { display: block; font-weight: 800; font-size: .92rem; line-height: 1.3; }
+  .timebar input { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 24px; margin: 0; padding: 0; background: transparent; cursor: ew-resize; }
+  .timebar input::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--peach) calc(var(--pct, 0) * 100%), rgba(255,255,255,.2) 0); }
+  .timebar input::-moz-range-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--peach) calc(var(--pct, 0) * 100%), rgba(255,255,255,.2) 0); }
+  .timebar input::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -8px; border: 3px solid #fff; border-radius: 50%; background: var(--peach); }
+  .timebar input::-moz-range-thumb { width: 16px; height: 16px; border: 3px solid #fff; border-radius: 50%; background: var(--peach); }
+  @media (prefers-reduced-motion: reduce) { .hstage canvas { animation: none; } }
+
+  .hero .pill.deep, .hline .go { background: var(--lilac); color: #261c48; }
+  .hero .hwhen em { color: var(--lilac); }
+
+  /* the same window on Breeding: nothing to drag, and three figures along the bottom */
+  .hero.still { margin-bottom: 14px; cursor: default; touch-action: auto; user-select: auto; -webkit-user-select: auto; }
+  .hwhen em { display: block; font-style: normal; font-size: .72rem; font-weight: 700; color: var(--dkmuted); line-height: 1.4; }
+  .hero.still .hstage { height: 156px; margin-top: 74px; }
+  .hstage.school { display: flex; justify-content: center; align-items: center; gap: 4%; }
+  .hstage.school canvas:nth-child(1) { margin-top: 56px; }
+  .hstage.school canvas:nth-child(2) { margin-bottom: 48px; animation-delay: -.9s; }
+  .hstage.school canvas:nth-child(3) { margin-top: 18px; animation-delay: -1.8s; }
+  .hstats { display: grid; grid-template-columns: repeat(3, 1fr); padding: 9px 6px; border-radius: 24px; background: #fff; color: var(--dk); text-align: center; }
+  .hstats div { min-width: 0; padding: 0 4px; }
+  .hstats div + div { border-left: 1px solid rgba(13,43,49,.12); }
+  .hstats small { display: block; font-size: .72rem; color: var(--dkmuted); line-height: 1.35; }
+  .hstats b { display: block; font-size: 1.05rem; font-weight: 800; line-height: 1.35; }
+
+  /* tank picture with a hand or person for scale */
+  .tankcard { padding: 14px 14px 12px; }
+  .tchead { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 0 4px 10px; flex-wrap: wrap; }
+  .tchead h2 { margin: 0; }
+  .tankcard .tankcap { margin-top: 10px; font-size: .95rem; }
+  .upline { margin-top: 10px; padding: 9px 16px; border-radius: 999px; border: 1px solid var(--hair); text-align: center; color: var(--muted); font-size: .86rem; line-height: 1.35; }
+  .upline b, .upline small { display: block; }
+  .upline small { font-size: .74rem; font-weight: 700; }
+  .upline.on { border-color: var(--peach); background: var(--peach); color: var(--dk); border-radius: 20px; }
 
   /* the peach "what to do next" card */
-  .upcard { display: block; width: 100%; margin: 0 0 14px; padding: 16px 18px; border: 0; border-radius: 26px; background: linear-gradient(135deg, #ffdcc0, #ffbd8a); color: #1d2a2c; text-align: left; font: inherit; }
+  .upcard { display: block; width: 100%; margin: 0 0 14px; padding: 18px 20px; border: 0; border-radius: 28px; background: linear-gradient(135deg, var(--peach2), #ffbd8a); color: var(--dk); text-align: left; font: inherit; }
   button.upcard { cursor: pointer; }
-  .upcard.calm { background: linear-gradient(135deg, #cdeee6, #9fdccd); }
+  .upcard.calm { background: linear-gradient(135deg, #e3f8f3, var(--mint2)); }
   .upcard > span { display: block; }
   .ul { font-size: .74rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
   .ub { font-size: 2.4rem; font-weight: 800; line-height: 1.1; letter-spacing: -.03em; }
   .ut { font-size: .92rem; font-weight: 700; margin: 2px 0 10px; }
-  .um { height: 10px; border-radius: 6px; overflow: hidden; background: rgba(29,42,44,.18); }
-  .um i { display: block; height: 100%; background: #b4472f; }
-  .upcard > .ue { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; font-size: .76rem; font-weight: 800; }
-  .upcard .megawarn { margin-top: 10px; padding-top: 8px; border-top: 1px dashed rgba(29,42,44,.35); font-size: .84rem; font-weight: 700; }
-  .subtabs.two { grid-template-columns: 1fr 1fr; }
+  .um { height: 10px; border-radius: 6px; overflow: hidden; background: rgba(13,43,49,.16); }
+  .um i { display: block; height: 100%; background: #b4472f; border-radius: 6px; }
+  .upcard.calm .um i { background: #0f5a63; }
+  .upcard > .ue { display: flex; justify-content: space-between; gap: 8px; margin-top: 5px; font-size: .76rem; font-weight: 800; }
+  .upcard .megawarn { margin-top: 10px; padding-top: 8px; border-top: 1px dashed rgba(13,43,49,.35); font-size: .84rem; font-weight: 700; }
+  .upcard .feednote { margin-top: 10px; font-size: .8rem; font-weight: 700; opacity: .8; }
   .brood { margin: -6px 0 12px; color: var(--muted); font-size: .92rem; }
   .brood b { color: var(--ink); }
   .grid > div:first-child:nth-last-child(2) { grid-column: 1 / -1; }
 
   /* small tiles */
-  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-  .mini { display: block; min-width: 0; padding: 12px 14px; border: 1px solid var(--line-hi); border-radius: 22px; background: var(--card); color: var(--ink); text-align: left; font: inherit; }
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .mini { display: block; min-width: 0; padding: 12px 14px; border: 1px solid var(--hair); border-radius: 24px; background: var(--card); color: var(--ink); text-align: left; font: inherit; }
   button.mini { cursor: pointer; }
-  .mini small { display: block; font-size: .68rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-  .mini b { display: block; font-size: 1.3rem; font-weight: 800; color: var(--accent); overflow-wrap: anywhere; }
-  .mini em { display: block; font-style: normal; font-size: .78rem; line-height: 1.4; color: var(--muted); }
+  .mini.tile { display: flex; align-items: center; gap: 10px; padding: 12px; }
+  .mini.tile > div { min-width: 0; }
+  .mini small { display: block; font-size: .72rem; font-weight: 700; color: var(--muted); line-height: 1.35; }
+  .mini b { display: block; font-size: 1.15rem; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; }
+  .mini em { display: block; font-style: normal; font-size: .72rem; line-height: 1.35; color: var(--muted); }
 
-  /* tank plan */
+  /* the dark bar with a round number and a button */
+  .dock { display: flex; align-items: center; gap: 12px; width: 100%; margin: 6px 0 14px; padding: 14px 14px; border: 0; border-radius: 32px; background: var(--deep); color: #fff; font: inherit; text-align: left; cursor: pointer; }
+  .dock .n { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--peach); color: var(--dk); font-weight: 800; }
+  .dock > span:nth-child(2) { flex: 1; min-width: 0; }
+  .dock b { display: block; font-size: 1rem; line-height: 1.3; }
+  .dock small { display: block; font-size: .76rem; color: #bfe0de; line-height: 1.4; }
+  .dock .plus { flex: none; display: grid; place-items: center; width: 64px; height: 44px; border-radius: 999px; background: var(--peach); color: var(--dk); font-weight: 800; font-size: 1.4rem; line-height: 1; }
+
+  /* all fish at a glance */
+  .allfish { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .afish { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; padding: 0 0 14px; overflow: hidden; border: 1px solid var(--hair); border-radius: 28px; background: var(--card); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+  .afish .apic { display: grid; place-items: center; align-self: stretch; height: 100px; margin-bottom: 8px; background: radial-gradient(circle at 62% 46%, var(--skylight) 0, var(--sky) 44%, var(--sky2) 100%); }
+  .afish .apic canvas { image-rendering: pixelated; }
+  .afish > b, .afish > small, .afish > .pill { margin: 0 14px; }
+  .afish small { color: var(--muted); font-size: .78rem; line-height: 1.35; }
+  .afish .pill { margin-top: 6px; }
+
+  /* the sample shown before you have added anything */
+  .stag { flex: none; padding: 1px 7px; border-radius: 999px; background: var(--peach); color: var(--dk); font-style: normal; font-size: .62rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+  .chips:has(.addhint) { flex-wrap: wrap; }
+  .addhint { flex: 1 1 84px; min-width: 84px; align-self: center; padding: 0; border: 0; background: none; color: var(--peach); font: 800 .82rem/1.25 var(--font); text-align: left; cursor: pointer; }
+  .samplenote { margin: -2px 4px 12px; color: var(--muted); font-size: .82rem; }
+
+  /* tank report: dark sheet, white values, peach "next upgrade" */
+  .sheet { margin-bottom: 16px; padding: 16px; border-radius: 34px; background: var(--deep); box-shadow: var(--lift); }
+  .shead { display: flex; justify-content: space-between; gap: 10px; margin: 0 4px 6px; font-size: .78rem; font-weight: 700; color: #c3e2df; }
+  .srow { display: flex; align-items: center; gap: 12px; padding: 9px 0; }
+  .srow .ico { background: var(--mint); }
+  .srow > div { flex: 1; min-width: 0; }
+  .srow b { display: block; font-size: .95rem; line-height: 1.3; }
+  .srow small { display: block; font-size: .74rem; color: #b5d9d7; line-height: 1.4; }
+  .srow em { flex: none; padding: 5px 13px; border-radius: 999px; background: #fff; color: var(--dk); font-style: normal; font-size: .82rem; font-weight: 800; white-space: nowrap; }
+  .due { margin-top: 4px; padding: 14px 16px 16px; border-radius: 26px; background: linear-gradient(135deg, var(--peach2), var(--peach)); color: var(--dk); }
+  .due .shead { margin: 0 0 8px; padding-bottom: 8px; border-bottom: 1px solid rgba(13,43,49,.15); color: var(--dk); }
+  .duebody { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .duebody small { display: block; font-size: .8rem; font-weight: 700; }
+  .duebody h3 { margin: 2px 0; font-size: 1.7rem; line-height: 1.15; letter-spacing: -.03em; }
+  .duebody .red { color: #9c3522; }
+  .duebody canvas { flex: none; width: 44%; max-width: 210px; height: auto; border-radius: 14px; image-rendering: pixelated; }
+  .ask { display: flex; align-items: center; gap: 10px; width: 100%; margin: 10px 0 6px; padding: 7px 7px 7px 8px; border: 0; border-radius: 999px; background: #fff; color: var(--dk); font: 800 .92rem var(--font); cursor: pointer; text-align: left; }
+  .ask .ico { width: 36px; height: 36px; }
+  .ask .plus { margin-left: auto; display: grid; place-items: center; width: 70px; height: 40px; border-radius: 999px; background: var(--peach); font-size: 1.3rem; line-height: 1; }
+
+  /* tank options and roadmap */
   .nowcard p { margin: 8px 0 0; }
-  .pill { display: inline-block; padding: 3px 12px; border-radius: 999px; font-size: .76rem; font-weight: 800; background: var(--peach); color: #1d2a2c; }
-  .pill.bad { background: var(--bad-ink); }
   .opt { position: relative; margin-bottom: 12px; }
-  .opt canvas { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 auto 10px; border-radius: 14px; image-rendering: pixelated; }
-  .opt b { display: block; font-size: 1.15rem; line-height: 1.25; }
+  .opt canvas { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 auto 10px; border-radius: 16px; image-rendering: pixelated; }
+  .opt b { display: block; font-size: 1.2rem; line-height: 1.25; }
   .opt span { display: block; font-size: .85rem; color: var(--muted); line-height: 1.45; }
   .opt.best { border: 2px solid var(--accent); }
-  .opt .flag { position: absolute; right: 16px; top: -10px; padding: 1px 10px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: .68rem; font-weight: 800; }
-  .road { display: flex; gap: 3px; }
-  .road div { display: grid; place-items: center; min-width: 0; height: 34px; padding: 0 6px; overflow: hidden; white-space: nowrap; font-size: .75rem; font-weight: 800; color: #04201b; background: var(--accent); }
-  .road div:first-child { background: var(--peach); border-radius: 16px 4px 4px 16px; }
-  .road div:last-child { border-radius: 4px 16px 16px 4px; }
+  .opt .flag { position: absolute; right: 18px; top: -10px; padding: 1px 11px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: .68rem; font-weight: 800; }
+  @media (min-width: 641px) {
+    .opt { display: grid; grid-template-columns: 250px 1fr; gap: 16px; align-items: center; }
+    .opt canvas { margin: 0; }
+  }
+  .road { display: flex; gap: 3px; margin: 0 2px; }
+  .road div { display: grid; place-items: center; min-width: 0; height: 40px; padding: 0 6px; overflow: hidden; white-space: nowrap; font-size: .76rem; font-weight: 800; color: var(--accent-ink); background: var(--accent); }
+  .road div:first-child { background: var(--peach); border-radius: 20px 5px 5px 20px; }
+  .road div:last-child { border-radius: 5px 20px 20px 5px; }
   .road div:nth-child(3) { background: #3d6d77; color: var(--ink); }
-  .when { display: flex; justify-content: space-between; gap: 8px; margin: 4px 0 18px; font-size: .75rem; font-weight: 700; color: var(--muted); }
+  .when { display: flex; justify-content: space-between; gap: 8px; margin: 6px 6px 18px; font-size: .75rem; font-weight: 700; color: var(--muted); }
   .forever p { margin: 0; }
 
   /* growth and care */
   .bignum { font-size: 1.6rem; font-weight: 800; line-height: 1.2; color: var(--accent); }
   .bars { display: flex; align-items: flex-end; gap: 4px; height: 64px; margin-top: 10px; }
-  .bars i { flex: 1; min-height: 3px; border-radius: 4px 4px 0 0; background: var(--accent); }
+  .bars i { flex: 1; min-height: 3px; border-radius: 5px; background: var(--accent); }
   .feedhead { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
   .feedhead .hint { margin-top: 0; }
   .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 12px; text-align: center; }
-  .week div { padding: 7px 0; border-radius: 16px; background: var(--bg); font-size: .72rem; font-weight: 800; color: var(--muted); }
+  .week div { padding: 8px 0; border-radius: 999px; background: var(--field); font-size: .72rem; font-weight: 800; color: var(--muted); }
   .week i { display: block; width: 10px; height: 10px; margin: 5px auto 0; border-radius: 50%; background: #21434b; }
-  .week div.f { background: #1c4650; color: var(--ink); }
-  .week div.f i { background: var(--peach); }
-  .week div.done i { background: var(--accent); }
+  .week div.f { background: var(--mint); color: var(--dk); }
+  .week div.f i { background: #e88a4e; }
+  .week div.done i { background: #0f5a63; }
   .food { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-  .food span { padding: 3px 11px; border-radius: 999px; background: #143a35; color: var(--ok-ink); font-size: .78rem; font-weight: 800; }
-  .food span.no { background: #3a201c; color: #ffb4a0; }
+  .food span { padding: 4px 12px; border-radius: 999px; background: #143f39; color: var(--ok-ink); font-size: .78rem; font-weight: 800; }
+  .food span.no { background: #3f231e; color: #ffb4a0; }
   .feedpick { max-width: 240px; margin-top: 12px; }
   .habits { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .habits .mini b { font-size: .95rem; color: var(--ink); }
-  .caresrc { margin: 8px 4px 20px; font-size: .78rem; color: var(--muted); }
+  .habits .mini b { font-size: .95rem; }
+  .caresrc { margin: 8px 6px 20px; font-size: .78rem; color: var(--muted); }
   .fishfoot { justify-content: center; flex-wrap: wrap; margin-top: 8px; }
 
   @media (max-width: 640px) {
     main { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
     .card { box-shadow: none; }
-    .tabs { position: fixed; z-index: 40; left: 10px; right: 10px; bottom: calc(8px + env(safe-area-inset-bottom)); max-width: none; margin: 0; gap: 2px; box-shadow: 0 8px 24px rgba(0,0,0,.45); }
-    .tabs button { display: flex; justify-content: center; align-items: center; min-height: 46px; padding: 5px 2px; }
-    .ticon { display: block; opacity: .8; }
-    .tabs button.on .ticon { opacity: 1; }
-    .ticon svg { width: 48px; height: 36px; }
-    .tabs button[data-t="breed"] { padding-top: 2px; padding-bottom: 2px; }
-    [data-t="breed"] .ticon svg { width: 56px; height: 42px; }   /* finer drawing, so a bit bigger */
-    .tword { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .tabs { max-width: none; margin-bottom: 18px; gap: 2px; padding: 4px; }
+    .tabs button { flex: 1 1 auto; padding: 8px 4px; font-size: .8rem; }
+    /* icons to reach the same tabs with a thumb, all in one quiet blue */
+    .iconbar { display: flex; gap: 2px; position: fixed; z-index: 40; left: 10px; right: 10px; bottom: calc(8px + env(safe-area-inset-bottom)); padding: 5px; background: #0d252c; border: 1px solid var(--hair); border-radius: 999px; box-shadow: 0 10px 28px rgba(0,0,0,.55); }
+    .iconbar button { flex: 1; display: flex; justify-content: center; align-items: center; min-height: 46px; padding: 5px 2px; border: 0; border-radius: 999px; background: transparent; color: #5c99b3; cursor: pointer; }
+    .iconbar button.on { background: rgba(111,184,214,.16); color: #9fd6ea; }
+    .iconbar svg { width: 44px; height: 33px; }
+    .iconbar button[data-t="breed"] { padding-top: 2px; padding-bottom: 2px; }
+    .iconbar [data-t="breed"] svg { width: 52px; height: 39px; }   /* finer drawing, so a bit bigger */
     .stats, .callout { box-shadow: none; }
     .stats { gap: 8px; }
-    .hero { height: 300px; }
-    .htag { font-size: .74rem; }
-    .top .row { width: auto; margin-left: auto; gap: 6px; }
+    /* header on one line: small brand, then the unit switches */
+    .top { flex-wrap: nowrap; gap: 8px; }
+    .brand { gap: 8px; min-width: 0; }
+    .brand .logo { width: 34px; height: 34px; border-radius: 12px; }
+    .brand .logo svg { width: 22px; height: 22px; }
+    .brand b { font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand small { display: none; }
+    .top .row { width: auto; margin-left: auto; gap: 5px; }
     .top .seg { flex: none; }
-    .top .seg button { flex: none; padding: 3px 11px; min-width: 34px; font-size: .8rem; }
+    .top .seg button { flex: none; padding: 3px 8px; min-width: 28px; font-size: .76rem; }
+    .vhead h1 { font-size: 1.6rem; }
+    .pill { font-size: .72rem; padding: 4px 11px; }
+  }
+  @media (max-width: 360px) {
+    .brand b { display: none; }
+    .duo { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -506,9 +653,10 @@
       <div class="seg" id="vunits" aria-label="Volume units"><button data-v="gal">gal</button><button data-v="L" class="on">L</button></div>
     </div>
   </header>
-  <nav class="tabs" id="tabs"><button data-t="buy" class="on" title="Before you buy"><span class="ticon" aria-hidden="true"></span><span class="tword">Before you buy</span></button><button data-t="fish" title="My fish"><span class="ticon" aria-hidden="true"></span><span class="tword">My fish</span></button><button data-t="tanks" title="My tanks"><span class="ticon" aria-hidden="true"></span><span class="tword">My tanks</span></button><button data-t="breed" title="Breeding"><span class="ticon" aria-hidden="true"></span><span class="tword">Breeding</span></button></nav>
+  <nav class="tabs" id="tabs"><button data-t="fish" class="on">My fish</button><button data-t="buy">Before you buy</button><button data-t="tanks">My tanks</button><button data-t="breed">Breeding</button></nav>
+  <nav class="iconbar" id="iconbar" aria-label="Tabs (icons)"></nav>
 
-  <section id="buyView">
+  <section id="buyView" class="hidden">
   <h1>Before you buy: how big, how fast, what tank?</h1>
   <p class="sub">Pick a fish and the size you'd buy it at. See its predicted growth and when each tank stops being enough.</p>
 
@@ -533,7 +681,7 @@
   <div id="out"></div>
   </section>
 
-  <section id="fishView" class="hidden"></section>
+  <section id="fishView"></section>
   <section id="tanksView" class="hidden"></section>
   <section id="breedView" class="hidden"></section>
 
@@ -600,9 +748,13 @@ function pickTank(curve, m, n, sp) {
   return -1;
 }
 function buildPlan(sp, L0, n) {
-  const mid = makeCurve(sp, L0, SCEN.mid), fast = makeCurve(sp, L0, SCEN.fast), slow = makeCurve(sp, L0, SCEN.slow);
+  return planSteps({mid: makeCurve(sp, L0, SCEN.mid), fast: makeCurve(sp, L0, SCEN.fast), slow: makeCurve(sp, L0, SCEN.slow)}, n, sp, null);
+}
+// own: the step for a tank the person already has (it stays until it is outgrown), or null to start from scratch.
+function planSteps({mid, fast, slow}, n, sp, own) {
   const steps = [];
-  let t = 0, idx = pickTank(mid, 0, n, sp);
+  if (own) { steps.push(own); if (own.end === null) return {mid, fast, slow, steps}; }
+  let t = own ? own.end : 0, idx = pickTank(mid, t, n, sp);
   for (let guard = 0; guard < 12; guard++) {
     if (idx === -1) { steps.push({beyond:true, start:t}); break; }
     const tank = LADDER[idx];
@@ -1167,22 +1319,61 @@ function fishBitmap(id, fw) {
   }
   return out;
 }
+// Something of a known size beside the big tank pictures: a hand for small tanks, a 170 cm person for the rest. Sizes in inches.
+// The person and the hand, as outlines shared by the tank pictures and the size comparison. vb is the box each one fills.
+const MAN_PATH = 'M256 0a43 43 0 1 1 0 86a43 43 0 1 1 0-86zM158 152C158 128 168 112 182 105C200 97 230 95 256 95C282 95 312 97 330 105C344 112 354 128 354 152V282C354 293 346 300 336 300C326 300 318 293 318 282V162H310V488C310 501 300 512 286.5 512C273 512 263 501 263 488V296H249V488C249 501 239 512 225.5 512C212 512 202 501 202 488V162H194V282C194 293 186 300 176 300C166 300 158 293 158 282Z';
+const HAND_PATH = 'M88 115C88 107.8 93.8 102 101 102C108.2 102 114 107.8 114 115V168C114 175 125 175 125 168V84C125 76.8 130.8 71 138 71C145.2 71 151 76.8 151 84V166C151 173 161 173 161 166V69C161 61.8 166.8 56 174 56C181.2 56 187 61.8 187 69V166C187 173 197 173 197 166V88C197 80.8 202.8 75 210 75C217.2 75 223 80.8 223 88V212C223 220 229 220 233 214L248 189C254 180 264 178 270 184C275 189 274 196 270 203L237 268C222 295 196 307 164 307C118 307 88 277 88 232Z';
+const SCALE_REF = {
+  hand: {w: 5.53, h: 7.5, vb: [88, 56, 185, 251], d: HAND_PATH, label: '19 cm', labelIn: '7 in'},
+  man: {w: 25.6, h: 66.9, vb: [158, 0, 196, 512], d: MAN_PATH, label: '170 cm', labelIn: '67 in'}
+};
+const REF_BLUE = '#5ac1f0';
+function paintScaleRef(ctx, ref, x0, y0, w, h) {
+  const [vx, vy, vw, vh] = ref.vb, path = new Path2D(ref.d), k = w / vw;
+  ctx.save(); ctx.translate(x0, y0); ctx.scale(k, h / vh); ctx.translate(-vx, -vy);
+  ctx.lineJoin = 'round'; ctx.lineWidth = 1.6 / k; ctx.strokeStyle = SPR_OUT; ctx.stroke(path);
+  ctx.fillStyle = REF_BLUE; ctx.fill(path);
+  ctx.restore();
+}
 // groups: [{sp, Lcm, n}], so a tank can hold several species. Returns how many fish were drawn.
-function paintTank(canvas, tank, groups, small) {
-  const TK_W = phoneMQ.matches || small ? 240 : 360, TK_H = phoneMQ.matches || small ? 142 : 176;   // phones get a smaller canvas, so the same picture is drawn larger
+// small: a thumbnail without the hand or person. 'thumb' also trims the empty space and drops the width label.
+// ghost: a bigger tank to show as a dashed outline behind this one. fixed: keep the picture the same height whatever is in it.
+function paintTank(canvas, tank, groups, small, ghost, fixed) {
+  const boxL = Math.max(tank.l, ghost ? ghost.l : 0), boxH = Math.max(tank.h, ghost ? ghost.h : 0);
+  const narrow = phoneMQ.matches || small, ref = small ? null : SCALE_REF[boxL < 32 ? 'hand' : 'man'], man = ref === SCALE_REF.man;
+  const TK_W = narrow ? 240 : 360;   // phones get a smaller canvas, so the same picture is drawn larger
+  let TK_H = narrow ? (man ? 170 : 142) : (man ? 215 : 176);
+  // scale: pixels per inch, so a bigger tank is drawn bigger until it fills the picture. Beside a person the stand is a real 28 in.
+  const STAND_IN = 28, gapIn = ref ? (man ? 8 : 3) : 0, wide = boxL + gapIn + (ref ? ref.w : 0);
+  const refText = ref ? (unit === 'cm' ? ref.label : ref.labelIn) : '', side = ref ? refText.length * 4 + 8 : 0;   // room for the height label
+  const s = man ? Math.min((TK_W - 24 - side) / wide, (TK_H - 30) / Math.max(boxH + STAND_IN, ref.h), 9)
+    : Math.min((TK_W - (ref ? 24 + side : 40)) / wide, (TK_H - 42) / Math.max(boxH * 1.16, ref ? ref.h : 0), 9);
+  const tw = Math.round(tank.l * s), th = Math.round(tank.h * s), stand = man ? Math.round(STAND_IN * s) : Math.max(5, Math.round(th * .16));
+  const gw = ghost ? Math.round(ghost.l * s) : 0, gtall = ghost ? Math.round(ghost.h * s) : 0, bw = Math.max(tw, gw);
+  const gap = Math.round(gapIn * s), rw0 = ref ? Math.round(ref.w * s) : 0, rh0 = ref ? Math.round(ref.h * s) : 0, groupW = bw + gap + rw0 + side;
+  // everything is centred up and down as one block, so a short tank doesn't sit at the bottom of an empty frame
+  const tall = Math.max(Math.max(th, gtall) + stand, rh0), labelH = small === 'thumb' ? 4 : 20;
+  // the scale above uses the full height; the picture is then cut down so a long, low tank has no big empty area over it
+  if (!fixed && (!small || small === 'thumb')) TK_H = Math.min(TK_H, tall + labelH + (small ? 10 : 28));
+  const left = Math.round((TK_W - groupW) / 2), tx = left + Math.round((bw - tw) / 2), gx = left + Math.round((bw - gw) / 2), floorY = Math.round((TK_H - (tall + labelH)) / 2) + tall;
   // the tank is drawn once onto a still background (and a glass-shine layer); the fish are drawn over it on every animation frame
-  canvas.width = TK_W; canvas.height = TK_H;
-  const bgc = document.createElement('canvas'); bgc.width = TK_W; bgc.height = TK_H;
-  const ctx = bgc.getContext('2d');
+  const R = ref ? 2 : 1;   // the pictures with a hand or person are drawn at twice the resolution, so its outline stays smooth
+  canvas.width = TK_W * R; canvas.height = TK_H * R;
+  const bgc = document.createElement('canvas'); bgc.width = TK_W * R; bgc.height = TK_H * R;
+  const ctx = bgc.getContext('2d'); ctx.scale(R, R);
   const px = (x, y, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, 1, 1); };
-  // scale: pixels per inch, so a bigger tank is drawn bigger until it fills the picture
-  const s = Math.min((TK_W - 40) / tank.l, (TK_H - 42) / (tank.h * 1.16), 9);
-  const tw = Math.round(tank.l * s), th = Math.round(tank.h * s), stand = Math.max(5, Math.round(th * .16));
-  // tank, stand and the width label are centred up and down as one block, so a short tank doesn't sit at the bottom of an empty frame
-  const tx = Math.round((TK_W - tw) / 2), ty = Math.round((TK_H - (th + stand + 20)) / 2), standY = ty + th, floorY = standY + stand;
-  // shelf the tank stands on
-  ctx.fillStyle = TK_C.floor; ctx.fillRect(Math.max(0, tx - 16), floorY, Math.min(TK_W, tw + 32), 3);
-  ctx.fillStyle = TK_C.floorHi; ctx.fillRect(Math.max(0, tx - 16), floorY, Math.min(TK_W, tw + 32), 1);
+  const standY = floorY - stand, ty = standY - th;
+  // floor or shelf that everything stands on
+  ctx.fillStyle = TK_C.floor; ctx.fillRect(Math.max(0, left - 16), floorY, Math.min(TK_W, groupW + 32), 3);
+  ctx.fillStyle = TK_C.floorHi; ctx.fillRect(Math.max(0, left - 16), floorY, Math.min(TK_W, groupW + 32), 1);
+  if (ref) {
+    const rx0 = left + bw + gap, bx = rx0 + rw0 + 3;
+    paintScaleRef(ctx, ref, rx0, floorY - rh0, rw0, rh0);
+    // a height mark down the right side, so the figure reads as how tall it is, not how wide
+    ctx.fillStyle = TK_C.dim; ctx.fillRect(bx, floorY - rh0, 1, rh0); ctx.fillRect(bx - 2, floorY - rh0, 5, 1); ctx.fillRect(bx - 2, floorY - 1, 5, 1);
+    tkText(ctx, refText, bx + 4 + (refText.length * 4 - 1) / 2, floorY - Math.round(rh0 / 2) - 2, TK_C.dim);
+  }
+  if (ghost) { ctx.fillStyle = 'rgba(255,201,159,.16)'; ctx.fillRect(gx, standY - gtall, gw, gtall); }
   // stand with two door seams
   tkBox(ctx, tx - 3, standY, tw + 6, stand, TK_C.stand);
   ctx.fillStyle = TK_C.standHi; ctx.fillRect(tx - 3, standY, tw + 6, 1);
@@ -1236,7 +1427,7 @@ function paintTank(canvas, tank, groups, small) {
   const info = groups.map(g => {
     const b = spriteBox(g.sp.id);
     let fw = Math.max(6, Math.round(g.Lcm / 2.54 * s));
-    fw = Math.min(fw, Math.round((iw - 4) * .96), Math.round((wy1 - wy0) * b.w / b.h));
+    fw = Math.max(3, Math.min(fw, Math.round((iw - 4) * .96), Math.round((wy1 - wy0) * b.w / b.h)));
     const bmp = fishBitmap(g.sp.id, fw);
     return {fw, bmp, fh: bmp.height, flipped: flipBitmap(bmp)};
   });
@@ -1255,17 +1446,24 @@ function paintTank(canvas, tank, groups, small) {
   });
   swimmers.sort((a, b) => b.fw - a.fw);   // big fish behind small ones
   // glass shine over the water, drawn above the fish
-  const fgc = document.createElement('canvas'); fgc.width = TK_W; fgc.height = TK_H;
-  const fx2 = fgc.getContext('2d'); fx2.fillStyle = 'rgba(255,255,255,.10)';
+  const fgc = document.createElement('canvas'); fgc.width = TK_W * R; fgc.height = TK_H * R;
+  const fx2 = fgc.getContext('2d'); fx2.scale(R, R); fx2.fillStyle = 'rgba(255,255,255,.10)';
   fx2.fillRect(ix + 3, wTop + 3, 2, Math.max(0, Math.round(wH * .5))); fx2.fillRect(ix + 7, wTop + 3, 1, Math.max(0, Math.round(wH * .3)));
+  if (ghost) {   // dashed outline of the tank to move up to, over the fish
+    fx2.fillStyle = '#ffc99f';
+    for (let x = 0; x < gw; x += 6) { const d = Math.min(4, gw - x); fx2.fillRect(gx + x, standY - gtall, d, 1); fx2.fillRect(gx + x, standY - 1, d, 1); }
+    for (let y = 0; y < gtall; y += 6) { const d = Math.min(4, gtall - y); fx2.fillRect(gx, standY - gtall + y, 1, d); fx2.fillRect(gx + gw - 1, standY - gtall + y, 1, d); }
+  }
   // width label under the tank
   const lab = unit === 'cm' ? Math.round(tank.l * 2.54) + ' cm' : Math.round(tank.l) + ' in';
-  const ty2 = floorY + 9, lw = lab.length * 4 - 1, mid = TK_W / 2;
+  const ty2 = floorY + 9, lw = lab.length * 4 - 1, mid = tx + tw / 2;
+  if (small !== 'thumb') {
   ctx.fillStyle = TK_C.dim;
   ctx.fillRect(tx, ty2 + 2, Math.max(0, Math.round(mid - lw / 2 - 4) - tx), 1); ctx.fillRect(Math.round(mid + lw / 2 + 4), ty2 + 2, Math.max(0, tx + tw - Math.round(mid + lw / 2 + 4)), 1);
   ctx.fillRect(tx, ty2, 1, 5); ctx.fillRect(tx + tw - 1, ty2, 1, 5);
   tkText(ctx, lab, mid, ty2, TK_C.dim);
-  canvas._scene = {bg: bgc, fg: fgc, fish: swimmers};
+  }
+  canvas._scene = {bg: bgc, fg: fgc, fish: swimmers, r: R, w: TK_W, h: TK_H};
   drawScene(canvas, 0);
   return shown;
 }
@@ -1278,15 +1476,16 @@ function flipBitmap(bmp) {
 function drawScene(canvas, t) {
   const sc = canvas._scene; if (!sc) return;
   const ctx = canvas.getContext('2d');
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.drawImage(sc.bg, 0, 0);
+  ctx.setTransform(sc.r, 0, 0, sc.r, 0, 0); ctx.imageSmoothingEnabled = false;
+  ctx.clearRect(0, 0, sc.w, sc.h);
+  ctx.drawImage(sc.bg, 0, 0, sc.w, sc.h);
   sc.fish.forEach(f => {
     const b = f.box;
     const x = Math.max(b.x0, Math.min(Math.max(b.x0, b.x1), f.x + Math.round(Math.sin(t * 6.283 / f.p2 + f.f2) * f.ax)));
     const y = Math.max(b.y0, Math.min(Math.max(b.y0, b.y1), f.y + Math.round(Math.sin(t * 6.283 / f.p1 + f.f1) * f.ay)));
     ctx.drawImage(f.flip ? f.flipped : f.bmp, x, y);
   });
-  ctx.drawImage(sc.fg, 0, 0);
+  ctx.drawImage(sc.fg, 0, 0, sc.w, sc.h);
 }
 const calmMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
 setInterval(() => {   // about 8 frames a second, only for visible tanks
@@ -1296,14 +1495,14 @@ setInterval(() => {   // about 8 frames a second, only for visible tanks
 }, 125);
 // The same widget serves both pages: p is the id prefix ('tk' on Before you buy, 'fk' on My fish).
 function tankWidgetHTML(p, chips, note) {
-  return `<div class="tankbox"><div class="tankpic"><canvas id="${p}_cv" role="img"></canvas></div>
+  const cap = `<div class="tankcap" id="${p}_cap"></div>`;
+  return `<div class="tankbox">${chips ? `<div class="tchips" id="${p}_chips"></div>${cap}` : ''}<div class="tankpic"><canvas id="${p}_cv" role="img"></canvas></div>
     <div class="sizebar"><div class="sbtitle">Approximate preview</div>
       <div class="ruler" id="${p}_rl"><div class="rbody"><div class="rfill"></div><div class="rticks" id="${p}_tk" aria-hidden="true"></div></div>
         <input type="range" id="${p}_sl" aria-label="Fish length for the preview"></div>
       <div class="sblab" id="${p}_lab" aria-live="polite"></div>
       <div class="hint sbnote">${note}</div></div>
-    <div class="tankcap" id="${p}_cap"></div>
-    ${chips ? `<div class="tchips" id="${p}_chips"></div>` : ''}</div>`;
+    ${chips ? '' : cap}</div>`;
 }
 const TKW = {}, tkMem = {};   // TKW: what each widget is showing. tkMem: the length (cm) the person dragged to, kept across redraws
 // cfg: tank, sp, n, Linf and k (the growth curve), nowT (curve time of "now"), lo/hi/def (cm range and default), line1, dims
@@ -1363,8 +1562,9 @@ function showTank() {
     `<button type="button" data-i="${i}" aria-pressed="${i === tankStep}" class="${i === tankStep ? 'on' : ''}">${i + 1}. ${s.beyond ? 'Too big' : esc(tn(s.tank))}</button>`).join('');
 }
 
-// ---------- tab icons (pixel art, shown in place of the words on phones) ----------
-const ICON_INK = {k: '#0b1013', p: '#ffc99f', q: '#d39466', o: '#f28c28', y: '#f9c25a', w: '#f4f6ee', b: '#4aa3b5', g: '#b3a37f', n: '#57c777', r: '#ee6f86', t: '#8fdad3', c: 'currentColor', d: '#37808f'};
+// ---------- tab icons (pixel art, in the bar at the bottom on phones) ----------
+// One blue for all of them: each pixel colour is just a lighter or stronger shade of the button's colour.
+const ICON_SHADE = {k: 1, c: 1, r: 1, o: .9, d: .7, q: .7, n: .65, t: .5, y: .35, b: .18, p: .14, g: .4, w: .08};
 const TAB_ICONS = {
   buy: [   // shopping bag with a fish on it
     '.....qqqqqq.....', '....qq....qq....', '....q......q....', '..kkkkkkkkkkkk..', '..kppppppppppk..', '..kpoppooooppk..',
@@ -1386,7 +1586,7 @@ const TAB_ICONS = {
 };
 function pixIcon(rows) {   // one rectangle per run of same-coloured pixels
   let h = '';
-  rows.forEach((row, y) => row.replace(/([^.])\1*/g, (run, c, x) => { h += `<rect x="${x}" y="${y}" width="${run.length}" height="1" fill="${ICON_INK[c]}"/>`; }));
+  rows.forEach((row, y) => row.replace(/([^.])\1*/g, (run, c, x) => { h += `<rect x="${x}" y="${y}" width="${run.length}" height="1" fill="currentColor" opacity="${ICON_SHADE[c]}"/>`; }));
   return `<svg viewBox="0 0 ${rows[0].length} ${rows.length}" shape-rendering="crispEdges">${h}</svg>`;
 }
 
@@ -1430,23 +1630,26 @@ function init() {
     document.querySelectorAll('#vunits button').forEach(b => b.classList.toggle('on', b.dataset.v === vunit));
     render(); renderFish(); renderTanks();
   });
-  document.querySelectorAll('#tabs button').forEach(b => b.querySelector('.ticon').innerHTML = pixIcon(TAB_ICONS[b.dataset.t]));
-  $('tabs').addEventListener('click', e => {
+  $('iconbar').innerHTML = [...document.querySelectorAll('#tabs button')].map(b => `<button type="button" data-t="${b.dataset.t}" class="${b.className}" aria-label="${b.textContent}">${pixIcon(TAB_ICONS[b.dataset.t])}</button>`).join('');
+  const pickTab = e => {
     const tab = e.target.closest('button[data-t]'), t = tab && tab.dataset.t; if (!t) return;
-    document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+    document.querySelectorAll('#tabs button, #iconbar button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
     $('buyView').classList.toggle('hidden', t !== 'buy');
     $('fishView').classList.toggle('hidden', t !== 'fish');
     $('tanksView').classList.toggle('hidden', t !== 'tanks');
     $('breedView').classList.toggle('hidden', t !== 'breed');
     $('unitRow').classList.toggle('hidden', t === 'breed');   // nothing on Breeding uses length or volume
     placeUnits(t);
+    if (t === 'buy') render();   // the ruler and pictures are sized from what is on screen
     if (t === 'fish') renderFish();
     if (t === 'tanks') renderTanks();
     if (t === 'breed') renderBreeding();
-  });
+  };
+  $('tabs').addEventListener('click', pickTab);
+  $('iconbar').addEventListener('click', pickTab);
   $('tanksView').addEventListener('click', e => { const sp = e.target.closest('.ed'); if (sp) startEdit(sp); });
   $('tanksView').addEventListener('keydown', e => { const sp = e.target.closest && e.target.closest('.ed'); if (sp && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); startEdit(sp); } });
-  placeUnits('buy');
+  placeUnits('fish');
   resetInputs();
   renderFish();
 }
@@ -1549,11 +1752,11 @@ function render() {
 }
 
 // Adult size next to a person (170 cm), or next to a hand (about 19 cm) for fish under 30 cm, with the fish drawn to the same scale in front.
-const MAN_SVG = '<svg viewBox="0 0 24 60" class="cmpicon" aria-hidden="true"><circle cx="12" cy="5" r="4.6"/><rect x="6.5" y="11" width="11" height="21" rx="2.4"/><rect x="2.6" y="11.5" width="3.2" height="19" rx="1.6"/><rect x="18.2" y="11.5" width="3.2" height="19" rx="1.6"/><rect x="7" y="33" width="4.3" height="26" rx="1.7"/><rect x="12.7" y="33" width="4.3" height="26" rx="1.7"/></svg>';
-const HAND_SVG = '<svg viewBox="0 0 40 48" class="cmpicon" aria-hidden="true"><rect x="9" y="22" width="23" height="25" rx="9"/><rect x="9" y="7" width="4.6" height="24" rx="2.3"/><rect x="14.8" y="2" width="4.6" height="28" rx="2.3"/><rect x="20.6" y="3" width="4.6" height="27" rx="2.3"/><rect x="26.4" y="9" width="4.6" height="22" rx="2.3"/><rect x="2.5" y="22" width="4.8" height="17" rx="2.4" transform="rotate(-32 5 31)"/></svg>';
+const MAN_SVG = `<svg viewBox="158 0 196 512" class="cmpicon" aria-hidden="true"><path d="${MAN_PATH}"/></svg>`;
+const HAND_SVG = `<svg viewBox="88 56 185 251" class="cmpicon" aria-hidden="true"><path d="${HAND_PATH}"/></svg>`;
 function cmpHTML(sp, cm) {
   const hand = cm < 30, ph = phoneMQ.matches, H = hand ? (ph ? 44 : 64) : (ph ? 58 : 84);
-  const fw = Math.max(10, Math.round(cm * H / (hand ? 19 : 170))), iw = Math.round(H * (hand ? 40 / 48 : 24 / 60)), W = Math.max(iw, fw);
+  const fw = Math.max(10, Math.round(cm * H / (hand ? 19 : 170))), iw = Math.round(H * (hand ? 185 / 251 : 196 / 512)), W = Math.max(iw, fw);
   const what = hand ? 'a hand (about 19 cm long)' : 'a 170 cm person';
   return `<span class="cmp" style="width:${W}px;height:${H}px" role="img" aria-label="Adult ${esc(sp.name)}, ${fl(cm)} long, next to ${what}" title="Drawn to scale next to ${what}">${hand ? HAND_SVG : MAN_SVG.replace('class="cmpicon"', `class="cmpicon" style="width:${iw}px;height:${H}px"`)}<canvas class="cmpfish" data-sp="${sp.id}" data-w="${fw}" data-h="${H}" data-hand="${hand ? 1 : 0}"></canvas></span>`.replace(HAND_SVG, HAND_SVG.replace('class="cmpicon"', `class="cmpicon" style="width:${iw}px;height:${H}px"`));
 }
@@ -1581,14 +1784,15 @@ function row(s, i) {
       <p class="tnote">From about ${dateAt(s.start)} this fish needs a megatank, a custom-built tank or an indoor pond. Budget for a lot of space and a lot of money.</p>
       <dl>${fact('Footprint', fp(m.l, m.w))}${fact('Volume', volTxt(m.gal))}</dl></div></div>`;
   }
-  const t = s.tank, fin = s.end === null;
-  const tag = fin ? '<span class="utag req">Required for adult size</span>' : '<span class="utag sug">Suggested starter</span>';
+  const t = s.tank, fin = s.end === null, mine = upCtx.mine;
+  const tag = s.own ? '<span class="utag sug">Your tank now</span>' : fin ? '<span class="utag req">Required for adult size</span>'
+    : `<span class="utag sug">${!mine ? 'Suggested starter' : i === 0 ? 'Needed now' : i === 1 ? 'Next upgrade' : 'Later upgrade'}</span>`;
   const cap = fin ? `Fish drawn at adult size (${fl(upCtx.mid.Linf)}).` : `Fish drawn at about ${fl(upCtx.P.mid.at(s.end))}, around when it outgrows this tank.`;
   const until = fin ? 'None: adequate as an adult' : `<b>${dateAt(s.end)}</b><small>range: ${rangeText(s.endFast, s.endSlow)}</small>`;
   return `<div class="tstep"><div class="thead"><span class="tdot"></span><span class="tdate">${s.start === 0 ? 'Now' : dateAt(s.start)}</span></div>
     <div class="tcard"><div class="ttop"><span class="tnum">${i + 1}</span>${tag}</div>
     <b>${tn(t)}</b><canvas class="steppic" data-i="${i}" aria-hidden="true"></canvas><span class="foot">${cap}</span>
-    <dl>${fact('Footprint', fp(t.l, t.w))}${fact(fin ? 'Outgrown' : 'Outgrown around', until)}${fact('Cost', usd(t.cost))}</dl></div></div>`;
+    <dl>${fact('Footprint', fp(t.l, t.w))}${fact(fin ? 'Outgrown' : 'Outgrown around', until)}${fact('Cost', s.own ? 'Already yours' : usd(t.cost))}</dl></div></div>`;
 }
 // Draw each tank in the timeline, with the fish at the size it will be when that tank is outgrown (or at adult size).
 function paintUpgradePics(root) {
@@ -1605,7 +1809,7 @@ const phoneMQ = window.matchMedia('(max-width: 640px)');
 function chartDims() { return phoneMQ.matches ? {W: 380, H: 300, ml: 44, mr: 10, fs: 12.5} : {W: 760, H: 340, ml: 54, mr: 16, fs: 11}; }
 function xStep(T) { return T <= 36 ? 6 : (phoneMQ.matches && T > 72 ? 24 : 12); }
 
-function chart(P, sp, T) {
+function chart(P, sp, T, first = 'Buy') {
   const {W, H, ml, mr, fs} = chartDims(), mt = 26, mb = 38;
   const pw = W - ml - mr, ph = H - mt - mb;
   const maxCm = Math.max(P.fast.at(T), P.mid.at(T)) * 1.06;
@@ -1638,7 +1842,7 @@ function chart(P, sp, T) {
   // x ticks
   const xs = xStep(T);
   for (let m = 0; m <= T; m += xs) {
-    g += `<text x="${x(m)}" y="${H - 14}" text-anchor="middle" font-size="${fs}" fill="var(--muted)">${m === 0 ? 'Buy' : (m % 12 === 0 ? (m / 12) + ' yr' : m + ' mo')}</text>`;
+    g += `<text x="${x(m)}" y="${H - 14}" text-anchor="middle" font-size="${fs}" fill="var(--muted)">${m === 0 ? first : (m % 12 === 0 ? (m / 12) + ' yr' : m + ' mo')}</text>`;
     g += `<line x1="${x(m)}" x2="${x(m)}" y1="${mt + ph}" y2="${mt + ph + 4}" stroke="var(--muted)"/>`;
   }
   // upgrade markers
@@ -1660,7 +1864,16 @@ const KEY = 'fishgrow.v1';
 let DB = { fish: [], sel: null };
 let adding = false;
 try { const raw = localStorage.getItem(KEY); if (raw) DB = JSON.parse(raw); } catch (e) {}
-function save() { try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) {} }
+// Samples: a tab with nothing of your own shows one, so there is always something to look at.
+// Fish, tanks and females are all flagged the same way; ones saved before the flag existed are recognised by their name.
+const isSample = x => !!x.sample || /\(sample( data)?\)$/.test(x.name);
+const hasOwn = list => list.some(x => !isSample(x));
+const toStore = list => hasOwn(list) ? list : [];   // a sample on its own is not saved, so it is always fresh
+if (!hasOwn(DB.fish)) DB.fish = [];
+function save() { try { localStorage.setItem(KEY, JSON.stringify({...DB, fish: toStore(DB.fish)})); } catch (e) {} }
+const SAMPLE_TAG = '<em class="stag">Sample</em>';
+// The pointer beside the + button while only the sample is there.
+const addHint = (what, fn) => `<button type="button" class="addhint" onclick="${fn}()">&larr; Add your first ${what} here</button>`;
 const DAY = 864e5, YR = 365.25 * DAY;
 const todayISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const isoDate = s => new Date(s + 'T00:00:00');
@@ -1765,11 +1978,14 @@ function fishChart(A) {
     ${pts}</svg>`;
 }
 
-// ---------- My fish: overview, tank plan, growth and care ----------
+// ---------- My fish: the main page (overview, tank plan, growth and care) ----------
 const CARE = {"red-tail-catfish":{"temp":[21,26],"ph":[6.0,7.5],"feed_every_days":2,"feed_note":"Juveniles: every other day. Feed less often as it grows; adults once a week at most.","foods":["Prawns","Mussels","Earthworms","White fish"],"avoid":["Beef or chicken","Feeder fish"],"habits":[["Swallows gravel","Use sand, big smooth pebbles or a bare floor"],["Eats small fish","Anything that fits in its mouth"],["Messy eater","Needs a large, strong filter"],["Breaks heaters","Big ones can smash glass equipment"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/phractocephalus-hemioliopterus"]]},"endlicheri-bichir":{"temp":[22,27],"ph":[6.0,8.0],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Prawns","Earthworms","Mussels","Lancefish"],"avoid":["Relying on dry food"],"habits":[["Escape artist","Needs a tight-fitting lid"],["Floor space first","Matters more than depth"],["Likes cover","Soft floor, driftwood and smooth rocks"],["Eats small fish","Not safe with anything it can swallow"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/polypterus-endlicherii"]]},"florida-gar":{"temp":[20,28],"ph":[6.0,8.0],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Frozen foods","Live foods"],"avoid":[],"habits":[["Jumper","Needs a tight, weighted lid"],["Air breather","Leave a small gap above the water"],["Messy eater","Strong filter and frequent water changes"],["Eats small fish","Tankmates must be too big to swallow"]],"sources":[["Fishkeeper","https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/florida-garfish"]]},"clown-loach":{"temp":[24,30],"ph":[5.0,7.0],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Bloodworm","Brine shrimp","Quality dry food","Cucumber","Spinach"],"avoid":["Too much earthworm"],"habits":[["Smooth floor","Sand or fine gravel with rounded rocks"],["Shady spots","Driftwood, roots and low light"],["May nip fins","Avoid slow, long-finned tankmates"],["Eats snails","Will prey on aquatic snails"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/chromobotia-macracanthus"]]},"common-pleco":{"temp":[23,27],"ph":[6.5,7.8],"feed_every_days":1,"feed_note":"Daily meals; algae in the tank is not enough on its own. Feeding after lights out suits a night fish.","foods":["Algae wafers","Gel foods","Frozen bloodworm","Vegetables"],"avoid":["Relying on tank algae"],"habits":[["Night feeder","Most active after lights out"],["Grows large","Needs far more room than shops suggest"],["Hides","Give it wood or caves to shelter in"],["Clean water","Hardy, but still needs steady conditions"]],"sources":[["Aquarium Co-Op","https://www.aquariumcoop.com/blogs/aquarium/pleco-care-guide"],["Practical Fishkeeping","https://www.practicalfishkeeping.co.uk/features/the-common-plec-a-big-problem/"]]},"black-ghost-knifefish":{"temp":[23,28],"ph":[6.0,8.0],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Prawns","Earthworms","Insect foods","Carnivore pellets"],"avoid":[],"habits":[["Dim light","Much more active when it is shaded"],["Plenty of cover","Roots, bogwood, stones and plants"],["Sandy floor","It mostly feeds from the bottom"],["Eats small fish","Keep tankmates over about 15 cm"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/apteronotus-albifrons"]]},"oscar":{"temp":[20,28],"ph":[6.0,7.5],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Prawns","Insects","High-protein pellets","Some greens"],"avoid":[],"habits":[["Digs","Rearranges the floor and plants"],["Breaks heaters","Put the heater outside the tank if you can"],["Water changes","30 to 50% every week"],["Eats small fish","Not for tiny tankmates"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/astronotus-ocellatus"]]},"bala-shark":{"temp":[20,28],"ph":[6.0,8.0],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Bloodworm","Daphnia","Flakes and granules","Peas","Spinach"],"avoid":[],"habits":[["Very active","Needs a lot of open swimming space"],["Upsets shy fish","Its activity can stress timid tankmates"],["Clean water","Quite intolerant of poor water"],["Eats tiny fish","Not for very small tankmates"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/balantiocheilos-melanopterus"]]},"comet-goldfish":{"temp":[20,24],"ph":[6.5,7.5],"feed_every_days":1,"feed_note":"Once a day, only what is eaten in under two minutes.","foods":["Goldfish pellets","Flakes"],"avoid":["Overfeeding","Beef heart and meat"],"habits":[["Cool water","No tropical temperatures"],["Messy","Needs strong filtering and water changes"],["Greedy","Feed in a few spots so all get some"],["Big space","Outgrows bowls and small tanks"]],"sources":[["RSPCA Australia","https://kb.rspca.org.au/categories/companion-animals/fish/how-should-i-care-for-my-goldfish"]]},"guppy":{"temp":[17,28],"ph":[7.0,8.5],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Most foods"],"avoid":[],"habits":[["Hard water","Soft, acid water harms it over time"],["Gentle flow","Avoid strong currents"],["Breeds readily","Buy one sex if you do not want fry"],["Nippy tankmates","Avoid tiger barbs and similar"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/poecilia-reticulata"]]},"molly":{"temp":[21,28],"ph":[7.0,8.5],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Dried food","Algae wafers","Vegetables"],"avoid":[],"habits":[["Hard water","Weakens quickly in soft, acid water"],["Likes greens","Much of the diet should be plants"],["Males chase","Keep several females per male"],["Eats fry","Separate the mother to save them"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/poecilia-sphenops"]]},"swordtail":{"temp":[16,28],"ph":[7.0,8.0],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Dried food","Daphnia","Brine shrimp","Bloodworm"],"avoid":[],"habits":[["Long tank","At least 120 x 30 cm of floor"],["Males compete","Groups sort out a pecking order"],["Eats most things","Offer a balanced mix"],["Shade","Floating plants soften the light"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/xiphophorus-hellerii"]]},"betta":{"temp":[22,30],"ph":[6.0,8.0],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Dried food","Daphnia","Brine shrimp","Bloodworm"],"avoid":[],"habits":[["Keep alone","Most do not tolerate tankmates"],["Surface cover","Floating and tall plants"],["Small jars","The source advises against them"],["Bubble nests","Males build them at the surface"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/betta-splendens"]]},"platy":{"temp":[20,26],"ph":[7.0,8.2],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Dried food","Frozen food","Live food"],"avoid":[],"habits":[["Hard water","Does not thrive in soft, acid water"],["Peaceful","Suits most community fish"],["Males chase","Keep more females than males"],["Planted tank","Looks and does best with plants"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/xiphophorus-maculatus"]]}};
-let fishTab = 'home', heroStep = null, heroFish = null;   // which of the three views; how far the − / + buttons have moved (months from now)
+let fishTab = 'home', heroM = 0, heroFish = null, logOpen = false;   // which view; months from now shown on the overview; is the log form open
 const FISH_TABS = [['home', 'Overview'], ['tank', 'Tank plan'], ['care', 'Growth &amp; care']];
-const setFishTab = t => { fishTab = t; renderFish(); };
+function setFishTab(t) {
+  fishTab = t; logOpen = false; renderFish();
+  const bar = $('fishView').querySelector('.subtabs'); if (bar && bar.getBoundingClientRect().top < 0) window.scrollTo(0, 0);
+}
 const localISO = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const monthWords = m => { const n = Math.round(m); return n < 24 ? `${n} month${n === 1 ? '' : 's'}` : `${(m / 12).toFixed(1).replace(/\.0$/, '')} years`; };
 const countdown = m => { const w = Math.max(1, Math.round(m * 4.345)); return w <= 16 ? `${w} week${w === 1 ? '' : 's'}` : monthWords(m); };
@@ -1777,8 +1993,19 @@ const smallFish = (id, w) => `<canvas class="chipfish" data-sp="${id}" data-w="$
 function paintChipFish(root) {
   root.querySelectorAll('canvas.chipfish').forEach(c => { const b = fishBitmap(c.dataset.sp, +c.dataset.w); c.width = b.width; c.height = b.height; c.getContext('2d').drawImage(b, 0, 0); });
 }
+const ICONS = {
+  ruler: '<path d="M3.5 16.5 16.5 3.5l4 4-13 13z"/><path d="m7.5 12.5 2 2M10.5 9.5l2 2M13.5 6.500l2 2"/>',
+  tank: '<rect x="3" y="5" width="18" height="14" rx="2.500"/><path d="M3 10c3-1.6 6 1.6 9 0s6-1.6 9 0"/>',
+  fish: '<path d="M3 12c3-5 9-6 13-1l5-4v10l-5-4c-4 5-10 4-13-1z"/>',
+  need: '<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>',
+  up: '<path d="M7 17 17 7M9 7h8v8"/>',
+  trend: '<path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+  bowl: '<path d="M3 11h18c0 5-4 8-9 8s-9-3-9-8z"/><path d="M9 7h.01M13 4.500h.01M16 8h.01"/>',
+  room: '<path d="M4 4v16M20 4v16M8 12h8M8 12l3-3M8 12l3 3M16 12l-3-3M16 12l-3 3"/>'
+};
+const icon = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
 
-// Everything the three views need, worked out from the fitted growth curve.
+// Everything the views need, worked out from the fitted growth curve.
 function fishFacts(f) {
   const A = analyse(f), sp = A.sp, inf = 1e8;
   const last = A.obs.length ? A.obs[A.obs.length - 1] : null;
@@ -1814,46 +2041,108 @@ function setFeed(v) { const f = curFish(); f.feedEvery = v ? +v : null; save(); 
 function fedToday() { const f = curFish(); f.lastFed = todayISO(); save(); renderFish(); }
 const curFish = () => DB.fish.find(x => x.id === DB.sel);
 
-// The points the − / + buttons step through, as months from now.
-function heroStops(f, F) {
-  const got = -F.A.eNow * 12, stops = [{m: got, label: 'The day you got it', cm: F.A.L0}];
-  [-12, -6, -3, -1].forEach(m => { if (m > got + .5) stops.push({m, label: `${monthWords(-m)} ago`, cm: F.at(m)}); });
-  stops.push({m: 0, label: 'Today', cm: F.now});
-  [1, 3, 6, 12, 24, 36, 60].forEach(m => stops.push({m, label: `In ${m < 12 ? monthWords(m) : m / 12 + (m === 12 ? ' year' : ' years')}`, cm: Math.max(F.now, F.at(m))}));
-  stops.push({m: 1e6, label: 'Fully grown', cm: Math.max(F.now, F.A.map.Linf)});
-  return stops;
+// ----- Travelling through time: from the day you got the fish to fully grown -----
+// The slider runs 0 to 1000. The left part is the past; the rest is the future, with more room for the near months.
+function travel(F) {
+  const {A} = F, got = Math.max(0, A.eNow * 12);
+  const toGrown = (-Math.log(.03) / A.map.k - (A.map.a0 + A.eNow)) * 12;
+  return {got, H: Math.round(Math.max(24, Math.min(240, toGrown))), u0: got < .5 ? 0 : 180};
 }
-function moveHero(d) { heroStep += d; drawHero(); }
-// The fish next to an adult hand (under 30 cm) or a 170 cm person, drawn to scale.
+const uToM = (u, T) => u < T.u0 ? -T.got * (1 - u / T.u0) : T.H * Math.pow((u - T.u0) / (1000 - T.u0), 2);
+const mToU = (m, T) => m < 0 ? T.u0 * (1 + m / T.got) : T.u0 + (1000 - T.u0) * Math.sqrt(m / T.H);
+const spanWords = m => m < 1 ? `${Math.max(1, Math.round(m * 4.345))} week${Math.round(m * 4.345) > 1 ? 's' : ''}` : monthWords(m);
+// Everyday things to picture a length by (upper limit in cm, then the thing).
+const LIKE = [[2, 'a fingernail'], [3.5, 'a coin'], [6, 'a paperclip'], [9, 'a lipstick'], [12, 'a crayon'], [16, 'a pen'], [23, 'a banana'],
+  [34, 'a school ruler'], [50, 'a forearm'], [72, 'a tennis racket'], [95, 'a baseball bat'], [140, 'a golf club']];
+const sizeLike = cm => 'Size of ' + (LIKE.find(x => cm < x[0]) || [0, 'a grown-up'])[1];
+
+function heroState(F, T) {
+  const m = heroM, end = m >= T.H - .01, start = m < 0 && m <= -T.got + .05;
+  const cm = end ? Math.max(F.now, F.A.map.Linf) : start ? F.A.L0 : m === 0 ? F.now : m < 0 ? F.at(m) : Math.max(F.now, F.at(m));
+  const label = end ? 'Fully grown' : start ? 'The day you got it' : m === 0 ? 'Today' : m < 0 ? `${spanWords(-m)} ago` : `In ${spanWords(m)}`;
+  const months = Math.max(0, (F.age + m / 12) * 12);
+  const [unitWord, ageNum] = end ? ['Age', 'Adult'] : months < 1 ? ['Week', Math.max(1, Math.round(months * 4.345))] : months < 36 ? ['Month', Math.round(months)] : ['Year', (months / 12).toFixed(1).replace(/\.0$/, '')];
+  const gain = Math.max(0, F.at(m + 1) - F.at(m)) / cm, share = cm / F.A.map.Linf;
+  const pace = end ? 'Fully grown' : share > .93 ? 'Nearly full size' : gain > .07 ? 'Growing fast' : gain > .02 ? 'Growing steadily' : 'Growing slowly';
+  return {m, cm, label, unitWord, ageNum, pace, exact: m === 0 && F.last && cm === F.last.L || start};
+}
+function moveHero(d) {
+  const f = curFish(), T = travel(fishFacts(f)), far = d > 0 ? heroM : heroM - .5;
+  const step = far < 12 ? 1 : far < 36 ? 3 : 12;
+  let m = Math.round(heroM) + d * step;
+  if ((heroM > 0 && m < 0) || (heroM < 0 && m > 0)) m = 0;
+  heroM = Math.max(-T.got, Math.min(T.H, m)); drawHero();
+}
+function slideHero(u) {
+  const T = travel(fishFacts(curFish()));
+  heroM = Math.abs(u - T.u0) < 12 ? 0 : uToM(Math.max(0, Math.min(1000, u)), T); drawHero();
+}
 function drawHero() {
-  const box = $('hero'), f = curFish(); if (!box || !f) return;
-  const F = fishFacts(f), stops = heroStops(f, F), today = stops.findIndex(s => s.m === 0);
-  if (heroStep === null) heroStep = today;
-  heroStep = Math.max(0, Math.min(stops.length - 1, heroStep));
-  const s = stops[heroStep], hand = s.cm < 30;
-  const W = box.clientWidth, base = hand ? 150 : 190, perCm = base / (hand ? 19 : 170);
-  const iw0 = base * (hand ? 40 / 48 : 24 / 60), fw0 = s.cm * perCm, overlap = hand ? .3 : .42;
-  const k = Math.min(1, (W - 28) / (iw0 + fw0 - iw0 * overlap));      // shrink both together if they would not fit
-  const H = Math.round(base * k), iw = Math.round(iw0 * k), fw = Math.max(8, Math.round(fw0 * k));
-  const left = Math.round((W - (iw + fw - iw * overlap)) / 2), floor = 66;
-  $('hero_art').innerHTML = (hand ? HAND_SVG : MAN_SVG).replace('class="cmpicon"', `class="heroicon" style="left:${left}px;bottom:${floor}px;width:${iw}px;height:${H}px"`) + '<canvas class="herofish"></canvas>';
-  const c = $('hero_art').querySelector('canvas'), bmp = fishBitmap(f.speciesId, fw);
-  c.width = bmp.width; c.height = bmp.height; c.getContext('2d').drawImage(bmp, 0, 0);
-  c.style.left = Math.round(left + iw * (1 - overlap)) + 'px';
-  c.style.bottom = Math.max(floor, Math.round(floor + H * (hand ? .5 : .55) - bmp.height / 2)) + 'px';
-  $('hero_len').textContent = (s.m === 0 && F.last ? '' : s.m === heroStops(f, F)[0].m ? '' : '\u2248 ') + fl(s.cm);
-  $('hero_scale').textContent = hand ? 'Next to an adult hand' : 'Next to a 170 cm person';
-  $('hero_when').textContent = s.label;
-  $('hero_prev').disabled = heroStep === 0; $('hero_next').disabled = heroStep === stops.length - 1;
-  box.setAttribute('aria-label', `${f.name}, ${s.label.toLowerCase()}, ${fl(s.cm)}, ${hand ? 'next to an adult hand' : 'next to a 170 cm person'}`);
+  const f = curFish(); if (!$('hero') || !f) return;
+  const F = fishFacts(f), T = travel(F), s = heroState(F, T), {A, sp} = F, Linf = Math.max(F.now, A.map.Linf);
+  $('h_unit').textContent = s.unitWord; $('h_age').textContent = s.ageNum;
+  $('h_like').textContent = sizeLike(s.cm); $('h_pace').textContent = s.pace;
+  $('h_len').textContent = `${s.exact ? '' : '\u2248 '}${fl(s.cm)} \u00b7 of ${fl(Linf)}`;
+  // the fish grows with time: full width of the stage at adult size
+  const box = spriteBox(f.speciesId), stage = $('h_stage'), maxW = Math.min((stage.clientWidth || 320) - 8, 160 * box.w / box.h);
+  const w = Math.round(maxW * (.36 + .64 * Math.sqrt(Math.min(1, s.cm / Linf))));
+  const cv = $('h_fish'), bmp = fishBitmap(f.speciesId, w < box.w ? w : box.w);
+  cv.width = bmp.width; cv.height = bmp.height; cv.getContext('2d').drawImage(bmp, 0, 0); cv.style.width = w + 'px';
+  // the time control
+  const u = Math.round(mToU(s.m, T)), sl = $('h_sl');
+  sl.value = u; sl.style.setProperty('--pct', u / 1000); sl.setAttribute('aria-valuetext', `${s.label}, ${fl(s.cm)}`);
+  $('h_when').textContent = s.m === 0 ? 'Today \u00b7 drag through time' : s.label;
+  $('h_prev').disabled = s.m <= -T.got + .05; $('h_next').disabled = s.m >= T.H - .01;
+  $('hero').setAttribute('aria-label', `${f.name}, ${s.label.toLowerCase()}, ${fl(s.cm)} long`);
+  // the same moment in the tank, with a hand or a person beside it
+  const fits = adequate(A.tank, s.cm, f.count, sp), pill = $('fk_fit'), up = fits ? null : nextTankAt(F, f, s);
+  paintTank($('fk_cv'), A.tank, [{sp, Lcm: s.cm, n: f.count}], false, up, true);
+  pill.className = 'pill ' + (fits ? 'ok' : 'bad');
+  pill.textContent = fits ? (s.m === 0 ? 'Fits today' : 'Still fits') : (s.m === 0 ? 'Too small today' : 'Too small by then');
+  const line = $('fk_up');
+  line.className = 'upline' + (up ? ' on' : '');
+  line.innerHTML = !up ? '<b>No upgrade needed at this size</b>'
+    : `<b>${up.custom ? `Upgrade to a custom tank or pond, about ${volTxt(up.gal)}` : `Upgrade to ${volTxt(up.gal)} tank`}</b><small>${fp(up.l, up.w)} base &middot; shown as the dashed outline</small>`;
+  const ref = Math.max(A.tank.l, up ? up.l : 0) < 32 ? `an adult hand (${unit === 'cm' ? '19 cm' : '7 in'})` : `a ${unit === 'cm' ? '170 cm' : '67 in'} person`;
+  $('fk_cap').innerHTML = `${esc(tn(A.tank))} &middot; ${esc(tkDims(A.tank))}<small>Drawn to scale beside ${ref}</small>`;
+  $('fk_cv').setAttribute('aria-label', `${f.name} at ${fl(s.cm)} in the ${tn(A.tank)}, next to ${ref}${up ? `. Upgrade to ${volTxt(up.gal)}` : ''}`);
 }
+// The tank to move up to at this moment: the smallest bigger one that still fits a few months on, else a custom one for the adult.
+function nextTankAt(F, f, s) {
+  const {A, sp} = F, soon = Math.max(s.cm, F.at(s.m + BUFFER_MONTHS));
+  const fit = L => LADDER.find(t => t.gal > A.tank.gal && adequate(t, L, f.count, sp));
+  const t = fit(soon) || fit(s.cm);
+  if (t) return t;
+  const Lin = Math.max(s.cm, A.map.Linf) / 2.54, l = sp.length_multiplier * Lin, w = sp.width_multiplier * Lin, gal = volNeeded(Lin, f.count);
+  return {custom: true, gal, l, w, h: Math.max(18, Math.min(48, gal * 231 / (l * w)))};
+}
+// Dragging sideways on the big fish also travels through time.
+function wireHero() {
+  const hero = $('hero'), sl = $('h_sl'); let from = null;
+  sl.addEventListener('input', () => slideHero(+sl.value));
+  hero.addEventListener('pointerdown', e => { if (!e.target.closest('button')) { from = {x: e.clientX, u: +sl.value}; hero.setPointerCapture(e.pointerId); } });
+  hero.addEventListener('pointermove', e => { if (from && Math.abs(e.clientX - from.x) > 4) slideHero(from.u + (e.clientX - from.x) * 1000 / hero.clientWidth); });
+  ['pointerup', 'pointercancel'].forEach(k => hero.addEventListener(k, () => { from = null; }));
+}
+window.addEventListener('resize', () => { if ($('hero') && $('fishView').offsetParent) drawHero(); });
 
 function logCard(f) {
-  return `<div class="card"><h2>Log a length</h2>
+  return `<div class="card" id="logcard"><h2>Log a length</h2>
     <div class="grid"><div><label for="lg_date">Date</label><input type="date" id="lg_date" max="${todayISO()}" value="${todayISO()}"></div>
     <div><label for="lg_size">Length (${unit})</label><input type="number" id="lg_size" min="0.5" step="0.1"></div>
     <div class="row"><button class="btn primary" onclick="addMeasurement()">Add length</button></div></div><div class="hint" id="lg_msg"></div>
     <p class="hint">Measure every 4 to 6 weeks. Each one tunes the prediction to your fish.</p></div>`;
+}
+function toggleLog() {
+  logOpen = !logOpen; renderFish();
+  if (logOpen) { $('logcard').scrollIntoView({block: 'center'}); $('lg_size').focus({preventScroll: true}); }
+}
+function measureDock(F, f) {
+  const lastDate = F.last ? F.last.date : f.acquired, due = isoDate(lastDate); due.setDate(due.getDate() + 35);
+  const days = Math.round((due - isoDate(todayISO())) / DAY);
+  return `<button type="button" class="dock" onclick="toggleLog()" aria-expanded="${logOpen}"><span class="n">${days > 0 ? days : '!'}</span>
+    <span><b>${days > 0 ? 'Next measurement' : 'Time to measure'}</b><small>${days > 0 ? `${showDate(localISO(due))} &middot; in ${days} day${days === 1 ? '' : 's'}` : `Last one ${showDate(lastDate)}`}. Tap to log a length.</small></span>
+    <span class="plus" aria-hidden="true">${logOpen ? '&times;' : '+'}</span></button>`;
 }
 
 function upgradeCard(f, F) {
@@ -1873,49 +2162,102 @@ function upgradeCard(f, F) {
     <span class="um"><i style="width:${pct}%"></i></span><span class="ue"><span>${fl(now)} now</span><span>${A.Lc > 0 ? 'tank limit ' + fl(A.Lc) : 'no room in this tank'}</span></span></button>`;
 }
 
+const tile = (ic, label, value, note, go) => `<${go ? `button type="button" onclick="${go}"` : 'div'} class="mini tile"><i class="ico">${icon(ic)}</i><div><small>${label}</small><b>${value}</b><em>${note}</em></div></${go ? 'button' : 'div'}>`;
+
 function homeView(f, F) {
-  const feed = feeding(f);
-  return `<div class="hero" id="hero" role="img"><i class="bubble b1"></i><i class="bubble b2"></i><span class="htag l" id="hero_len"></span><span class="htag r" id="hero_scale"></span>
-      <div id="hero_art"></div>
-      <div class="hstep"><button type="button" id="hero_prev" aria-label="Earlier" onclick="moveHero(-1)">&minus;</button><span id="hero_when" aria-live="polite"></span><button type="button" id="hero_next" aria-label="Later" onclick="moveHero(1)">+</button></div></div>
+  const feed = feeding(f), {A, now, last} = F;
+  const used = A.Lc > 0 ? Math.round(100 * now / A.Lc) : null;
+  const prev = last ? (A.obs.length > 1 ? A.obs[A.obs.length - 2].L : A.L0) : null, gain = last ? last.L - prev : 0;
+  return `<div class="hero" id="hero" role="group">
+      <i class="bubble b1"></i><i class="bubble b2"></i><i class="bubble b3"></i>
+      <div class="hwhen"><small id="h_unit"></small><b id="h_age"></b></div>
+      <div class="hpills"><span class="pill white" id="h_like"></span><span class="pill deep" id="h_pace"></span></div>
+      <div class="hstage" id="h_stage"><canvas id="h_fish" aria-hidden="true"></canvas></div>
+      <button type="button" class="hline" onclick="setFishTab('care')"><span><small>Length and adult size</small><b id="h_len"></b></span><span class="go">${icon('up')}</span></button></div>
+    <div class="timebar"><button type="button" id="h_prev" aria-label="Earlier" onclick="moveHero(-1)">&minus;</button>
+      <div><span id="h_when" aria-live="polite"></span><input type="range" id="h_sl" min="0" max="1000" aria-label="Travel through time"></div>
+      <button type="button" id="h_next" aria-label="Later" onclick="moveHero(1)">+</button></div>
+    <div class="card tankcard"><div class="tchead"><h2>In its tank</h2><span class="pill" id="fk_fit"></span></div>
+      <div class="tankpic"><canvas id="fk_cv" role="img"></canvas></div><div class="upline" id="fk_up" aria-live="polite"></div><div class="tankcap" id="fk_cap"></div></div>
     ${upgradeCard(f, F)}
-    <div class="duo"><div class="mini"><small>Growth rate</small><b>+${fl(F.rate)}</b><em>a month, estimated</em></div>
-      <button type="button" class="mini" onclick="setFishTab('care')"><small>Feeding</small><b>${feed.next}</b><em>${feed.rule}</em></button></div>
-    ${logCard(f)}`;
+    <div class="duo">${tile('room', 'Tank room used', used === null ? 'None' : used > 100 ? 'Over' : used + '%', used === null ? 'too small for it' : 'fits up to ' + fl(A.Lc))}
+      ${last ? tile('trend', 'Since last log', (gain < 0 ? '&minus;' : '+') + fl(Math.abs(gain)), 'logged ' + showDate(last.date)) : tile('ruler', 'Starting length', fl(A.L0), 'log one to compare')}</div>
+    <div class="duo">${tile('up', 'Growth rate', '+' + fl(F.rate), 'a month, estimated', "setFishTab('care')")}
+      ${tile('bowl', 'Feeding', feed.next, feed.rule, "setFishTab('care')")}</div>
+    ${measureDock(F, f)}
+    ${logOpen ? logCard(f) : ''}`;
 }
 
+// The plan for a fish you already have: it starts in its current tank and follows the fitted growth.
+function fishPlan(f, F) {
+  const {A, now, q, need} = F, sp = {...F.sp, k: A.map.k, L_inf_cm: A.map.Linf};
+  const curves = {mid: makeCurve(sp, now, SCEN.mid), fast: makeCurve(sp, now, SCEN.fast), slow: makeCurve(sp, now, SCEN.slow)};
+  const fits = adequate(A.tank, now, f.count, sp) && (!need || q.p50 > 0);
+  const own = !fits ? null : {tank: A.tank, own: true, start: 0, end: need ? q.p50 : null, endFast: need ? q.p10 : null, endSlow: need && q.p90 < 1e8 ? q.p90 : null};
+  return {sp, P: planSteps(curves, f.count, sp, own)};
+}
+function showOptions() { $('tankopts').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); }
+
 function tankView(f, F) {
-  const {A, sp, now, step, longest, need} = F;
-  const nl = Math.ceil(sp.length_multiplier * now / 2.54), nw = Math.ceil(sp.width_multiplier * now / 2.54);
-  const fitsNow = adequate(A.tank, now, f.count, sp);
+  const {A, sp, now, step, longest, need, q, last} = F;
+  const Lin = A.map.Linf / 2.54;
+  const row = (ic, title, sub, val) => `<div class="srow"><i class="ico">${icon(ic)}</i><div><b>${title}</b><small>${sub}</small></div><em>${val}</em></div>`;
+  let due;
+  if (!need) due = `<small>Next upgrade</small><h3>Not needed</h3><small class="red">${q.p10 < F.inf ? 'Borderline for an adult' : 'Big enough for life'}</small>`;
+  else if (q.p50 <= 0) due = `<small>Bigger tank needed</small><h3>Now</h3><small class="red">${step ? volTxt(step.gal) + ' or more' : 'Custom tank or pond'}</small>`;
+  else due = `<small>Bigger tank needed by</small><h3>${dateAt(q.p50)}</h3><small class="red">${q.p50 <= 4 ? Math.round(q.p50 * 30.44) + ' days' : monthWords(q.p50)} to go</small>`;
+  const report = `<div class="sheet"><div class="shead"><span>${esc(f.name)} today</span><span>${showDate(todayISO())}</span></div>
+      <div class="due"><div class="shead"><span>Next upgrade</span><span>${volTxt(A.tank.gal)} now</span></div>
+        <div class="duebody"><div>${due}</div><canvas id="due_cv" aria-hidden="true"></canvas></div></div>
+      ${need && step ? `<button type="button" class="ask" onclick="showOptions()"><i class="ico">${icon('tank')}</i>See tank options<span class="plus" aria-hidden="true">&raquo;</span></button>` : ''}
+      ${row('ruler', 'Length', last ? 'Last logged ' + showDate(last.date) : 'Estimated from its starting size', fl(now))}
+      ${row('tank', 'Tank', 'Current home', volTxt(A.tank.gal))}
+      ${row('fish', 'Tank limit', 'Longest fish it can hold', A.Lc > 0 ? fl(A.Lc) : 'None')}
+      ${row('need', 'Needs today', `At least a ${fp(sp.length_multiplier * now / 2.54, sp.width_multiplier * now / 2.54)} base`, volTxt(volNeeded(now / 2.54, f.count)))}
+      ${row('up', 'Adult needs', 'When fully grown', volTxt(volNeeded(Lin, f.count)))}</div>`;
+
   const option = (t, id, flag) => { const l = F.lasts(t); return `<div class="card opt${flag ? ' best' : ''}">${flag ? `<span class="flag">${flag}</span>` : ''}<canvas id="${id}" aria-hidden="true"></canvas>
     <div><b>${tn(t)}</b><span>${fp(t.l, t.w)}<br>${l === null ? 'big enough for life' : 'lasts to about ' + dateAt(l)}<br>rough price ${usd(t.cost)}</span></div></div>`; };
   let next = '';
-  if (need && step) next = `<h2 class="sect">Your next tank</h2>` + (longest === step ? option(step, 'op_long', 'RIGHT SIZE') : option(longest, 'op_long', 'LASTS LONGEST') + option(step, 'op_step', ''));
-  else if (need) next = `<h2 class="sect">Your next tank</h2><div class="card">Nothing on the list is big enough. Plan a custom tank or an indoor pond.</div>`;
+  if (need && step) next = `<h2 class="sect" id="tankopts">Your next tank</h2>` + (longest === step ? option(step, 'op_long', 'RIGHT SIZE') : option(longest, 'op_long', 'LASTS LONGEST') + option(step, 'op_step', ''));
+  else if (need) next = `<h2 class="sect" id="tankopts">Your next tank</h2><div class="card">Nothing on the list is big enough. Plan a custom tank or an indoor pond.</div>`;
   let road = '';
   if (need && step) {
-    const a = Math.max(0, F.q.p50), b = F.lasts(longest);
+    const a = Math.max(0, q.p50), b = F.lasts(longest);
     const share = [Math.max(2, a), b === null ? 14 : Math.max(4, b - a), 6];
     const tot = share[0] + share[1] + (b === null ? 0 : share[2]);
     road = `<h2 class="sect">Roadmap</h2><div class="road"><div style="flex:${Math.max(share[0] / tot, .2)}">${volTxt(A.tank.gal)}</div><div style="flex:${Math.max(share[1] / tot, .3)}">${volTxt(longest.gal)}</div>${b === null ? '' : `<div style="flex:.28">Bigger</div>`}</div>
       <div class="when"><span>today</span><span>${a > 0 ? dateAt(a) : 'now'}</span><span>${b === null ? 'for life' : dateAt(b)}</span></div>`;
   }
-  const Lin = A.map.Linf / 2.54;
+  const forever = `<div class="card forever"><h2>Forever home</h2><p>Fully grown, about ${fl(A.map.Linf)}: at least <b>${volTxt(volNeeded(Lin, f.count))}</b> with a ${fp(sp.length_multiplier * Lin, sp.width_multiplier * Lin)} base, by this app's sizing rule.${f.speciesId === 'red-tail-catfish' ? ' Seriously Fish says about ' + volTxt(10368 / L_PER_GAL) + '.' : ''}</p></div>`;
+
+  // the growth graph and the tank cards
+  const plan = fishPlan(f, F), P = plan.P, m90 = Math.max(0, (-Math.log(.1) / P.mid.k - P.mid.a0) * 12);
+  let T = Math.min(120, Math.max(24, Math.ceil(m90 * 1.15 / 6) * 6));
+  const ends = P.steps.map(s => s.end).filter(e => e != null);
+  if (ends.length) T = Math.min(120, Math.max(T, Math.ceil(Math.max(...ends) * 1.2 / 6) * 6));
+  const graph = `<div class="card"><h2>Growth and tank timeline</h2>${chart(P, plan.sp, T, 'Now')}
+      <div class="legend"><span><i style="background:var(--accent)"></i>Predicted length</span><span><i style="background:var(--band)"></i>Slower to faster growth</span><span><i style="background:var(--shade);border:1px solid var(--line)"></i>Tank adequate</span></div></div>`;
+  const tanks = `<div class="card"><h2>Your tanks, in order</h2><div class="tlwrap"><div class="tline" tabindex="0" aria-label="Tank steps from now to adult, left to right">${fishTimelineRows(f, plan)}</div></div>
+      ${P.steps.length > 1 ? '<p class="hint tlswipe">Swipe sideways to follow the steps &rarr;</p>' : ''}
+      <p class="hint">Each fish is drawn at the size it will be when that tank is outgrown.</p></div>`;
+
   const lk = fishLink(f);
-  return `<h2 class="sect">Right now</h2>
-    <div class="card nowcard"><span class="pill ${fitsNow ? 'ok' : 'bad'}">${!fitsNow ? 'Too small now' : !need ? 'Big enough' : 'OK for ' + countdown(F.q.p50) + ' more'}</span>
-      <p><b>${esc(f.name)}</b> needs at least <b>${volTxt(volNeeded(now / 2.54, f.count))}</b> and a ${fp(nl, nw)} base today. You have ${tn(A.tank)}.</p></div>
-    ${tankWidgetHTML('fk', false, `Drag to see how big your fish gets and roughly how old it will be. Ages come from the growth curve fitted to your fish.`)}
-    ${next}${road}
-    <div class="card forever"><h2>Forever home</h2><p>Fully grown, about ${fl(A.map.Linf)}: at least <b>${volTxt(volNeeded(Lin, f.count))}</b> with a ${fp(sp.length_multiplier * Lin, sp.width_multiplier * Lin)} base, by this app's sizing rule.${f.speciesId === 'red-tail-catfish' ? ' Seriously Fish says about ' + volTxt(10368 / L_PER_GAL) + '.' : ''}</p></div>
-    <div class="samplebar linkbar">` + (lk
-      ? `<span>In My tanks: <b>${esc(lk.T.name)}</b>. New measurements here update that tank.</span><span class="row"><button class="btn small" onclick="openTank('${lk.T.id}')">Open tank</button><button class="btn small danger" onclick="unlinkFish('${f.id}')">Remove from tank</button></span>`
-      : `<span>Not in a tank in My tanks yet.</span><span class="row"><select id="lk_tank" aria-label="Tank">${TDB.tanks.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('')}<option value="__new">+ New tank (${esc(tn(A.tank))})</option></select><button class="btn small primary" onclick="addFishToTank('${f.id}')">Add to tank</button></span>`) + `</div>
-    <div class="card"><h2>Tank settings</h2><div class="grid">
+  const settings = `<div class="card"><h2>Tank settings</h2><div class="grid">
       <div><label for="st_tank">Current tank</label><select id="st_tank" onchange="settingsTank('fish', this.value)">${tankOptions(f.tank)}</select></div>
       <div><label for="st_count">Fish of this kind in tank</label><input type="number" id="st_count" min="1" value="${f.count}" onchange="updateFish('count', this.value)"></div>
       ${customDimsHTML('st', f.tank === CUSTOM ? f.custom : null, "saveCustom('fish')")}</div></div>`;
+  if (isSample(f)) return report + settings + next + road + forever + tanks + graph;
+  return report + settings + next + road + forever + tanks + graph + `<div class="samplebar linkbar">` + (lk
+      ? `<span>In My tanks: <b>${esc(lk.T.name)}</b>. New measurements here update that tank.</span><span class="row"><button class="btn small" onclick="openTank('${lk.T.id}')">Open tank</button><button class="btn small danger" onclick="unlinkFish('${f.id}')">Remove from tank</button></span>`
+      : `<span>Not in a tank in My tanks yet.</span><span class="row"><select id="lk_tank" aria-label="Tank">${ownTanks().map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('')}<option value="__new">+ New tank (${esc(tn(A.tank))})</option></select><button class="btn small primary" onclick="addFishToTank('${f.id}')">Add to tank</button></span>`) + `</div>`;
+}
+// The cards are built by the same code as Before you buy, which reads what it needs from upCtx.
+function fishTimelineRows(f, plan) {
+  const {sp, P} = plan, adultIn = P.mid.Linf / 2.54, gal = Math.max(10, Math.round(volNeeded(adultIn, f.count) / 5) * 5);
+  const l = sp.length_multiplier * adultIn, w = sp.width_multiplier * adultIn;
+  upCtx = {P, sp, n: f.count, mid: P.mid, mine: true, mega: {gal, l, w, h: Math.max(18, Math.min(48, gal * 231 / (l * w))), label: 'custom'}};
+  return P.steps.map((s, i) => row(s, i)).join('');
 }
 
 function careView(f, F) {
@@ -1935,8 +2277,8 @@ function careView(f, F) {
   return `<div class="card"><h2>Estimated growth, next 12 months</h2><div class="bignum">${fl(now)} &rarr; ${fl(Math.max(now, at(12)))}</div>
       <div class="bars" aria-hidden="true">${months.map(m => `<i style="height:${Math.round(100 * m / top)}%"></i>`).join('')}</div>
       <p class="hint">+${fl(months[0])} this month, slowing to +${fl(months[11])} by month 12.</p></div>
-    <div class="duo"><div class="mini"><small>Est. age</small><b>${fmtAge(F.age)}</b><em>from the growth curve</em></div>
-      <div class="mini"><small>Vs species curve</small><b>${vs === null ? '&ndash;' : (vs >= 0 ? '+' : '') + Math.round(vs) + '%'}</b><em>${vs === null ? 'needs a measurement' : 'species predicts ' + fl(expected)}</em></div></div>
+    <div class="duo">${tile('need', 'Est. age', fmtAge(F.age), 'from the growth curve')}
+      ${tile('trend', 'Vs species curve', vs === null ? '&ndash;' : (vs >= 0 ? '+' : '') + Math.round(vs) + '%', vs === null ? 'needs a measurement' : 'species predicts ' + fl(expected))}</div>
     <div class="card"><h2>Feeding</h2><div class="feedhead"><div><div class="bignum">${feed.next}</div><p class="hint">${feed.rule}</p></div>
       <button class="btn primary" onclick="fedToday()" ${feed.since === 0 ? 'disabled' : ''}>${feed.since === 0 ? 'Fed today &#10003;' : 'Mark as fed'}</button></div>
       <div class="week">${feed.week}</div>
@@ -1946,31 +2288,43 @@ function careView(f, F) {
     <h2 class="sect">Habits and setup</h2><div class="habits">${care.habits.map(h => `<div class="mini"><b>${h[0]}</b><em>${h[1]}</em></div>`).join('')}
       <div class="mini"><b>${care.temp[0]}&ndash;${care.temp[1]} &deg;C</b><em>Water temperature</em></div><div class="mini"><b>pH ${care.ph[0].toFixed(1)}&ndash;${care.ph[1].toFixed(1)}</b><em>Water acidity</em></div></div>
     <p class="caresrc">Care notes: ${care.sources.map(s => `<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join(' &middot; ')}. Check them against your own fish.</p>
-    <div class="card"><h2>Logged vs predicted</h2>${fishChart(A)}
-      <div class="legend"><span><i style="background:var(--pt);border-radius:50%;width:10px"></i>Your measurements</span><span><i style="background:var(--accent)"></i>Fitted to your fish</span><span><i style="background:var(--band)"></i>Likely range</span><span><i style="border-top:2px dashed var(--muted);height:0"></i>Species average</span><span><i style="border-top:2px dashed var(--bad-ink);height:0"></i>Tank limit</span></div>
-      ${notes.map(n => `<p class="hint insight">${n}</p>`).join('')}</div>
     ${logCard(f)}
     <div class="card"><h2>Measurements</h2><table class="logtbl"><thead><tr><th>Date</th><th>Length</th><th></th></tr></thead><tbody>
       ${f.measurements.slice().sort((a, b) => a.date < b.date ? 1 : -1).map(m => `<tr><td>${showDate(m.date)}</td><td>${fl(m.cm)}</td><td><button class="btn small danger" onclick="delMeasurement('${m.id}')">Delete</button></td></tr>`).join('')}
       <tr><td>${showDate(f.acquired)}</td><td>${fl(f.startCm)}</td><td class="foot">starting size</td></tr></tbody></table></div>
+    <div class="card"><h2>Logged vs predicted</h2>${fishChart(A)}
+      <div class="legend"><span><i style="background:var(--pt);border-radius:50%;width:10px"></i>Your measurements</span><span><i style="background:var(--accent)"></i>Fitted to your fish</span><span><i style="background:var(--band)"></i>Likely range</span><span><i style="border-top:2px dashed var(--muted);height:0"></i>Species average</span><span><i style="border-top:2px dashed var(--bad-ink);height:0"></i>Tank limit</span></div>
+      ${notes.map(n => `<p class="hint insight">${n}</p>`).join('')}</div>
     <p class="hint">${esc(sp.name)} growth values are ${sp.confidence}-confidence starting guesses; your measurements override them as you log more.</p>`;
+}
+
+// Every fish at a glance.
+function allView() {
+  return `<div class="allfish">${DB.fish.map(x => {
+    const F = fishFacts(x), fits = adequate(F.A.tank, F.now, x.count, F.sp);
+    const [cls, text] = !fits ? ['bad', 'Tank too small'] : !F.need ? ['ok', 'Tank is fine'] : ['', `Upgrade in ${countdown(F.q.p50)}`];
+    return `<button type="button" class="afish" onclick="selectFish('${x.id}')"><span class="apic">${smallFish(x.speciesId, 96)}</span><b>${esc(x.name)}</b><small>${esc(F.sp.name)}<br>${fl(F.now)} &middot; ${esc(volTxt(F.A.tank.gal))} tank</small><span class="pill ${cls}">${text}</span></button>`;
+  }).join('')}</div>`;
 }
 
 function renderFish() {
   const v = $('fishView');
   // keep half-typed form values across re-renders
   const keep = {}; v.querySelectorAll('input,select').forEach(el => { if (el.id) keep[el.id] = el.value; });
-  const f = DB.fish.find(x => x.id === DB.sel) || DB.fish[0];
-  if (f) DB.sel = f.id;
-  const showForm = adding || !f;
-  if (f && heroFish !== f.id) { heroFish = f.id; heroStep = null; }
-  const F = f && !showForm ? fishFacts(f) : null;
-  let h = `<div class="vhead"><div><h1>${F ? `How's <span>${esc(f.name)}?</span>` : 'My fish'}</h1><p class="sub">${F ? `${esc(F.sp.name)} &middot; about ${fmtAge(F.age)} old` : 'Log a length every few weeks and each prediction tunes itself to your fish.'}</p></div>
-    ${F ? '<button class="round" type="button" onclick="toggleAdd()" aria-label="Add a fish">+</button>' : ''}</div>`;
-  if (F) h += `<div class="chips">${DB.fish.map(x => `<button type="button" class="chip${x.id === f.id ? ' on' : ''}" aria-pressed="${x.id === f.id}" aria-label="${esc(x.name)}" onclick="selectFish('${x.id}')">${smallFish(x.speciesId, 34)}${x.id === f.id ? `<span>${esc(x.name)}</span>` : ''}</button>`).join('')}</div>`;
+  if (!DB.fish.length) DB.fish = [sampleFish()];
+  const f = DB.fish.find(x => x.id === DB.sel) || DB.fish[0], only = !hasOwn(DB.fish);
+  DB.sel = f.id;
+  if (only && fishTab === 'all') fishTab = 'home';
+  const showForm = adding, all = !showForm && fishTab === 'all';
+  if (heroFish !== f.id) { heroFish = f.id; heroM = 0; }
+  const F = !showForm && !all ? fishFacts(f) : null;
+  const head = (title, sub, pic) => `<div class="vhead"><div><h1>${title}</h1><p class="sub">${sub}</p></div>${pic ? `<div class="ava">${smallFish(pic, 50)}</div>` : ''}</div>`;
+  const chips = () => `<div class="chips">${only ? '' : `<button type="button" class="chip${all ? ' on' : ''}" aria-pressed="${all}" onclick="setFishTab('all')">All</button>`}${DB.fish.map(x => { const on = !all && x.id === f.id;
+    return `<button type="button" class="chip${on ? ' on' : ''}" aria-pressed="${on}" aria-label="${esc(x.name)}" onclick="selectFish('${x.id}')">${smallFish(x.speciesId, 34)}${on ? `<span>${esc(x.name)}</span>` : ''}${isSample(x) ? SAMPLE_TAG : ''}</button>`; }).join('')}<button type="button" class="chip add" onclick="toggleAdd()" aria-label="Add a fish">+</button>${only ? addHint('fish', 'toggleAdd') : ''}</div>`;
 
   if (showForm) {
-    h += `<div class="card"><h2>Add a fish</h2><div class="addhead"><div><label for="nf_name">Name</label><input type="text" id="nf_name" placeholder="e.g. Rex"></div>
+    let h = head('Add a fish', 'It gets its own growth curve, tank plan and care notes.');
+    h += `<div class="card"><h2>Add ${only ? 'your' : 'a'} fish</h2><div class="addhead"><div><label for="nf_name">Name</label><input type="text" id="nf_name" placeholder="e.g. Rex"></div>
       <div class="fishpic" id="nf_pic" aria-hidden="true"><canvas></canvas><div class="cap"></div></div></div>
     <div class="grid">
       <div style="grid-column: 1 / -1"><label for="nf_species_q">Species</label>${comboHTML('nf_species', SP[0].id)}</div>
@@ -1979,26 +2333,32 @@ function renderFish() {
       <div><label for="nf_tank">Tank</label><select id="nf_tank" onchange="tankPick('nf')">${tankOptions('')}</select></div>
       <div><label for="nf_count">Fish of this kind in tank</label><input type="number" id="nf_count" min="1" value="1"></div>
       ${customDimsHTML('nf', null, '')}
-      <div class="row" style="grid-column: 1 / -1"><button class="btn primary" onclick="addFish()">Save fish</button>${f ? `<button class="btn" onclick="toggleAdd()">Cancel</button>` : ''}</div></div><div class="hint" id="nf_msg"></div></div>`;
-    if (!f) h += `<div class="card empty">No fish yet. Add one above, or see how it works with a sample red tail catfish.<div style="margin-top:14px"><button class="btn" onclick="loadExample()">Load example fish</button></div></div>`;
-    v.innerHTML = h; restore(v, keep); return;
+      <div class="row" style="grid-column: 1 / -1"><button class="btn primary" onclick="addFish()">Save fish</button><button class="btn" onclick="toggleAdd()">Cancel</button></div></div><div class="hint" id="nf_msg"></div></div>`;
+    v.innerHTML = h; restore(v, keep); paintChipFish(v); return;
   }
 
+  if (all) {
+    v.innerHTML = head('Your <span>fish</span>', `${DB.fish.length} fish. Tap one to open it.`) + chips() + allView() +
+      `<div class="row fishfoot"><button class="btn" onclick="exportData()">Export data</button></div>`;
+    paintChipFish(v); showChip(v); return;
+  }
+
+  let h = head(`How's <span>${esc(f.name)}</span> doing?`, `${esc(F.sp.name)} &middot; about ${fmtAge(F.age)} old`, f.speciesId) + chips();
+  if (only) h += `<p class="samplenote">This is a sample fish so you can look around. Changes to it aren't saved.</p>`;
   h += `<div class="subtabs" role="group" aria-label="View">${FISH_TABS.map(([k, t]) => `<button type="button" class="${k === fishTab ? 'on' : ''}" aria-pressed="${k === fishTab}" onclick="setFishTab('${k}')">${t}</button>`).join('')}</div>`;
-  if (isSample(f)) h += `<div class="samplebar"><span>This is sample data.</span><button class="btn small" onclick="delFish(true)">Remove sample</button></div>`;
   h += fishTab === 'tank' ? tankView(f, F) : fishTab === 'care' ? careView(f, F) : homeView(f, F);
-  h += `<div class="row fishfoot"><button class="btn" onclick="exportData()">Export data</button><button class="btn danger" onclick="delFish()">Delete this fish</button></div>`;
+  if (isSample(f) && !only) h += `<div class="samplebar"><span>This is sample data.</span><button class="btn small" onclick="delFish(true)">Remove sample</button></div>`;
+  h += `<div class="row fishfoot"><button class="btn" onclick="exportData()">Export data</button>${only ? '' : `<button class="btn danger" onclick="delFish()">Delete this fish</button>`}</div>`;
   v.innerHTML = h;
   restore(v, keep);
   paintChipFish(v);
   showChip(v);
-  if (fishTab === 'home') drawHero();
+  if (fishTab === 'home') { wireHero(); drawHero(); }
   if (fishTab === 'tank') {
     const {A, sp, now, step, longest} = F;
-    [['op_long', longest], ['op_step', step]].forEach(([id, t]) => { if ($(id) && t) paintTank($(id), t, [{sp, Lcm: now, n: f.count}], true); });
-    tkWire('fk');
-    tkSetup('fk', {tank: A.tank, sp, n: f.count, Linf: A.map.Linf, k: A.map.k, nowT: A.map.a0 + A.eNow, lo: Math.min(f.startCm, now),
-      hi: Math.max(.97 * A.map.Linf, now * 1.03), def: now, line1: `${f.count} ${sp.name} in a ${tn(A.tank)}`, dims: tkDims(A.tank)});
+    paintTank($('due_cv'), A.tank, [{sp, Lcm: now, n: f.count}], 'thumb');
+    [['op_long', longest], ['op_step', step]].forEach(([id, t]) => { if ($(id) && t) paintTank($(id), t, [{sp, Lcm: now, n: f.count}], 'thumb'); });
+    paintUpgradePics(v);
   }
 }
 function restore(v, keep) {
@@ -2013,7 +2373,7 @@ function showChip(v) {   // keep the chosen fish visible in a long row of chips
   const row = on.parentElement; row.scrollLeft = on.offsetLeft - row.offsetLeft - (row.clientWidth - on.offsetWidth) / 2;
 }
 function toggleAdd() { adding = !adding; renderFish(); window.scrollTo(0, 0); }
-function selectFish(id) { DB.sel = id; tkMem.fk = null; save(); renderFish(); }
+function selectFish(id) { DB.sel = id; if (fishTab === 'all') fishTab = 'home'; logOpen = false; save(); renderFish(); }
 function addFish() {
   const name = $('nf_name').value.trim() || 'My fish', size = parseFloat($('nf_size').value), date = $('nf_date').value;
   const msg = $('nf_msg');
@@ -2022,7 +2382,8 @@ function addFish() {
   const tank = $('nf_tank').value, custom = tank === CUSTOM ? readCustom('nf') : null;
   if (tank === CUSTOM && !custom) { msg.textContent = 'Enter the length, width and height of your tank.'; return; }
   const f = { id: uid(), name, speciesId: $('nf_species').value, acquired: date, startCm: toCm(size), tank, ...(custom ? {custom} : {}), count: Math.max(1, parseInt($('nf_count').value) || 1), measurements: [] };
-  DB.fish.push(f); DB.sel = f.id; adding = false; tkMem.fk = null; save(); renderFish();
+  if (!hasOwn(DB.fish)) DB.fish = [];   // your first fish takes the sample's place
+  DB.fish.push(f); DB.sel = f.id; adding = false; fishTab = 'home'; save(); renderFish();
 }
 function addMeasurement() {
   const f = DB.fish.find(x => x.id === DB.sel), msg = $('lg_msg');
@@ -2031,12 +2392,10 @@ function addMeasurement() {
   if (!date || isoDate(date) > new Date()) { msg.textContent = 'Pick a date that is not in the future.'; return; }
   if (isoDate(date) <= isoDate(f.acquired)) { msg.textContent = 'Pick a date after the day you got the fish.'; return; }
   f.measurements.push({ id: uid(), date, cm: toCm(size) });
-  tkMem.fk = null; save(); renderFish();
+  $('lg_size').value = ''; logOpen = false; heroM = 0; save(); renderFish();
 }
 function delMeasurement(id) { const f = DB.fish.find(x => x.id === DB.sel); f.measurements = f.measurements.filter(m => m.id !== id); tkMem.fk = null; save(); renderFish(); }
 function updateFish(key, val) { const f = DB.fish.find(x => x.id === DB.sel); f[key] = key === 'count' ? Math.max(1, parseInt(val) || 1) : val; save(); renderFish(); }
-// The sample fish is flagged; ones saved before the flag existed are recognised by their name.
-const isSample = f => !!f.sample || /\(sample data\)$/.test(f.name);
 function delFish(skipConfirm) {
   const f = DB.fish.find(x => x.id === DB.sel);
   if (!(skipConfirm && isSample(f)) && !confirm('Delete ' + f.name + ' and all its measurements?')) return;
@@ -2044,19 +2403,18 @@ function delFish(skipConfirm) {
 }
 function exportData() {
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify({...DB, tanks: TDB.tanks, females: BDB.females}, null, 2)], {type: 'application/json'}));
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({...DB, fish: toStore(DB.fish), tanks: toStore(TDB.tanks), females: toStore(BDB.females)}, null, 2)], {type: 'application/json'}));
   a.download = 'fish-growth-data.json'; a.click();
 }
 // Sample red tail catfish growing a little faster than average, so the fit has something to show.
-function loadExample() {
+function sampleFish() {
   const sp = SP.find(s => s.id === 'red-tail-catfish'), L0 = 7;
   const acq = new Date(); acq.setDate(acq.getDate() - 120);
   const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   const curve = makeCurve(sp, L0, {k: 1.05, L: 1});
   const noise = [0.3, -0.3, 0.2, 0];
-  const f = { id: uid(), name: 'Rex', sample: true, speciesId: sp.id, acquired: iso(acq), startCm: L0, tank: '75 gal', count: 1,
+  return { id: 'sample-fish', name: 'Rex', sample: true, speciesId: sp.id, acquired: iso(acq), startCm: L0, tank: '75 gal', count: 1,
     measurements: [28, 56, 84, 113].map((d, i) => { const dt = new Date(acq); dt.setDate(dt.getDate() + d); return { id: uid(), date: iso(dt), cm: +(curve.at(d / 30.44) + noise[i]).toFixed(1) }; }) };
-  DB.fish.push(f); DB.sel = f.id; adding = false; fishTab = 'home'; tkMem.fk = null; save(); renderFish();
 }
 
 // =====================================================================
@@ -2065,7 +2423,9 @@ function loadExample() {
 const TKEY = 'fishgrow.tanks.v1';
 let TDB = { tanks: [], sel: null }, addingTank = false, TMW = null;
 try { const raw = localStorage.getItem(TKEY); if (raw) TDB = JSON.parse(raw); } catch (e) {}
-function saveT() { try { localStorage.setItem(TKEY, JSON.stringify(TDB)); } catch (e) {} }
+if (!hasOwn(TDB.tanks)) TDB.tanks = [];
+function saveT() { try { localStorage.setItem(TKEY, JSON.stringify({...TDB, tanks: toStore(TDB.tanks)})); } catch (e) {} }
+const ownTanks = () => TDB.tanks.filter(t => !isSample(t));
 
 // What a My tanks entry needs from a My fish fish: species, count, latest length (anchor), and its fitted growth rate and adult size.
 function fishSnapshot(f) {
@@ -2076,7 +2436,7 @@ function fishLink(f) { for (const T of TDB.tanks) { const e = T.fish.find(x => x
 function addFishToTank(fid) {
   const f = DB.fish.find(x => x.id === fid), pick = $('lk_tank').value; if (!f) return;
   let T = TDB.tanks.find(x => x.id === pick);
-  if (!T) { T = { id: uid(), name: `${f.name} tank`, tank: f.tank, ...(f.custom ? {custom: f.custom} : {}), fish: [] }; TDB.tanks.push(T); }
+  if (!T) { if (!hasOwn(TDB.tanks)) TDB.tanks = []; T = { id: uid(), name: `${f.name} tank`, tank: f.tank, ...(f.custom ? {custom: f.custom} : {}), fish: [] }; TDB.tanks.push(T); }
   T.fish.push({ id: uid(), fishId: f.id, ...fishSnapshot(f) });
   TDB.sel = T.id; tkMem.tm = null; saveT(); renderFish();
 }
@@ -2145,22 +2505,21 @@ function tmRefresh() {
 function renderTanks() {
   const v = $('tanksView'); if (!v) return;
   const keep = {}; v.querySelectorAll('input,select').forEach(el => { if (el.id) keep[el.id] = el.value; });
-  const T = TDB.tanks.find(x => x.id === TDB.sel) || TDB.tanks[0];
-  if (T) TDB.sel = T.id;
-  const showForm = addingTank || !T;
-  let h = `<h1>My tanks</h1><p class="sub">Keep several fish, even different species, in one tank. Each tank is saved on this device and checked for space as the fish grow.</p><div class="card">`;
+  if (!TDB.tanks.length) TDB.tanks = [sampleTank()];
+  const T = TDB.tanks.find(x => x.id === TDB.sel) || TDB.tanks[0], only = !hasOwn(TDB.tanks);
+  TDB.sel = T.id;
+  const showForm = addingTank;
+  let h = `<h1>My tanks</h1><p class="sub">Keep several fish, even different species, in one tank. Each tank is saved on this device and checked for space as the fish grow.</p>`;
   if (!showForm) {
-    h += `<div class="grid"><div><label for="tankSel">Tank</label><select id="tankSel" onchange="selectTank(this.value)">${TDB.tanks.map(x => `<option value="${x.id}" ${x.id === TDB.sel ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></div>` +
-      `<div class="row"><button class="btn primary" onclick="toggleAddTank()">+ Add tank</button></div></div>`;
+    h += `<div class="chips">${TDB.tanks.map(x => `<button type="button" class="chip${x.id === TDB.sel ? ' on' : ''}" aria-pressed="${x.id === TDB.sel}" onclick="selectTank('${x.id}')">${esc(only ? x.name.replace(' tank', '') : x.name.replace(' (sample data)', ''))}${isSample(x) ? SAMPLE_TAG : ''}</button>`).join('')}<button type="button" class="chip add" onclick="toggleAddTank()" aria-label="Add a tank">+</button>${only ? addHint('tank', 'toggleAddTank') : ''}</div>`;
+    if (only) h += `<p class="samplenote">This is a sample tank so you can look around. Changes to it aren't saved.</p>`;
   } else {
-    h += `<h2>Add a tank</h2><div class="grid">
+    h += `<div class="card"><h2>Add a tank</h2><div class="grid">
       <div><label for="nt_name">Name</label><input type="text" id="nt_name" placeholder="e.g. Living room"></div>
       <div><label for="nt_tank">Tank size</label><select id="nt_tank" onchange="tankPick('nt')">${tankOptions('')}</select></div>
       ${customDimsHTML('nt', null, '')}
-      <div class="row" style="grid-column: 1 / -1"><button class="btn primary" onclick="addTank()">Save tank</button>${T ? `<button class="btn" onclick="toggleAddTank()">Cancel</button>` : ''}</div></div><div class="hint" id="nt_msg"></div>`;
+      <div class="row" style="grid-column: 1 / -1"><button class="btn primary" onclick="addTank()">Save tank</button><button class="btn" onclick="toggleAddTank()">Cancel</button></div></div><div class="hint" id="nt_msg"></div></div>`;
   }
-  h += `</div>`;
-  if (!T) { v.innerHTML = h + `<div class="card empty">No tanks yet. Add one above, or see how it works with a sample community tank.<div style="margin-top:14px"><button class="btn" onclick="loadExampleTank()">Load example tank</button></div></div>`; restoreT(v, keep); return; }
   if (addingTank) { v.innerHTML = h; restoreT(v, keep); return; }
 
   const M = tankModel(T), {tank, gs} = M, total = gs.reduce((a, g) => a + g.n, 0), nd0 = gs.length ? M.need(0) : {vol: 0, l: 0, w: 0};
@@ -2197,10 +2556,10 @@ function renderTanks() {
       <div><label for="ts_name">Name</label><input type="text" id="ts_name" value="${esc(T.name)}" onchange="updateTank('name', this.value)"></div>
       <div><label for="ts_tank">Tank size</label><select id="ts_tank" onchange="settingsTank('tank', this.value)">${tankOptions(T.tank)}</select></div>
       ${customDimsHTML('ts', T.tank === CUSTOM ? T.custom : null, "saveCustom('tank')")}
-      <div class="row" style="align-items:end"><button class="btn danger" onclick="delTank()">Delete this tank</button></div></div>
+      ${only ? '' : `<div class="row" style="align-items:end"><button class="btn danger" onclick="delTank()">Delete this tank</button></div>`}</div>
       <p class="hint">Data is saved only in this browser.</p></div>`;
   h += tankWidgetHTML('tm', false, 'Drag to see how the fish grow and when the tank gets crowded. Sizes use the species average growth, so real fish vary.');
-  if (T.sample) h += `<div class="samplebar"><span>This is sample data that shows how My tanks works.</span><button class="btn small" onclick="delTank(true)">Remove sample</button></div>`;
+  if (T.sample && !only) h += `<div class="samplebar"><span>This is sample data that shows how My tanks works.</span><button class="btn small" onclick="delTank(true)">Remove sample</button></div>`;
   h += `<div class="callout ${cls}"><b>${head}</b>${body}</div>`;
   if (gs.length) h += `<div class="stats">
       <div class="stat"><div class="v">${total}</div><div class="l">Fish in tank</div><div class="s">${spCount} species</div></div>
@@ -2216,6 +2575,7 @@ function renderTanks() {
   h += notes.map(n => `<p class="hint insight">${n}</p>`).join('') + `</div>`;
   v.innerHTML = h;
   restoreT(v, keep);
+  showChip(v);
   tkWireT();
   v.querySelectorAll('canvas.rowfish').forEach(c => { const bmp = fishBitmap(c.dataset.sp, 60); c.width = bmp.width; c.height = bmp.height; c.getContext('2d').drawImage(bmp, 0, 0); });
   tmSetup(M);
@@ -2281,6 +2641,7 @@ function addTank() {
   const tank = $('nt_tank').value, custom = tank === CUSTOM ? readCustom('nt') : null;
   if (tank === CUSTOM && !custom) { $('nt_msg').textContent = 'Enter the length, width and height of your tank.'; return; }
   const T = { id: uid(), name, tank, ...(custom ? {custom} : {}), fish: [] };
+  if (!hasOwn(TDB.tanks)) TDB.tanks = [];   // your first tank takes the sample's place
   TDB.tanks.push(T); TDB.sel = T.id; addingTank = false; tkMem.tm = null; saveT(); renderTanks();
 }
 function addTankFish() {
@@ -2298,14 +2659,13 @@ function delTank(skipConfirm) {
   if (!skipConfirm && !confirm(`Delete "${T.name}" and the fish in it? This cannot be undone.`)) return;
   TDB.tanks = TDB.tanks.filter(x => x.id !== T.id); TDB.sel = TDB.tanks.length ? TDB.tanks[0].id : null; tkMem.tm = null; saveT(); renderTanks();
 }
-function loadExampleTank() {
+function sampleTank() {
   const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   const ago = days => { const d = new Date(); d.setDate(d.getDate() - days); return iso(d); };
-  const T = { id: uid(), name: 'Example community tank (sample data)', sample: true, tank: '125 gal', fish: [
+  return { id: 'sample-tank', name: 'Community tank', sample: true, tank: '125 gal', fish: [
     { id: uid(), speciesId: 'oscar', count: 1, startCm: 12, added: ago(150) },
     { id: uid(), speciesId: 'clown-loach', count: 5, startCm: 6, added: ago(220) },
     { id: uid(), speciesId: 'bala-shark', count: 3, startCm: 8, added: ago(90) }] };
-  TDB.tanks.push(T); TDB.sel = T.id; addingTank = false; tkMem.tm = null; saveT(); renderTanks();
 }
 
 phoneMQ.addEventListener('change', () => { render(); renderFish(); renderTanks(); });   // redraw charts and tables when crossing the phone breakpoint
@@ -2316,12 +2676,13 @@ init();
 // BREEDING: female livebearers, checks, births and the next drop window
 // Uses helpers from the main script: $, esc, uid, todayISO, isoDate, showDate, TDB.
 // =====================================================================
-const LB = {"about":"Rough defaults for the Breeding tab. A species is listed only if its breeding timing, newborn size (from a study or breeding manual) and adult size have a source.","reference_temp_c":25,"percent_faster_per_degree":3.8,"temp_rule_source":{"title":"Vondracek, Wurtsbaugh \u0026 Cech 1988 (mosquitofish): time between broods was 22.6 days at 25 C and 18.6 days at 30 C","url":"https://link.springer.com/article/10.1007/BF02984442"},"species":[{"id":"guppy","name":"Guppy","scientific_name":"Poecilia reticulata","gestation_days":[28,42],"gestation_basis":"Seriously Fish: 4 to 6 weeks.","temp_c":[17,28],"ph":[7.0,8.5],"separate_to":"a breeder box or birthing tank","sources":[{"title":"Seriously Fish: guppy","url":"https://www.seriouslyfish.com/species/poecilia-reticulata"}],"birth_cm":0.65,"adult_cm":6,"safe_fraction":0.33,"fry_basis":"Birth size: studies report 4.5 to 8.5 mm. Adult size: Seriously Fish lists up to 6 cm.","fry_k":1.9,"growth_basis":"Growth speed is fitted to one guppy study (4.5 to 5 mm at birth, 11.9 to 13.5 mm at day 30).","fry_source":{"title":"Guppy larvae study","url":"https://www.academia.edu/61712139/Growth_and_morphological_development_of_guppy_Poecilia_reticulata_Cyprinodontiformes_Poeciliidae_larvae"}},{"id":"molly","name":"Molly (short-finned)","scientific_name":"Poecilia sphenops","gestation_days":[49,63],"gestation_basis":"Seriously Fish: around 8 weeks. The one week either side is an added margin. It also advises against breeder traps for this species.","temp_c":[21,28],"ph":[7.0,8.5],"separate_to":"a separate birthing tank","sources":[{"title":"Seriously Fish: molly","url":"https://www.seriouslyfish.com/species/poecilia-sphenops"}],"birth_cm":1.0,"adult_cm":8,"safe_fraction":0.33,"fry_basis":"Newborn size about 1 cm: a study of wild fish measured embryos at 10.9 mm on average. Adult size: Seriously Fish lists up to 8 cm.","fry_k":1.5,"growth_basis":"Growth speed is an estimate: no growth curve was found for mollies, so log lengths to fit it.","fry_source":{"title":"Gomez-Marquez et al. 2016, reproduction of Poecilia sphenops","url":"https://www.scielo.br/j/ni/a/k8KDwdzPd87QF6bsJ3dMGVd/?lang=en"}},{"id":"swordtail","name":"Swordtail","scientific_name":"Xiphophorus hellerii","gestation_days":[26,30],"gestation_basis":"CTSA breeding manual: 26 to 30 days at 22 to 26 C. Published reports range from 26 to 63 days, longer in cool water.","temp_c":[16,28],"ph":[7.0,8.0],"separate_to":"a breeder box or birthing tank","sources":[{"title":"CTSA manual: commercial production of the swordtail","url":"http://www.ctsa.org/files/publications/CTSA_1286316728616527475841.pdf"},{"title":"Seriously Fish: swordtail (temperature, pH)","url":"https://www.seriouslyfish.com/species/xiphophorus-hellerii"}],"birth_cm":0.87,"adult_cm":10,"safe_fraction":0.33,"fry_basis":"Newborns about 8.7 mm: from the manual\u0027s growth curve. Adult size: Seriously Fish lists up to 14 cm for wild fish; 10 cm is used here for home tanks.","fry_source":{"title":"CTSA manual: commercial production of the swordtail","url":"http://www.ctsa.org/files/publications/CTSA_1286316728616527475841.pdf"},"fry_k":2.4,"growth_basis":"Growth speed is fitted to the growth curve in the same manual (day 0 to 90)."},{"id":"endler","name":"Endler\u0027s livebearer","scientific_name":"Poecilia wingei","gestation_days":[22,26],"gestation_basis":"Seriously Fish: a new brood every 23 to 24 days. The range was widened slightly.","temp_c":[24,30],"ph":[7.0,8.5],"separate_to":"a breeder box or birthing tank","sources":[{"title":"Seriously Fish: Endler\u0027s livebearer","url":"https://www.seriouslyfish.com/species/poecilia-wingei"}],"birth_cm":0.8,"adult_cm":4,"safe_fraction":0.33,"fry_basis":"Birth size: a lab study measured 7.75 mm on average. Adult size: Seriously Fish lists 2.5 cm, which is small for a female, so 4 cm is used here as a judgement call.","fry_source":{"title":"Hernandez-Lopez \u0026 Luna-Vivaldo 2021, life history of Endler\u0027s fish","url":"https://bioflux.com.ro/docs/2021.1727-1733.pdf"},"fry_k":1.9,"growth_basis":"Growth speed is borrowed from a guppy study, its close relative, so log lengths to fit it."},{"id":"betta","name":"Betta","scientific_name":"Betta splendens","kind":"eggs","hatch_days":[1,2],"free_swim_days":[4,6],"separate_weeks":[8,13],"temp_c":[22,30],"ph":[6.0,8.0],"birth_cm":0.25,"adult_cm":6,"fry_k":3.0,"timing_basis":"Seriously Fish: eggs hatch in 24 to 48 hours and stay in the nest 3 to 4 more days until the fry swim. The father guards the nest and loses interest once they swim.","separate_basis":"Young males are usually moved to their own containers between 8 and 13 weeks, sooner if they flare or nip. This comes from a hobby guide.","fry_basis":"Newly hatched fry are roughly 2.5 mm (seen in a search summary only). Adult size: Seriously Fish lists up to 7 cm.","growth_basis":"Growth speed is an estimate, so log lengths to fit it.","sources":[{"title":"Seriously Fish: betta","url":"https://www.seriouslyfish.com/species/betta-splendens"},{"title":"Duarte et al. 2012, betta embryos (hatched at 38 hours)","url":"https://www.scielo.br/j/rbspa/a/mWf4tFHd44XSWqxTJFcwyWr/?lang=en"},{"title":"Betta Care Fish Guide: separating fry","url":"https://www.bettacarefishguide.com/how-long-can-you-keep-betta-fry-together/"}]}]};
+const LB = {"about":"Rough defaults for the Breeding tab. A species is listed only if its breeding timing, newborn size (from a study or breeding manual) and adult size have a source.","reference_temp_c":25,"percent_faster_per_degree":3.8,"temp_rule_source":{"title":"Vondracek, Wurtsbaugh \u0026 Cech 1988 (mosquitofish): time between broods was 22.6 days at 25 C and 18.6 days at 30 C","url":"https://link.springer.com/article/10.1007/BF02984442"},"species":[{"id":"guppy","name":"Guppy","scientific_name":"Poecilia reticulata","gestation_days":[28,42],"gestation_basis":"Seriously Fish: 4 to 6 weeks.","temp_c":[17,28],"ph":[7.0,8.5],"separate_to":"a breeder box or birthing tank","sources":[{"title":"Seriously Fish: guppy","url":"https://www.seriouslyfish.com/species/poecilia-reticulata"}],"birth_cm":0.65,"adult_cm":6,"safe_fraction":0.33,"fry_basis":"Birth size: studies report 4.5 to 8.5 mm. Adult size: Seriously Fish lists up to 6 cm.","fry_feeding":"2–3 small meals a day","fry_feeding_basis":"The guppy growth study we could read does not give a feeding schedule, so this is borrowed from the advice for Endler\u0027s fish, a close relative.","fry_feeding_source":{"title":"Seriously Fish: Endler\u0027s livebearer","url":"https://www.seriouslyfish.com/species/poecilia-wingei"},"fry_k":1.9,"growth_basis":"Growth speed is fitted to one guppy study (4.5 to 5 mm at birth, 11.9 to 13.5 mm at day 30).","fry_source":{"title":"Guppy larvae study","url":"https://www.academia.edu/61712139/Growth_and_morphological_development_of_guppy_Poecilia_reticulata_Cyprinodontiformes_Poeciliidae_larvae"}},{"id":"molly","name":"Molly (short-finned)","scientific_name":"Poecilia sphenops","gestation_days":[49,63],"gestation_basis":"Seriously Fish: around 8 weeks. The one week either side is an added margin. It also advises against breeder traps for this species.","temp_c":[21,28],"ph":[7.0,8.5],"separate_to":"a separate birthing tank","sources":[{"title":"Seriously Fish: molly","url":"https://www.seriouslyfish.com/species/poecilia-sphenops"}],"birth_cm":1.0,"adult_cm":8,"safe_fraction":0.33,"fry_basis":"Newborn size about 1 cm: a study of wild fish measured embryos at 10.9 mm on average. Adult size: Seriously Fish lists up to 8 cm.","fry_feeding":"2–3 small meals a day","fry_feeding_basis":"Seriously Fish: fry take brine shrimp nauplii or powdered flake from birth. It gives no number of meals, so that is borrowed from its advice for Endler\u0027s fish.","fry_feeding_source":{"title":"Seriously Fish: short-finned molly","url":"https://www.seriouslyfish.com/species/poecilia-sphenops"},"fry_k":1.5,"growth_basis":"Growth speed is an estimate: no growth curve was found for mollies, so log lengths to fit it.","fry_source":{"title":"Gomez-Marquez et al. 2016, reproduction of Poecilia sphenops","url":"https://www.scielo.br/j/ni/a/k8KDwdzPd87QF6bsJ3dMGVd/?lang=en"}},{"id":"swordtail","name":"Swordtail","scientific_name":"Xiphophorus hellerii","gestation_days":[26,30],"gestation_basis":"CTSA breeding manual: 26 to 30 days at 22 to 26 C. Published reports range from 26 to 63 days, longer in cool water.","temp_c":[16,28],"ph":[7.0,8.0],"separate_to":"a breeder box or birthing tank","sources":[{"title":"CTSA manual: commercial production of the swordtail","url":"http://www.ctsa.org/files/publications/CTSA_1286316728616527475841.pdf"},{"title":"Seriously Fish: swordtail (temperature, pH)","url":"https://www.seriouslyfish.com/species/xiphophorus-hellerii"}],"birth_cm":0.87,"adult_cm":10,"safe_fraction":0.33,"fry_basis":"Newborns about 8.7 mm: from the manual\u0027s growth curve. Adult size: Seriously Fish lists up to 14 cm for wild fish; 10 cm is used here for home tanks.","fry_source":{"title":"CTSA manual: commercial production of the swordtail","url":"http://www.ctsa.org/files/publications/CTSA_1286316728616527475841.pdf"},"fry_feeding":"3 meals a day, as much as they will eat","fry_feeding_basis":"The CTSA manual feeds young fry a commercial food three times a day until full, and kept feeding to fullness during its 90-day growth trial.","fry_feeding_source":{"title":"CTSA manual: commercial production of the swordtail","url":"http://www.ctsa.org/files/publications/CTSA_1286316728616527475841.pdf"},"fry_k":2.4,"growth_basis":"Growth speed is fitted to the growth curve in the same manual (day 0 to 90)."},{"id":"endler","name":"Endler\u0027s livebearer","scientific_name":"Poecilia wingei","gestation_days":[22,26],"gestation_basis":"Seriously Fish: a new brood every 23 to 24 days. The range was widened slightly.","temp_c":[24,30],"ph":[7.0,8.5],"separate_to":"a breeder box or birthing tank","sources":[{"title":"Seriously Fish: Endler\u0027s livebearer","url":"https://www.seriouslyfish.com/species/poecilia-wingei"}],"birth_cm":0.8,"adult_cm":4,"safe_fraction":0.33,"fry_basis":"Birth size: a lab study measured 7.75 mm on average. Adult size: Seriously Fish lists 2.5 cm, which is small for a female, so 4 cm is used here as a judgement call.","fry_source":{"title":"Hernandez-Lopez \u0026 Luna-Vivaldo 2021, life history of Endler\u0027s fish","url":"https://bioflux.com.ro/docs/2021.1727-1733.pdf"},"fry_feeding":"2–3 small meals a day","fry_feeding_basis":"Seriously Fish: fry take brine shrimp nauplii or powdered flake from birth and grow very quickly if fed 2 to 3 times a day.","fry_feeding_source":{"title":"Seriously Fish: Endler\u0027s livebearer","url":"https://www.seriouslyfish.com/species/poecilia-wingei"},"fry_k":1.9,"growth_basis":"Growth speed is borrowed from a guppy study, its close relative, so log lengths to fit it."},{"id":"betta","name":"Betta","scientific_name":"Betta splendens","kind":"eggs","hatch_days":[1,2],"free_swim_days":[4,6],"separate_weeks":[8,13],"temp_c":[22,30],"ph":[6.0,8.0],"birth_cm":0.25,"adult_cm":6,"fry_feeding":"2–3 small meals a day","fry_feeding_basis":"Seriously Fish: infusoria-grade food for the first few days, then microworm and brine shrimp nauplii. It gives no number of meals, so 2 to 3 is this app’s assumption.","fry_feeding_source":{"title":"Seriously Fish: Siamese fighting fish","url":"https://www.seriouslyfish.com/species/betta-splendens"},"fry_k":3.0,"timing_basis":"Seriously Fish: eggs hatch in 24 to 48 hours and stay in the nest 3 to 4 more days until the fry swim. The father guards the nest and loses interest once they swim.","separate_basis":"Young males are usually moved to their own containers between 8 and 13 weeks, sooner if they flare or nip. This comes from a hobby guide.","fry_basis":"Newly hatched fry are roughly 2.5 mm (seen in a search summary only). Adult size: Seriously Fish lists up to 7 cm.","growth_basis":"Growth speed is an estimate, so log lengths to fit it.","sources":[{"title":"Seriously Fish: betta","url":"https://www.seriouslyfish.com/species/betta-splendens"},{"title":"Duarte et al. 2012, betta embryos (hatched at 38 hours)","url":"https://www.scielo.br/j/rbspa/a/mWf4tFHd44XSWqxTJFcwyWr/?lang=en"},{"title":"Betta Care Fish Guide: separating fry","url":"https://www.bettacarefishguide.com/how-long-can-you-keep-betta-fry-together/"}]}]};
 const BKEY = 'fishgrow.breeding.v1';
 let BDB = {females: [], sel: null};
 try { const s = JSON.parse(localStorage.getItem(BKEY)); if (s && Array.isArray(s.females)) BDB = s; } catch (e) {}
+if (!hasOwn(BDB.females)) BDB.females = [];
 let addingFemale = false;
-function saveB() { try { localStorage.setItem(BKEY, JSON.stringify(BDB)); } catch (e) {} }
+function saveB() { try { localStorage.setItem(BKEY, JSON.stringify({...BDB, females: toStore(BDB.females)})); } catch (e) {} }
 
 const BELLY = ['1 - flat, no dark spot', '2 - slightly rounded', '3 - rounded, spot getting darker', '4 - big belly, dark spot', '5 - very big or boxy, looks ready'];
 // With no birth logged: how much of a pregnancy is probably left at each belly score (a rough guess).
@@ -2353,6 +2714,13 @@ function predictDrop(f, today = isoDate(todayISO())) {
   const base = {sp, temp, tempLogged: !!tempCheck, lo, hi};
   const after = checks.filter(o => !last || o.date > last.date).pop();   // latest check since the last birth
   const ready = after && after.belly === 5 ? after : null;
+
+  // A known mating date counts for a first brood, or after a break too long for stored sperm to explain.
+  const mated = f.mated && (!last || daysBetween(isoDate(last.date), isoDate(f.mated)) > hi) ? f.mated : null;
+  if (mated) {
+    const start = addDays(isoDate(mated), lo), end = addDays(isoDate(mated), hi);
+    if (daysBetween(end, today) <= 7) return {...base, start, end, missed: 0, ready, fromMating: mated, confidence: 'Low to fair'};
+  }
 
   if (last) {
     const gaps = births.slice(1).map((b, i) => daysBetween(isoDate(births[i].date), isoDate(b.date)));
@@ -2388,11 +2756,11 @@ function dropCallout(f, p) {
   const extra = [];
   if (p.ready) extra.push(`Belly score 5 logged ${showDate(p.ready.date)}: watch her closely, it could be sooner.`);
   if (p.missed) extra.push(`No birth has been logged since ${showDate(p.last.date)}, so this assumes ${p.missed === 1 ? 'one brood' : p.missed + ' broods'} went unnoticed.`);
-  const from = p.last ? isoDate(p.last.date) : isoDate(p.fromBelly.date);
+  const from = isoDate(p.fromMating || (p.last ? p.last.date : p.fromBelly.date));
   const pct = Math.max(4, Math.min(100, Math.round(100 * (today - from) / Math.max(1, p.start - from))));
   return `<div class="upcard${toMove > 4 ? ' calm' : ''}"><span class="ul">${toStart > 0 ? 'Fry due in' : 'Fry due'}</span><span class="ub">${big}</span>
     <span class="ut">Likely to drop ${+p.start === +p.end ? 'around' : 'between'} ${dateRange(p.start, p.end)}. ${action}</span>
-    <span class="um"><i style="width:${pct}%"></i></span><span class="ue"><span>${p.last ? 'last birth ' : 'checked '}${dateRange(from, from)}</span><span>${p.confidence} confidence</span></span>
+    <span class="um"><i style="width:${pct}%"></i></span><span class="ue"><span>${p.fromMating ? 'mated ' : p.last ? 'last birth ' : 'checked '}${dateRange(from, from)}</span><span>${p.confidence} confidence</span></span>
     ${extra.length ? `<span class="megawarn">${extra.join('<br>')}</span>` : ''}</div>`;
 }
 
@@ -2402,7 +2770,9 @@ function dropWorking(p) {
     ['Usual pregnancy', `${p.sp.gestation_days[0]} to ${p.sp.gestation_days[1]} days at ${LB.reference_temp_c} &deg;C`],
     ['Water temperature', p.tempLogged ? `${p.temp} &deg;C, so ${days(p.lo)} to ${days(p.hi)} days` : `not logged, assuming ${LB.reference_temp_c} &deg;C`]
   ];
-  if (p.last) {
+  if (p.fromMating) {
+    rows.push(['Counting from', `the mating date, ${showDate(p.fromMating)}`]);
+  } else if (p.last) {
     rows.push(['Counting from', `her birth on ${showDate(p.last.date)}`]);
     rows.push(['Her own timing', p.n ? `${p.n} gap${p.n === 1 ? '' : 's'} between births, average ${days(p.ownMean)} days` : 'needs 2 logged births']);
     if (p.skipped) rows.push(['Ignored', `${p.skipped} unusual gap${p.skipped === 1 ? '' : 's'} (a missed brood or a wrong date)`]);
@@ -2415,7 +2785,7 @@ function dropWorking(p) {
 
 const layers = sp => sp.kind === 'eggs';   // bettas lay eggs in a nest; the others give birth
 const bTankName = id => (TDB.tanks.find(t => t.id === id) || {}).name || 'No tank chosen';
-const bTankOptions = cur => `<option value="">No tank chosen</option>` + TDB.tanks.map(t => `<option value="${t.id}" ${t.id === cur ? 'selected' : ''}>${esc(t.name)}</option>`).join('');
+const bTankOptions = cur => `<option value="">No tank chosen</option>` + ownTanks().map(t => `<option value="${t.id}" ${t.id === cur ? 'selected' : ''}>${esc(t.name)}</option>`).join('');
 
 // ----- Fry: growth from birth, and when they are too big to be eaten -----
 // The largest fish the fry would meet: the one typed in, or else the biggest of her own kind (adult) and her tank's fish today.
@@ -2456,6 +2826,8 @@ function fryModel(f, b) {
 }
 const ageWords = d => d < 14 ? `${d} day${d === 1 ? '' : 's'}` : d < 120 ? `${Math.round(d / 7)} weeks` : `${Math.round(d / 30.44)} months`;
 
+// What the growth estimate takes for granted about food.
+const feedNote = sp => `<span class="feednote">Assumes the fry get ${sp.fry_feeding}. Fed less, they grow more slowly.</span>`;
 function fryCard(m) {
   if (m.never) return `<div class="upcard"><span class="ul">Fry safe to move back</span><span class="ub">Not in this tank</span>
     <span class="ut">They would need to be about ${fl(m.safe)}, more than a ${esc(m.sp.name.toLowerCase())} fry is likely to reach. Keep them away from ${esc(m.mate.what)}.</span></div>`;
@@ -2464,7 +2836,7 @@ function fryCard(m) {
   return `<div class="upcard${left <= 0 ? ' calm' : ''}"><span class="ul">${left <= 0 ? 'Fry safe to move back' : 'Fry safe to move back in'}</span><span class="ub">${big}</span>
     <span class="ut">${left <= 0 ? `At about ${fl(m.now)} they should be too big for ${esc(m.mate.what)} to swallow. Look before you move them.`
       : `Around ${dateRange(day(m.p50), day(m.p50))}, likely between ${dateRange(day(m.p10), day(m.p90))}.`}</span>
-    <span class="um"><i style="width:${Math.min(100, Math.round(100 * m.now / m.safe))}%"></i></span><span class="ue"><span>about ${fl(m.now)} now</span><span>safe at ${fl(m.safe)}</span></span></div>`;
+    <span class="um"><i style="width:${Math.min(100, Math.round(100 * m.now / m.safe))}%"></i></span><span class="ue"><span>about ${fl(m.now)} now</span><span>safe at ${fl(m.safe)}</span></span>${feedNote(m.sp)}</div>`;
 }
 
 function fryView(f) {
@@ -2472,7 +2844,7 @@ function fryView(f) {
   let h = '';
   if (!broods.length) h += `<div class="card empty">No broods yet. When ${esc(f.name)} gives birth, log it under Pregnancy and it shows up here.</div>`;
   else {
-    h += fryCard(fryModel(f, broods[0]));
+    h += broodHero(f, broods[0]) + fryCard(fryModel(f, broods[0]));
     broods.forEach(b => {
       const m = fryModel(f, b);
       const status = m.never ? 'keep them separate' : m.p50 <= m.age ? 'should be safe now' : `safe around ${dateRange(addDays(m.born, m.p50), addDays(m.born, m.p50))}`;
@@ -2484,15 +2856,63 @@ function fryView(f) {
     <p class="hint">Using ${fl(mate.cm)}: ${esc(mate.what)}. Fry count as safe once they are about a third of that length. That third is this app's rough rule, not a measured one.</p></div>
     <div class="card"><h2>Where these numbers come from</h2><p class="bsrc"><b>${esc(sp.name)}.</b> ${sp.fry_basis} ${sp.fry_source ? `<a href="${sp.fry_source.url}" target="_blank" rel="noopener">${esc(sp.fry_source.title)}</a>` : ''}
       <a href="${sp.sources[sp.sources.length - 1].url}" target="_blank" rel="noopener">${esc(sp.sources[sp.sources.length - 1].title)}</a></p>
-      <p class="bsrc">${sp.growth_basis}</p></div>`;
+      <p class="bsrc">${sp.growth_basis}</p>${feedSource(sp)}</div>`;
   return h;
 }
+const feedSource = sp => `<p class="bsrc"><b>Feeding.</b> ${sp.fry_feeding_basis} <a href="${sp.fry_feeding_source.url}" target="_blank" rel="noopener">${esc(sp.fry_feeding_source.title)}</a></p>`;
 function broodCard(b, m, title, status, extra = '') {
   return `<div class="card"><h2>${title}</h2><p class="brood">${b.count != null ? `About ${b.count} fry &middot; ` : ''}${ageWords(m.age)} old &middot; about <b>${fl(m.now)}</b>${status ? ` &middot; ${status}` : ''}</p>
     <div class="grid"><div><label for="fr_date_${b.id}">Date measured</label><input type="date" id="fr_date_${b.id}" min="${b.date}" max="${todayISO()}" value="${todayISO()}"></div>
     <div><label for="fr_size_${b.id}">Fry length (${unit})</label><input type="number" id="fr_size_${b.id}" min="0.1" step="0.1" placeholder="optional"></div>
     <div class="row"><button class="btn" onclick="addFryLength('${b.id}')">Add length</button></div></div><div class="hint" id="fr_msg_${b.id}"></div>
     ${(b.lengths || []).length ? `<ul class="bhistory">${byDate(b.lengths).reverse().map(x => `<li><span class="bdate">${showDate(x.date)}</span><span>${fl(x.cm)}</span><button class="btn small danger" aria-label="Delete length from ${showDate(x.date)}" onclick="delFryLength('${b.id}','${x.id}')">&times;</button></li>`).join('')}</ul>` : ''}${extra}</div>`;
+}
+
+// ----- The fish window at the top of Pregnancy, Fry and Spawns -----
+const breedPic = id => id === 'endler' ? 'guppy' : id;   // Endlers have no drawing of their own
+// rel: each fish's width as a share of the widest one that fits
+function breedHero({unit, big, note, pill, status, pic, rel, stats, label}) {
+  return `<div class="hero still" role="group" aria-label="${esc(label)}">
+    <i class="bubble b1"></i><i class="bubble b2"></i><i class="bubble b3"></i>
+    <div class="hwhen"><small>${unit}</small><b>${big}</b><em>${note}</em></div>
+    <div class="hpills"><span class="pill white">${pill}</span><span class="pill deep">${status}</span></div>
+    <div class="hstage${rel.length > 1 ? ' school' : ''}">${rel.map(r => `<canvas class="herofish" data-sp="${pic}" data-rel="${r}" aria-hidden="true"></canvas>`).join('')}</div>
+    <div class="hstats">${stats.map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('')}</div></div>`;
+}
+function paintHeroFish(root) {
+  root.querySelectorAll('canvas.herofish').forEach(cv => {
+    const box = spriteBox(cv.dataset.sp), maxW = Math.min((cv.parentElement.clientWidth || 320) - 8, 150 * box.w / box.h), bmp = fishBitmap(cv.dataset.sp, box.w);
+    cv.width = bmp.width; cv.height = bmp.height; cv.getContext('2d').drawImage(bmp, 0, 0); cv.style.width = Math.round(maxW * +cv.dataset.rel) + 'px';
+  });
+}
+// The female: days since her last birth, where she is in the cycle, and what was seen at the last check.
+function motherHero(f, p) {
+  const today = isoDate(todayISO()), births = byDate(f.births), last = births[births.length - 1], checks = byDate(f.obs);
+  const chk = checks[checks.length - 1], now = checks.filter(o => !last || o.date > last.date).pop();   // latest check since that birth
+  const since = last ? daysBetween(isoDate(last.date), today) : null;
+  const toStart = p.why ? null : daysBetween(today, p.start), toEnd = p.why ? null : daysBetween(today, p.end);
+  const status = p.why ? (now && now.belly < 2 ? 'Not showing yet' : 'No prediction yet') : toEnd < 0 ? 'Overdue' : toStart <= 0 ? 'Any day now'
+    : toStart <= 4 ? 'Due soon' : since !== null && since <= 3 ? 'Just gave birth' : 'Expecting';
+  const counted = births.filter(b => b.count != null), avg = counted.length ? Math.round(counted.reduce((a, b) => a + b.count, 0) / counted.length) : null;
+  const when = p.fromMating ? {unit: 'Day', big: daysBetween(isoDate(p.fromMating), today), note: 'since mating'} : last ? {unit: 'Day', big: since, note: 'since last birth'} : chk ? {unit: 'Belly', big: chk.belly + '/5', note: 'at the last check'} : {unit: 'Day', big: '&ndash;', note: 'nothing logged'};
+  return breedHero({...when, pill: esc(p.sp.name), status, pic: breedPic(f.speciesId), rel: [.78], label: `${f.name}: ${status}`,
+    stats: [['Belly', now ? now.belly + ' of 5' : '&ndash;'], ['Average brood', avg === null ? '&ndash;' : avg + ' fry'], ['Water', p.tempLogged ? p.temp + ' &deg;C' : '&ndash;']]});
+}
+// The newest brood or spawn: how old it is, how big the fry are likely to be, and what comes next.
+function broodHero(f, b) {
+  const m = fryModel(f, b), sp = m.sp, age = m.age;
+  const when = age < 14 ? {unit: 'Day', big: age} : age < 112 ? {unit: 'Week', big: Math.round(age / 7)} : {unit: 'Month', big: Math.round(age / 30.44)};
+  let status, third;
+  if (layers(sp)) {
+    status = age < sp.free_swim_days[0] ? 'In the nest' : age <= sp.free_swim_days[1] ? 'Remove the father' : age < sp.separate_weeks[0] * 7 ? 'Growing up' : 'Separate the males';
+    third = ['Water', `${sp.temp_c[0]}&ndash;${sp.temp_c[1]} &deg;C`];
+  } else {
+    status = m.never ? 'Keep separate' : m.p50 <= age ? 'Safe to move back' : 'Safe in ' + ageWords(Math.ceil(m.p50 - age));
+    third = ['Safe at', m.never ? '&ndash;' : fl(m.safe)];
+  }
+  const r = +(.2 + .16 * Math.sqrt(Math.min(1, m.now / sp.adult_cm))).toFixed(3);   // three little ones that grow with the brood
+  return breedHero({...when, note: 'old', pill: (layers(sp) ? 'Spawned ' : 'Born ') + dateRange(m.born, m.born), status, pic: breedPic(f.speciesId), rel: [r, r, r],
+    label: `${f.name}'s fry: ${status}`, stats: [['Fry', b.count != null ? b.count : '&ndash;'], ['Length', '&asymp; ' + fl(m.now)], third]});
 }
 
 // ----- Egg layers (betta): what to do next after a spawn -----
@@ -2515,12 +2935,14 @@ function spawnCard(sp, b) {
     text = 'Give each male his own space. Check the others for flaring and nipping.';
   }
   return `<div class="upcard${calm ? ' calm' : ''}"><span class="ul">${title}</span><span class="ub">${big}</span><span class="ut">${text}</span>
-    <span class="um"><i style="width:${Math.max(3, Math.min(100, Math.round(100 * age / j0)))}%"></i></span><span class="ue"><span>spawned ${dateRange(born, born)}</span><span>${ageWords(age)} old</span></span></div>`;
+    <span class="um"><i style="width:${Math.max(3, Math.min(100, Math.round(100 * age / j0)))}%"></i></span><span class="ue"><span>spawned ${dateRange(born, born)}</span><span>${ageWords(age)} old</span></span>${feedNote(sp)}</div>`;
 }
 
 function spawnView(f) {
   const sp = lbSpecies(f.speciesId), spawns = byDate(f.births).reverse();
-  let h = spawns.length ? spawnCard(sp, spawns[0]) : `<div class="card empty">No spawns yet. Log one when you see eggs in the bubble nest.</div>`;
+  let h = spawns.length ? broodHero(f, spawns[0]) + spawnCard(sp, spawns[0]) : breedHero({unit: 'Day', big: '&ndash;', note: 'no spawn yet', pill: esc(sp.name), status: 'No spawn yet', pic: breedPic(f.speciesId), rel: [.78], label: f.name,
+    stats: [['Spawns', 0], ['Water', `${sp.temp_c[0]}&ndash;${sp.temp_c[1]} &deg;C`], ['pH', `${sp.ph[0].toFixed(1)}&ndash;${sp.ph[1].toFixed(1)}`]]})
+    + `<div class="card empty">No spawns yet. Log one when you see eggs in the bubble nest.</div>`;
   h += `<div class="card"><h2>Log a spawn</h2><div class="grid">
     <div><label for="bb_date">Date of the eggs</label><input type="date" id="bb_date" max="${todayISO()}" value="${todayISO()}"></div>
     <div><label for="bb_count">About how many fry (optional)</label><input type="number" id="bb_count" min="0" step="1"></div>
@@ -2529,6 +2951,7 @@ function spawnView(f) {
   h += femaleSettings(f);
   h += `<div class="card"><h2>Where these numbers come from</h2><p class="bsrc"><b>${esc(sp.name)}.</b> ${sp.timing_basis} ${sp.separate_basis}</p>
     <p class="bsrc">${sp.fry_basis} ${sp.growth_basis} Water: ${sp.temp_c[0]} to ${sp.temp_c[1]} &deg;C, pH ${sp.ph[0].toFixed(1)} to ${sp.ph[1].toFixed(1)}.</p>
+    ${feedSource(sp)}
     <p class="bsrc">${sp.sources.map(x => `<a href="${x.url}" target="_blank" rel="noopener">${esc(x.title)}</a>`).join(' &middot; ')}</p></div>`;
   return h;
 }
@@ -2537,7 +2960,7 @@ function femaleSettings(f) {
   return `<div class="card"><h2>Settings</h2><div class="grid">
     <div><label for="bs_name">Nickname</label><input type="text" id="bs_name" value="${esc(f.name)}" onchange="updateFemale('name', this.value)"></div>
     <div><label for="bs_tank">Tank</label><select id="bs_tank" onchange="updateFemale('tankId', this.value)">${bTankOptions(f.tankId)}</select></div>
-    <div class="row" style="align-items:end;flex-wrap:wrap"><button class="btn" onclick="exportData()">Export data</button><button class="btn danger" onclick="delFemale()">Delete</button></div></div>
+    <div class="row" style="align-items:end;flex-wrap:wrap"><button class="btn" onclick="exportData()">Export data</button>${hasOwn(BDB.females) ? `<button class="btn danger" onclick="delFemale()">Delete</button>` : ''}</div></div>
     <p class="hint">Data is saved only in this browser.</p></div>`;
 }
 
@@ -2558,7 +2981,13 @@ function setBig(v) { const f = curFemale(), n = parseFloat(v); if (n > 0) f.bigC
 
 function pregnancyView(f) {
   const p = predictDrop(f), sp = p.sp;
-  let h = dropCallout(f, p);
+  let h = motherHero(f, p) + dropCallout(f, p);
+  h += `<div class="card"><h2>Mating date (optional)</h2><div class="grid"><div><label for="bs_mated">When did she mate?</label>
+    <input type="date" id="bs_mated" max="${todayISO()}" value="${f.mated || ''}" onchange="setMated(this.value)"></div></div>
+    <p class="hint">${!f.mated ? 'Fill this in if you saw it, or know when she started. It helps most before her first brood.'
+      : p.fromMating ? 'The dates above are counted from this.'
+      : f.births.length ? 'Not used for these dates: females store sperm, so they are counted from her last birth.'
+      : 'Not used now: the due window from this date has passed.'}</p></div>`;
   h += `<div class="card"><h2>Log a check</h2><div class="grid">
     <div><label for="bo_date">Date</label><input type="date" id="bo_date" max="${todayISO()}" value="${todayISO()}"></div>
     <div class="bpick"><label for="bo_belly">Belly and gravid spot</label><select id="bo_belly">${BELLY.map((t, i) => `<option value="${i + 1}" ${i === 1 ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
@@ -2594,15 +3023,16 @@ function renderBreeding(keepTyped = true) {
   const v = $('breedView'); if (!v) return;
   const keep = {};
   if (keepTyped) v.querySelectorAll('input,select,textarea').forEach(el => { if (el.id) keep[el.id] = el.type === 'checkbox' ? el.checked : el.value; });
-  const f = BDB.females.find(x => x.id === BDB.sel) || BDB.females[0];
-  if (f) BDB.sel = f.id;
-  const showForm = addingFemale || !f;
-  const sp = f && lbSpecies(f.speciesId);
-  const known = f && LB.species.some(s => s.id === f.speciesId);   // species can be dropped when its data is too thin
-  let h = `<div class="vhead"><div><h1>${showForm ? 'Breeding' : `How's <span>${esc(f.name)}?</span>`}</h1><p class="sub">${showForm
+  if (!BDB.females.length) BDB.females = [sampleFemale()];
+  const f = BDB.females.find(x => x.id === BDB.sel) || BDB.females[0], only = !hasOwn(BDB.females);
+  BDB.sel = f.id;
+  const showForm = addingFemale;
+  const sp = lbSpecies(f.speciesId);
+  const known = LB.species.some(s => s.id === f.speciesId);   // species can be dropped when its data is too thin
+  let h = `<div class="vhead"><div><h1>${showForm ? 'Breeding' : `How's <span>${esc(f.name)}</span> doing?`}</h1><p class="sub">${showForm
       ? 'Track breeding fish: when fry are due or hatching, and what to do next.'
       : `${known ? esc(sp.name) + ' &middot; ' : ''}${esc(bTankName(f.tankId))} &middot; ${f.births.length} ${known && layers(sp) ? 'spawn' : 'birth'}${f.births.length === 1 ? '' : 's'} logged`}</p></div>
-    ${showForm ? '' : '<button class="round" type="button" onclick="toggleAddFemale()" aria-label="Add a female">+</button>'}</div>`;
+    ${showForm ? '' : `<div class="ava">${smallFish(breedPic(f.speciesId), 50)}</div>`}</div>`;
 
   if (showForm) {
     h += `<div class="card"><h2>Add a female or pair</h2><div class="grid">
@@ -2610,11 +3040,12 @@ function renderBreeding(keepTyped = true) {
       <div><label for="bn_species">Species</label><select id="bn_species">${LB.species.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></div>
       <div><label for="bn_tank">Tank</label><select id="bn_tank">${bTankOptions('')}</select></div>
       <div><label for="bn_birth">Last birth or spawn (if you know it)</label><input type="date" id="bn_birth" max="${todayISO()}"></div>
-      <div class="row" style="grid-column: 1 / -1"><button class="btn primary" onclick="addFemale()">Save</button>${f ? `<button class="btn" onclick="toggleAddFemale()">Cancel</button>` : ''}</div></div>
+      <div><label for="bn_mated">Mating date, livebearers (if you know it)</label><input type="date" id="bn_mated" max="${todayISO()}"></div>
+      <div class="row" style="grid-column: 1 / -1"><button class="btn primary" onclick="addFemale()">Save</button><button class="btn" onclick="toggleAddFemale()">Cancel</button></div></div>
       <p class="hint">Tanks come from the My tanks tab.</p></div>`;
-    if (!f) h += `<div class="card empty">No females yet. Add one above, or see how it works with a sample guppy.<div style="margin-top:14px"><button class="btn" onclick="loadExampleFemale()">Load example female</button></div></div>`;
   } else {
-    h += `<div class="chips">${BDB.females.map(x => `<button type="button" class="chip${x.id === f.id ? ' on' : ''}" aria-pressed="${x.id === f.id}" onclick="selectFemale('${x.id}')">${esc(x.name)}</button>`).join('')}</div>`;
+    h += `<div class="chips">${BDB.females.map(x => `<button type="button" class="chip${x.id === f.id ? ' on' : ''}" aria-pressed="${x.id === f.id}" onclick="selectFemale('${x.id}')">${smallFish(breedPic(x.speciesId), 32)}<span>${esc(x.name.replace(' (sample)', ''))}</span>${isSample(x) ? SAMPLE_TAG : ''}</button>`).join('')}<button type="button" class="chip add" onclick="toggleAddFemale()" aria-label="Add a female">+</button>${only ? addHint('fish', 'toggleAddFemale') : ''}</div>`;
+    if (only) h += `<p class="samplenote">This is a sample guppy so you can look around. Changes to her aren't saved.</p>`;
     if (!known) h += `<div class="card">Breeding data for this species was too thin, so it is no longer tracked here. You can still follow the fish under My fish.</div>${femaleSettings(f)}`;
     else if (layers(sp)) h += spawnView(f);
     else {
@@ -2623,8 +3054,10 @@ function renderBreeding(keepTyped = true) {
     }
   }
   v.innerHTML = h;
+  paintChipFish(v);
+  paintHeroFish(v);
   showChip(v);
-  Object.entries(keep).forEach(([id, val]) => { const el = $(id); if (el && id !== 'bs_name' && id !== 'bs_tank' && id !== 'fr_big') { if (el.type === 'checkbox') el.checked = val; else el.value = val; } });
+  Object.entries(keep).forEach(([id, val]) => { const el = $(id); if (el && id !== 'bs_name' && id !== 'bs_tank' && id !== 'bs_mated' && id !== 'fr_big') { if (el.type === 'checkbox') el.checked = val; else el.value = val; } });
 }
 
 const curFemale = () => BDB.females.find(x => x.id === BDB.sel);
@@ -2634,6 +3067,8 @@ function addFemale() {
   const speciesId = $('bn_species').value, birth = $('bn_birth').value;
   const name = $('bn_name').value.trim() || `${lbSpecies(speciesId).name} ${BDB.females.length + 1}`;
   const f = {id: uid(), name, speciesId, tankId: $('bn_tank').value, births: birth && birth <= todayISO() ? [{id: uid(), date: birth, count: null}] : [], obs: []};
+  const mated = $('bn_mated').value; if (mated && mated <= todayISO() && !layers(lbSpecies(speciesId))) f.mated = mated;
+  if (!hasOwn(BDB.females)) BDB.females = [];   // your first female takes the sample's place
   BDB.females.push(f); BDB.sel = f.id; addingFemale = false; saveB(); renderBreeding(false);
 }
 function addCheck() {
@@ -2654,6 +3089,7 @@ function delEntry(kind, id) {
   const f = curFemale(); if (!confirm('Delete this entry?')) return;
   f[kind] = f[kind].filter(e => e.id !== id); saveB(); renderBreeding(false);
 }
+function setMated(v) { const f = curFemale(); if (v && v <= todayISO()) f.mated = v; else delete f.mated; saveB(); renderBreeding(false); }
 function updateFemale(key, value) {
   const f = curFemale(); f[key] = key === 'name' ? (value.trim() || f.name) : value;
   saveB(); renderBreeding(false);
@@ -2662,12 +3098,11 @@ function delFemale() {
   const f = curFemale(); if (!confirm(`Delete ${f.name} and everything logged for her?`)) return;
   BDB.females = BDB.females.filter(x => x.id !== f.id); BDB.sel = null; saveB(); renderBreeding(false);
 }
-function loadExampleFemale() {
+function sampleFemale() {
   const ago = n => { const d = addDays(isoDate(todayISO()), -n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
-  const f = {id: uid(), name: 'Bella (sample)', speciesId: 'guppy', tankId: '',
+  return {id: 'sample-female', name: 'Bella', sample: true, speciesId: 'guppy', tankId: '',
     births: [[85, 30], [53, 24], [22, 36]].map(([n, count]) => ({id: uid(), date: ago(n), count})),
     obs: [{id: uid(), date: ago(2), belly: 3, temp: 26, behaviour: [], note: ''}]};
-  BDB.females.push(f); BDB.sel = f.id; addingFemale = false; saveB(); renderBreeding(false);
 }
 </script>
 </body>

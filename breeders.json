@@ -35,6 +35,9 @@
       "adult_cm": 6,
       "safe_fraction": 0.33,
       "fry_basis": "Birth size: studies report 4.5 to 8.5 mm. Adult size: Seriously Fish lists up to 6 cm.",
+      "fry_feeding": "2–3 small meals a day",
+      "fry_feeding_basis": "The guppy growth study we could read does not give a feeding schedule, so this is borrowed from the advice for Endler's fish, a close relative.",
+      "fry_feeding_source": {"title": "Seriously Fish: Endler's livebearer", "url": "https://www.seriouslyfish.com/species/poecilia-wingei"},
       "fry_k": 1.9,
       "growth_basis": "Growth speed is fitted to one guppy study (4.5 to 5 mm at birth, 11.9 to 13.5 mm at day 30).",
       "fry_source": {
@@ -70,6 +73,9 @@
       "adult_cm": 8,
       "safe_fraction": 0.33,
       "fry_basis": "Newborn size about 1 cm: a study of wild fish measured embryos at 10.9 mm on average. Adult size: Seriously Fish lists up to 8 cm.",
+      "fry_feeding": "2–3 small meals a day",
+      "fry_feeding_basis": "Seriously Fish: fry take brine shrimp nauplii or powdered flake from birth. It gives no number of meals, so that is borrowed from its advice for Endler's fish.",
+      "fry_feeding_source": {"title": "Seriously Fish: short-finned molly", "url": "https://www.seriouslyfish.com/species/poecilia-sphenops"},
       "fry_k": 1.5,
       "growth_basis": "Growth speed is an estimate: no growth curve was found for mollies, so log lengths to fit it.",
       "fry_source": {
@@ -113,6 +119,9 @@
         "title": "CTSA manual: commercial production of the swordtail",
         "url": "http://www.ctsa.org/files/publications/CTSA_1286316728616527475841.pdf"
       },
+      "fry_feeding": "3 meals a day, as much as they will eat",
+      "fry_feeding_basis": "The CTSA manual feeds young fry a commercial food three times a day until full, and kept feeding to fullness during its 90-day growth trial.",
+      "fry_feeding_source": {"title": "CTSA manual: commercial production of the swordtail", "url": "http://www.ctsa.org/files/publications/CTSA_1286316728616527475841.pdf"},
       "fry_k": 2.4,
       "growth_basis": "Growth speed is fitted to the growth curve in the same manual (day 0 to 90)."
     },
@@ -148,6 +157,9 @@
         "title": "Hernandez-Lopez & Luna-Vivaldo 2021, life history of Endler's fish",
         "url": "https://bioflux.com.ro/docs/2021.1727-1733.pdf"
       },
+      "fry_feeding": "2–3 small meals a day",
+      "fry_feeding_basis": "Seriously Fish: fry take brine shrimp nauplii or powdered flake from birth and grow very quickly if fed 2 to 3 times a day.",
+      "fry_feeding_source": {"title": "Seriously Fish: Endler's livebearer", "url": "https://www.seriouslyfish.com/species/poecilia-wingei"},
       "fry_k": 1.9,
       "growth_basis": "Growth speed is borrowed from a guppy study, its close relative, so log lengths to fit it."
     },
@@ -178,6 +190,9 @@
       ],
       "birth_cm": 0.25,
       "adult_cm": 6,
+      "fry_feeding": "2–3 small meals a day",
+      "fry_feeding_basis": "Seriously Fish: infusoria-grade food for the first few days, then microworm and brine shrimp nauplii. It gives no number of meals, so 2 to 3 is this app’s assumption.",
+      "fry_feeding_source": {"title": "Seriously Fish: Siamese fighting fish", "url": "https://www.seriouslyfish.com/species/betta-splendens"},
       "fry_k": 3.0,
       "timing_basis": "Seriously Fish: eggs hatch in 24 to 48 hours and stay in the nest 3 to 4 more days until the fry swim. The father guards the nest and loses interest once they swim.",
       "separate_basis": "Young males are usually moved to their own containers between 8 and 13 weeks, sooner if they flare or nip. This comes from a hobby guide.",
