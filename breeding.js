@@ -290,8 +290,8 @@ function spawnView(f) {
 
 function femaleSettings(f) {
   return `<div class="card"><h2>Settings</h2><div class="grid">
-    <div><label for="bs_name">Nickname</label><input type="text" id="bs_name" value="${esc(f.name)}" onchange="updateFemale('name', this.value)"></div>
-    <div><label for="bs_tank">Tank</label><select id="bs_tank" onchange="updateFemale('tankId', this.value)">${bTankOptions(f.tankId)}</select></div>
+    <div class="wide-m"><label for="bs_name">Nickname</label><input type="text" id="bs_name" value="${esc(f.name)}" onchange="updateFemale('name', this.value)"></div>
+    <div class="wide"><label for="bs_tank">Tank</label><select id="bs_tank" onchange="updateFemale('tankId', this.value)">${bTankOptions(f.tankId)}</select></div>
     <div class="row" style="align-items:end;flex-wrap:wrap"><button class="btn" onclick="exportData()">Export data</button>${hasOwn(BDB.females) ? `<button class="btn danger" onclick="delFemale()">Delete</button>` : ''}</div></div>
     <p class="hint">Data is saved only in this browser.</p></div>`;
 }
@@ -322,8 +322,8 @@ function pregnancyView(f) {
       : 'Not used now: the due window from this date has passed.'}</p></div>`;
   h += `<div class="card"><h2>Log a check</h2><div class="grid">
     <div><label for="bo_date">Date</label><input type="date" id="bo_date" max="${todayISO()}" value="${todayISO()}"></div>
-    <div class="bpick"><label for="bo_belly">Belly and gravid spot</label><select id="bo_belly">${BELLY.map((t, i) => `<option value="${i + 1}" ${i === 1 ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
     <div><label for="bo_temp">Water temperature (&deg;C, optional)</label><input type="number" id="bo_temp" min="10" max="35" step="0.5"></div>
+    <div class="bpick"><label for="bo_belly">Belly and gravid spot</label><select id="bo_belly">${BELLY.map((t, i) => `<option value="${i + 1}" ${i === 1 ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
     <div class="bchecks" style="grid-column: 1 / -1">${BEHAVIOUR.map((b, i) => `<label><input type="checkbox" id="bo_b${i}"> ${b}</label>`).join('')}</div>
     <div style="grid-column: 1 / -1"><label for="bo_note">Note (optional)</label><input type="text" id="bo_note" maxlength="200"></div>
     <div class="row" style="grid-column: 1 / -1"><button class="btn primary" onclick="addCheck()">Save check</button></div></div><div class="hint" id="bo_msg"></div></div>`;
@@ -368,19 +368,19 @@ function renderBreeding(keepTyped = true) {
 
   if (addingFry) {
     h += `<div class="card"><h2>Add fry</h2><div class="grid">
-      <div><label for="nb_name">Name (optional)</label><input type="text" id="nb_name" placeholder="e.g. Balcony tub"></div>
-      <div><label for="nb_species">Species</label><select id="nb_species">${LB.species.map(s => `<option value="${s.id}" ${s.id === f.speciesId ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></div>
+      <div class="wide-m"><label for="nb_name">Name (optional)</label><input type="text" id="nb_name" placeholder="e.g. Balcony tub"></div>
+      <div class="wide"><label for="nb_species">Species</label><select id="nb_species">${LB.species.map(s => `<option value="${s.id}" ${s.id === f.speciesId ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></div>
       <div><label for="nb_date">Date born or hatched (a guess is fine)</label><input type="date" id="nb_date" max="${todayISO()}" value="${todayISO()}"></div>
       <div><label for="nb_count">How many (optional)</label><input type="number" id="nb_count" min="1" step="1"></div>
-      <div><label for="nb_size">Length now in ${unit} (optional)</label><input type="number" id="nb_size" min="0.1" step="0.1"></div>
-      <div><label for="nb_tank">Tank</label><select id="nb_tank">${bTankOptions('')}</select></div>
+      <div class="wide-m"><label for="nb_size">Length now in ${unit} (optional)</label><input type="number" id="nb_size" min="0.1" step="0.1"></div>
+      <div class="wide"><label for="nb_tank">Tank</label><select id="nb_tank">${bTankOptions('')}</select></div>
       <div class="row" style="grid-column: 1 / -1"><button class="btn primary" onclick="addFry()">Save fry</button><button class="btn" onclick="toggleAddFry()">Cancel</button></div></div>
       <div class="hint" id="nb_msg"></div><p class="hint">Breeding only tracks the species listed here. Young of other fish can be followed under My fish.</p></div>`;
   } else if (showForm) {
     h += `<div class="card"><h2>Add a female or pair</h2><div class="grid">
-      <div><label for="bn_name">Nickname</label><input type="text" id="bn_name" placeholder="e.g. Bella"></div>
-      <div><label for="bn_species">Species</label><select id="bn_species">${LB.species.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></div>
-      <div><label for="bn_tank">Tank</label><select id="bn_tank">${bTankOptions('')}</select></div>
+      <div class="wide-m"><label for="bn_name">Nickname</label><input type="text" id="bn_name" placeholder="e.g. Bella"></div>
+      <div class="wide"><label for="bn_species">Species</label><select id="bn_species">${LB.species.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></div>
+      <div class="wide"><label for="bn_tank">Tank</label><select id="bn_tank">${bTankOptions('')}</select></div>
       <div><label for="bn_birth">Last birth or spawn (if you know it)</label><input type="date" id="bn_birth" max="${todayISO()}"></div>
       <div><label for="bn_mated">Mating date, livebearers (if you know it)</label><input type="date" id="bn_mated" max="${todayISO()}"></div>
       <div class="row" style="grid-column: 1 / -1"><button class="btn primary" onclick="addFemale()">Save</button><button class="btn" onclick="toggleAddFemale()">Cancel</button></div></div>

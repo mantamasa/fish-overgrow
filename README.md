@@ -1,4 +1,6 @@
-# Fish Growth & Tank Upgrade Planner
+# TankGrowth
+
+Fish growth and tank upgrade planner.
 
 A small web app that predicts how big a fish will get, how fast, and when its tank stops being big enough. Pick a species and the size you'd buy it at to see the growth curve and tank upgrade timeline, or log your own fish's lengths and let the prediction adapt to it.
 

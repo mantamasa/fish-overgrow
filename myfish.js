@@ -182,7 +182,7 @@ function upgradeCard(f, F) {
     <span class="um"><i style="width:${pct}%"></i></span><span class="ue"><span>${fl(now)} now</span><span>${A.Lc > 0 ? 'tank limit ' + fl(A.Lc) : 'no room in this tank'}</span></span></button>`;
 }
 
-const tile = (ic, label, value, note, go) => `<${go ? `button type="button" onclick="${go}"` : 'div'} class="mini tile"><i class="ico">${icon(ic)}</i><div><small>${label}</small><b>${value}</b><em>${note}</em></div></${go ? 'button' : 'div'}>`;
+const tile = (label, pic, note, go) => `<${go ? `button type="button" onclick="${go}"` : 'div'} class="mini tile"><small>${label}</small><span class="tv">${pic}</span><em>${note}</em></${go ? 'button' : 'div'}>`;
 
 function homeView(f, F) {
   const feed = feeding(f), {A, now, last} = F;
@@ -200,10 +200,10 @@ function homeView(f, F) {
     <div class="card tankcard"><div class="tchead"><h2>In its tank</h2><span class="pill" id="fk_fit"></span></div>
       <div class="tankpic"><canvas id="fk_cv" role="img"></canvas></div><div class="upline" id="fk_up" aria-live="polite"></div><div class="tankcap" id="fk_cap"></div></div>
     ${upgradeCard(f, F)}
-    <div class="duo">${tile('room', 'Tank room used', used === null ? 'None' : used > 100 ? 'Over' : used + '%', used === null ? 'too small for it' : 'fits up to ' + fl(A.Lc))}
-      ${last ? tile('trend', 'Since last log', (gain < 0 ? '&minus;' : '+') + fl(Math.abs(gain)), 'logged ' + showDate(last.date)) : tile('ruler', 'Starting length', fl(A.L0), 'log one to compare')}</div>
-    <div class="duo">${tile('up', 'Growth rate', '+' + fl(F.rate), 'a month, estimated', "setFishTab('care')")}
-      ${tile('bowl', 'Feeding', feed.next, feed.rule, "setFishTab('care')")}</div>
+    <div class="duo">${tile('Tank room used', `${statPiePic(used === null ? 2 : used / 100)}<b>${used === null ? 'None' : used > 100 ? 'Over' : used + '%'}</b>`, used === null ? 'too small for it' : 'fits up to ' + fl(A.Lc))}
+      ${last ? tile('Since last log', statRulerPic((gain < 0 ? '&minus;' : '+') + fl(Math.abs(gain))), 'logged ' + showDate(last.date)) : tile('Starting length', statRulerPic(fl(A.L0)), 'log one to compare')}</div>
+    <div class="duo">${tile('Growth rate', statGrowPic('+' + fl(F.rate)), 'a month, estimated', "setFishTab('care')")}
+      ${tile('Feeding', statTubPic(feed.next), feed.rule, "setFishTab('care')")}</div>
     ${measureDock(F, f)}
     ${logOpen ? logCard(f) : ''}`;
 }
@@ -264,8 +264,8 @@ function tankView(f, F) {
 
   const lk = fishLink(f);
   const settings = `<div class="card"><h2>Tank settings</h2><div class="grid">
-      <div><label for="st_tank">Current tank</label><select id="st_tank" onchange="settingsTank('fish', this.value)">${tankOptions(f.tank)}</select></div>
-      <div><label for="st_count">Fish of this kind in tank</label><input type="number" id="st_count" min="1" value="${f.count}" onchange="updateFish('count', this.value)"></div>
+      <div class="wide"><label for="st_tank">Current tank</label><select id="st_tank" onchange="settingsTank('fish', this.value)">${tankOptions(f.tank)}</select></div>
+      <div class="wide-m"><label for="st_count">Fish of this kind in tank</label><input type="number" id="st_count" min="1" value="${f.count}" onchange="updateFish('count', this.value)"></div>
       ${customDimsHTML('st', f.tank === CUSTOM ? f.custom : null, "saveCustom('fish')")}</div></div>`;
   if (isSample(f)) return report + settings + next + road + forever + tanks + graph;
   return report + settings + next + road + forever + tanks + graph + `<div class="samplebar linkbar">` + (lk
@@ -278,6 +278,39 @@ function fishTimelineRows(f, plan) {
   const l = sp.length_multiplier * adultIn, w = sp.width_multiplier * adultIn;
   upCtx = {P, sp, n: f.count, mid: P.mid, mine: true, mega: {gal, l, w, h: Math.max(18, Math.min(48, gal * 231 / (l * w))), label: 'custom'}};
   return P.steps.map((s, i) => row(s, i)).join('');
+}
+
+// ---------- little pictures for the habit boxes (pixel art, 16 x 16) ----------
+const HABIT_INK = {k: '#17262f', w: '#ffffff', g: '#8fa0a8', G: '#5b6d76', s: '#dcc48c', S: '#a98f5a', b: '#3f9fe0', B: '#a8dcf8', o: '#f28c28', y: '#f7c43d', r: '#e0492f', n: '#55bd6a', N: '#2e8049', m: '#7d4f2b', M: '#b57d49', p: '#f2778f', P: '#c94d68'};
+const HABIT_ART = {
+  rocks: ['................', '................', '......kkkk......', '.....kgggwk.....', '....kggggggk....', '....kggggGGk....', '..kkkGGGGGkkkk..', '.kssskkkkkkgggk.', 'ksssssk..kgggwgk', 'ksssSSk..kggGGGk', '.kkkkk....kkkkk.', 'SsSssSsSsssSsSsS', 'sSsssSssSsSssSss', '................', '................', '................'],
+  meal: ['................', 'g.g.g.......ggg.', 'g.g.g......gwwgg', 'g.g.g......gwggg', 'ggggg......ggggg', '.ggg........ggg.', '..g...oo.....g..', '..g.o.oooo...g..', '..g.ooooowk..g..', '..g.ooooooo..g..', '..g.o.yyyy...g..', '..g...yy.....g..', '..g..........g..', '..g..........g..', '................', '................'],
+  filter: ['................', '.....kkkkkk.....', '.....kGGGGk.....', '..kkkkkkkkkkkk..', '..kggggggggggk..', '..kgkkkkkkkkgk..', '..kggggggggwgk..', '..kgkkkkkkkkgk..', '..kggggggggggk..', '..kkkkkkkkkkkk..', '....kBk....bb...', '....kBk..b......', '....kBk.....bb..', '....kBk...b.....', '....kkk.........', '................'],
+  heater: ['................', '.....kkkkkk.....', '.....kGGGGk.....', '.....kkkkkk.....', '.....kBwBBk..y..', '..y..kBrrBk.y...', '...y.krrBBk.....', '.....kBrrBk.....', '.....kBkrrk.yy..', '..yy.krrkBk.....', '.....kBrrBk.....', '....ykBBrrk.....', '...y.kBrrBky....', '.....kBBBBk.....', '......kkkk......', '................'],
+  lid: ['................', '.........ooo....', '.......ooowko...', '....o.ooooooo...', '....ooooyyy.....', '....o...........', '..b...b.........', 'kkkkkkkkkkkkkkkk', 'kGGGGGGGGGGGGGGk', 'kkkkkkkkkkkkkkkk', 'kBBBBBBBBBBBBBBk', 'kbbbbbbbbbbbbbbk', 'kbbbbbbbbbbbbbbk', 'kssssssssssssssk', 'kkkkkkkkkkkkkkkk', '................'],
+  space: ['................', '................', '....o......o....', '...oo......oo...', '..oooooooooooo..', '.oooooooooooooo.', '..oooooooooooo..', '...oo......oo...', '....o......o....', '................', 'g..g..g..g..g..g', 'g..g..g..g..g..g', 'gggggggggggggggg', '................', '................', '................'],
+  wood: ['................', '................', '..n..........kk.', '.nnn.kk.....kMk.', '.nNn.kMk...kMmk.', '..N...kMk.kMmk..', '..N....kMkMmk...', '..NkkkkMMMmmkkk.', '.kMMMMMmmMMMMMMk', 'kMmmmMMMMMmmmmMk', '.kkkkmmkkkmmkkk.', '.....kk...kk....', 'sSsssSssSsSsssSs', '................', '................', '................'],
+  bubbles: ['................', '.........bbbb...', '........bwwBBb..', '........bwBBBb..', '........bBBBBb..', '.........bbbb...', '...bbb..........', '..bwBBb.........', '..bBBBb....bb...', '...bbb....bwBb..', '..........bBBb..', '.....bb....bb...', '....bwBb........', '.....bb.........', '................', '................'],
+  moon: ['................', '.....yyyy.......', '...yyyy......w..', '..yyyy......www.', '.yyyy........w..', '.yyyy...........', 'yyyyy...........', 'yyyyy.......w...', 'yyyyyy..........', '.yyyyyy.....yy..', '.yyyyyyyyyyyyy..', '..yyyyyyyyyyy...', '...yyyyyyyyy....', '.....yyyyy......', '................', '................'],
+  snail: ['................', '.....kkkkk......', '...kkMMMMMkk....', '..kMMmmmmMMMk...', '.kMMmMMMMmMMMk..', '.kMmMMmmMMmMMk.k', '.kMmMmMMmMmMMkk.', '.kMmMMmmMMmMk.kk', '.kMMmMMMMmMMkssk', '..kMMmmmmMMksssk', '..kkMMMMMkkssksk', '.kssskkkkkssssk.', 'kssssssssssssk..', '.kkkkkkkkkkkk...', '................', '................'],
+  nip: ['................', '................', '................', '..............rr', '..............rr', '....kkkk......rr', 'kk.kooook.....rr', 'kokooooook......', 'koooooowkok...rr', 'koooooooooww..rr', 'kokoyyyyywk.....', 'kk.kyyyyk.......', '....kkkk........', '................', '................', '................'],
+  dig: ['................', '..........kk....', '.........kMMk...', '..........kMk...', '.........kMk....', '........kMk.....', '.......kMk......', '...kkkkMk.......', '..kgggkk........', '.kgwggk....s....', '.kgggk..s.......', '..kkk.....s..s..', '......sssss.....', '...sssSSsssSs...', '.sSsssssSSssssS.', '................'],
+  water: ['................', '.......kk.......', '......kbbk......', '......kbbk......', '.....kbbbbk.....', '....kbbbbbbk....', '...kbwbbbbbbk...', '..kbwwbbbbbbbk..', '..kbwbbbbbbbbk..', '..kbbbbbbbbbbk..', '..kbbbbbbbbBbk..', '...kbbbbbbBbk...', '....kbbbbbbk....', '.....kkkkkk.....', '................', '................'],
+  temp: ['................', '.......kk.......', '......kwwk......', '......kwwk.g....', '......kwwk......', '......krrk.g....', '......krrk......', '......krrk.g....', '......krrk......', '.....krrrrk.....', '....krwrrrrk....', '....krrrrrrk....', '....krrrrrrk....', '.....krrrrk.....', '......kkkk......', '................'],
+  ph: ['................', '.....kkkkkk.....', '......kwwk......', '......kwwk......', '......kwwk......', '.....kwwwwk.....', '....kwwwwwwk....', '...kwwwwwwwwk...', '...knnnnwnnnk...', '..knnwnnnnnnnk..', '.knnnnnnnnNnnnk.', '.knnnnnnnnnnnNk.', '.kNNNNNNNNNNNNk.', '..kkkkkkkkkkkk..', '................', '................'],
+  flow: ['................', '................', '................', '..kk......kk....', '.kbbk....kbbk...', 'kb..bk..kb..bk..', '.....bkkb....bkk', '......bb......bb', '..kk......kk....', '.kBBk....kBBk...', 'kB..Bk..kB..Bk..', '.....BkkB....Bkk', '......BB......BB', '................', '................', '................'],
+  fry: ['................', '................', '.........o.ooo..', '.........ooookoo', '.........o.yyy..', '................', '.o.ooo..........', '.ooookoo........', '.o.yyy..........', '................', '........o.ooo...', '........ooookoo.', '........o.yyy...', '................', '................', '................'],
+  plant: ['................', '.......n........', '..nn...nN..nn...', '..nNn..nN.nNn...', '...nNn.nNnNn....', '....nNnnNNn.....', '.nn..nNnNn..nn..', '.nNnn.nNN.nnNn..', '..nNNn.N.nNNn...', '....nNNNNNn.....', '.......N........', '.......N........', '..kkkkkNkkkkk...', 'sSsssSsNsSssSsSs', '................', '................'],
+  alone: ['.....gg..gg.....', '...g........g...', '..g..........g..', '.g............g.', '.....rrr........', 'g.bb.rrrrr.....g', 'g.bbrbbbbbb....g', '..bbbbbbbwkb....', 'g.bbrbbbbbbb...g', 'g.bb.rrrr......g', '.......rr.......', '.g............g.', '..g..........g..', '...g........g...', '.....gg..gg.....', '................'],
+  jar: ['................', '....kkkkkkkk....', '....kGGGGGGk....', '.....kkkkkk.....', '...kkBBBBBBkk...', '..kBwBBBBBBBBk..', '..kBrrBBBBrrBk..', '..kBBrrBBrrBBk..', '..kbbbrrrrbbbk..', '..kbbbbrrbbbbk..', '..kbbbrrrrbbbk..', '..kbbrrbbrrbbk..', '..kbrrbbbbrrbk..', '..kbbbbbbbbbbk..', '...kkkkkkkkkk...', '................'],
+  peace: ['................', '..kkkk....kkkk..', '.kpppp.k.kppppk.', 'kpwwpppkppppppk.', 'kpwppppppppppppk', 'kppppppppppppppk', 'kpppppppppppppPk', '.kppppppppppPPk.', '..kpppppppppPk..', '...kpppppppPk...', '....kpppppPk....', '.....kpppPk.....', '......kpPk......', '.......kk.......', '................', '................'],
+};
+// which picture goes with each habit in care.json
+const HABIT_PIC = {'Swallows gravel': 'rocks', 'Smooth floor': 'rocks', 'Sandy floor': 'rocks', 'Eats small fish': 'meal', 'Eats tiny fish': 'meal', 'Eats most things': 'meal', 'Greedy': 'meal', 'Eats fry': 'meal', 'Messy eater': 'filter', 'Messy': 'filter', 'Breaks heaters': 'heater', 'Escape artist': 'lid', 'Jumper': 'lid', 'Floor space first': 'space', 'Long tank': 'space', 'Grows large': 'space', 'Big space': 'space', 'Very active': 'space', 'Likes cover': 'wood', 'Plenty of cover': 'wood', 'Hides': 'wood', 'Air breather': 'bubbles', 'Bubble nests': 'bubbles', 'Night feeder': 'moon', 'Dim light': 'moon', 'Shady spots': 'moon', 'Shade': 'moon', 'Eats snails': 'snail', 'May nip fins': 'nip', 'Upsets shy fish': 'nip', 'Males chase': 'nip', 'Males compete': 'nip', 'Nippy tankmates': 'nip', 'Digs': 'dig', 'Clean water': 'water', 'Water changes': 'water', 'Hard water': 'water', 'Cool water': 'temp', 'Gentle flow': 'flow', 'Breeds readily': 'fry', 'Likes greens': 'plant', 'Surface cover': 'plant', 'Planted tank': 'plant', 'Keep alone': 'alone', 'Small jars': 'jar', 'Peaceful': 'peace'};
+function habitBox(pic, title, text) {   // one rectangle per run of same-coloured pixels
+  let px = '';
+  (HABIT_ART[pic] || HABIT_ART.water).forEach((row, y) => row.replace(/([^.])\1*/g, (run, c, x) => { px += `<rect x="${x}" y="${y}" width="${run.length}" height="1" fill="${HABIT_INK[c]}"/>`; }));
+  return `<div class="mini habit"><b>${title}</b><span class="hpic" aria-hidden="true"><svg viewBox="0 0 16 16" shape-rendering="crispEdges">${px}</svg></span><em>${text}</em></div>`;
 }
 
 function careView(f, F) {
@@ -297,16 +330,16 @@ function careView(f, F) {
   return `<div class="card"><h2>Estimated growth, next 12 months</h2><div class="bignum">${fl(now)} &rarr; ${fl(Math.max(now, at(12)))}</div>
       <div class="bars" aria-hidden="true">${months.map(m => `<i style="height:${Math.round(100 * m / top)}%"></i>`).join('')}</div>
       <p class="hint">+${fl(months[0])} this month, slowing to +${fl(months[11])} by month 12.</p></div>
-    <div class="duo">${tile('need', 'Est. age', fmtAge(F.age), 'from the growth curve')}
-      ${tile('trend', 'Vs species curve', vs === null ? '&ndash;' : (vs >= 0 ? '+' : '') + Math.round(vs) + '%', vs === null ? 'needs a measurement' : 'species predicts ' + fl(expected))}</div>
+    <div class="duo">${tile('Est. age', statSpanPic(fmtAge(F.age), 'Estimated age'), 'from the growth curve')}
+      ${tile('Vs species curve', statCurvePic(vs === null ? '&ndash;' : (vs >= 0 ? '+' : '') + Math.round(vs) + '%'), vs === null ? 'needs a measurement' : 'species predicts ' + fl(expected))}</div>
     <div class="card"><h2>Feeding</h2><div class="feedhead"><div><div class="bignum">${feed.next}</div><p class="hint">${feed.rule}</p></div>
       <button class="btn primary" onclick="fedToday()" ${feed.since === 0 ? 'disabled' : ''}>${feed.since === 0 ? 'Fed today &#10003;' : 'Mark as fed'}</button></div>
       <div class="week">${feed.week}</div>
       <div class="food">${care.foods.map(x => `<span>${x}</span>`).join('')}${care.avoid.map(x => `<span class="no">Avoid: ${x.toLowerCase()}</span>`).join('')}</div>
       <p class="hint">${care.feed_note}</p>
       <div class="feedpick"><label for="st_feed">Schedule</label><select id="st_feed" onchange="setFeed(this.value)">${[['', 'Not set'], [1, 'Every day'], [2, 'Every other day'], [3, 'Every 3 days'], [7, 'Once a week']].map(([v, t]) => `<option value="${v}" ${String(feed.every || '') === String(v) ? 'selected' : ''}>${t}</option>`).join('')}</select></div></div>
-    <h2 class="sect">Habits and setup</h2><div class="habits">${care.habits.map(h => `<div class="mini"><b>${h[0]}</b><em>${h[1]}</em></div>`).join('')}
-      <div class="mini"><b>${care.temp[0]}&ndash;${care.temp[1]} &deg;C</b><em>Water temperature</em></div><div class="mini"><b>pH ${care.ph[0].toFixed(1)}&ndash;${care.ph[1].toFixed(1)}</b><em>Water acidity</em></div></div>
+    <h2 class="sect">Habits and setup</h2><div class="habits">${care.habits.map(h => habitBox(HABIT_PIC[h[0]], h[0], h[1])).join('')}
+      ${habitBox('temp', `${care.temp[0]}&ndash;${care.temp[1]} &deg;C`, 'Water temperature')}${habitBox('ph', `pH ${care.ph[0].toFixed(1)}&ndash;${care.ph[1].toFixed(1)}`, 'Water acidity')}</div>
     <p class="caresrc">Care notes: ${care.sources.map(s => `<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join(' &middot; ')}. Check them against your own fish.</p>
     ${logCard(f)}
     <div class="card"><h2>Measurements</h2><table class="logtbl"><thead><tr><th>Date</th><th>Length</th><th></th></tr></thead><tbody>
@@ -353,8 +386,8 @@ function renderFish() {
       <div style="grid-column: 1 / -1"><label for="nf_species_q">Species</label>${comboHTML('nf_species', SP[0].id)}</div>
       <div><label for="nf_date">Date you got it</label><input type="date" id="nf_date" max="${todayISO()}" value="${todayISO()}"></div>
       <div><label for="nf_size">Length then (${unit})</label><input type="number" id="nf_size" min="0.5" step="0.1"></div>
-      <div><label for="nf_tank">Tank</label><select id="nf_tank" onchange="tankPick('nf')">${tankOptions('')}</select></div>
-      <div><label for="nf_count">Fish of this kind in tank</label><input type="number" id="nf_count" min="1" value="1"></div>
+      <div class="wide"><label for="nf_tank">Tank</label><select id="nf_tank" onchange="tankPick('nf')">${tankOptions('')}</select></div>
+      <div class="wide-m"><label for="nf_count">Fish of this kind in tank</label><input type="number" id="nf_count" min="1" value="1"></div>
       ${customDimsHTML('nf', null, '')}
       <div class="row" style="grid-column: 1 / -1"><button class="btn primary" onclick="addFish()">Save fish</button><button class="btn" onclick="toggleAdd()">Cancel</button></div></div><div class="hint" id="nf_msg"></div></div>`;
     v.innerHTML = h; restore(v, keep); paintChipFish(v); return;
