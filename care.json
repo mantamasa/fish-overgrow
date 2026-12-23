@@ -609,5 +609,411 @@
     "https://www.seriouslyfish.com/species/xiphophorus-maculatus"
    ]
   ]
+ },
+ "iridescent-shark": {
+  "temp": [
+   22,
+   26
+  ],
+  "ph": [
+   6.5,
+   7.5
+  ],
+  "feed_every_days": null,
+  "feed_note": "The source gives no schedule. Set one that suits your fish.",
+  "foods": [
+   "Pellets",
+   "Earthworms",
+   "Bloodworm",
+   "Spinach",
+   "Peas",
+   "Spirulina foods"
+  ],
+  "avoid": [],
+  "habits": [
+   [
+    "Grows large",
+    "Easily passes 90 cm, plan the big tank early"
+   ],
+   [
+    "Very active",
+    "Skittish, and can hit the glass in a small tank"
+   ],
+   [
+    "Jumper",
+    "Breaks the surface, so use a heavy lid"
+   ],
+   [
+    "Eats small fish",
+    "Anything much smaller is food"
+   ]
+  ],
+  "sources": [
+   [
+    "Seriously Fish",
+    "https://www.seriouslyfish.com/species/pangasianodon-hypophthalmus"
+   ]
+  ]
+ },
+ "tiger-shovelnose": {
+  "temp": [
+   22,
+   26
+  ],
+  "ph": [
+   6.0,
+   7.6
+  ],
+  "feed_every_days": 2,
+  "feed_note": "Every other day while young, at most once a week as an adult.",
+  "foods": [
+   "Prawns",
+   "Mussels",
+   "Earthworms",
+   "White fish"
+  ],
+  "avoid": [
+   "Beef or chicken",
+   "Feeder fish"
+  ],
+  "habits": [
+   [
+    "Eats small fish",
+    "A predator, only keep it with fish its own size"
+   ],
+   [
+    "Sandy floor",
+    "Avoid gravel that can lodge in its gills"
+   ],
+   [
+    "Hides",
+    "Young fish want cover"
+   ],
+   [
+    "Grows large",
+    "Reaches about 1 m, quickly"
+   ]
+  ],
+  "sources": [
+   [
+    "Seriously Fish",
+    "https://www.seriouslyfish.com/species/pseudoplatystoma-fasciatum"
+   ]
+  ]
+ },
+ "silver-arowana": {
+  "temp": [
+   20,
+   30
+  ],
+  "ph": [
+   5.0,
+   7.5
+  ],
+  "feed_every_days": null,
+  "feed_note": "The source gives no schedule. Set one that suits your fish.",
+  "foods": [
+   "Prawns",
+   "Mussels",
+   "Earthworms",
+   "Crickets",
+   "Fish strips"
+  ],
+  "avoid": [
+   "Beef or chicken",
+   "Feeder fish"
+  ],
+  "habits": [
+   [
+    "Jumper",
+    "Needs a tight, heavy lid"
+   ],
+   [
+    "Eats small fish",
+    "Takes small fish and insects from the top"
+   ],
+   [
+    "Water changes",
+    "Change 30-50% every week"
+   ],
+   [
+    "Big space",
+    "Needs length to turn around"
+   ]
+  ],
+  "sources": [
+   [
+    "Seriously Fish",
+    "https://www.seriouslyfish.com/species/osteoglossum-bicirrhosum"
+   ]
+  ]
+ },
+ "clown-knifefish": {
+  "temp": [
+   20,
+   28
+  ],
+  "ph": [
+   6.0,
+   8.0
+  ],
+  "feed_every_days": null,
+  "feed_note": "The source gives no schedule. Set one that suits your fish.",
+  "foods": [
+   "Prawns",
+   "Mussels",
+   "Earthworms",
+   "Fish strips",
+   "River shrimp"
+  ],
+  "avoid": [
+   "Beef or chicken",
+   "Feeder fish"
+  ],
+  "habits": [
+   [
+    "Night feeder",
+    "Hunts at dusk and at night"
+   ],
+   [
+    "Plenty of cover",
+    "Give it driftwood or a big pipe to rest in"
+   ],
+   [
+    "Eats small fish",
+    "A predator"
+   ],
+   [
+    "Air breather",
+    "Leave a gap of air above the water"
+   ]
+  ],
+  "sources": [
+   [
+    "Seriously Fish",
+    "https://www.seriouslyfish.com/species/chitala-ornata"
+   ]
+  ]
+ },
+ "red-bellied-pacu": {
+  "temp": [
+   23,
+   28
+  ],
+  "ph": [
+   4.8,
+   7.5
+  ],
+  "feed_every_days": null,
+  "feed_note": "The source gives no schedule. Set one that suits your fish.",
+  "foods": [
+   "Pellets",
+   "Floating sticks",
+   "Spinach",
+   "Lettuce",
+   "Banana",
+   "Peas"
+  ],
+  "avoid": [],
+  "habits": [
+   [
+    "Breaks heaters",
+    "A charging adult can smash glass heaters"
+   ],
+   [
+    "Likes greens",
+    "Eats fruit, vegetables and your plants"
+   ],
+   [
+    "Eats small fish",
+    "Takes small tankmates"
+   ],
+   [
+    "Big space",
+    "Adults need about 3 m of tank"
+   ]
+  ],
+  "sources": [
+   [
+    "Seriously Fish",
+    "https://www.seriouslyfish.com/species/piaractus-brachypomus"
+   ]
+  ]
+ },
+ "giant-gourami": {
+  "temp": [
+   20,
+   30
+  ],
+  "ph": [
+   6.5,
+   8.0
+  ],
+  "feed_every_days": null,
+  "feed_note": "The source gives no schedule. Set one that suits your fish.",
+  "foods": [
+   "Pellets",
+   "Frozen foods",
+   "Algae wafers",
+   "Vegetables"
+  ],
+  "avoid": [],
+  "habits": [
+   [
+    "Air breather",
+    "Comes up for air, leave a gap under the lid"
+   ],
+   [
+    "Messy eater",
+    "Needs very strong filtration"
+   ],
+   [
+    "Eats small fish",
+    "Small tankmates are food"
+   ],
+   [
+    "Grows large",
+    "The cute juvenile can reach 70 cm"
+   ]
+  ],
+  "sources": [
+   [
+    "Seriously Fish",
+    "https://www.seriouslyfish.com/species/osphronemus-goramy"
+   ]
+  ]
+ },
+ "koi": {
+  "temp": [
+   18,
+   24
+  ],
+  "ph": [
+   7.0,
+   8.6
+  ],
+  "feed_every_days": 1,
+  "feed_note": "Once a day, twice above 21 °C, only every few days below 13 °C.",
+  "foods": [
+   "Koi pellets",
+   "Flakes",
+   "Frozen foods",
+   "Freeze-dried foods"
+  ],
+  "avoid": [],
+  "habits": [
+   [
+    "Big space",
+    "A pond fish: a school can need 3,800 L or more"
+   ],
+   [
+    "Water changes",
+    "Change 10-25% every 2-4 weeks"
+   ],
+   [
+    "Cool water",
+    "Feed less as the water cools"
+   ],
+   [
+    "Likes greens",
+    "May eat your pond plants"
+   ]
+  ],
+  "sources": [
+   [
+    "PetMD",
+    "https://www.petmd.com/fish/koi-fish-care-sheet"
+   ]
+  ]
+ },
+ "tinfoil-barb": {
+  "temp": [
+   20,
+   28
+  ],
+  "ph": [
+   6.0,
+   8.0
+  ],
+  "feed_every_days": null,
+  "feed_note": "The source gives no schedule. Set one that suits your fish.",
+  "foods": [
+   "Flakes and pellets",
+   "Frozen foods",
+   "Peas",
+   "Courgette",
+   "Spinach",
+   "Fruit"
+  ],
+  "avoid": [],
+  "habits": [
+   [
+    "Jumper",
+    "Needs a heavy, tight lid"
+   ],
+   [
+    "Very active",
+    "Keep six or more, in lots of open water"
+   ],
+   [
+    "Eats small fish",
+    "Not for small tankmates"
+   ],
+   [
+    "Long tank",
+    "At least 2 m of swimming length"
+   ]
+  ],
+  "sources": [
+   [
+    "Seriously Fish",
+    "https://www.seriouslyfish.com/species/barbonymus-schwanefeldii"
+   ]
+  ]
+ },
+ "chinese-algae-eater": {
+  "temp": [
+   22,
+   26
+  ],
+  "ph": [
+   6.0,
+   8.0
+  ],
+  "feed_every_days": null,
+  "feed_note": "The source gives no schedule. Set one that suits your fish.",
+  "foods": [
+   "Algae wafers",
+   "Bloodworm",
+   "Daphnia",
+   "Peas",
+   "Cucumber",
+   "Spinach"
+  ],
+  "avoid": [],
+  "habits": [
+   [
+    "Likes greens",
+    "Grazes algae and takes vegetables"
+   ],
+   [
+    "Clean water",
+    "Needs clean, well-oxygenated water"
+   ],
+   [
+    "Upsets shy fish",
+    "Adults turn territorial"
+   ],
+   [
+    "Big space",
+    "Adults want a 150 cm tank"
+   ]
+  ],
+  "sources": [
+   [
+    "Seriously Fish",
+    "https://www.seriouslyfish.com/species/gyrinocheilus-aymonieri"
+   ]
+  ]
  }
 }

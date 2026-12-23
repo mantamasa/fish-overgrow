@@ -2,7 +2,7 @@
     "_meta":  {
                   "units":  "L_inf_cm and sold_size_cm in centimetres; k per year; t0 in years",
                   "model":  "L(t) = L_inf * (1 - exp(-k * (t - t0)))",
-                  "status":  "Checked 2026-12-18. L_inf/k/t0 remain my estimates except the common pleco, which is now anchored on three wild Pterygoplichthys studies (L_inf 39-45, K 0.34-0.48). FishBase has VB parameters only for Florida gar (wild). Bichir, clown loach, oscar and red tail catfish have no growth data beyond anecdotes. The small fish added 2026-12-21 use rough growth values; see each entry's notes. See each species\u0027 fishbase and sources fields.",
+                  "status":  "Checked 2026-12-18. L_inf/k/t0 remain my estimates except the common pleco, which is now anchored on three wild Pterygoplichthys studies (L_inf 39-45, K 0.34-0.48). FishBase has VB parameters only for Florida gar (wild). Bichir, clown loach, oscar and red tail catfish have no growth data beyond anecdotes. The small fish added 2026-12-21 use rough growth values; see each entry's notes. Nine large fish added 2026-12-22: tiger shovelnose and silver arowana values are anchored on wild studies, koi loosely on wild common carp, the rest are estimates. See each species\u0027 fishbase and sources fields.",
                   "behavior_types":  [
                                          "active",
                                          "bottom",
@@ -545,6 +545,352 @@
       "title": "Seriously Fish: platy",
       "url": "https://www.seriouslyfish.com/species/xiphophorus-maculatus",
       "quality": "Max 50 mm, tank base 60 x 30 cm; no growth data"
+    }
+  ]
+},
+{
+  "id": "iridescent-shark",
+  "name": "Iridescent shark catfish",
+  "scientific_name": "Pangasianodon hypophthalmus",
+  "scientific_aliases": [
+    "Pangasius hypophthalmus",
+    "Pangasius sutchi"
+  ],
+  "L_inf_cm": 100,
+  "k": 0.4,
+  "t0": -0.1,
+  "sold_size_cm": 6,
+  "typical_adult_cm_captive": "90-110",
+  "length_multiplier": 4,
+  "width_multiplier": 1.5,
+  "min_group_size": 5,
+  "behavior_type": "active",
+  "growth_speed": "very fast",
+  "confidence": "low",
+  "notes": "Sold as a 5-8 cm baby, easily passes 90 cm and lives 20+ years. A shoaling fish that panics and hits the glass in small tanks. Really a pond or public aquarium fish. Growth speed is an estimate.",
+  "fishbase": {
+    "vb_growth": "none",
+    "max_length_cm": 130,
+    "length_type": "SL",
+    "common_length_cm": null,
+    "note": "No growth parameters listed. Lists groups of 5+ and says not for home aquaria."
+  },
+  "sources": [
+    {
+      "title": "Seriously Fish: pangasianodon hypophthalmus",
+      "url": "https://www.seriouslyfish.com/species/pangasianodon-hypophthalmus",
+      "quality": "Max 130 cm SL, easily tops 90 cm in captivity, sold at 2-3 in; no growth figures"
+    },
+    {
+      "title": "FishBase: Pangasianodon hypophthalmus",
+      "url": "https://www.fishbase.se/summary/Pangasianodon-hypophthalmus.html",
+      "quality": "size only"
+    }
+  ]
+},
+{
+  "id": "tiger-shovelnose",
+  "name": "Tiger shovelnose catfish",
+  "scientific_name": "Pseudoplatystoma fasciatum",
+  "scientific_aliases": [
+    "Pseudoplatystoma tigrinum",
+    "Pseudoplatystoma reticulatum"
+  ],
+  "L_inf_cm": 100,
+  "k": 0.4,
+  "t0": -0.1,
+  "sold_size_cm": 10,
+  "typical_adult_cm_captive": "75-100",
+  "length_multiplier": 3.5,
+  "width_multiplier": 2,
+  "min_group_size": 1,
+  "behavior_type": "bottom",
+  "growth_speed": "very fast",
+  "confidence": "medium",
+  "notes": "Grows close to full size quickly in captivity and lives well over 20 years. Eats any fish it can swallow. The trade also sells P. tigrinum and hybrids under the same name. Growth values are anchored on wild studies.",
+  "fishbase": {
+    "vb_growth": "wild",
+    "max_length_cm": 105,
+    "length_type": "SL",
+    "common_length_cm": null,
+    "note": "Wild studies: L_inf 75-110 cm, K 0.31-0.47."
+  },
+  "sources": [
+    {
+      "title": "Seriously Fish: pseudoplatystoma fasciatum",
+      "url": "https://www.seriouslyfish.com/species/pseudoplatystoma-fasciatum",
+      "quality": "Max 104 cm, reaches close to it quickly; adult tank 360 x 240 cm"
+    },
+    {
+      "title": "FishBase: Pseudoplatystoma fasciatum",
+      "url": "https://www.fishbase.se/summary/Pseudoplatystoma-fasciatum.html",
+      "quality": "wild growth studies"
+    }
+  ]
+},
+{
+  "id": "silver-arowana",
+  "name": "Silver arowana",
+  "scientific_name": "Osteoglossum bicirrhosum",
+  "L_inf_cm": 85,
+  "k": 0.6,
+  "t0": 0.0,
+  "sold_size_cm": 15,
+  "typical_adult_cm_captive": "60-90",
+  "length_multiplier": 3.5,
+  "width_multiplier": 1.5,
+  "min_group_size": 1,
+  "behavior_type": "surface",
+  "growth_speed": "very fast",
+  "confidence": "medium",
+  "notes": "A surface hunter that jumps, so it needs a heavy tight lid. Usually sold at 15-30 cm. Growth values are anchored on wild studies; tank-raised fish may differ.",
+  "fishbase": {
+    "vb_growth": "wild",
+    "max_length_cm": 90,
+    "length_type": "TL",
+    "common_length_cm": null,
+    "note": "Wild studies from Peru: L_inf 66-83 cm SL, K 0.50-0.73."
+  },
+  "sources": [
+    {
+      "title": "Seriously Fish: osteoglossum bicirrhosum",
+      "url": "https://www.seriouslyfish.com/species/osteoglossum-bicirrhosum",
+      "quality": "Max 80 cm SL, sold at 15-30 cm"
+    },
+    {
+      "title": "FishBase: Osteoglossum bicirrhosum",
+      "url": "https://www.fishbase.se/summary/Osteoglossum-bicirrhosum.html",
+      "quality": "wild growth studies"
+    }
+  ]
+},
+{
+  "id": "clown-knifefish",
+  "name": "Clown knifefish",
+  "scientific_name": "Chitala ornata",
+  "scientific_aliases": [
+    "Notopterus ornatus"
+  ],
+  "L_inf_cm": 85,
+  "k": 0.4,
+  "t0": -0.1,
+  "sold_size_cm": 8,
+  "typical_adult_cm_captive": "60-90",
+  "length_multiplier": 3,
+  "width_multiplier": 1.5,
+  "min_group_size": 1,
+  "behavior_type": "bottom",
+  "growth_speed": "fast",
+  "confidence": "low",
+  "notes": "A night-hunting predator that can reach 1 m. Seriously Fish says it suits only public or very large private aquaria. Sold size, captive size and growth speed are estimates.",
+  "fishbase": {
+    "vb_growth": "none",
+    "max_length_cm": 100,
+    "length_type": "SL",
+    "common_length_cm": null,
+    "note": "No growth parameters listed."
+  },
+  "sources": [
+    {
+      "title": "Seriously Fish: chitala ornata",
+      "url": "https://www.seriouslyfish.com/species/chitala-ornata",
+      "quality": "Max 100 cm SL, tank at least 2 m long; no growth data"
+    },
+    {
+      "title": "FishBase: Chitala ornata",
+      "url": "https://www.fishbase.se/summary/Chitala-ornata.html",
+      "quality": "size only"
+    }
+  ]
+},
+{
+  "id": "red-bellied-pacu",
+  "name": "Red-bellied pacu",
+  "scientific_name": "Piaractus brachypomus",
+  "scientific_aliases": [
+    "Colossoma brachypomum"
+  ],
+  "L_inf_cm": 65,
+  "k": 0.5,
+  "t0": -0.1,
+  "sold_size_cm": 6,
+  "typical_adult_cm_captive": "45-65",
+  "length_multiplier": 4.5,
+  "width_multiplier": 1.5,
+  "min_group_size": 1,
+  "behavior_type": "active",
+  "growth_speed": "very fast",
+  "confidence": "low",
+  "notes": "Sold as a 5-8 cm fish that looks like a piranha, then grows to around 60 cm. Seriously Fish gives a 300 x 90 cm tank for an adult. Growth speed is an estimate.",
+  "fishbase": {
+    "vb_growth": "wild",
+    "max_length_cm": 88,
+    "length_type": "TL",
+    "common_length_cm": null,
+    "note": "One wild study, flagged questionable by FishBase (L_inf 45.6 cm), so not used."
+  },
+  "sources": [
+    {
+      "title": "Seriously Fish: piaractus brachypomus",
+      "url": "https://www.seriouslyfish.com/species/piaractus-brachypomus",
+      "quality": "Sold at 2-3 in, grows to a couple of feet; adult tank 300 x 90 cm"
+    },
+    {
+      "title": "FishBase: Piaractus brachypomus",
+      "url": "https://www.fishbase.se/summary/Piaractus-brachypomus.html",
+      "quality": "size; growth record questionable"
+    }
+  ]
+},
+{
+  "id": "giant-gourami",
+  "name": "Giant gourami",
+  "scientific_name": "Osphronemus goramy",
+  "L_inf_cm": 60,
+  "k": 0.45,
+  "t0": -0.1,
+  "sold_size_cm": 5,
+  "typical_adult_cm_captive": "45-60",
+  "length_multiplier": 3.5,
+  "width_multiplier": 1.5,
+  "min_group_size": 1,
+  "behavior_type": "active",
+  "growth_speed": "fast",
+  "confidence": "low",
+  "notes": "Sold as a small juvenile, can reach 70 cm and live 20+ years. Very messy, so it needs a big filter. Sold size, captive size and growth speed are estimates.",
+  "fishbase": {
+    "vb_growth": "none",
+    "max_length_cm": 70,
+    "length_type": "SL",
+    "common_length_cm": 45,
+    "note": "No growth parameters listed."
+  },
+  "sources": [
+    {
+      "title": "Seriously Fish: osphronemus goramy",
+      "url": "https://www.seriouslyfish.com/species/osphronemus-goramy",
+      "quality": "Max 70 cm; adult tank at least 183 x 61 cm"
+    },
+    {
+      "title": "FishBase: Osphronemus goramy",
+      "url": "https://www.fishbase.se/summary/Osphronemus-goramy.html",
+      "quality": "size only"
+    }
+  ]
+},
+{
+  "id": "koi",
+  "name": "Koi",
+  "scientific_name": "Cyprinus rubrofuscus",
+  "scientific_aliases": [
+    "Cyprinus carpio"
+  ],
+  "L_inf_cm": 65,
+  "k": 0.35,
+  "t0": -0.1,
+  "sold_size_cm": 8,
+  "typical_adult_cm_captive": "45-70",
+  "length_multiplier": 4,
+  "width_multiplier": 2,
+  "min_group_size": 5,
+  "behavior_type": "active",
+  "growth_speed": "fast",
+  "confidence": "low",
+  "notes": "A pond fish. Care guides say some reach 90 cm and suggest keeping at least five. Growth speed is an estimate and varies a lot with koi variety, food and temperature.",
+  "fishbase": {
+    "vb_growth": "wild",
+    "max_length_cm": 129,
+    "length_type": "TL",
+    "common_length_cm": 31,
+    "name_on_fishbase": "Cyprinus carpio",
+    "note": "Figures are for common carp, which koi descend from. Wild studies average L_inf 66 cm, K 0.2."
+  },
+  "sources": [
+    {
+      "title": "PetMD: koi care sheet",
+      "url": "https://www.petmd.com/fish/koi-fish-care-sheet",
+      "quality": "Adults up to 3 ft, 5+ fish, pond care; no growth data"
+    },
+    {
+      "title": "FishBase: Cyprinus carpio",
+      "url": "https://www.fishbase.se/summary/Cyprinus-carpio.html",
+      "quality": "common carp size and wild growth"
+    }
+  ]
+},
+{
+  "id": "tinfoil-barb",
+  "name": "Tinfoil barb",
+  "scientific_name": "Barbonymus schwanefeldii",
+  "scientific_aliases": [
+    "Barbonymus schwanenfeldii",
+    "Barbodes schwanefeldii"
+  ],
+  "L_inf_cm": 33,
+  "k": 0.7,
+  "t0": -0.1,
+  "sold_size_cm": 6,
+  "typical_adult_cm_captive": "25-35",
+  "length_multiplier": 6,
+  "width_multiplier": 1.5,
+  "min_group_size": 6,
+  "behavior_type": "active",
+  "growth_speed": "fast",
+  "confidence": "low",
+  "notes": "Sold at 5-7 cm, grows to about 35 cm. A fast, jumpy shoaling fish that needs a long tank (Seriously Fish: at least 210 x 60 cm). Growth speed is an estimate.",
+  "fishbase": {
+    "vb_growth": "none",
+    "max_length_cm": 35,
+    "length_type": "SL",
+    "common_length_cm": 20,
+    "note": "No growth parameters listed."
+  },
+  "sources": [
+    {
+      "title": "Seriously Fish: barbonymus schwanefeldii",
+      "url": "https://www.seriouslyfish.com/species/barbonymus-schwanefeldii",
+      "quality": "Max 35 cm, sold at 5-7.5 cm, tank base 210 x 60 cm, groups of 6+"
+    },
+    {
+      "title": "FishBase: Barbonymus schwanenfeldii",
+      "url": "https://www.fishbase.se/summary/Barbonymus-schwanenfeldii.html",
+      "quality": "size only"
+    }
+  ]
+},
+{
+  "id": "chinese-algae-eater",
+  "name": "Chinese algae eater",
+  "scientific_name": "Gyrinocheilus aymonieri",
+  "L_inf_cm": 25,
+  "k": 0.5,
+  "t0": -0.1,
+  "sold_size_cm": 5,
+  "typical_adult_cm_captive": "15-25",
+  "length_multiplier": 6,
+  "width_multiplier": 1.8,
+  "min_group_size": 1,
+  "behavior_type": "bottom",
+  "growth_speed": "medium",
+  "confidence": "low",
+  "notes": "Sold as a small cleaner fish, can reach 28 cm and turns territorial as it grows. Captive size and growth speed are estimates.",
+  "fishbase": {
+    "vb_growth": "none",
+    "max_length_cm": 28,
+    "length_type": "SL",
+    "common_length_cm": null,
+    "note": "No growth parameters listed."
+  },
+  "sources": [
+    {
+      "title": "Seriously Fish: gyrinocheilus aymonieri",
+      "url": "https://www.seriouslyfish.com/species/gyrinocheilus-aymonieri",
+      "quality": "Max 28 cm SL, tank base 150 x 45 cm; no growth data"
+    },
+    {
+      "title": "FishBase: Gyrinocheilus aymonieri",
+      "url": "https://www.fishbase.se/summary/Gyrinocheilus-aymonieri.html",
+      "quality": "size only"
     }
   ]
 }
