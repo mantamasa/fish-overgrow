@@ -12,7 +12,7 @@
     --r: 24px;
   }
   :root[data-theme="light"] {
-    color-scheme: light;
+    color-scheme: only light;
     --bg: #eef7fd; --bg-top: #cde8fb; --card: #ffffff; --card-hi: #e2f1fc; --field: #f4faff; --line: #d3e6f4; --line-hi: #b5d4eb; --edge: rgba(20,70,110,.14);
     --ink: #0f2e45; --muted: #4f6d85; --accent: #0e72b2; --accent-ink: #fff; --accent-soft: rgba(14,114,178,.1);
     --mint: #d6eefd; --mint2: #b7defa; --sky: #c6e6fa; --aqua: #c9efff; --calm1: #e8f6ff;
