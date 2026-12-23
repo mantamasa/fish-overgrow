@@ -813,6 +813,9 @@ const BUFFER_MONTHS = 3;
 
 let unit = 'cm';
 let vunit = 'L';
+try { const u = JSON.parse(localStorage.getItem('fishgrow.units')); if (u.unit === 'in') unit = 'in'; if (u.vunit === 'gal') vunit = 'gal'; } catch (e) {}   // the choice made last time
+function markUnits() { document.querySelectorAll('#units button').forEach(b => b.classList.toggle('on', b.dataset.u === unit)); document.querySelectorAll('#vunits button').forEach(b => b.classList.toggle('on', b.dataset.v === vunit)); }
+function saveUnits() { try { localStorage.setItem('fishgrow.units', JSON.stringify({unit, vunit})); } catch (e) {} }
 const $ = id => document.getElementById(id);
 
 function makeCurve(sp, L0, sc) {
@@ -1883,6 +1886,7 @@ function pixIcon(rows) {   // one rectangle per run of same-coloured pixels
 
 // ---------- UI ----------
 function init() {
+  markUnits();
   $('tkBuy').innerHTML = tankWidgetHTML('tk', true, 'Drag to see how big it gets and roughly how old it will be. Ages use the species average growth, so real fish vary.');
   tkWire('tk');
   $('tk_chips').addEventListener('click', e => {
@@ -1905,7 +1909,7 @@ function init() {
     const cd = ['nf', 'nt'].map(p => [p, readCustom(p)]);   // typed tank sizes, in inches, before the unit changes
     unit = u;
     const conv = x => unit === 'cm' ? +(x * 2.54).toFixed(1) : +(x / 2.54).toFixed(1);
-    document.querySelectorAll('#units button').forEach(b => b.classList.toggle('on', b.dataset.u === unit));
+    markUnits(); saveUnits();
     if (!isNaN(v)) $('size').value = conv(v);
     render();
     renderFish();
@@ -1919,7 +1923,7 @@ function init() {
     const u = e.target.dataset.v; if (!u || u === vunit) return;
     const typed = ['nf', 'nt'].map(p => [p, $(p + '_cvol') ? toGal(parseFloat($(p + '_cvol').value)) : NaN]);   // typed volumes, before the unit changes
     vunit = u;
-    document.querySelectorAll('#vunits button').forEach(b => b.classList.toggle('on', b.dataset.v === vunit));
+    markUnits(); saveUnits();
     render(); renderFish(); renderTanks();
     typed.forEach(([p, g]) => { if (g > 0 && $(p + '_cvol')) { $(p + '_cvol').value = fromGal(g); custVol(p); } });
   });
