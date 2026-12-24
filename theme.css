@@ -18,10 +18,12 @@
     --box: linear-gradient(135deg, #184a78, #103557); --box-line: rgba(116, 188, 246, .5); --box-ink: #f1f8ff; --box-sub: #b5d4ef; --box-bar: #74bcf6;
     --quiet: linear-gradient(135deg, #12263b, #0c1b2c); --quiet-line: rgba(171, 205, 239, .28);
     --alarm: linear-gradient(135deg, #4a2028, #35161d); --alarm-line: rgba(255, 150, 140, .5); --alarm-ink: #ffd0c8; --alarm-sub: #f0a79e;
+    --plas: #b9cde0; --plas2: #7f9ab4; --wall: rgba(196, 220, 242, .5); --shine: .1;   /* the breeder box */
     --r: 24px;
   }
   :root[data-theme="light"] {
     color-scheme: only light;
+    --plas: #e6f0f8; --plas2: #94b4cd; --wall: rgba(236, 247, 255, .95); --shine: .22;
     --peach: #ffc99f; --peach2: #ffe2cc;
     --bg: #eef7fd; --bg-top: #cde8fb; --card: #ffffff; --card-hi: #e2f1fc; --field: #f4faff; --line: #d3e6f4; --line-hi: #b5d4eb; --edge: rgba(20,70,110,.14);
     --ink: #0f2e45; --muted: #4f6d85; --accent: #0e72b2; --accent-ink: #fff; --accent-soft: rgba(14,114,178,.1);
@@ -274,6 +276,43 @@
   .hstats small { display: block; font-size: .72rem; color: var(--dkmuted); line-height: 1.35; }
   .hstats b { display: block; font-size: 1.05rem; font-weight: 800; line-height: 1.35; }
 
+  /* Fry: a clear breeder box hung in the tank, the fish it keeps out below it, and the figures in the cabinet */
+  .hero.breeder { height: 396px; padding: 0; overflow: visible; border: 0; border-radius: 0; background: none; }
+  .breeder > * { position: absolute; }
+  .breeder .bwater { left: 0; right: 0; top: 34px; bottom: 78px; border-top: 3px solid var(--aqua); background: var(--glow), var(--window); }
+  .breeder .bglass { left: 0; right: 0; top: 10px; bottom: 78px; border: 3px solid var(--glass); border-top: 0; pointer-events: none; }
+  .breeder .weeds { left: 3px; bottom: 81px; clip-path: inset(0 0 0 60%); image-rendering: pixelated; }   /* plants on the right only: the labels are on the left */
+  .breeder canvas[data-w], .backbox canvas { display: block; image-rendering: pixelated; --s: 2; animation: bob 2.6s step-end infinite; }
+  .breeder .mate { right: 18px; bottom: 92px; transform: scaleX(-1); opacity: .85; filter: brightness(.78) saturate(.8); }
+  .bbox { left: 24px; right: 24px; top: 12px; height: 218px; border: 2px solid var(--wall); border-top: 0; border-radius: 0 0 12px 12px; box-shadow: 0 12px 22px rgba(0,8,24,.3);
+    background: linear-gradient(105deg, rgba(255,255,255,var(--shine)) 0, rgba(255,255,255,.04) 14%, rgba(255,255,255,.04) 60%, rgba(255,255,255,calc(var(--shine) * .7)) 61%, rgba(255,255,255,.04) 74%); }
+  .bbox .brim { position: absolute; left: -8px; right: -8px; top: -4px; height: 11px; border-radius: 4px; background: linear-gradient(var(--plas), var(--plas2)); box-shadow: 0 2px 4px rgba(0,8,24,.35); }
+  .bhook { position: absolute; z-index: 1; top: -10px; width: 30px; height: 26px; border-radius: 5px 5px 7px 7px; background: linear-gradient(var(--plas), var(--plas2)); }
+  .bhook.l { left: 22px; } .bhook.r { right: 22px; }
+  .bslots { position: absolute; left: 14px; right: 14px; bottom: 7px; height: 12px; border-radius: 3px; background: repeating-linear-gradient(90deg, rgba(4,18,38,.5) 0 5px, transparent 5px 13px); }
+  .bside { position: absolute; top: 108px; bottom: 32px; width: 8px; background: repeating-linear-gradient(rgba(4,18,38,.45) 0 5px, transparent 5px 12px); }
+  .bside.l { left: 4px; } .bside.r { right: 4px; }
+  .fry { position: absolute; filter: drop-shadow(0 3px 3px rgba(4,10,24,.45)); }
+  .breeder .hwhen { left: 18px; top: 32px; }
+  .breeder .hpills { left: 12px; right: 94px; top: auto; bottom: 81px; height: 84px; flex-flow: row wrap; justify-content: flex-start; align-content: center; align-items: center; gap: 7px 6px; }
+  .bcab { left: 0; right: 0; bottom: 0; height: 78px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 7px; border: 1px solid var(--cabline); border-radius: 0 0 22px 22px; background: var(--cab); }
+  .bcab div { display: flex; flex-direction: column; justify-content: center; min-width: 0; border: 1px solid var(--cabline); border-radius: 5px; color: var(--ink); text-align: center; }
+  .bcab div:first-child { border-bottom-left-radius: 15px; } .bcab div:last-child { border-bottom-right-radius: 15px; }
+  .bcab small { color: var(--muted); font-size: .72rem; font-weight: 700; } .bcab b { font-size: 1.15rem; font-weight: 800; line-height: 1.3; }
+  @media (max-width: 374px) { .breeder .mate { display: none; } .breeder .hpills { right: 14px; } }   /* no room for both */
+  @media (prefers-reduced-motion: reduce) { .breeder canvas[data-w], .backbox canvas { animation: none; } }
+  /* Pregnancy: the mother in her tank, with the same breeder box small and faint at the back */
+  .hero.still.mum .hstage { height: 304px; margin: 0 16px; padding: 98px 0 34px; }
+  .mum .twater { bottom: 84px; } .mum .tbeam { bottom: 87px; }
+  .mum .weeds { bottom: 87px; clip-path: inset(0 0 0 60%); }   /* the labels are on the left */
+  .mum .hpills { left: 24px; right: 24px; top: auto; bottom: 98px; flex-flow: row wrap; justify-content: flex-start; align-items: center; gap: 6px; }
+  .mum .bcab { position: relative; z-index: 2; border-radius: 8px 8px 22px 22px; }
+  .mum .b1, .mum .b3, .mum .b9, .mum .b12 { display: none; }   /* bubbles that would sit on the box or the labels */
+  .backbox { position: absolute; z-index: 1; right: 28px; top: 41px; width: 300px; height: 206px; transform: scale(.52); transform-origin: 100% 0; opacity: .62; pointer-events: none; }
+  .backbox .bbox { position: absolute; inset: 0; height: auto; border-width: 3px; }
+  .backbox .bside { top: 60px; } .backbox .bhook { top: -14px; height: 30px; } .backbox .fry { filter: none; }
+  @media (max-width: 359px) { .backbox { right: 20px; transform: scale(.43); } .mum .hpills { left: 20px; right: 18px; gap: 4px; } .mum .pill { padding: 6px 9px; font-size: .68rem; } }
+
   /* tank picture with a hand or person for scale */
   .tankcard { padding: 14px 14px 12px; }
   .tchead { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 0 4px 10px; flex-wrap: wrap; }
@@ -285,6 +324,8 @@
   .upline.on { border-color: var(--peach); background: var(--peach); color: var(--dk); border-radius: 20px; }
 
   /* the peach "what to do next" card */
+  .agein { display: grid; grid-template-columns: 1fr 1.3fr; gap: 8px; }
+  @media (min-width: 641px) { .grid > .newrow { grid-column-start: 1; } }   /* age and date side by side */
   .addfry { display: block; width: 100%; margin: 0 0 14px; }
   .upcard { display: block; width: 100%; margin: 0 0 14px; padding: 18px 20px; border: 0; border-radius: 28px; background: linear-gradient(135deg, var(--peach2), #ffbd8a); color: var(--dk); text-align: left; font: inherit; }
   .upcard.calm { background: linear-gradient(135deg, var(--calm1), var(--mint2)); }
@@ -330,6 +371,7 @@
   .chips:has(.addhint) { flex-wrap: wrap; }
   .addhint { flex: 1 1 84px; min-width: 84px; align-self: center; padding: 0; border: 0; background: none; color: var(--warm); font: 800 .82rem/1.25 var(--font); text-align: left; cursor: pointer; }
   .samplenote { margin: -2px 4px 12px; color: var(--muted); font-size: .82rem; }
+  .samplenote.moved { margin: 10px auto 12px; max-width: 34em; text-align: center; }
 
   /* tank report: dark sheet, white values, peach "next upgrade" */
   .sheet { margin-bottom: 16px; padding: 16px; border-radius: 34px; background: var(--deep); color: #fff; box-shadow: var(--lift); }
@@ -430,6 +472,7 @@
     .bname { flex-direction: column; align-items: flex-start; gap: 0; }   /* no room beside the name: the pill goes under it */
   }
   @media (max-width: 335px) { .bname { display: none; } }
+  @media (max-width: 345px) { .fl { grid-template-columns: 1fr; } }   /* fish cards on Home: one per row */
   @media (max-width: 360px) {
     .duo { grid-template-columns: 1fr; }
   }

@@ -424,8 +424,9 @@
   <section id="fishView" class="hidden"></section>
   <section id="tanksView" class="hidden"></section>
   <section id="breedView" class="hidden"></section>
+  <input type="file" id="importFile" aria-label="Exported data file" onchange="importData(this)" hidden>
 
-  <p class="foot"><b>Estimates only, not a guarantee.</b> Growth in real tanks varies with feeding, water quality and temperature, and several species values here have low confidence. Your fish are saved only in this browser on this device (use Export data to keep a copy). Prototype. Growth uses the von Bertalanffy curve with species values that are mostly estimates (see the confidence tag and sources). Dates are ranges: the shaded band is a slower-to-faster growth scenario (growth rate &plusmn;30%, adult size &plusmn;10%). Tank costs are rough placeholder prices in USD, not quotes. Tank sizing uses footprint rules from the spec plus a rough volume rule of thumb (0.5 &times; length&sup2; gallons for one fish, +30% per extra fish).</p>
+  <p class="foot"><b>Estimates only, not a guarantee.</b> Growth in real tanks varies with feeding, water quality and temperature, and several species values here have low confidence. Your fish are saved only in this browser on this device (use Export data to keep a copy, and Import data to bring it back or move it). Prototype. Growth uses the von Bertalanffy curve with species values that are mostly estimates (see the confidence tag and sources). Dates are ranges: the shaded band is a slower-to-faster growth scenario (growth rate &plusmn;30%, adult size &plusmn;10%). Tank costs are rough placeholder prices in USD, not quotes. Tank sizing uses footprint rules from the spec plus a rough volume rule of thumb (0.5 &times; length&sup2; gallons for one fish, +30% per extra fish).</p>
 </main>
 
 <script>
@@ -2253,6 +2254,79 @@ function exportData() {
   a.href = URL.createObjectURL(new Blob([JSON.stringify({...DB, fish: toStore(DB.fish), tanks: toStore(TDB.tanks), females: toStore(BDB.females)}, null, 2)], {type: 'application/json'}));
   a.download = 'fish-growth-data.json'; a.click();
 }
+// ---------- Bringing an exported file back in ----------
+// Import only ever adds: anything already here (same id) is left exactly as it is. Every value is checked first,
+// because the file may be damaged, edited by hand, or not from this app at all.
+const dataButtons = () => `${hasOwn(DB.fish) || hasOwn(TDB.tanks) || (typeof BDB !== 'undefined' && hasOwn(BDB.females)) ? '<button class="btn" onclick="exportData()">Export data</button>' : ''}<button class="btn" onclick="$('importFile').click()">Import data</button>`;
+function readExport(raw) {
+  if (!raw || typeof raw !== 'object' || !['fish', 'tanks', 'females'].some(k => Array.isArray(raw[k]))) return null;
+  const today = todayISO(), ids = {}, out = {fish: [], tanks: [], females: [], sel: null, bad: 0};
+  const list = v => (Array.isArray(v) ? v : []).filter(x => x && typeof x === 'object');
+  const id = v => typeof v === 'string' && /^[\w-]{1,40}$/.test(v) ? v : (ids[v] = ids[v] || uid());   // ids end up inside buttons, so only plain ones are kept
+  const num = (v, lo, hi) => typeof v === 'number' && v >= lo && v <= hi ? v : null;
+  const date = v => typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v) && v >= '1950' && v <= today && !isNaN(isoDate(v)) ? v : null;
+  const text = (v, max, or) => typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : or;
+  const size = x => {   // a standard tank, or a custom one with sensible sizes
+    const c = x.custom;
+    if (x.tank === CUSTOM && c && ['l', 'w', 'h'].every(k => num(c[k], .5, 2000)) && (!c.est || num(c.gal, .5, 50000)))
+      return {tank: CUSTOM, custom: {l: c.l, w: c.w, h: c.h, ...(c.est ? {gal: c.gal, est: true} : {})}};
+    return {tank: LADDER.some(t => t.label === x.tank) ? x.tank : LADDER[0].label};
+  };
+  const lengths = v => list(v).filter(m => date(m.date) && num(m.cm, .1, 1000)).map(m => ({id: id(m.id), date: m.date, cm: m.cm}));
+  const typed = x => ({...(x.anchor && date(x.anchor.date) && num(x.anchor.cm, .1, 1000) ? {anchor: {date: x.anchor.date, cm: x.anchor.cm}} : {}), ...(num(x.k, 1e-6, 100) ? {k: x.k} : {}), ...(num(x.adultCm, .5, 1000) ? {adultCm: x.adultCm} : {})});
+  const count = v => Math.round(num(v, 1, 10000) || 1);
+  const own = v => list(v).filter(x => !isSample({...x, name: String(x.name)}));
+  own(raw.fish).forEach(f => {
+    if (!SP.some(s => s.id === f.speciesId) || !date(f.acquired) || !num(f.startCm, .1, 1000)) { out.bad++; return; }
+    out.fish.push({id: id(f.id), name: text(f.name, 80, 'My fish'), speciesId: f.speciesId, acquired: f.acquired, startCm: f.startCm, ...size(f), count: count(f.count), measurements: lengths(f.measurements), ...typed(f),
+      ...(date(f.lastFed) ? {lastFed: f.lastFed} : {}), ...(f.feedEvery === null || num(f.feedEvery, 1, 60) ? {feedEvery: f.feedEvery} : {})});
+  });
+  own(raw.tanks).forEach(t => {
+    out.tanks.push({id: id(t.id), name: text(t.name, 80, 'My tank'), ...size(t), fish: list(t.fish).map(e => e.fishId !== undefined ? {id: id(e.id), fishId: id(e.fishId)}
+      : SP.some(s => s.id === e.speciesId) && date(e.added) && num(e.startCm, .1, 1000) ? {id: id(e.id), speciesId: e.speciesId, count: count(e.count), startCm: e.startCm, added: e.added, ...typed(e)} : null).filter(Boolean)});
+  });
+  own(raw.females).forEach(f => {
+    if (!LB.species.some(s => s.id === f.speciesId)) { out.bad++; return; }
+    const births = list(f.births).filter(b => date(b.date)).map(b => { const L = lengths(b.lengths); return {id: id(b.id), date: b.date, count: num(b.count, 0, 1e5), ...(L.length ? {lengths: L} : {})}; });
+    if (f.fryOnly && !births.length) { out.bad++; return; }
+    out.females.push({id: id(f.id), name: text(f.name, 80, 'My fish'), speciesId: f.speciesId, tankId: f.tankId ? id(f.tankId) : '', ...(f.fryOnly ? {fryOnly: true} : {}), births,
+      obs: list(f.obs).filter(o => date(o.date) && num(o.belly, 1, 5)).map(o => ({id: id(o.id), date: o.date, belly: Math.round(o.belly), temp: num(o.temp, 10, 35), behaviour: BEHAVIOUR.filter(b => Array.isArray(o.behaviour) && o.behaviour.includes(b)), note: text(o.note, 2000, '')})),
+      ...(date(f.mated) ? {mated: f.mated} : {}), ...(num(f.bigCm, .5, 1000) ? {bigCm: f.bigCm} : {})});
+  });
+  out.sel = raw.sel;
+  return out;
+}
+function addImported(d) {   // returns how many of each were new
+  const n = {fish: 0, tanks: 0, females: 0}, fresh = new Set();
+  const add = (db, key, x) => { if (db[key].some(y => y.id === x.id)) return false; if (!hasOwn(db[key])) db[key] = []; db[key].push(x); n[key]++; return true; };
+  d.fish.forEach(f => { if (add(DB, 'fish', f)) fresh.add(f.id); });
+  const homeless = e => e.fishId ? fresh.has(e.fishId) : true;   // a fish that was already here stays in the tank it is in
+  d.tanks.forEach(t => {
+    const here = TDB.tanks.find(x => x.id === t.id);
+    if (here) here.fish.push(...t.fish.filter(e => e.fishId && homeless(e)));
+    else add(TDB, 'tanks', {...t, fish: t.fish.filter(homeless)});
+  });
+  d.females.forEach(f => add(BDB, 'females', {...f, tankId: TDB.tanks.some(t => t.id === f.tankId && !isSample(t)) ? f.tankId : ''}));
+  const pick = (db, key, want) => { if (!db[key].some(x => x.id === db.sel)) db.sel = db[key].some(x => x.id === want) ? want : db[key].length ? db[key][0].id : null; };
+  syncTanks(); pick(DB, 'fish', d.sel); pick(TDB, 'tanks'); pick(BDB, 'females');
+  save(); saveT(); saveB();
+  return n;
+}
+async function importData(input) {
+  const file = input.files[0]; if (!file) return;
+  let d = null; try { if (file.size < 2e7) d = readExport(JSON.parse(await file.text())); } catch (e) {}
+  input.value = '';   // so the same file can be picked again
+  if (!d) { alert('That file is not a TankGrowth export. Pick the file named fish-growth-data.json. Nothing was changed.'); return; }
+  const n = addImported(d), say = (k, one, many) => k ? [`${k} ${k === 1 ? one : many}`] : [];
+  const added = [...say(n.fish, 'fish entry', 'fish entries'), ...say(n.tanks, 'tank', 'tanks'), ...say(n.females, 'breeding entry', 'breeding entries')];
+  const kept = [[KEY, DB.fish], [TKEY, TDB.tanks], [BKEY, BDB.females]].every(([k, l]) => { const own = l.filter(x => !isSample(x)); try { return !own.length || localStorage.getItem(k).includes(own[own.length - 1].id); } catch (e) { return false; } });
+  adding = addingTank = addingFemale = addingFry = false; homeSel = null; tkMem.tm = tkMem.fk = null;
+  showTab('home'); window.scrollTo(0, 0);
+  const total = d.fish.length + d.tanks.length + d.females.length;
+  alert((added.length ? `Added ${added.join(', ')}.` : total ? 'Everything in that file is already here, so nothing was added.' : 'There was nothing of yours in that file, so nothing was added.')
+    + (d.bad ? ` ${d.bad} ${d.bad === 1 ? 'entry was' : 'entries were'} damaged or not known to this version, and left out.` : '')
+    + (kept ? '' : ' Your browser did not let the app save this, so it will be gone when you close the page.'));
+}
 // Sample red tail catfish growing a little faster than average, so the fit has something to show.
 function sampleFish() {
   const sp = SP.find(s => s.id === 'red-tail-catfish'), L0 = 7;
@@ -2703,10 +2777,9 @@ function delTank(skipConfirm) {
 function sampleTank() {
   const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   const ago = days => { const d = new Date(); d.setDate(d.getDate() - days); return iso(d); };
-  return { id: 'sample-tank', name: 'Community tank', sample: true, tank: '125 gal', fish: [
-    { id: uid(), speciesId: 'oscar', count: 1, startCm: 12, added: ago(150) },
-    { id: uid(), speciesId: 'clown-loach', count: 5, startCm: 6, added: ago(220) },
-    { id: uid(), speciesId: 'bala-shark', count: 3, startCm: 8, added: ago(90) }] };
+  return { id: 'sample-tank', name: 'Monster tank', sample: true, tank: '500 gal custom', fish: [
+    { id: uid(), speciesId: 'red-tail-catfish', count: 1, startCm: 15, added: ago(150) },
+    { id: uid(), speciesId: 'silver-arowana', count: 1, startCm: 25, added: ago(150) }] };
 }
 
 phoneMQ.addEventListener('change', () => { render(); renderFish(); renderTanks(); });   // redraw charts and tables when crossing the phone breakpoint

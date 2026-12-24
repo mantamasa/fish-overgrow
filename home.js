@@ -129,7 +129,9 @@ function renderHome() {
       <p class="sub">${new Date().toLocaleDateString('en-US', {weekday: 'long', month: 'long', day: 'numeric'})}${sample ? '' : ` &middot; ${fish} fish in ${tanks} tank${tanks === 1 ? '' : 's'}`}</p></div></div>
     ${sample ? '<p class="samplenote">This is a sample tank so you can look around. Add your first fish to see your own.</p>' : ''}
     <div class="dgrid"><div><div class="htanks" id="homeTanks" role="region" aria-label="Your tanks">${homeList.map(homeSlide).join('')}</div><div class="hdots" id="homeDots"></div></div><div id="homeMain" aria-live="polite"></div></div>
-    <div class="dgrid" id="homeMore"></div><div class="quick" id="homeQuick"></div>`;
+    <div class="dgrid" id="homeMore"></div><div class="quick" id="homeQuick"></div>
+    <div class="row fishfoot">${dataButtons()}</div>
+    ${sample ? '<p class="samplenote moved">Used this app on another phone or at its old address? Tap Export data there, then Import data here.</p>' : ''}`;
   document.querySelectorAll('#homeTanks > .hero').forEach((el, i) => { drawWeeds(el.querySelector('.weeds'), el.clientWidth); homeSwim(el.querySelector('.hstage'), homeList[i].M); });
   homeDetails();
   homeWire();

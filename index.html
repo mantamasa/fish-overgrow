@@ -424,10 +424,12 @@
     --box: linear-gradient(135deg, #184a78, #103557); --box-line: rgba(116, 188, 246, .5); --box-ink: #f1f8ff; --box-sub: #b5d4ef; --box-bar: #74bcf6;
     --quiet: linear-gradient(135deg, #12263b, #0c1b2c); --quiet-line: rgba(171, 205, 239, .28);
     --alarm: linear-gradient(135deg, #4a2028, #35161d); --alarm-line: rgba(255, 150, 140, .5); --alarm-ink: #ffd0c8; --alarm-sub: #f0a79e;
+    --plas: #b9cde0; --plas2: #7f9ab4; --wall: rgba(196, 220, 242, .5); --shine: .1;   /* the breeder box */
     --r: 24px;
   }
   :root[data-theme="light"] {
     color-scheme: only light;
+    --plas: #e6f0f8; --plas2: #94b4cd; --wall: rgba(236, 247, 255, .95); --shine: .22;
     --peach: #ffc99f; --peach2: #ffe2cc;
     --bg: #eef7fd; --bg-top: #cde8fb; --card: #ffffff; --card-hi: #e2f1fc; --field: #f4faff; --line: #d3e6f4; --line-hi: #b5d4eb; --edge: rgba(20,70,110,.14);
     --ink: #0f2e45; --muted: #4f6d85; --accent: #0e72b2; --accent-ink: #fff; --accent-soft: rgba(14,114,178,.1);
@@ -680,6 +682,43 @@
   .hstats small { display: block; font-size: .72rem; color: var(--dkmuted); line-height: 1.35; }
   .hstats b { display: block; font-size: 1.05rem; font-weight: 800; line-height: 1.35; }
 
+  /* Fry: a clear breeder box hung in the tank, the fish it keeps out below it, and the figures in the cabinet */
+  .hero.breeder { height: 396px; padding: 0; overflow: visible; border: 0; border-radius: 0; background: none; }
+  .breeder > * { position: absolute; }
+  .breeder .bwater { left: 0; right: 0; top: 34px; bottom: 78px; border-top: 3px solid var(--aqua); background: var(--glow), var(--window); }
+  .breeder .bglass { left: 0; right: 0; top: 10px; bottom: 78px; border: 3px solid var(--glass); border-top: 0; pointer-events: none; }
+  .breeder .weeds { left: 3px; bottom: 81px; clip-path: inset(0 0 0 60%); image-rendering: pixelated; }   /* plants on the right only: the labels are on the left */
+  .breeder canvas[data-w], .backbox canvas { display: block; image-rendering: pixelated; --s: 2; animation: bob 2.6s step-end infinite; }
+  .breeder .mate { right: 18px; bottom: 92px; transform: scaleX(-1); opacity: .85; filter: brightness(.78) saturate(.8); }
+  .bbox { left: 24px; right: 24px; top: 12px; height: 218px; border: 2px solid var(--wall); border-top: 0; border-radius: 0 0 12px 12px; box-shadow: 0 12px 22px rgba(0,8,24,.3);
+    background: linear-gradient(105deg, rgba(255,255,255,var(--shine)) 0, rgba(255,255,255,.04) 14%, rgba(255,255,255,.04) 60%, rgba(255,255,255,calc(var(--shine) * .7)) 61%, rgba(255,255,255,.04) 74%); }
+  .bbox .brim { position: absolute; left: -8px; right: -8px; top: -4px; height: 11px; border-radius: 4px; background: linear-gradient(var(--plas), var(--plas2)); box-shadow: 0 2px 4px rgba(0,8,24,.35); }
+  .bhook { position: absolute; z-index: 1; top: -10px; width: 30px; height: 26px; border-radius: 5px 5px 7px 7px; background: linear-gradient(var(--plas), var(--plas2)); }
+  .bhook.l { left: 22px; } .bhook.r { right: 22px; }
+  .bslots { position: absolute; left: 14px; right: 14px; bottom: 7px; height: 12px; border-radius: 3px; background: repeating-linear-gradient(90deg, rgba(4,18,38,.5) 0 5px, transparent 5px 13px); }
+  .bside { position: absolute; top: 108px; bottom: 32px; width: 8px; background: repeating-linear-gradient(rgba(4,18,38,.45) 0 5px, transparent 5px 12px); }
+  .bside.l { left: 4px; } .bside.r { right: 4px; }
+  .fry { position: absolute; filter: drop-shadow(0 3px 3px rgba(4,10,24,.45)); }
+  .breeder .hwhen { left: 18px; top: 32px; }
+  .breeder .hpills { left: 12px; right: 94px; top: auto; bottom: 81px; height: 84px; flex-flow: row wrap; justify-content: flex-start; align-content: center; align-items: center; gap: 7px 6px; }
+  .bcab { left: 0; right: 0; bottom: 0; height: 78px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 7px; border: 1px solid var(--cabline); border-radius: 0 0 22px 22px; background: var(--cab); }
+  .bcab div { display: flex; flex-direction: column; justify-content: center; min-width: 0; border: 1px solid var(--cabline); border-radius: 5px; color: var(--ink); text-align: center; }
+  .bcab div:first-child { border-bottom-left-radius: 15px; } .bcab div:last-child { border-bottom-right-radius: 15px; }
+  .bcab small { color: var(--muted); font-size: .72rem; font-weight: 700; } .bcab b { font-size: 1.15rem; font-weight: 800; line-height: 1.3; }
+  @media (max-width: 374px) { .breeder .mate { display: none; } .breeder .hpills { right: 14px; } }   /* no room for both */
+  @media (prefers-reduced-motion: reduce) { .breeder canvas[data-w], .backbox canvas { animation: none; } }
+  /* Pregnancy: the mother in her tank, with the same breeder box small and faint at the back */
+  .hero.still.mum .hstage { height: 304px; margin: 0 16px; padding: 98px 0 34px; }
+  .mum .twater { bottom: 84px; } .mum .tbeam { bottom: 87px; }
+  .mum .weeds { bottom: 87px; clip-path: inset(0 0 0 60%); }   /* the labels are on the left */
+  .mum .hpills { left: 24px; right: 24px; top: auto; bottom: 98px; flex-flow: row wrap; justify-content: flex-start; align-items: center; gap: 6px; }
+  .mum .bcab { position: relative; z-index: 2; border-radius: 8px 8px 22px 22px; }
+  .mum .b1, .mum .b3, .mum .b9, .mum .b12 { display: none; }   /* bubbles that would sit on the box or the labels */
+  .backbox { position: absolute; z-index: 1; right: 28px; top: 41px; width: 300px; height: 206px; transform: scale(.52); transform-origin: 100% 0; opacity: .62; pointer-events: none; }
+  .backbox .bbox { position: absolute; inset: 0; height: auto; border-width: 3px; }
+  .backbox .bside { top: 60px; } .backbox .bhook { top: -14px; height: 30px; } .backbox .fry { filter: none; }
+  @media (max-width: 359px) { .backbox { right: 20px; transform: scale(.43); } .mum .hpills { left: 20px; right: 18px; gap: 4px; } .mum .pill { padding: 6px 9px; font-size: .68rem; } }
+
   /* tank picture with a hand or person for scale */
   .tankcard { padding: 14px 14px 12px; }
   .tchead { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 0 4px 10px; flex-wrap: wrap; }
@@ -691,6 +730,8 @@
   .upline.on { border-color: var(--peach); background: var(--peach); color: var(--dk); border-radius: 20px; }
 
   /* the peach "what to do next" card */
+  .agein { display: grid; grid-template-columns: 1fr 1.3fr; gap: 8px; }
+  @media (min-width: 641px) { .grid > .newrow { grid-column-start: 1; } }   /* age and date side by side */
   .addfry { display: block; width: 100%; margin: 0 0 14px; }
   .upcard { display: block; width: 100%; margin: 0 0 14px; padding: 18px 20px; border: 0; border-radius: 28px; background: linear-gradient(135deg, var(--peach2), #ffbd8a); color: var(--dk); text-align: left; font: inherit; }
   .upcard.calm { background: linear-gradient(135deg, var(--calm1), var(--mint2)); }
@@ -736,6 +777,7 @@
   .chips:has(.addhint) { flex-wrap: wrap; }
   .addhint { flex: 1 1 84px; min-width: 84px; align-self: center; padding: 0; border: 0; background: none; color: var(--warm); font: 800 .82rem/1.25 var(--font); text-align: left; cursor: pointer; }
   .samplenote { margin: -2px 4px 12px; color: var(--muted); font-size: .82rem; }
+  .samplenote.moved { margin: 10px auto 12px; max-width: 34em; text-align: center; }
 
   /* tank report: dark sheet, white values, peach "next upgrade" */
   .sheet { margin-bottom: 16px; padding: 16px; border-radius: 34px; background: var(--deep); color: #fff; box-shadow: var(--lift); }
@@ -836,6 +878,7 @@
     .bname { flex-direction: column; align-items: flex-start; gap: 0; }   /* no room beside the name: the pill goes under it */
   }
   @media (max-width: 335px) { .bname { display: none; } }
+  @media (max-width: 345px) { .fl { grid-template-columns: 1fr; } }   /* fish cards on Home: one per row */
   @media (max-width: 360px) {
     .duo { grid-template-columns: 1fr; }
   }
@@ -905,8 +948,9 @@
   <section id="fishView" class="hidden"></section>
   <section id="tanksView" class="hidden"></section>
   <section id="breedView" class="hidden"></section>
+  <input type="file" id="importFile" aria-label="Exported data file" onchange="importData(this)" hidden>
 
-  <p class="foot"><b>Estimates only, not a guarantee.</b> Growth in real tanks varies with feeding, water quality and temperature, and several species values here have low confidence. Your fish are saved only in this browser on this device (use Export data to keep a copy). Prototype. Growth uses the von Bertalanffy curve with species values that are mostly estimates (see the confidence tag and sources). Dates are ranges: the shaded band is a slower-to-faster growth scenario (growth rate &plusmn;30%, adult size &plusmn;10%). Tank costs are rough placeholder prices in USD, not quotes. Tank sizing uses footprint rules from the spec plus a rough volume rule of thumb (0.5 &times; length&sup2; gallons for one fish, +30% per extra fish).</p>
+  <p class="foot"><b>Estimates only, not a guarantee.</b> Growth in real tanks varies with feeding, water quality and temperature, and several species values here have low confidence. Your fish are saved only in this browser on this device (use Export data to keep a copy, and Import data to bring it back or move it). Prototype. Growth uses the von Bertalanffy curve with species values that are mostly estimates (see the confidence tag and sources). Dates are ranges: the shaded band is a slower-to-faster growth scenario (growth rate &plusmn;30%, adult size &plusmn;10%). Tank costs are rough placeholder prices in USD, not quotes. Tank sizing uses footprint rules from the spec plus a rough volume rule of thumb (0.5 &times; length&sup2; gallons for one fish, +30% per extra fish).</p>
 </main>
 
 <script>
@@ -3108,7 +3152,7 @@ function renderFish() {
   h += `<div class="subtabs" role="group" aria-label="View">${FISH_TABS.map(([k, t]) => `<button type="button" class="${k === fishTab ? 'on' : ''}" aria-pressed="${k === fishTab}" onclick="setFishTab('${k}')">${t}</button>`).join('')}</div>`;
   h += fishTab === 'tank' ? tankView(f, F) : fishTab === 'care' ? careView(f, F) : homeView(f, F);
   if (isSample(f) && !only) h += `<div class="samplebar"><span>This is sample data.</span><button class="btn small" onclick="delFish(true)">Remove sample</button></div>`;
-  h += `<div class="row fishfoot"><button class="btn" onclick="exportData()">Export data</button>${only ? '' : `<button class="btn danger" onclick="delFish()">Delete this fish</button>`}</div>`;
+  h += `<div class="row fishfoot">${dataButtons()}${only ? '' : `<button class="btn danger" onclick="delFish()">Delete this fish</button>`}</div>`;
   v.innerHTML = h;
   restore(v, keep);
   paintChipFish(v);
@@ -3174,6 +3218,79 @@ function exportData() {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify({...DB, fish: toStore(DB.fish), tanks: toStore(TDB.tanks), females: toStore(BDB.females)}, null, 2)], {type: 'application/json'}));
   a.download = 'fish-growth-data.json'; a.click();
+}
+// ---------- Bringing an exported file back in ----------
+// Import only ever adds: anything already here (same id) is left exactly as it is. Every value is checked first,
+// because the file may be damaged, edited by hand, or not from this app at all.
+const dataButtons = () => `${hasOwn(DB.fish) || hasOwn(TDB.tanks) || (typeof BDB !== 'undefined' && hasOwn(BDB.females)) ? '<button class="btn" onclick="exportData()">Export data</button>' : ''}<button class="btn" onclick="$('importFile').click()">Import data</button>`;
+function readExport(raw) {
+  if (!raw || typeof raw !== 'object' || !['fish', 'tanks', 'females'].some(k => Array.isArray(raw[k]))) return null;
+  const today = todayISO(), ids = {}, out = {fish: [], tanks: [], females: [], sel: null, bad: 0};
+  const list = v => (Array.isArray(v) ? v : []).filter(x => x && typeof x === 'object');
+  const id = v => typeof v === 'string' && /^[\w-]{1,40}$/.test(v) ? v : (ids[v] = ids[v] || uid());   // ids end up inside buttons, so only plain ones are kept
+  const num = (v, lo, hi) => typeof v === 'number' && v >= lo && v <= hi ? v : null;
+  const date = v => typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v) && v >= '1950' && v <= today && !isNaN(isoDate(v)) ? v : null;
+  const text = (v, max, or) => typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : or;
+  const size = x => {   // a standard tank, or a custom one with sensible sizes
+    const c = x.custom;
+    if (x.tank === CUSTOM && c && ['l', 'w', 'h'].every(k => num(c[k], .5, 2000)) && (!c.est || num(c.gal, .5, 50000)))
+      return {tank: CUSTOM, custom: {l: c.l, w: c.w, h: c.h, ...(c.est ? {gal: c.gal, est: true} : {})}};
+    return {tank: LADDER.some(t => t.label === x.tank) ? x.tank : LADDER[0].label};
+  };
+  const lengths = v => list(v).filter(m => date(m.date) && num(m.cm, .1, 1000)).map(m => ({id: id(m.id), date: m.date, cm: m.cm}));
+  const typed = x => ({...(x.anchor && date(x.anchor.date) && num(x.anchor.cm, .1, 1000) ? {anchor: {date: x.anchor.date, cm: x.anchor.cm}} : {}), ...(num(x.k, 1e-6, 100) ? {k: x.k} : {}), ...(num(x.adultCm, .5, 1000) ? {adultCm: x.adultCm} : {})});
+  const count = v => Math.round(num(v, 1, 10000) || 1);
+  const own = v => list(v).filter(x => !isSample({...x, name: String(x.name)}));
+  own(raw.fish).forEach(f => {
+    if (!SP.some(s => s.id === f.speciesId) || !date(f.acquired) || !num(f.startCm, .1, 1000)) { out.bad++; return; }
+    out.fish.push({id: id(f.id), name: text(f.name, 80, 'My fish'), speciesId: f.speciesId, acquired: f.acquired, startCm: f.startCm, ...size(f), count: count(f.count), measurements: lengths(f.measurements), ...typed(f),
+      ...(date(f.lastFed) ? {lastFed: f.lastFed} : {}), ...(f.feedEvery === null || num(f.feedEvery, 1, 60) ? {feedEvery: f.feedEvery} : {})});
+  });
+  own(raw.tanks).forEach(t => {
+    out.tanks.push({id: id(t.id), name: text(t.name, 80, 'My tank'), ...size(t), fish: list(t.fish).map(e => e.fishId !== undefined ? {id: id(e.id), fishId: id(e.fishId)}
+      : SP.some(s => s.id === e.speciesId) && date(e.added) && num(e.startCm, .1, 1000) ? {id: id(e.id), speciesId: e.speciesId, count: count(e.count), startCm: e.startCm, added: e.added, ...typed(e)} : null).filter(Boolean)});
+  });
+  own(raw.females).forEach(f => {
+    if (!LB.species.some(s => s.id === f.speciesId)) { out.bad++; return; }
+    const births = list(f.births).filter(b => date(b.date)).map(b => { const L = lengths(b.lengths); return {id: id(b.id), date: b.date, count: num(b.count, 0, 1e5), ...(L.length ? {lengths: L} : {})}; });
+    if (f.fryOnly && !births.length) { out.bad++; return; }
+    out.females.push({id: id(f.id), name: text(f.name, 80, 'My fish'), speciesId: f.speciesId, tankId: f.tankId ? id(f.tankId) : '', ...(f.fryOnly ? {fryOnly: true} : {}), births,
+      obs: list(f.obs).filter(o => date(o.date) && num(o.belly, 1, 5)).map(o => ({id: id(o.id), date: o.date, belly: Math.round(o.belly), temp: num(o.temp, 10, 35), behaviour: BEHAVIOUR.filter(b => Array.isArray(o.behaviour) && o.behaviour.includes(b)), note: text(o.note, 2000, '')})),
+      ...(date(f.mated) ? {mated: f.mated} : {}), ...(num(f.bigCm, .5, 1000) ? {bigCm: f.bigCm} : {})});
+  });
+  out.sel = raw.sel;
+  return out;
+}
+function addImported(d) {   // returns how many of each were new
+  const n = {fish: 0, tanks: 0, females: 0}, fresh = new Set();
+  const add = (db, key, x) => { if (db[key].some(y => y.id === x.id)) return false; if (!hasOwn(db[key])) db[key] = []; db[key].push(x); n[key]++; return true; };
+  d.fish.forEach(f => { if (add(DB, 'fish', f)) fresh.add(f.id); });
+  const homeless = e => e.fishId ? fresh.has(e.fishId) : true;   // a fish that was already here stays in the tank it is in
+  d.tanks.forEach(t => {
+    const here = TDB.tanks.find(x => x.id === t.id);
+    if (here) here.fish.push(...t.fish.filter(e => e.fishId && homeless(e)));
+    else add(TDB, 'tanks', {...t, fish: t.fish.filter(homeless)});
+  });
+  d.females.forEach(f => add(BDB, 'females', {...f, tankId: TDB.tanks.some(t => t.id === f.tankId && !isSample(t)) ? f.tankId : ''}));
+  const pick = (db, key, want) => { if (!db[key].some(x => x.id === db.sel)) db.sel = db[key].some(x => x.id === want) ? want : db[key].length ? db[key][0].id : null; };
+  syncTanks(); pick(DB, 'fish', d.sel); pick(TDB, 'tanks'); pick(BDB, 'females');
+  save(); saveT(); saveB();
+  return n;
+}
+async function importData(input) {
+  const file = input.files[0]; if (!file) return;
+  let d = null; try { if (file.size < 2e7) d = readExport(JSON.parse(await file.text())); } catch (e) {}
+  input.value = '';   // so the same file can be picked again
+  if (!d) { alert('That file is not a TankGrowth export. Pick the file named fish-growth-data.json. Nothing was changed.'); return; }
+  const n = addImported(d), say = (k, one, many) => k ? [`${k} ${k === 1 ? one : many}`] : [];
+  const added = [...say(n.fish, 'fish entry', 'fish entries'), ...say(n.tanks, 'tank', 'tanks'), ...say(n.females, 'breeding entry', 'breeding entries')];
+  const kept = [[KEY, DB.fish], [TKEY, TDB.tanks], [BKEY, BDB.females]].every(([k, l]) => { const own = l.filter(x => !isSample(x)); try { return !own.length || localStorage.getItem(k).includes(own[own.length - 1].id); } catch (e) { return false; } });
+  adding = addingTank = addingFemale = addingFry = false; homeSel = null; tkMem.tm = tkMem.fk = null;
+  showTab('home'); window.scrollTo(0, 0);
+  const total = d.fish.length + d.tanks.length + d.females.length;
+  alert((added.length ? `Added ${added.join(', ')}.` : total ? 'Everything in that file is already here, so nothing was added.' : 'There was nothing of yours in that file, so nothing was added.')
+    + (d.bad ? ` ${d.bad} ${d.bad === 1 ? 'entry was' : 'entries were'} damaged or not known to this version, and left out.` : '')
+    + (kept ? '' : ' Your browser did not let the app save this, so it will be gone when you close the page.'));
 }
 // Sample red tail catfish growing a little faster than average, so the fit has something to show.
 function sampleFish() {
@@ -3625,10 +3742,9 @@ function delTank(skipConfirm) {
 function sampleTank() {
   const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   const ago = days => { const d = new Date(); d.setDate(d.getDate() - days); return iso(d); };
-  return { id: 'sample-tank', name: 'Community tank', sample: true, tank: '125 gal', fish: [
-    { id: uid(), speciesId: 'oscar', count: 1, startCm: 12, added: ago(150) },
-    { id: uid(), speciesId: 'clown-loach', count: 5, startCm: 6, added: ago(220) },
-    { id: uid(), speciesId: 'bala-shark', count: 3, startCm: 8, added: ago(90) }] };
+  return { id: 'sample-tank', name: 'Monster tank', sample: true, tank: '500 gal custom', fish: [
+    { id: uid(), speciesId: 'red-tail-catfish', count: 1, startCm: 15, added: ago(150) },
+    { id: uid(), speciesId: 'silver-arowana', count: 1, startCm: 25, added: ago(150) }] };
 }
 
 phoneMQ.addEventListener('change', () => { render(); renderFish(); renderTanks(); });   // redraw charts and tables when crossing the phone breakpoint
@@ -3646,7 +3762,7 @@ try { const s = JSON.parse(localStorage.getItem(BKEY)); if (s && Array.isArray(s
 if (!hasOwn(BDB.females)) BDB.females = [];
 let addingFemale = false, addingFry = false;
 // An entry with fryOnly set is a batch of young with no mother logged: one birth date, and nothing about pregnancy.
-const ADD_FRY = '<button type="button" class="btn addfry" onclick="toggleAddFry()">+ Add fry without a mother</button>';
+const ADD_FRY = '<button type="button" class="btn addfry" onclick="toggleAddFry()">+ Add fry</button>';
 function saveB() { try { localStorage.setItem(BKEY, JSON.stringify({...BDB, females: toStore(BDB.females)})); } catch (e) {} }
 
 const BELLY = ['1 - flat, no dark spot', '2 - slightly rounded', '3 - rounded, spot getting darker', '4 - big belly, dark spot', '5 - very big or boxy, looks ready'];
@@ -3760,7 +3876,7 @@ function biggestMate(f) {
   if (f.bigCm > 0) return {cm: f.bigCm, what: 'the size you entered', own: true};
   let out = {cm: sp.adult_cm, what: `an adult ${sp.name.toLowerCase()}`};
   const T = TDB.tanks.find(t => t.id === f.tankId);
-  if (T) tankModel(T).gs.forEach(g => { if (g.at(0) > out.cm) out = {cm: g.at(0), what: `the ${g.sp.name.toLowerCase()} in ${T.name}`}; });
+  if (T) tankModel(T).gs.forEach(g => { if (g.at(0) > out.cm) out = {cm: g.at(0), id: g.sp.id, what: `the ${g.sp.name.toLowerCase()} in ${T.name}`}; });
   return out;
 }
 // Fit the growth rate to a brood's logged lengths (the species value acts as a soft starting guess), then find when it passes the safe size.
@@ -3807,7 +3923,7 @@ function fryCard(m) {
 function fryView(f) {
   const sp = lbSpecies(f.speciesId), broods = byDate(f.births).reverse().slice(0, 4), mate = biggestMate(f);
   let h = '';
-  if (!broods.length) h += `<div class="card empty">No broods yet. When ${esc(f.name)} gives birth, log it under Pregnancy and it shows up here.</div>`;
+  if (!broods.length) h += `<div class="card empty">No broods yet. When ${esc(f.name)} gives birth, tap Add fry.</div>`;
   else {
     h += broodHero(f, broods[0]) + fryCard(fryModel(f, broods[0]));
     broods.forEach(b => {
@@ -3860,9 +3976,57 @@ function motherHero(f, p) {
     : toStart <= 4 ? 'Due soon' : since !== null && since <= 3 ? 'Just gave birth' : 'Expecting';
   const counted = births.filter(b => b.count != null), avg = counted.length ? Math.round(counted.reduce((a, b) => a + b.count, 0) / counted.length) : null;
   const when = p.fromMating ? {unit: 'Day', big: daysBetween(isoDate(p.fromMating), today), note: 'since mating'} : last ? {unit: 'Day', big: since, note: 'since last birth'} : chk ? {unit: 'Belly', big: chk.belly + '/5', note: 'at the last check'} : {unit: 'Day', big: '&ndash;', note: 'nothing logged'};
-  return breedHero({...when, pill: esc(p.sp.name), status, pic: f.speciesId, rel: [.78], label: `${f.name}: ${status}`,
-    stats: [['Belly', now ? now.belly + ' of 5' : '&ndash;'], ['Average brood', avg === null ? '&ndash;' : avg + ' fry'], ['Water', p.tempLogged ? p.temp + ' &deg;C' : '&ndash;']]});
+  return `<div class="hero still intank mum" role="group" aria-label="${esc(`${f.name}: ${status}`)}">
+    <i class="twater"></i><i class="tbeam"></i>${backBox(f, last)}<canvas class="weeds" aria-hidden="true"></canvas>${bubbles()}<i class="tlid"></i><i class="tlamp"></i><i class="tfeet"></i>
+    <div class="hwhen"><small>${when.unit}</small><b>${when.big}</b><em>${when.note}</em></div>
+    <div class="hpills"><span class="pill white">${esc(p.sp.name)}</span><span class="pill deep">${status}</span></div>
+    <div class="hstage"><canvas class="herofish" data-sp="${f.speciesId}" data-rel=".78" aria-hidden="true"></canvas></div>
+    ${breedCab([['Belly', now ? now.belly + ' of 5' : '&ndash;'], ['Average brood', avg === null ? '&ndash;' : avg + ' fry'], ['Water', p.tempLogged ? p.temp + ' &deg;C' : '&ndash;']])}</div>`;
 }
+// Livebearer fry sit in a clear breeder box hung in the tank. Outside it swims the fish they are being kept from.
+const BOX_PARTS = '<i class="bhook l"></i><i class="bhook r"></i><i class="brim"></i><i class="bslots"></i><i class="bside l"></i><i class="bside r"></i>';
+const drawnCount = b => b.count != null ? b.count : 6;   // no count logged: a few, so the box is not empty
+const fryGrow = m => Math.round(24 + 22 * Math.min(1, m.now / m.safe));   // width in px: they grow towards the safe size
+const breedCab = stats => `<div class="bcab">${stats.map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>`;
+const FRY_MAX = 12;   // enough to look like a brood without hiding each other
+function breederBox(f, b, m, {unit, big, born, status, meals, third}) {
+  const n = Math.min(FRY_MAX, drawnCount(b)), size = fryGrow(m);
+  const rnd = i => { const x = Math.sin(i * 127.1 + 3) * 43758.5; return x - Math.floor(x); };   // the same spots every time the page is drawn
+  const W = Math.max(220, ($('breedView').clientWidth || 346) - 84), spots = []; let seed = 1;
+  for (let i = 0; i < n; i++) {   // each one takes the emptiest of many spots, clear of the age in the top left corner
+    let best = null, far = -1;
+    for (let k = 0; k < 70; k++) {
+      const x = rnd(seed++) * (W - size), y0 = x < 84 ? 120 : 42, y = y0 + rnd(seed++) * (186 - size * .45 - y0);
+      const d = Math.min(1e9, ...spots.map(p => Math.hypot((p.x - x) / 1.7, p.y - y)));
+      if (d > far) { far = d; best = {x, y}; }
+    }
+    spots.push(best);
+  }
+  const fry = spots.map((p, i) => `<i class="fry" style="left:calc(16px + ${(p.x / (W - size)).toFixed(3)} * (100% - ${32 + size}px));top:${Math.round(p.y)}px;transform:rotate(${Math.round((rnd(i + 90) - .5) * 16)}deg)${rnd(i + 70) > .6 ? ' scaleX(-1)' : ''}"><canvas data-sp="${f.speciesId}" data-w="${Math.round(size * (.84 + rnd(i + 30) * .3))}" style="animation-delay:-${(rnd(i + 5) * 2.6).toFixed(1)}s"></canvas></i>`).join('');
+  return `<div class="hero still breeder" role="group" aria-label="${esc(`${f.name}'s fry: ${status}`)}">
+    <i class="bwater"></i><canvas class="weeds" aria-hidden="true"></canvas><i class="mate" aria-hidden="true"><canvas data-sp="${m.mate.id || f.speciesId}" data-w="76"></canvas></i><i class="bglass"></i>
+    <div class="bbox">${BOX_PARTS}<span aria-hidden="true">${fry}</span>
+      <div class="hwhen"><small>${unit}</small><b>${big}</b><em>old</em></div></div>
+    <div class="hpills"><span class="pill white">${born}</span><span class="pill deep">${status}</span><span class="pill deep">${meals}</span></div>
+    ${breedCab([['Fry', b.count != null ? b.count : '&ndash;'], ['Length', '&asymp; ' + fl(m.now)], third])}</div>`;
+}
+// The same box, small and faint at the back of the mother's tank. Her last brood is in it until they are safe to move.
+const BACK_SPOTS = [[26, 76], [68, 52], [62, 138], [8, 118], [40, 30], [76, 104], [9, 42], [55, 88], [36, 132]];   // percent across, px down; the first few already spread out
+function backBox(f, b) {
+  const m = b && fryModel(f, b), home = m && m.age < 365 && (m.never || m.p50 > m.age);
+  const fry = !home ? '' : BACK_SPOTS.slice(0, drawnCount(b)).map(([x, y], i) => `<i class="fry" style="left:${x}%;top:${y}px;transform:rotate(${i * 5 % 14 - 6}deg)${i % 3 === 1 ? ' scaleX(-1)' : ''}"><canvas data-sp="${f.speciesId}" data-w="${Math.round(fryGrow(m) * (1.15 + i * 7 % 5 * .09))}" style="animation-delay:-${(i * .7 % 2.6).toFixed(1)}s"></canvas></i>`).join('');
+  return `<div class="backbox" aria-hidden="true"><div class="bbox">${BOX_PARTS}${fry}</div></div>`;
+}
+function paintBreederBox(root) {
+  const h = root.querySelector('.breeder, .mum'); if (!h) return;
+  h.querySelectorAll('canvas[data-w]').forEach(cv => {
+    const box = spriteBox(cv.dataset.sp), bmp = fishBitmap(cv.dataset.sp, box.w), tall = cv.parentElement.className === 'mate' ? 48 : 99;
+    cv.width = bmp.width; cv.height = bmp.height; cv.getContext('2d').drawImage(bmp, 0, 0); cv.style.width = Math.round(Math.min(+cv.dataset.w, tall * box.w / box.h)) + 'px';
+  });
+  drawWeeds(h.querySelector('.weeds'), h.clientWidth + (h.classList.contains('mum') ? 0 : 20));
+}
+let breedW = 0;
+window.addEventListener('resize', () => { const v = $('breedView'); if (v.offsetParent && v.clientWidth !== breedW) { breedW = v.clientWidth; paintBreederBox(v); } });
 // The newest brood or spawn: how old it is, how big the fry are likely to be, and what comes next.
 function broodHero(f, b) {
   const m = fryModel(f, b), sp = m.sp, age = m.age;
@@ -3875,8 +4039,9 @@ function broodHero(f, b) {
     status = m.never ? 'Keep separate' : m.p50 <= age ? 'Safe to move back' : 'Safe in ' + ageWords(Math.ceil(m.p50 - age));
     third = ['Safe at', m.never ? '&ndash;' : fl(m.safe)];
   }
+  if (!layers(sp)) return breederBox(f, b, m, {...when, born: 'Born ' + dateRange(m.born, m.born).replace(/, \d{4}$/, ''), status, meals: sp.fry_feeding.split(',')[0], third});
   const r = +(.2 + .16 * Math.sqrt(Math.min(1, m.now / sp.adult_cm))).toFixed(3);   // three little ones that grow with the brood
-  return breedHero({...when, note: 'old', pill: (!layers(sp) ? 'Born ' : f.fryOnly ? 'Hatched ' : 'Spawned ') + dateRange(m.born, m.born), status, extra: sp.fry_feeding.split(',')[0], pic: f.speciesId, rel: [r, r, r],
+  return breedHero({...when, note: 'old', pill: (f.fryOnly ? 'Hatched ' : 'Spawned ') + dateRange(m.born, m.born), status, extra: sp.fry_feeding.split(',')[0], pic: f.speciesId, rel: [r, r, r],
     label: `${f.name}'s fry: ${status}`, stats: [['Fry', b.count != null ? b.count : '&ndash;'], ['Length', '&asymp; ' + fl(m.now)], third]});
 }
 
@@ -3929,7 +4094,7 @@ function femaleSettings(f) {
   return `<div class="card"><h2>Settings</h2><div class="grid">
     <div class="wide-m"><label for="bs_name">Nickname</label><input type="text" id="bs_name" value="${esc(f.name)}" onchange="updateFemale('name', this.value)"></div>
     <div class="wide"><label for="bs_tank">Tank</label><select id="bs_tank" onchange="updateFemale('tankId', this.value)">${bTankOptions(f.tankId)}</select></div>
-    <div class="row" style="align-items:end;flex-wrap:wrap"><button class="btn" onclick="exportData()">Export data</button>${hasOwn(BDB.females) ? `<button class="btn danger" onclick="delFemale()">Delete</button>` : ''}</div></div>
+    <div class="row wide" style="align-items:end;flex-wrap:wrap;white-space:nowrap">${dataButtons()}${hasOwn(BDB.females) ? `<button class="btn danger" onclick="delFemale()">Delete</button>` : ''}</div></div>
     <p class="hint">Data is saved only in this browser.</p></div>`;
 }
 
@@ -4004,15 +4169,7 @@ function renderBreeding(keepTyped = true) {
     ${showForm ? '' : `<div class="ava">${smallFish(f.speciesId, 50)}</div>`}</div>`;
 
   if (addingFry) {
-    h += `<div class="card"><h2>Add fry</h2><div class="grid">
-      <div class="wide-m"><label for="nb_name">Name (optional)</label><input type="text" id="nb_name" placeholder="e.g. Balcony tub"></div>
-      <div class="wide"><label for="nb_species_q">Species</label>${comboHTML('nb_species', known ? f.speciesId : LB.species[0].id)}</div>
-      <div><label for="nb_date">Date born or hatched (a guess is fine)</label><input type="date" id="nb_date" max="${todayISO()}" value="${todayISO()}"></div>
-      <div><label for="nb_count">How many (optional)</label><input type="number" id="nb_count" min="1" step="1"></div>
-      <div class="wide-m"><label for="nb_size">Length now in ${unit} (optional)</label><input type="number" id="nb_size" min="0.1" step="0.1"></div>
-      <div class="wide"><label for="nb_tank">Tank</label><select id="nb_tank">${bTankOptions('')}</select></div>
-      <div class="row" style="grid-column: 1 / -1"><button class="btn primary" onclick="addFry()">Save fry</button><button class="btn" onclick="toggleAddFry()">Cancel</button></div></div>
-      <div class="hint" id="nb_msg"></div><p class="hint">Breeding only tracks the species listed here. Young of other fish can be followed under My fish.</p></div>`;
+    h += addFryForm(f, known);
   } else if (showForm) {
     h += `<div class="card"><h2>Add a female or pair</h2><div class="grid">
       <div class="wide-m"><label for="bn_name">Nickname</label><input type="text" id="bn_name" placeholder="e.g. Bella"></div>
@@ -4036,9 +4193,12 @@ function renderBreeding(keepTyped = true) {
   v.innerHTML = h;
   paintChipFish(v);
   paintHeroFish(v);
+  paintBreederBox(v);
   showChip(v);
   Object.entries(keep).forEach(([id, val]) => { const el = $(id); if (el && id !== 'bs_name' && id !== 'bs_tank' && id !== 'bs_mated' && id !== 'fr_big') { if (el.type === 'checkbox') el.checked = val; else el.value = val; } });
   ['nb_species', 'bn_species'].forEach(id => { const el = $(id); if (el) mountCombo(el, breedChoices()); });   // after the kept values are back
+  if ($('nb_species')) $('nb_species').addEventListener('change', syncFryForm);
+  syncFryForm();
 }
 
 // The species Breeding tracks, as cards for the picture popup: same drawing and adult size as on the other tabs.
@@ -4050,15 +4210,61 @@ const curFemale = () => BDB.females.find(x => x.id === BDB.sel);
 function selectFemale(id) { BDB.sel = id; saveB(); renderBreeding(false); }
 function toggleAddFemale() { addingFemale = !addingFemale; addingFry = false; renderBreeding(false); }
 function toggleAddFry() { addingFry = !addingFry; addingFemale = false; renderBreeding(false); window.scrollTo(0, 0); }
+// One form for all fry. With a listed mother it saves the same record as "Log a birth" on her page, so nothing is stored twice.
+const fryMothers = () => BDB.females.filter(x => !x.fryOnly && !isSample(x) && LB.species.some(s => s.id === x.speciesId));
+function addFryForm(f, known) {
+  const mums = fryMothers(), cur = mums.some(x => x.id === f.id) ? f.id : '', opt = (v, t) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${t}</option>`;
+  return `<div class="card"><h2>Add fry</h2><div class="grid">
+      <div class="wide"><label for="nb_mother">Mother</label><select id="nb_mother" onchange="syncFryForm()">${mums.map(x => opt(x.id, `${esc(x.name)} (${esc(lbSpecies(x.speciesId).name.toLowerCase())})`)).join('')}${opt('', 'No mother, or not sure')}${opt('new', 'A mother not listed yet')}</select></div>
+      <div class="wide-m" data-for="new"><label for="nb_mname">Her name</label><input type="text" id="nb_mname" maxlength="80" placeholder="e.g. Bella"></div>
+      <div class="wide-m" data-for="none"><label for="nb_name">Name for the fry (optional)</label><input type="text" id="nb_name" maxlength="80" placeholder="e.g. Balcony tub"></div>
+      <div class="wide" data-for="none new"><label for="nb_species_q">Species</label>${comboHTML('nb_species', known ? f.speciesId : LB.species[0].id)}</div>
+      <div class="newrow"><label for="nb_age">Rough age now</label><div class="agein"><input type="number" id="nb_age" min="0" step="1" value="0" oninput="setFryAge()"><select id="nb_ageu" aria-label="Unit of age" onchange="setFryAge()"><option value="1">days</option><option value="7">weeks</option><option value="30.44">months</option></select></div></div>
+      <div><label for="nb_date" id="nb_datel"></label><input type="date" id="nb_date" max="${todayISO()}" value="${todayISO()}" onchange="setFryDate()"></div>
+      <div><label for="nb_count">How many (optional)</label><input type="number" id="nb_count" min="1" step="1"></div>
+      <div><label for="nb_size">Length now in ${unit} (optional)</label><input type="number" id="nb_size" min="0.1" step="0.1"></div>
+      <div class="wide" data-for="none new"><label for="nb_tank">Tank</label><select id="nb_tank">${bTankOptions('')}</select></div>
+      <div class="row" style="grid-column: 1 / -1"><button class="btn primary" onclick="addFry()">Save fry</button><button class="btn" onclick="toggleAddFry()">Cancel</button></div></div>
+      <div class="hint" id="nb_msg" role="status"></div><p class="hint" id="nb_note"></p></div>`;
+}
+// Show only the questions that fit the choice of mother.
+function syncFryForm() {
+  const pick = $('nb_mother'); if (!pick) return;
+  const mum = fryMothers().find(x => x.id === pick.value), kind = mum ? 'own' : pick.value === 'new' ? 'new' : 'none';
+  $('breedView').querySelectorAll('[data-for]').forEach(el => { el.hidden = !el.dataset.for.split(' ').includes(kind); });
+  const eggs = layers(lbSpecies(mum ? mum.speciesId : $('nb_species').value));
+  $('nb_datel').textContent = !eggs ? 'or date born' : kind === 'none' ? 'or date hatched' : 'or date they spawned';
+  $('nb_note').textContent = (mum ? `Species and tank come from ${mum.name}. This is saved as one of her ${eggs ? 'spawns' : 'births'}, so you don't need to log it again.`
+    : kind === 'new' ? `She gets her own page, with ${eggs ? 'her spawns' : 'due dates'} and her fry together.` : 'They get their own page, with growth but no due dates.')
+    + (mum ? '' : ' Breeding only tracks the species listed here. Young of other fish can be followed under My fish.');
+}
+// Age and date are two ways to say the same thing: filling in one updates the other.
+function setFryAge() {
+  const n = parseFloat($('nb_age').value); if (!(n >= 0)) return;
+  const d = addDays(isoDate(todayISO()), -Math.min(3650, Math.round(n * +$('nb_ageu').value)));
+  $('nb_date').value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function setFryDate() {
+  const v = $('nb_date').value; if (!v || v > todayISO()) return;
+  const days = daysBetween(isoDate(v), isoDate(todayISO())), u = days < 14 ? '1' : days < 112 ? '7' : '30.44';
+  $('nb_ageu').value = u; $('nb_age').value = Math.round(days / +u);
+}
 function addFry() {
-  const sp = lbSpecies($('nb_species').value), date = $('nb_date').value, n = parseInt($('nb_count').value, 10), size = parseFloat($('nb_size').value), msg = $('nb_msg');
+  const pick = $('nb_mother').value, mum = fryMothers().find(x => x.id === pick), sp = lbSpecies(mum ? mum.speciesId : $('nb_species').value);
+  const date = $('nb_date').value, n = parseInt($('nb_count').value, 10), size = parseFloat($('nb_size').value), msg = $('nb_msg');
   if (!date || date > todayISO()) { msg.textContent = 'Pick a date that is not in the future.'; return; }
+  if (mum && mum.births.some(b => b.date === date)) { msg.textContent = `${mum.name} already has fry logged on that date.`; return; }
   if (size > 0 && toCm(size) > sp.adult_cm * 1.3) { msg.textContent = 'That is longer than an adult. Check the number.'; return; }
-  const same = BDB.females.filter(x => x.fryOnly && x.speciesId === sp.id).length;
   const birth = {id: uid(), date, count: n > 0 ? n : null, ...(size > 0 ? {lengths: [{id: uid(), date: todayISO(), cm: toCm(size)}]} : {})};
-  const f = {id: uid(), name: $('nb_name').value.trim() || `${sp.name} fry${same ? ' ' + (same + 1) : ''}`, speciesId: sp.id, tankId: $('nb_tank').value, fryOnly: true, births: [birth], obs: []};
-  if (!hasOwn(BDB.females)) BDB.females = [];   // your first entry takes the sample's place
-  BDB.females.push(f); BDB.sel = f.id; addingFry = false; breedTab = 'fry'; saveB(); renderBreeding(false); window.scrollTo(0, 0);
+  let f = mum;
+  if (mum) mum.births.push(birth);
+  else {
+    if (!hasOwn(BDB.females)) BDB.females = [];   // your first entry takes the sample's place
+    const same = BDB.females.filter(x => !x.fryOnly === (pick === 'new') && x.speciesId === sp.id).length, nr = same ? ' ' + (same + 1) : '';
+    f = {id: uid(), name: $(pick === 'new' ? 'nb_mname' : 'nb_name').value.trim() || sp.name + (pick === 'new' ? '' : ' fry') + nr, speciesId: sp.id, tankId: $('nb_tank').value, ...(pick === 'new' ? {} : {fryOnly: true}), births: [birth], obs: []};
+    BDB.females.push(f);
+  }
+  BDB.sel = f.id; addingFry = false; breedTab = 'fry'; saveB(); renderBreeding(false); window.scrollTo(0, 0);
 }
 function addFemale() {
   const speciesId = $('bn_species').value, birth = $('bn_birth').value;
@@ -4232,7 +4438,9 @@ function renderHome() {
       <p class="sub">${new Date().toLocaleDateString('en-US', {weekday: 'long', month: 'long', day: 'numeric'})}${sample ? '' : ` &middot; ${fish} fish in ${tanks} tank${tanks === 1 ? '' : 's'}`}</p></div></div>
     ${sample ? '<p class="samplenote">This is a sample tank so you can look around. Add your first fish to see your own.</p>' : ''}
     <div class="dgrid"><div><div class="htanks" id="homeTanks" role="region" aria-label="Your tanks">${homeList.map(homeSlide).join('')}</div><div class="hdots" id="homeDots"></div></div><div id="homeMain" aria-live="polite"></div></div>
-    <div class="dgrid" id="homeMore"></div><div class="quick" id="homeQuick"></div>`;
+    <div class="dgrid" id="homeMore"></div><div class="quick" id="homeQuick"></div>
+    <div class="row fishfoot">${dataButtons()}</div>
+    ${sample ? '<p class="samplenote moved">Used this app on another phone or at its old address? Tap Export data there, then Import data here.</p>' : ''}`;
   document.querySelectorAll('#homeTanks > .hero').forEach((el, i) => { drawWeeds(el.querySelector('.weeds'), el.clientWidth); homeSwim(el.querySelector('.hstage'), homeList[i].M); });
   homeDetails();
   homeWire();
