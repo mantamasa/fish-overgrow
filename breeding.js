@@ -153,6 +153,12 @@ function fryModel(f, b) {
   }
   return out;
 }
+// Fry of every species look alike, so they share two drawings: a newborn with its yolk, then a clear little fry. They get their own
+// species' picture once they are safe with the adults. If that never comes (a big fish in the tank), a third of their own adult size counts.
+// Bettas have no such size here: theirs changes when the young males need their own homes.
+const fryGrown = m => layers(m.sp) ? m.age >= m.sp.separate_weeks[0] * 7 : m.never ? m.now >= m.sp.adult_cm * m.sp.safe_fraction : m.p50 <= m.age;
+const fryPic = (f, m) => fryGrown(m) ? f.speciesId : m.age < (layers(m.sp) ? m.sp.free_swim_days[0] : 3) ? 'fry-new' : 'fry';
+const ownPic = f => { const b = f.fryOnly && byDate(f.births).pop(); return b ? fryPic(f, fryModel(f, b)) : f.speciesId; };   // a batch with no mother goes by its fry
 const ageWords = d => d < 14 ? `${d} day${d === 1 ? '' : 's'}` : d < 120 ? `${Math.round(d / 7)} weeks` : `${Math.round(d / 30.44)} months`;
 
 function fryCard(m) {
@@ -249,7 +255,7 @@ function breederBox(f, b, m, {unit, big, born, status, meals, third}) {
     }
     spots.push(best);
   }
-  const fry = spots.map((p, i) => `<i class="fry" style="left:calc(16px + ${(p.x / (W - size)).toFixed(3)} * (100% - ${32 + size}px));top:${Math.round(p.y)}px;transform:rotate(${Math.round((rnd(i + 90) - .5) * 16)}deg)${rnd(i + 70) > .6 ? ' scaleX(-1)' : ''}"><canvas data-sp="${f.speciesId}" data-w="${Math.round(size * (.84 + rnd(i + 30) * .3))}" style="animation-delay:-${(rnd(i + 5) * 2.6).toFixed(1)}s"></canvas></i>`).join('');
+  const fry = spots.map((p, i) => `<i class="fry" style="left:calc(16px + ${(p.x / (W - size)).toFixed(3)} * (100% - ${32 + size}px));top:${Math.round(p.y)}px;transform:rotate(${Math.round((rnd(i + 90) - .5) * 16)}deg)${rnd(i + 70) > .6 ? ' scaleX(-1)' : ''}"><canvas data-sp="${fryPic(f, m)}" data-w="${Math.round(size * (.84 + rnd(i + 30) * .3))}" style="animation-delay:-${(rnd(i + 5) * 2.6).toFixed(1)}s"></canvas></i>`).join('');
   return `<div class="hero still breeder" role="group" aria-label="${esc(`${f.name}'s fry: ${status}`)}">
     <i class="bwater"></i><canvas class="weeds" aria-hidden="true"></canvas><i class="mate" aria-hidden="true"><canvas data-sp="${m.mate.id || f.speciesId}" data-w="76"></canvas></i><i class="bglass"></i>
     <div class="bbox">${BOX_PARTS}<span aria-hidden="true">${fry}</span>
@@ -261,7 +267,7 @@ function breederBox(f, b, m, {unit, big, born, status, meals, third}) {
 const BACK_SPOTS = [[26, 76], [68, 52], [62, 138], [8, 118], [40, 30], [76, 104], [9, 42], [55, 88], [36, 132]];   // percent across, px down; the first few already spread out
 function backBox(f, b) {
   const m = b && fryModel(f, b), home = m && m.age < 365 && (m.never || m.p50 > m.age);
-  const fry = !home ? '' : BACK_SPOTS.slice(0, drawnCount(b)).map(([x, y], i) => `<i class="fry" style="left:${x}%;top:${y}px;transform:rotate(${i * 5 % 14 - 6}deg)${i % 3 === 1 ? ' scaleX(-1)' : ''}"><canvas data-sp="${f.speciesId}" data-w="${Math.round(fryGrow(m) * (1.15 + i * 7 % 5 * .09))}" style="animation-delay:-${(i * .7 % 2.6).toFixed(1)}s"></canvas></i>`).join('');
+  const fry = !home ? '' : BACK_SPOTS.slice(0, drawnCount(b)).map(([x, y], i) => `<i class="fry" style="left:${x}%;top:${y}px;transform:rotate(${i * 5 % 14 - 6}deg)${i % 3 === 1 ? ' scaleX(-1)' : ''}"><canvas data-sp="${fryPic(f, m)}" data-w="${Math.round(fryGrow(m) * (1.15 + i * 7 % 5 * .09))}" style="animation-delay:-${(i * .7 % 2.6).toFixed(1)}s"></canvas></i>`).join('');
   return `<div class="backbox" aria-hidden="true"><div class="bbox">${BOX_PARTS}${fry}</div></div>`;
 }
 function paintBreederBox(root) {
@@ -288,7 +294,7 @@ function broodHero(f, b) {
   }
   if (!layers(sp)) return breederBox(f, b, m, {...when, born: 'Born ' + dateRange(m.born, m.born).replace(/, \d{4}$/, ''), status, meals: sp.fry_feeding.split(',')[0], third});
   const r = +(.2 + .16 * Math.sqrt(Math.min(1, m.now / sp.adult_cm))).toFixed(3);   // three little ones that grow with the brood
-  return breedHero({...when, note: 'old', pill: (f.fryOnly ? 'Hatched ' : 'Spawned ') + dateRange(m.born, m.born), status, extra: sp.fry_feeding.split(',')[0], pic: f.speciesId, rel: [r, r, r],
+  return breedHero({...when, note: 'old', pill: (f.fryOnly ? 'Hatched ' : 'Spawned ') + dateRange(m.born, m.born), status, extra: sp.fry_feeding.split(',')[0], pic: fryPic(f, m), rel: [r, r, r],
     label: `${f.name}'s fry: ${status}`, stats: [['Fry', b.count != null ? b.count : '&ndash;'], ['Length', '&asymp; ' + fl(m.now)], third]});
 }
 
@@ -413,7 +419,7 @@ function renderBreeding(keepTyped = true) {
   let h = `<div class="vhead"><div><h1>Breeding</h1>${showForm ? '' : `<p class="ask-h">${f.fryOnly ? 'How are the <span>fry</span> doing?' : `How's <span>${esc(f.name)}</span> doing?`}</p>`}<p class="sub">${showForm
       ? 'Track breeding fish: when fry are due or hatching, and what to do next.'
       : f.fryOnly ? `${known ? esc(sp.name) + ' &middot; ' : ''}${bTankLink(f.tankId)} &middot; no mother logged` : `${known ? esc(sp.name) + ' &middot; ' : ''}${bTankLink(f.tankId)} &middot; ${f.births.length} ${known && layers(sp) ? 'spawn' : 'birth'}${f.births.length === 1 ? '' : 's'} logged`}</p></div>
-    ${showForm ? '' : `<div class="ava">${smallFish(f.speciesId, 50)}</div>`}</div>`;
+    ${showForm ? '' : `<div class="ava">${smallFish(ownPic(f), 50)}</div>`}</div>`;
 
   if (addingFry) {
     h += addFryForm(f, known);
@@ -427,7 +433,7 @@ function renderBreeding(keepTyped = true) {
       <div class="row" style="grid-column: 1 / -1"><button class="btn primary" onclick="addFemale()">Save</button><button class="btn" onclick="toggleAddFemale()">Cancel</button></div></div>
       <p class="hint">Tanks come from the My tanks tab.</p></div>`;
   } else {
-    h += `<div class="chips">${BDB.females.map(x => `<button type="button" class="chip${x.id === f.id ? ' on' : ''}" aria-pressed="${x.id === f.id}" onclick="selectFemale('${x.id}')">${smallFish(x.speciesId, 32)}<span>${esc(x.name.replace(' (sample)', ''))}</span>${isSample(x) ? SAMPLE_TAG : ''}</button>`).join('')}<button type="button" class="chip add" onclick="toggleAddFemale()" aria-label="Add a female">+</button>${only ? addHint('fish', 'toggleAddFemale') : ''}</div>`;
+    h += `<div class="chips">${BDB.females.map(x => `<button type="button" class="chip${x.id === f.id ? ' on' : ''}" aria-pressed="${x.id === f.id}" onclick="selectFemale('${x.id}')">${smallFish(ownPic(x), 32)}<span>${esc(x.name.replace(' (sample)', ''))}</span>${isSample(x) ? SAMPLE_TAG : ''}</button>`).join('')}<button type="button" class="chip add" onclick="toggleAddFemale()" aria-label="Add a female">+</button>${only ? addHint('fish', 'toggleAddFemale') : ''}</div>`;
     if (only) h += `<p class="samplenote">This is a sample guppy so you can look around. Changes to her aren't saved.</p>`;
     if (!known) h += `<div class="card">Breeding data for this species was too thin, so it is no longer tracked here. You can still follow the fish under My fish.</div>${femaleSettings(f)}`;
     else if (f.fryOnly) h += ADD_FRY + (layers(sp) ? spawnView(f) : fryView(f));

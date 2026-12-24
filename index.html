@@ -1325,7 +1325,7 @@ function buildSprite(spec) {
   const ink = [];
   for (let y = 0; y < SPR_H; y++) for (let x = 0; x < SPR_W; x++) if (!g[y][x] &&
     [[1,0],[-1,0],[0,1],[0,-1]].some(([dx, dy]) => g[y + dy] && g[y + dy][x + dx])) ink.push([x, y]);
-  ink.forEach(([x, y]) => g[y][x] = SPR_OUT);
+  ink.forEach(([x, y]) => g[y][x] = spec.ink || SPR_OUT);
   if (spec.post) spec.post(ctx);
   return g;
 }
@@ -1339,9 +1339,49 @@ function sprEye(set, x, y, n, ring) {
 function sprGill(set, x, y0, y1, c, bulge) {
   for (let y = y0; y <= y1; y++) set(x - Math.round((bulge || 2) * Math.sin(Math.PI * (y - y0) / (y1 - y0))), y, c);
 }
+function fryEye(set, x, y) {   // most of a fry's face is eye: a pale ring, a black ball and a glint
+  for (let i = -1; i <= 6; i++) for (let j = -1; j <= 6; j++) { const d = Math.hypot(i - 2.5, j - 2.5) ; if (d < 4) set(x + i, y - 3 + j, d < 3.2 ? (d > 1.3 && d < 2.2 ? '#33403f' : '#0b0f10') : '#cfd6a8'); }
+  sprLine(set, [[x + 3, y - 2], [x + 4, y - 2], [x + 4, y - 1]], '#ffffff');
+}
 function sprLine(set, pts, c) { pts.forEach(([x, y]) => set(x, y, c)); }
 
 const FISH_SPRITES = {
+  // FRY-START  Young of every species, after the owner's photos: a glassy tail, a big dark eye and a round belly. See fryPic.
+  'fry-new': {   // the first days: thin and clear, still carrying its yolk
+    x0: 7, x1: 57, cy: 11, ink: '#34443f',
+    prof: [[7,1.6,1.6],[14,2.4,2.4],[22,3.2,2.8],[27,3.8,3.2],[29,4.2,6],[32,4.8,9],[37,5.2,10.4],[42,5.4,9.4],[45,5.4,6.6],[48,5.2,4.6],[52,4.2,3.8],[55,2.4,2.8],[57,.8,1.4]],
+    cols: ['#c3d0b0', '#dbe6cf', '#cfdcc4'],
+    pat: (x, y, t) => {
+      const yolk = Math.hypot((x - 37) / 9.2, (y - 15.5) / 6.4);
+      if (x < 30 && yolk > 1) return y === 11 ? '#5c6e60' : (x % 3 === 0 && y > 11) ? '#a9bba3' : null;                                // clear tail with its dark line
+      if (yolk <= 1) return yolk > .8 && y > 15 ? '#e8762c' : Math.hypot((x - 45) / 5, (y - 16) / 6) < 1 ? '#f2a04a' : y < 15 ? '#e6d94e' : '#f4b83a';   // yolk
+      if (y > 15) return '#e9a860';
+      if (y <= 8 && sprHash(x, y, 301) > .58) return '#3b3a26';                                                            // speckled head and back
+      return x >= 46 ? '#e2dcae' : null;
+    },
+    back: [{p: [[10,9],[4,6],[1,8],[0,11],[1,14],[4,16],[10,13]], c: '#c4d3c4', e: '#8fa396', pat: (x, y) => y % 2 ? '#aebfb0' : null}],
+    detail: ({set}) => { fryEye(set, 49, 10); sprLine(set, [[33,14],[34,14],[33,15]], '#fbf3a0'); sprLine(set, [[57,12],[56,12]], '#6b6a48'); }
+  },
+  'fry': {   // after that: fuller body, black speckles, warm belly, tail still clear
+    x0: 11, x1: 57, cy: 13, ink: '#34443f',
+    prof: [[11,3.2,3],[18,3.6,3.2],[26,4.4,3.6],[32,5.4,4.4],[35,6,7],[39,6.4,9],[43,6.4,8.6],[47,6,6.6],[51,5,5],[54,3.4,3.6],[57,1,1.4]],
+    cols: ['#b9c69a', '#d3dfc3', '#c9d8c4'],
+    pat: (x, y, t) => {
+      const front = 34 - Math.round(2.5 * Math.sin((y - 5) / 5));   // the body meets the tail in a curve
+      if (x < front) return y === 13 ? '#56665a' : (x % 3 === 0 && y !== 12 && y !== 14) ? '#a3cbd0' : t < .25 && sprHash(x, y, 311) > .72 ? '#5f6b50' : null;   // clear tail, blue glints
+      if (x < 51 && t < .46 && sprHash(x, y, 312) > .7) return '#2c2818';                       // speckles
+      const glow = Math.hypot((x - 43) / 4.6, (y - 14) / 3.6);
+      if (glow < 1) return glow < .6 ? '#e8703a' : '#ee9148';                                  // red glow behind the gill
+      if (x < 49 - Math.max(0, y - 15) * .5) return t < .34 ? '#c9b45e' : t < .72 ? '#e9b04c' : '#f6dc8c';                // gold belly
+      return t < .4 ? '#d2c684' : '#eef0d4';
+    },
+    back: [
+      {p: [[14,10],[6,6],[1,5],[0,9],[1,13],[0,18],[1,21],[6,20],[14,16]], c: '#c0d2c2', e: '#8fa396', pat: (x, y) => (y + (x >> 2)) % 2 ? '#a9bdae' : null},   // tail fan
+      {p: [[32,8],[27,5],[23,5],[25,9]], c: '#c0d2c2', e: '#8fa396'},
+      {p: [[32,16],[27,20],[23,20],[27,16]], c: '#c0d2c2', e: '#8fa396'}],
+    detail: ({set}) => { fryEye(set, 48, 11); sprLine(set, [[57,13],[56,14]], '#6b6a48'); }
+  },
+  // FRY-END
   'guppy': {   // after a photo: slim blue-green body, big orange tail with black snakeskin marks
     x0: 19, x1: 57, cy: 12,
     prof: [[19,2.8,3.4],[24,2.8,3.6],[30,3.8,3.8],[36,4.8,4],[43,4.8,4.6],[49,4,3.6],[53,2.8,1.8],[57,.6,-.2]],
@@ -3918,6 +3958,12 @@ function fryModel(f, b) {
   }
   return out;
 }
+// Fry of every species look alike, so they share two drawings: a newborn with its yolk, then a clear little fry. They get their own
+// species' picture once they are safe with the adults. If that never comes (a big fish in the tank), a third of their own adult size counts.
+// Bettas have no such size here: theirs changes when the young males need their own homes.
+const fryGrown = m => layers(m.sp) ? m.age >= m.sp.separate_weeks[0] * 7 : m.never ? m.now >= m.sp.adult_cm * m.sp.safe_fraction : m.p50 <= m.age;
+const fryPic = (f, m) => fryGrown(m) ? f.speciesId : m.age < (layers(m.sp) ? m.sp.free_swim_days[0] : 3) ? 'fry-new' : 'fry';
+const ownPic = f => { const b = f.fryOnly && byDate(f.births).pop(); return b ? fryPic(f, fryModel(f, b)) : f.speciesId; };   // a batch with no mother goes by its fry
 const ageWords = d => d < 14 ? `${d} day${d === 1 ? '' : 's'}` : d < 120 ? `${Math.round(d / 7)} weeks` : `${Math.round(d / 30.44)} months`;
 
 function fryCard(m) {
@@ -4014,7 +4060,7 @@ function breederBox(f, b, m, {unit, big, born, status, meals, third}) {
     }
     spots.push(best);
   }
-  const fry = spots.map((p, i) => `<i class="fry" style="left:calc(16px + ${(p.x / (W - size)).toFixed(3)} * (100% - ${32 + size}px));top:${Math.round(p.y)}px;transform:rotate(${Math.round((rnd(i + 90) - .5) * 16)}deg)${rnd(i + 70) > .6 ? ' scaleX(-1)' : ''}"><canvas data-sp="${f.speciesId}" data-w="${Math.round(size * (.84 + rnd(i + 30) * .3))}" style="animation-delay:-${(rnd(i + 5) * 2.6).toFixed(1)}s"></canvas></i>`).join('');
+  const fry = spots.map((p, i) => `<i class="fry" style="left:calc(16px + ${(p.x / (W - size)).toFixed(3)} * (100% - ${32 + size}px));top:${Math.round(p.y)}px;transform:rotate(${Math.round((rnd(i + 90) - .5) * 16)}deg)${rnd(i + 70) > .6 ? ' scaleX(-1)' : ''}"><canvas data-sp="${fryPic(f, m)}" data-w="${Math.round(size * (.84 + rnd(i + 30) * .3))}" style="animation-delay:-${(rnd(i + 5) * 2.6).toFixed(1)}s"></canvas></i>`).join('');
   return `<div class="hero still breeder" role="group" aria-label="${esc(`${f.name}'s fry: ${status}`)}">
     <i class="bwater"></i><canvas class="weeds" aria-hidden="true"></canvas><i class="mate" aria-hidden="true"><canvas data-sp="${m.mate.id || f.speciesId}" data-w="76"></canvas></i><i class="bglass"></i>
     <div class="bbox">${BOX_PARTS}<span aria-hidden="true">${fry}</span>
@@ -4026,7 +4072,7 @@ function breederBox(f, b, m, {unit, big, born, status, meals, third}) {
 const BACK_SPOTS = [[26, 76], [68, 52], [62, 138], [8, 118], [40, 30], [76, 104], [9, 42], [55, 88], [36, 132]];   // percent across, px down; the first few already spread out
 function backBox(f, b) {
   const m = b && fryModel(f, b), home = m && m.age < 365 && (m.never || m.p50 > m.age);
-  const fry = !home ? '' : BACK_SPOTS.slice(0, drawnCount(b)).map(([x, y], i) => `<i class="fry" style="left:${x}%;top:${y}px;transform:rotate(${i * 5 % 14 - 6}deg)${i % 3 === 1 ? ' scaleX(-1)' : ''}"><canvas data-sp="${f.speciesId}" data-w="${Math.round(fryGrow(m) * (1.15 + i * 7 % 5 * .09))}" style="animation-delay:-${(i * .7 % 2.6).toFixed(1)}s"></canvas></i>`).join('');
+  const fry = !home ? '' : BACK_SPOTS.slice(0, drawnCount(b)).map(([x, y], i) => `<i class="fry" style="left:${x}%;top:${y}px;transform:rotate(${i * 5 % 14 - 6}deg)${i % 3 === 1 ? ' scaleX(-1)' : ''}"><canvas data-sp="${fryPic(f, m)}" data-w="${Math.round(fryGrow(m) * (1.15 + i * 7 % 5 * .09))}" style="animation-delay:-${(i * .7 % 2.6).toFixed(1)}s"></canvas></i>`).join('');
   return `<div class="backbox" aria-hidden="true"><div class="bbox">${BOX_PARTS}${fry}</div></div>`;
 }
 function paintBreederBox(root) {
@@ -4053,7 +4099,7 @@ function broodHero(f, b) {
   }
   if (!layers(sp)) return breederBox(f, b, m, {...when, born: 'Born ' + dateRange(m.born, m.born).replace(/, \d{4}$/, ''), status, meals: sp.fry_feeding.split(',')[0], third});
   const r = +(.2 + .16 * Math.sqrt(Math.min(1, m.now / sp.adult_cm))).toFixed(3);   // three little ones that grow with the brood
-  return breedHero({...when, note: 'old', pill: (f.fryOnly ? 'Hatched ' : 'Spawned ') + dateRange(m.born, m.born), status, extra: sp.fry_feeding.split(',')[0], pic: f.speciesId, rel: [r, r, r],
+  return breedHero({...when, note: 'old', pill: (f.fryOnly ? 'Hatched ' : 'Spawned ') + dateRange(m.born, m.born), status, extra: sp.fry_feeding.split(',')[0], pic: fryPic(f, m), rel: [r, r, r],
     label: `${f.name}'s fry: ${status}`, stats: [['Fry', b.count != null ? b.count : '&ndash;'], ['Length', '&asymp; ' + fl(m.now)], third]});
 }
 
@@ -4178,7 +4224,7 @@ function renderBreeding(keepTyped = true) {
   let h = `<div class="vhead"><div><h1>Breeding</h1>${showForm ? '' : `<p class="ask-h">${f.fryOnly ? 'How are the <span>fry</span> doing?' : `How's <span>${esc(f.name)}</span> doing?`}</p>`}<p class="sub">${showForm
       ? 'Track breeding fish: when fry are due or hatching, and what to do next.'
       : f.fryOnly ? `${known ? esc(sp.name) + ' &middot; ' : ''}${bTankLink(f.tankId)} &middot; no mother logged` : `${known ? esc(sp.name) + ' &middot; ' : ''}${bTankLink(f.tankId)} &middot; ${f.births.length} ${known && layers(sp) ? 'spawn' : 'birth'}${f.births.length === 1 ? '' : 's'} logged`}</p></div>
-    ${showForm ? '' : `<div class="ava">${smallFish(f.speciesId, 50)}</div>`}</div>`;
+    ${showForm ? '' : `<div class="ava">${smallFish(ownPic(f), 50)}</div>`}</div>`;
 
   if (addingFry) {
     h += addFryForm(f, known);
@@ -4192,7 +4238,7 @@ function renderBreeding(keepTyped = true) {
       <div class="row" style="grid-column: 1 / -1"><button class="btn primary" onclick="addFemale()">Save</button><button class="btn" onclick="toggleAddFemale()">Cancel</button></div></div>
       <p class="hint">Tanks come from the My tanks tab.</p></div>`;
   } else {
-    h += `<div class="chips">${BDB.females.map(x => `<button type="button" class="chip${x.id === f.id ? ' on' : ''}" aria-pressed="${x.id === f.id}" onclick="selectFemale('${x.id}')">${smallFish(x.speciesId, 32)}<span>${esc(x.name.replace(' (sample)', ''))}</span>${isSample(x) ? SAMPLE_TAG : ''}</button>`).join('')}<button type="button" class="chip add" onclick="toggleAddFemale()" aria-label="Add a female">+</button>${only ? addHint('fish', 'toggleAddFemale') : ''}</div>`;
+    h += `<div class="chips">${BDB.females.map(x => `<button type="button" class="chip${x.id === f.id ? ' on' : ''}" aria-pressed="${x.id === f.id}" onclick="selectFemale('${x.id}')">${smallFish(ownPic(x), 32)}<span>${esc(x.name.replace(' (sample)', ''))}</span>${isSample(x) ? SAMPLE_TAG : ''}</button>`).join('')}<button type="button" class="chip add" onclick="toggleAddFemale()" aria-label="Add a female">+</button>${only ? addHint('fish', 'toggleAddFemale') : ''}</div>`;
     if (only) h += `<p class="samplenote">This is a sample guppy so you can look around. Changes to her aren't saved.</p>`;
     if (!known) h += `<div class="card">Breeding data for this species was too thin, so it is no longer tracked here. You can still follow the fish under My fish.</div>${femaleSettings(f)}`;
     else if (f.fryOnly) h += ADD_FRY + (layers(sp) ? spawnView(f) : fryView(f));

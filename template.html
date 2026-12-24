@@ -798,7 +798,7 @@ function buildSprite(spec) {
   const ink = [];
   for (let y = 0; y < SPR_H; y++) for (let x = 0; x < SPR_W; x++) if (!g[y][x] &&
     [[1,0],[-1,0],[0,1],[0,-1]].some(([dx, dy]) => g[y + dy] && g[y + dy][x + dx])) ink.push([x, y]);
-  ink.forEach(([x, y]) => g[y][x] = SPR_OUT);
+  ink.forEach(([x, y]) => g[y][x] = spec.ink || SPR_OUT);
   if (spec.post) spec.post(ctx);
   return g;
 }
@@ -812,9 +812,49 @@ function sprEye(set, x, y, n, ring) {
 function sprGill(set, x, y0, y1, c, bulge) {
   for (let y = y0; y <= y1; y++) set(x - Math.round((bulge || 2) * Math.sin(Math.PI * (y - y0) / (y1 - y0))), y, c);
 }
+function fryEye(set, x, y) {   // most of a fry's face is eye: a pale ring, a black ball and a glint
+  for (let i = -1; i <= 6; i++) for (let j = -1; j <= 6; j++) { const d = Math.hypot(i - 2.5, j - 2.5) ; if (d < 4) set(x + i, y - 3 + j, d < 3.2 ? (d > 1.3 && d < 2.2 ? '#33403f' : '#0b0f10') : '#cfd6a8'); }
+  sprLine(set, [[x + 3, y - 2], [x + 4, y - 2], [x + 4, y - 1]], '#ffffff');
+}
 function sprLine(set, pts, c) { pts.forEach(([x, y]) => set(x, y, c)); }
 
 const FISH_SPRITES = {
+  // FRY-START  Young of every species, after the owner's photos: a glassy tail, a big dark eye and a round belly. See fryPic.
+  'fry-new': {   // the first days: thin and clear, still carrying its yolk
+    x0: 7, x1: 57, cy: 11, ink: '#34443f',
+    prof: [[7,1.6,1.6],[14,2.4,2.4],[22,3.2,2.8],[27,3.8,3.2],[29,4.2,6],[32,4.8,9],[37,5.2,10.4],[42,5.4,9.4],[45,5.4,6.6],[48,5.2,4.6],[52,4.2,3.8],[55,2.4,2.8],[57,.8,1.4]],
+    cols: ['#c3d0b0', '#dbe6cf', '#cfdcc4'],
+    pat: (x, y, t) => {
+      const yolk = Math.hypot((x - 37) / 9.2, (y - 15.5) / 6.4);
+      if (x < 30 && yolk > 1) return y === 11 ? '#5c6e60' : (x % 3 === 0 && y > 11) ? '#a9bba3' : null;                                // clear tail with its dark line
+      if (yolk <= 1) return yolk > .8 && y > 15 ? '#e8762c' : Math.hypot((x - 45) / 5, (y - 16) / 6) < 1 ? '#f2a04a' : y < 15 ? '#e6d94e' : '#f4b83a';   // yolk
+      if (y > 15) return '#e9a860';
+      if (y <= 8 && sprHash(x, y, 301) > .58) return '#3b3a26';                                                            // speckled head and back
+      return x >= 46 ? '#e2dcae' : null;
+    },
+    back: [{p: [[10,9],[4,6],[1,8],[0,11],[1,14],[4,16],[10,13]], c: '#c4d3c4', e: '#8fa396', pat: (x, y) => y % 2 ? '#aebfb0' : null}],
+    detail: ({set}) => { fryEye(set, 49, 10); sprLine(set, [[33,14],[34,14],[33,15]], '#fbf3a0'); sprLine(set, [[57,12],[56,12]], '#6b6a48'); }
+  },
+  'fry': {   // after that: fuller body, black speckles, warm belly, tail still clear
+    x0: 11, x1: 57, cy: 13, ink: '#34443f',
+    prof: [[11,3.2,3],[18,3.6,3.2],[26,4.4,3.6],[32,5.4,4.4],[35,6,7],[39,6.4,9],[43,6.4,8.6],[47,6,6.6],[51,5,5],[54,3.4,3.6],[57,1,1.4]],
+    cols: ['#b9c69a', '#d3dfc3', '#c9d8c4'],
+    pat: (x, y, t) => {
+      const front = 34 - Math.round(2.5 * Math.sin((y - 5) / 5));   // the body meets the tail in a curve
+      if (x < front) return y === 13 ? '#56665a' : (x % 3 === 0 && y !== 12 && y !== 14) ? '#a3cbd0' : t < .25 && sprHash(x, y, 311) > .72 ? '#5f6b50' : null;   // clear tail, blue glints
+      if (x < 51 && t < .46 && sprHash(x, y, 312) > .7) return '#2c2818';                       // speckles
+      const glow = Math.hypot((x - 43) / 4.6, (y - 14) / 3.6);
+      if (glow < 1) return glow < .6 ? '#e8703a' : '#ee9148';                                  // red glow behind the gill
+      if (x < 49 - Math.max(0, y - 15) * .5) return t < .34 ? '#c9b45e' : t < .72 ? '#e9b04c' : '#f6dc8c';                // gold belly
+      return t < .4 ? '#d2c684' : '#eef0d4';
+    },
+    back: [
+      {p: [[14,10],[6,6],[1,5],[0,9],[1,13],[0,18],[1,21],[6,20],[14,16]], c: '#c0d2c2', e: '#8fa396', pat: (x, y) => (y + (x >> 2)) % 2 ? '#a9bdae' : null},   // tail fan
+      {p: [[32,8],[27,5],[23,5],[25,9]], c: '#c0d2c2', e: '#8fa396'},
+      {p: [[32,16],[27,20],[23,20],[27,16]], c: '#c0d2c2', e: '#8fa396'}],
+    detail: ({set}) => { fryEye(set, 48, 11); sprLine(set, [[57,13],[56,14]], '#6b6a48'); }
+  },
+  // FRY-END
   'guppy': {   // after a photo: slim blue-green body, big orange tail with black snakeskin marks
     x0: 19, x1: 57, cy: 12,
     prof: [[19,2.8,3.4],[24,2.8,3.6],[30,3.8,3.8],[36,4.8,4],[43,4.8,4.6],[49,4,3.6],[53,2.8,1.8],[57,.6,-.2]],
