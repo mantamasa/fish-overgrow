@@ -43,7 +43,8 @@
     "Seriously Fish",
     "https://www.seriouslyfish.com/species/phractocephalus-hemioliopterus"
    ]
-  ]
+  ],
+  "sometimes": []
  },
  "endlicheri-bichir": {
   "temp": [
@@ -88,7 +89,8 @@
     "Seriously Fish",
     "https://www.seriouslyfish.com/species/polypterus-endlicherii"
    ]
-  ]
+  ],
+  "sometimes": []
  },
  "florida-gar": {
   "temp": [
@@ -102,8 +104,8 @@
   "feed_every_days": null,
   "feed_note": "The source gives no schedule. Set one that suits your fish.",
   "foods": [
-   "Frozen foods",
-   "Live foods"
+   "Pellets",
+   "Food sticks"
   ],
   "avoid": [],
   "habits": [
@@ -129,6 +131,12 @@
     "Fishkeeper",
     "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/florida-garfish"
    ]
+  ],
+  "sometimes": [
+   "Earthworms",
+   "Prawns",
+   "Mussels",
+   "Whitebait"
   ]
  },
  "clown-loach": {
@@ -143,15 +151,13 @@
   "feed_every_days": null,
   "feed_note": "The source gives no schedule. Set one that suits your fish.",
   "foods": [
+   "Quality dry food",
    "Bloodworm",
    "Brine shrimp",
-   "Quality dry food",
    "Cucumber",
    "Spinach"
   ],
-  "avoid": [
-   "Too much earthworm"
-  ],
+  "avoid": [],
   "habits": [
    [
     "Smooth floor",
@@ -175,6 +181,9 @@
     "Seriously Fish",
     "https://www.seriouslyfish.com/species/chromobotia-macracanthus"
    ]
+  ],
+  "sometimes": [
+   "Earthworms"
   ]
  },
  "common-pleco": {
@@ -224,7 +233,8 @@
     "Practical Fishkeeping",
     "https://www.practicalfishkeeping.co.uk/features/the-common-plec-a-big-problem/"
    ]
-  ]
+  ],
+  "sometimes": []
  },
  "black-ghost-knifefish": {
   "temp": [
@@ -267,7 +277,8 @@
     "Seriously Fish",
     "https://www.seriouslyfish.com/species/apteronotus-albifrons"
    ]
-  ]
+  ],
+  "sometimes": []
  },
  "oscar": {
   "temp": [
@@ -281,12 +292,15 @@
   "feed_every_days": null,
   "feed_note": "The source gives no schedule. Set one that suits your fish.",
   "foods": [
+   "Cichlid pellets",
+   "Earthworms",
    "Prawns",
-   "Insects",
-   "High-protein pellets",
-   "Some greens"
+   "Insects"
   ],
-  "avoid": [],
+  "avoid": [
+   "Beef or chicken",
+   "Feeder fish"
+  ],
   "habits": [
    [
     "Digs",
@@ -310,7 +324,8 @@
     "Seriously Fish",
     "https://www.seriouslyfish.com/species/astronotus-ocellatus"
    ]
-  ]
+  ],
+  "sometimes": []
  },
  "bala-shark": {
   "temp": [
@@ -354,7 +369,8 @@
     "Seriously Fish",
     "https://www.seriouslyfish.com/species/balantiocheilos-melanopterus"
    ]
-  ]
+  ],
+  "sometimes": []
  },
  "comet-goldfish": {
   "temp": [
@@ -372,7 +388,6 @@
    "Flakes"
   ],
   "avoid": [
-   "Overfeeding",
    "Beef heart and meat"
   ],
   "habits": [
@@ -398,9 +413,56 @@
     "RSPCA Australia",
     "https://kb.rspca.org.au/categories/companion-animals/fish/how-should-i-care-for-my-goldfish"
    ]
+  ],
+  "sometimes": [
+   "Peas",
+   "Brine shrimp",
+   "Daphnia"
   ]
  },
- "endler": {"temp": [24, 30], "ph": [7.0, 8.5], "feed_every_days": null, "feed_note": "The source gives no schedule. Set one that suits your fish.", "foods": ["Most foods", "Vegetables", "Brine shrimp"], "avoid": [], "habits": [["Not with guppies", "They crossbreed with each other"], ["More females", "Several per male, males pester them"], ["Planted tank", "Dense and floating plants suit it"], ["Breeds readily", "Buy only males if you do not want fry"]], "sources": [["Seriously Fish", "https://www.seriouslyfish.com/species/poecilia-wingei"]]},
+ "endler": {
+  "temp": [
+   24,
+   30
+  ],
+  "ph": [
+   7.0,
+   8.5
+  ],
+  "feed_every_days": null,
+  "feed_note": "The source gives no schedule. Set one that suits your fish.",
+  "foods": [
+   "Most foods",
+   "Vegetables",
+   "Brine shrimp"
+  ],
+  "avoid": [],
+  "habits": [
+   [
+    "Not with guppies",
+    "They crossbreed with each other"
+   ],
+   [
+    "More females",
+    "Several per male, males pester them"
+   ],
+   [
+    "Planted tank",
+    "Dense and floating plants suit it"
+   ],
+   [
+    "Breeds readily",
+    "Buy only males if you do not want fry"
+   ]
+  ],
+  "sources": [
+   [
+    "Seriously Fish",
+    "https://www.seriouslyfish.com/species/poecilia-wingei"
+   ]
+  ],
+  "sometimes": []
+ },
  "guppy": {
   "temp": [
    17,
@@ -439,7 +501,8 @@
     "Seriously Fish",
     "https://www.seriouslyfish.com/species/poecilia-reticulata"
    ]
-  ]
+  ],
+  "sometimes": []
  },
  "molly": {
   "temp": [
@@ -481,7 +544,8 @@
     "Seriously Fish",
     "https://www.seriouslyfish.com/species/poecilia-sphenops"
    ]
-  ]
+  ],
+  "sometimes": []
  },
  "swordtail": {
   "temp": [
@@ -524,7 +588,8 @@
     "Seriously Fish",
     "https://www.seriouslyfish.com/species/xiphophorus-hellerii"
    ]
-  ]
+  ],
+  "sometimes": []
  },
  "betta": {
   "temp": [
@@ -567,7 +632,8 @@
     "Seriously Fish",
     "https://www.seriouslyfish.com/species/betta-splendens"
    ]
-  ]
+  ],
+  "sometimes": []
  },
  "platy": {
   "temp": [
@@ -609,7 +675,8 @@
     "Seriously Fish",
     "https://www.seriouslyfish.com/species/xiphophorus-maculatus"
    ]
-  ]
+  ],
+  "sometimes": []
  },
  "iridescent-shark": {
   "temp": [
@@ -654,6 +721,9 @@
     "Seriously Fish",
     "https://www.seriouslyfish.com/species/pangasianodon-hypophthalmus"
    ]
+  ],
+  "sometimes": [
+   "Fruit"
   ]
  },
  "tiger-shovelnose": {
@@ -700,7 +770,8 @@
     "Seriously Fish",
     "https://www.seriouslyfish.com/species/pseudoplatystoma-fasciatum"
    ]
-  ]
+  ],
+  "sometimes": []
  },
  "asian-arowana": {
   "temp": [
@@ -765,6 +836,9 @@
     "Wikipedia",
     "https://en.wikipedia.org/wiki/Asian_arowana"
    ]
+  ],
+  "sometimes": [
+   "Dried pellets"
   ]
  },
  "jardini-arowana": {
@@ -816,7 +890,8 @@
     "Seriously Fish",
     "https://www.seriouslyfish.com/species/scleropages-jardinii/"
    ]
-  ]
+  ],
+  "sometimes": []
  },
  "motoro-stingray": {
   "temp": [
@@ -876,7 +951,8 @@
     "Seriously Fish",
     "https://www.seriouslyfish.com/species/potamotrygon-motoro/"
    ]
-  ]
+  ],
+  "sometimes": []
  },
  "leopoldi-stingray": {
   "temp": [
@@ -944,7 +1020,8 @@
     "FishBase",
     "https://www.fishbase.se/summary/Potamotrygon-leopoldi.html"
    ]
-  ]
+  ],
+  "sometimes": []
  },
  "blood-parrot": {
   "temp": [
@@ -991,7 +1068,8 @@
     "Wikipedia",
     "https://en.wikipedia.org/wiki/Blood_parrot_cichlid"
    ]
-  ]
+  ],
+  "sometimes": []
  },
  "datnoid": {
   "temp": [
@@ -1046,7 +1124,8 @@
     "Seriously Fish: Indonesian",
     "https://www.seriouslyfish.com/species/datnioides-microlepis/"
    ]
-  ]
+  ],
+  "sometimes": []
  },
  "peacock-bass": {
   "temp": [
@@ -1086,7 +1165,8 @@
     "Seriously Fish",
     "https://www.seriouslyfish.com/species/cichla-ocellaris/"
    ]
-  ]
+  ],
+  "sometimes": []
  },
  "rainbow-shark": {
   "temp": [
@@ -1130,7 +1210,8 @@
     "Seriously Fish",
     "https://www.seriouslyfish.com/species/epalzeorhynchos-frenatum/"
    ]
-  ]
+  ],
+  "sometimes": []
  },
  "kissing-gourami": {
   "temp": [
@@ -1180,7 +1261,8 @@
     "Seriously Fish",
     "https://www.seriouslyfish.com/species/helostoma-temminckii/"
    ]
-  ]
+  ],
+  "sometimes": []
  },
  "angelfish": {
   "temp": [
@@ -1223,7 +1305,8 @@
     "Seriously Fish",
     "https://www.seriouslyfish.com/species/pterophyllum-scalare/"
    ]
-  ]
+  ],
+  "sometimes": []
  },
  "silver-arowana": {
   "temp": [
@@ -1270,6 +1353,9 @@
     "Seriously Fish",
     "https://www.seriouslyfish.com/species/osteoglossum-bicirrhosum"
    ]
+  ],
+  "sometimes": [
+   "Floating dried food"
   ]
  },
  "clown-knifefish": {
@@ -1317,6 +1403,9 @@
     "Seriously Fish",
     "https://www.seriouslyfish.com/species/chitala-ornata"
    ]
+  ],
+  "sometimes": [
+   "Dried pellets"
   ]
  },
  "red-bellied-pacu": {
@@ -1362,7 +1451,8 @@
     "Seriously Fish",
     "https://www.seriouslyfish.com/species/piaractus-brachypomus"
    ]
-  ]
+  ],
+  "sometimes": []
  },
  "giant-gourami": {
   "temp": [
@@ -1405,7 +1495,8 @@
     "Seriously Fish",
     "https://www.seriouslyfish.com/species/osphronemus-goramy"
    ]
-  ]
+  ],
+  "sometimes": []
  },
  "koi": {
   "temp": [
@@ -1448,7 +1539,8 @@
     "PetMD",
     "https://www.petmd.com/fish/koi-fish-care-sheet"
    ]
-  ]
+  ],
+  "sometimes": []
  },
  "tinfoil-barb": {
   "temp": [
@@ -1493,7 +1585,8 @@
     "Seriously Fish",
     "https://www.seriouslyfish.com/species/barbonymus-schwanefeldii"
    ]
-  ]
+  ],
+  "sometimes": []
  },
  "chinese-algae-eater": {
   "temp": [
@@ -1538,6 +1631,7 @@
     "Seriously Fish",
     "https://www.seriouslyfish.com/species/gyrinocheilus-aymonieri"
    ]
-  ]
+  ],
+  "sometimes": []
  }
 }

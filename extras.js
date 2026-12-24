@@ -24,7 +24,7 @@ const SEX_ART = {m: '<circle cx="9.500" cy="14.500" r="5.500"/><path d="m13.500 
 const sexRow = f => !hasSexes(f.speciesId) ? '' : `<div class="sexrow" role="group" aria-label="Male or female">${Object.entries(SEXES).filter(([k]) => k !== 'mix' || f.count > 1).map(([k, t]) => `<button type="button" data-sex="${k}" class="${f.sex === k ? 'on' : ''}" aria-pressed="${f.sex === k}" onclick="setSex('${k}')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${SEX_ART[k]}</svg>${t}</button>`).join('')}</div>`;
 
 // ----- Can they live together? -----
-// Which species eat others, nip, or crossbreed comes from the pages linked under Growth & care.
+// Which species eat others, nip, or crossbreed comes from the pages linked under Care.
 // Those pages say "anything that fits in its mouth" but give no size. The share of the hunter's length used here is this app's own rough rule.
 const HUNTS = {'red-tail-catfish': .5, 'endlicheri-bichir': .5, 'florida-gar': .5, 'tiger-shovelnose': .5, 'silver-arowana': .5, 'asian-arowana': .5, 'jardini-arowana': .5, 'motoro-stingray': .33, 'leopoldi-stingray': .33, 'clown-knifefish': .5, 'iridescent-shark': .5, 'peacock-bass': .5, 'datnoid': .5,
   'oscar': .33, 'black-ghost-knifefish': .33, 'bala-shark': .33, 'red-bellied-pacu': .33, 'giant-gourami': .33, 'tinfoil-barb': .33, 'angelfish': .25, 'blood-parrot': .25};

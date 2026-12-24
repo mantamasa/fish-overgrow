@@ -1,10 +1,45 @@
-// ---------- My fish: the main page (overview, tank plan, growth and care) ----------
+// ---------- My fish: the main page (overview, tank, growth, care) ----------
 const CARE = /*CARE*/null;
 let fishTab = 'home', heroM = 0, heroFish = null, logOpen = false;   // which view; months from now shown on the overview; is the log form open
-const FISH_TABS = [['home', 'Overview'], ['tank', 'Tank plan'], ['care', 'Growth &amp; care']];
+const FISH_TABS = [['home', 'Overview'], ['tank', 'Tank'], ['growth', 'Growth'], ['care', 'Care']];
+let allLogs = false, feedOpen = null;   // Growth: is every length listed; Care: are the feeding settings open (null = only while there is no schedule)
 function setFishTab(t) {
-  fishTab = t; logOpen = false; renderFish();
+  fishTab = t; logOpen = allLogs = false; feedOpen = null; renderFish();
   const bar = $('fishView').querySelector('.subtabs'); if (bar && bar.getBoundingClientRect().top < 0) window.scrollTo(0, 0);
+}
+// Swiping sideways goes to the next tab, and round again from the last to the first. Things that slide themselves
+// (the time slider, the fish row, the row of tanks) keep their own drag, and a half-typed length is never swiped away.
+function wireSwipe() {
+  const v = $('fishView'), root = document.documentElement; let s = null, pane = null;
+  const slides = el => { for (; el && el !== v; el = el.parentElement) if (el.matches('input, select, textarea, .timebar') || (el.scrollWidth > el.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(el).overflowX))) return true; return false; };
+  const drop = () => { if (pane) pane.style.transform = pane.style.opacity = ''; root.classList.remove('swiping'); s = pane = null; };
+  v.addEventListener('touchstart', e => {
+    drop(); const t = e.touches[0];
+    if (e.touches.length > 1 || !v.querySelector('.fpane') || t.clientX < 20 || t.clientX > innerWidth - 20 || slides(e.target) || ($('lg_size') && $('lg_size').value)) return;   // the screen's edges belong to the phone's own back swipe
+    s = {x: t.clientX, y: t.clientY, dx: 0, t: e.timeStamp, on: false};
+  }, {passive: true});
+  v.addEventListener('touchmove', e => {
+    if (!s) return; if (e.touches.length > 1) return drop();
+    const dx = e.touches[0].clientX - s.x, dy = e.touches[0].clientY - s.y;
+    if (!s.on) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 8) return;
+      if (Math.abs(dx) < Math.abs(dy) * 1.3 || !e.cancelable) return drop();   // up or down: the page is being scrolled
+      s.on = true; pane = v.querySelector('.fpane'); root.classList.add('swiping');
+    }
+    if (e.cancelable) e.preventDefault();
+    s.dx = dx;
+    if (!calmMQ.matches) { pane.style.transform = `translateX(${dx * .35}px)`; pane.style.opacity = 1 - Math.min(.5, Math.abs(dx) / 500); }
+  }, {passive: false});
+  v.addEventListener('touchend', e => {
+    if (!s || !s.on) return drop();
+    const {dx} = s, fast = Math.abs(dx) / Math.max(1, e.timeStamp - s.t) > .3, go = Math.abs(dx) > (fast ? 30 : 70) ? -Math.sign(dx) : 0;
+    drop(); if (!go) return;
+    const n = FISH_TABS.length, i = FISH_TABS.findIndex(x => x[0] === fishTab);
+    setFishTab(FISH_TABS[(i + go + n) % n][0]);
+    const p = v.querySelector('.fpane'); root.classList.add('swiping'); p.classList.add(go > 0 ? 'fromright' : 'fromleft');
+    setTimeout(() => { p.classList.remove('fromright', 'fromleft'); if (!s) root.classList.remove('swiping'); }, 260);
+  });
+  v.addEventListener('touchcancel', drop);
 }
 const localISO = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const monthWords = m => { const n = Math.round(m); return n < 24 ? `${n} month${n === 1 ? '' : 's'}` : `${(m / 12).toFixed(1).replace(/\.0$/, '')} years`; };
@@ -53,20 +88,57 @@ function fishFacts(f) {
 }
 
 // Feeding: a schedule in days (from the care notes unless changed) counted from the last "fed today".
+// With f.feedAuto the fish counts as fed on every feeding day, so nothing is ever overdue and Home does not ask.
 function feeding(f) {
   const care = CARE[f.speciesId], every = f.feedEvery !== undefined ? f.feedEvery : care.feed_every_days;
-  const since = f.lastFed ? Math.round((isoDate(todayISO()) - isoDate(f.lastFed)) / DAY) : null;
+  const gone = f.lastFed ? Math.round((isoDate(todayISO()) - isoDate(f.lastFed)) / DAY) : null, auto = !!(f.feedAuto && every);
+  const since = auto ? (gone === null ? 0 : Math.max(0, gone) % every) : gone;
   const wait = !every ? null : since === null ? 0 : Math.max(0, every - since);
   const next = !every ? 'Not set' : since === 0 ? 'Done' : wait === 0 ? 'Today' : wait === 1 ? 'Tomorrow' : `In ${wait} days`;
-  const rule = !every ? 'choose a schedule' : every === 1 ? 'feeds every day' : every === 7 ? 'feeds once a week' : `feeds every ${every} days`;
+  const rule = !every ? 'choose a schedule' : every === 1 ? 'feeds every day' : every === 7 ? 'feeds once a week' : every === 2 ? 'feeds every other day' : `feeds every ${every} days`;
   const week = Array.from({length: 7}, (_, i) => {
     const d = new Date(); d.setDate(d.getDate() + i);
     const on = every && (since === null ? i % every === 0 : (since + i) % every === 0 || (since + i > every && i === wait));
     return `<div class="${on ? 'f' : ''}${i === 0 && since === 0 ? ' done' : ''}">${d.toLocaleDateString('en-US', {weekday: 'short'})}<i></i></div>`;
   }).join('');
-  return {care, every, since, next, rule, week};
+  return {care, every, since, next, rule, week, auto};
 }
-function setFeed(v) { const f = curFish(); f.feedEvery = v ? +v : null; save(); renderFish(); }
+// The last day an automatically logged fish was fed becomes a real "fed" date, before anything about its feeding changes.
+function settleFed(f) { const d = feeding(f); if (d.auto) f.lastFed = localISO(addDays(isoDate(todayISO()), -d.since)); }
+function setFeed(v) { const f = curFish(); settleFed(f); f.feedEvery = v ? +v : null; if (!v) delete f.feedAuto; save(); renderFish(); }
+function setFeedAuto(on) {
+  const f = curFish(); if (on === !!f.feedAuto) return; settleFed(f);
+  if (on) { let d = feeding(f); if (!d.every) { f.feedEvery = 1; d = feeding(f); } if (d.next === 'Today') f.lastFed = todayISO(); f.feedAuto = true; } else delete f.feedAuto;
+  save(); renderFish(); const b = $('fishView').querySelector('.fdlog .on'); if (b) b.focus({preventScroll: true});
+}
+const FEED_EVERY = [['', 'Not set'], [1, 'Every day'], [2, 'Every other day'], [3, 'Every 3 days'], [7, 'Once a week']];
+// How much it is fed: the choice counts from today (see feedClock).
+const FEED_AMTS = [['light', 'Light'], ['normal', 'Normal'], ['heavy', 'Heavy']];
+const feedAmt = f => { const l = (f.feeds || []).filter(x => Object.hasOwn(FEED_PACE, x.amt)); return l.length ? l[l.length - 1].amt : 'normal'; };
+function setFeedAmt(amt) {
+  const f = curFish(), today = todayISO(); if (feedAmt(f) === amt) return;
+  f.feeds = (f.feeds || []).filter(x => x.date < today);
+  if (feedAmt(f) !== amt) f.feeds.push({date: today, amt});
+  if (!f.feeds.length) delete f.feeds;
+  save(); renderFish();
+  const on = $('fishView').querySelector('.fdjars [aria-pressed="true"]'); if (on) on.focus({preventScroll: true});
+}
+// How much faster (or, below zero, slower) than the species this fish has been growing, in %, by its own lengths.
+const ownPace = A => Math.round((A.map.k * A.pace(A.obs[A.obs.length - 1].e) / A.sp.k - 1) * 100);
+function statJarPic(rows) {   // a jar of food with one to three rows of pellets
+  return `<svg viewBox="0 0 84 47" aria-hidden="true"><rect x="24" y="10" width="36" height="35" rx="7" fill="var(--sky)"/>${[39, 30, 21].slice(0, rows).map(y => [33, 42, 51].map(x => `<circle cx="${x}" cy="${y}" r="4.4" fill="#e88a4e" stroke="var(--card)" stroke-width="1.3"/>`).join('')).join('')}<g fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linejoin="round"><rect x="24" y="10" width="36" height="35" rx="7"/><path d="M22 4h40v6H22z"/></g></svg>`;
+}
+function feedJars(f, F) {   // a year from now at each amount, all from today's size
+  const {A, now} = F, amt = feedAmt(f), shown = v => +fl(v).split(' ')[0];
+  const year = p => Math.max(now, A.map.Linf * (1 - Math.exp(-A.map.k * (A.map.a0 + A.gNow + p))));
+  const whole = shown(year(FEED_PACE.light)) - shown(now) >= 1 && shown(year(FEED_PACE.heavy)) >= 10;   // all three tiles are rounded alike
+  const more = v => { const d = shown(v) - shown(now); return '+' + (d > 0 ? (whole ? Math.round(d) : +d.toFixed(1)) + ' ' + unit : v - now < .05 ? '0 ' + unit : fl(v - now)); };
+  const own = A.obs.length > 1 && Math.abs(ownPace(A)) >= 5 ? `<b>${esc(f.name)}</b> is growing about <b>${Math.abs(ownPace(A))}% ${ownPace(A) > 0 ? 'faster' : 'slower'}</b> than the species average. ` : '';
+  return `<h3 class="fdh">How much you feed</h3><div class="fdjars">${FEED_AMTS.map(([k, name], i) => `<button type="button" aria-pressed="${k === amt}" onclick="setFeedAmt('${k}')"><b>${name}</b>${statJarPic(i + 1)}<strong>${more(year(FEED_PACE[k]))}</strong><em>growth<br>in a year</em></button>`).join('')}</div>
+      <p class="fdpath"><b>${fl(now)}</b> now &rarr; about <b>${fl(year(FEED_PACE[amt]))}</b> in a year</p>
+      ${amt === 'heavy' ? '<p class="fdwarn">Extra food dirties the water and can make fish fat. Take out leftovers and keep up the water changes.</p>' : ''}
+      <p class="hint">${own}${A.obs.length ? 'These sizes use the lengths you logged. Keep logging to see what your feeding really does.' : 'Rough estimates. Log a length now and then to fit them to your own fish.'}</p>`;
+}
 function fedToday() { const f = curFish(); f.lastFed = todayISO(); save(); renderFish(); }
 const curFish = () => DB.fish.find(x => x.id === DB.sel);
 
@@ -74,7 +146,7 @@ const curFish = () => DB.fish.find(x => x.id === DB.sel);
 // The slider runs 0 to 1000. The left part is the past; the rest is the future, with more room for the near months.
 function travel(F) {
   const {A} = F, got = Math.max(0, A.eNow * 12);
-  const toGrown = (-Math.log(.03) / A.map.k - (A.map.a0 + A.eNow)) * 12;
+  const toGrown = (-Math.log(.03) / A.map.k - (A.map.a0 + A.gNow)) * 12 / A.pNow;
   // it ends when the fish is about full size (20 years at most), or two years on for one that already is
   return {got, toGrown, H: toGrown < 1 ? 24 : Math.min(240, Math.round(toGrown)), u0: got < .5 ? 0 : 180};
 }
@@ -174,10 +246,12 @@ function nextTankAt(F, f, s) {
 function wireHero() {
   const hero = $('hero'), sl = $('h_sl'); let from = null;
   sl.addEventListener('input', () => slideHero(+sl.value));
-  hero.addEventListener('pointerdown', e => { if (!e.target.closest('button')) { from = {x: e.clientX, u: +sl.value}; hero.setPointerCapture(e.pointerId); } });
+  // with a mouse the tank itself can be dragged too; a finger on it swipes to the next tab
+  hero.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && !e.target.closest('button')) { from = {x: e.clientX, u: +sl.value}; hero.setPointerCapture(e.pointerId); } });
   hero.addEventListener('pointermove', e => { if (from && Math.abs(e.clientX - from.x) > 4) slideHero(from.u + (e.clientX - from.x) * 1000 / hero.clientWidth); });
   ['pointerup', 'pointercancel'].forEach(k => hero.addEventListener(k, () => { from = null; }));
 }
+wireSwipe();
 window.addEventListener('resize', () => { if ($('hero') && $('fishView').offsetParent) drawHero(); });
 
 function logCard(f) {
@@ -185,12 +259,20 @@ function logCard(f) {
   return `<div class="card" id="logcard"><h2>Log a ${lenWord(sp).toLowerCase()}</h2>
     <div class="grid"><div><label for="lg_date">Date</label><input type="date" id="lg_date" max="${todayISO()}" value="${todayISO()}"></div>
     <div><label for="lg_size">${lenWord(sp)} (${unit})</label><input type="number" id="lg_size" min="0.5" step="0.1"></div>
-    <div class="row"><button class="btn primary" onclick="addMeasurement()">Add ${disc ? 'width' : 'length'}</button></div></div><div class="hint" id="lg_msg"></div>
+    <div class="row"><button class="btn primary" onclick="addMeasurement()">Add ${disc ? 'width' : 'length'}</button><button type="button" class="btn" onclick="toggleLog()">Cancel</button></div></div><div class="hint" id="lg_msg"></div>
     <p class="hint">${disc ? 'Measure across the widest part of the disc, without the tail. ' : ''}Measure every 4 to 6 weeks. Each one tunes the prediction to your fish.</p></div>`;
 }
 function toggleLog() {
   logOpen = !logOpen; renderFish();
   if (logOpen) { $('logcard').scrollIntoView({block: 'center'}); $('lg_size').focus({preventScroll: true}); }
+}
+// The feeding bar on the overview: what is due, with one tap to log it. The left part opens the Care tab.
+function feedDock(f) {
+  const d = feeding(f), on = d.next.toLowerCase(), rule = d.rule[0].toUpperCase() + d.rule.slice(1);
+  const title = !d.every ? 'No feeding schedule yet' : d.auto ? 'Feeding is logged for you' : d.since === 0 ? 'Fed today' : d.next === 'Today' ? `Feed ${esc(f.name)} today` : `Next feed ${on}`;
+  const note = !d.every ? 'Choose one in Care.' : `${rule}.` + (!d.auto && d.since !== 0 && f.lastFed ? ` Last fed ${d.since === 1 ? 'yesterday' : daysTxt(d.since) + ' ago'}.` : '');
+  return `<div class="dock feeddock"><button type="button" class="dkgo" onclick="setFishTab('care')"><span class="n" aria-hidden="true">${pixelPic(FOOD_ART[foodPic(d.care.foods[0])])}</span><span><b>${title}</b><small>${note}</small></span></button>
+    ${!d.every || d.auto ? '' : `<button type="button" class="plus fed" onclick="fedToday()" aria-label="${d.since === 0 ? 'Fed today' : 'Mark as fed'}" ${d.since === 0 ? 'disabled' : ''}>${d.since === 0 ? '&#10003;' : 'Fed'}</button>`}</div>`;
 }
 function measureDock(F, f) {
   const lastDate = F.last ? F.last.date : f.acquired, due = isoDate(lastDate); due.setDate(due.getDate() + 35);
@@ -218,15 +300,14 @@ function upgradeDoor({need, q}, go = "setFishTab('tank')") {
 }
 
 function homeView(f, F) {
-  const feed = feeding(f), {A, now, last} = F;
+  const {A, now} = F;
   const used = F.link ? (F.fitsNow ? Math.round(100 * F.space / A.tank.gal) : null) : A.Lc > 0 ? Math.round(100 * now / A.Lc) : null;
-  const prev = last ? (A.obs.length > 1 ? A.obs[A.obs.length - 2].L : A.L0) : null, gain = last ? last.L - prev : 0;
   return `<div class="hero intank" id="hero" role="group">
       <i class="twater"></i><i class="tbeam"></i><canvas class="weeds" id="h_weeds" aria-hidden="true"></canvas>${bubbles()}<i class="tlid"></i><i class="tlamp"></i><i class="tfeet"></i>
       <div class="hwhen"><small id="h_unit"></small><b id="h_age"></b></div>
       <div class="hpills"><span class="pill white" id="h_like"></span><span class="pill deep" id="h_pace"></span></div>
       <div class="hstage" id="h_stage"><canvas id="h_fish" aria-hidden="true"></canvas></div>${murkLayer(F.link && F.link.T)}${shareBtn('fish', 'Share a growth card')}
-      <div class="cab"><button type="button" class="door" onclick="setFishTab('care')"><small>${lenWord(F.sp)}</small><b id="h_len"></b><em id="h_full"></em>${icon('up')}</button>${upgradeDoor(F)}</div></div>
+      <div class="cab"><button type="button" class="door" onclick="setFishTab('growth')"><small>${lenWord(F.sp)}</small><b id="h_len"></b><em id="h_full"></em>${icon('up')}</button>${upgradeDoor(F)}</div></div>
     <div class="timebar"><button type="button" id="h_prev" aria-label="Earlier" onclick="moveHero(-1)">&minus;</button>
       <div><span id="h_when" aria-live="polite"></span><input type="range" id="h_sl" min="0" max="1000" aria-label="Travel through time"></div>
       <button type="button" id="h_next" aria-label="Later" onclick="moveHero(1)">+</button></div>
@@ -234,17 +315,16 @@ function homeView(f, F) {
     <div class="card tankcard"><div class="tchead"><h2>In its tank</h2><span class="pill" id="fk_fit"></span></div>
       ${tankmates(f, F)}
       <div class="tankpic"><canvas id="fk_cv" role="img"></canvas></div><div class="upline" id="fk_up" aria-live="polite"></div><div class="tankcap" id="fk_cap"></div></div>
+    ${feedDock(f)}
     ${measureDock(F, f)}
     ${logOpen ? logCard(f) : ''}
     <div class="duo">${tile('Tank room used', `${statPiePic(used === null ? 2 : used / 100)}<b>${used === null ? 'None' : used > 100 ? 'Over' : used + '%'}</b>`, used === null ? 'too small for it' : F.link ? `${volTxt(roundVol(F.space))} of ${volTxt(A.tank.gal)}` : 'fits up to ' + fl(A.Lc))}
-      ${last ? tile('Since last log', statRulerPic((gain < 0 ? '&minus;' : '+') + fl(Math.abs(gain))), 'logged ' + showDate(last.date)) : tile(isDisc(F.sp) ? 'Starting width' : 'Starting length', statRulerPic(fl(A.L0)), 'log one to compare')}</div>
-    <div class="duo">${tile('Growth rate', statGrowPic('+' + fl(F.rate)), 'a month, estimated', "setFishTab('care')")}
-      ${tile('Feeding', statTubPic(feed.next), feed.rule, "setFishTab('care')")}</div>`;
+      ${tile('Growth rate', statGrowPic('+' + fl(F.rate)), 'a month, estimated', "setFishTab('growth')")}</div>`;
 }
 
 // The plan for a fish you already have: it starts in its current tank and follows the fitted growth.
 function fishPlan(f, F) {
-  const {A, now, q, need} = F, sp = {...F.sp, sex: f.sex, k: A.map.k, L_inf_cm: A.map.Linf};
+  const {A, now, q, need} = F, sp = {...F.sp, sex: f.sex, k: A.map.k * A.pNow, L_inf_cm: A.map.Linf};
   const curves = {mid: makeCurve(sp, now, SCEN.mid), fast: makeCurve(sp, now, SCEN.fast), slow: makeCurve(sp, now, SCEN.slow)};
   const fits = F.fitsNow && (!need || q.p50 > 0);
   const own = !fits ? null : {tank: A.tank, own: true, start: 0, end: need ? q.p50 : null, endFast: need ? q.p10 : null, endSlow: need && q.p90 < 1e8 ? q.p90 : null};
@@ -344,14 +424,45 @@ const HABIT_ART = {
 };
 // which picture goes with each habit in care.json
 const HABIT_PIC = {'Venomous tail': 'sting', 'Heater guard': 'heater', 'Needs papers': 'papers', 'Territorial': 'alone', 'Swallows gravel': 'rocks', 'Smooth floor': 'rocks', 'Sandy floor': 'rocks', 'Eats small fish': 'meal', 'Eats tiny fish': 'meal', 'Eats most things': 'meal', 'Greedy': 'meal', 'Eats fry': 'meal', 'Messy eater': 'filter', 'Messy': 'filter', 'Breaks heaters': 'heater', 'Escape artist': 'lid', 'Jumper': 'lid', 'Floor space first': 'space', 'Long tank': 'space', 'Grows large': 'space', 'Big space': 'space', 'Very active': 'space', 'Likes cover': 'wood', 'Plenty of cover': 'wood', 'Hides': 'wood', 'Air breather': 'bubbles', 'Bubble nests': 'bubbles', 'Night feeder': 'moon', 'Dim light': 'moon', 'Shady spots': 'moon', 'Shade': 'moon', 'Eats snails': 'snail', 'May nip fins': 'nip', 'Upsets shy fish': 'nip', 'Males chase': 'nip', 'Males compete': 'nip', 'Nippy tankmates': 'nip', 'More females': 'nip', 'Digs': 'dig', 'Clean water': 'water', 'Water changes': 'water', 'Hard water': 'water', 'Cool water': 'temp', 'Gentle flow': 'flow', 'Breeds readily': 'fry', 'Likes greens': 'plant', 'Surface cover': 'plant', 'Planted tank': 'plant', 'Keep alone': 'alone', 'Keep one': 'alone', 'Never just two': 'nip', 'Small groups': 'peace', 'Small mouth': 'meal', 'Dyed fish': 'papers', 'Eats plants': 'plant', 'Tall tank': 'space', 'Not with guppies': 'alone', 'Small jars': 'jar', 'Peaceful': 'peace'};
-function habitBox(pic, title, text) {   // one rectangle per run of same-coloured pixels
+// foods, in the same 16 x 16 pixel art; the first pattern that fits a food's name picks its picture
+const FOOD_ART = {
+  flakes: ['................', '................', '..kkkk.....kk...', '.krrrrk...kyyk..', '.krrrrrk.kyyyyk.', '..krrrrkkyyyyk..', '...kkkkkkkyyk...', '......knnkkk....', '.....knnnnk.kkk.', '.....knnnnkkoook', '....kkknnkkooook', '..kkyykkk.kooook', '.kyyyyyk..koook.', '.kyyyyyk...kkk..', '..kyykk.........', '...kk...........'],
+  worm: ['................', '................', '.............kk.', '........kk..kppk', '.......kPPk.kppk', '......kPPPPkpppk', '.....kppPPPkppk.', '.....kppkpppppk.', '....kpppkkpppk..', '..k.kppk..kpk...', '.kpkkppk...k....', 'kppppppk........', '.kppppk.........', '..kpppk.........', '...kkk..........', '................'],
+  bloodworm: ['................', '........kk......', '.......krrk.....', '..k...krrrrk....', '.krk.krrkkrrk...', '.krrkkrk..krrk..', '..krrrrk...krrk.', '...krkk.....kk..', '....kkkk........', '....krrrk....kk.', '...krrkrrk..krrk', '...krk.krrkkrrk.', '..krrk..krrrrrk.', '..krk....krrrk..', '...k......kkk...', '................'],
+  daphnia: ['................', '.........k......', '...kkkk.k.k.....', '..kssssk.k......', '..ksssksk.......', '..ksssssk.......', '..ksoossk.......', '..kkssssk......k', '.k..kkkk.kkkk.k.', '........kssssk.k', '........ksssksk.', '........ksssssk.', '........ksoossk.', '........kkssssk.', '.......k..kkkk..', '................'],
+  mussel: ['................', '................', '........kkkkk...', '......kkGGGGGk..', '.....kbbGGGGook.', '....kbbbbGGoook.', '...kbbbGGooooGk.', '..kbbbGGoyooGk..', '..kbGGGoyoGGGk..', '.kbGGooyoGGGk...', '.kGGGooGGGGk....', '.kGGGGGGGGk.....', '..kGGGGGkk......', '...kkkkk........', '................', '................'],
+  fillet: ['................', '................', '................', '.....kkkkkkkkkk.', '....kwpwwwwpwwwk', '...kwpwwwwpwwwk.', '...kpwwwwpwwwwk.', '..kpwwwwpwwwwk..', '..kwwwwpwwwwpk..', '.kwwwwpwwwwpk...', '.kwwwpwwwwpwk...', 'kwwwpwwwwpwk....', 'kwwpwwwwpwwk....', '.kkkkkkkkkk.....', '................', '................'],
+  bait: ['................', '................', '................', '................', '.k..............', 'kgk...kkkkkk....', 'kggkkkGGGGGGkk..', '.kggGGGGGGGGkGk.', '..kgggggggggggk.', '.kggwwwwwwwwwwk.', 'kggkkkwwwwwwkk..', 'kgk...kkkkkk....', '.k..............', '................', '................', '................'],
+  peas: ['................', '................', '................', '.........kkkkk..', '.......kkNNNNNk.', '.....kkNNNwnNNk.', '....kNNNNNnnnNk.', '...kNNNwnNnnNk..', '..kNNNnnnnNNNk..', '..kNnnNnnNNNk...', '.kNnwnNNNNNk....', '.kNnnnNNNkk.....', '.kNNNNNkk.......', '..kkkkk.........', '................', '................'],
+  cucumber: ['................', '.....kkkkkk.....', '....kNNNNNNk....', '...kNNnnnnNNk...', '..kNnnwwwwnnNk..', '.kNNnwwywwwnNNk.', '.kNnwwwwwywwnNk.', '.kNnwywwwwwwnNk.', '.kNnwwwwwwywnNk.', '.kNnwwywwwwwnNk.', '.kNNnwwwywwnNNk.', '..kNnnwwwwnnNk..', '...kNNnnnnNNk...', '....kNNNNNNk....', '.....kkkkkk.....', '................'],
+  fruit: ['................', '................', '................', '................', '...k............', '..kyk...........', '.kmyyk..........', '.kmyyyk.....kkk.', '.kmyyyyk...kyymk', '..kyyyyykkkyyymk', '...kyyyyyyyyyymk', '....kyyyyyyyssmk', '.....kyyyyssssk.', '......kssssskk..', '.......kkkkk....', '................'],
+  wafer: ['................', '................', '................', '.....kkkkkk.....', '...kknnnnnnkk...', '..knnnnnnNnnnk..', '.knnnNnnnnnnnnk.', '.knnnnnnnnnNnnk.', '.knnNnnNnnnnnnk.', '.kNnnnnnnnnnnNk.', '.kNNNnnnnnnNNNk.', '..kNNNNNNNNNNk..', '...kkNNNNNNkk...', '.....kkkkkk.....', '................', '................'],
+  frozen: ['................', '................', '...kkkkkkkkkk...', '..kBBBBBBBBBBk..', '..kBwwBBBBBBBk..', '..kBwBBBBBBBBk..', '..kBBBBrBBBBBk..', '..kBBBrBrBBBBk..', '..kBBBBBBrBBBk..', '..kBBBBrBBBBBk..', '..kBBBrBrBBwBk..', '..kBBBBBBBwBBk..', '..kBBBBBBBBBBk..', '...kkkkkkkkkk...', '................', '................'],
+  squid: ['................', '......kkkk......', '....kkpppPkk....', '...kpkpppPkPk...', '...kpppppPPPk...', '....kppppPPk....', '....kppppPPk....', '....kppppPPk....', '.....kkppkk.....', '....kppppPpk....', '...kpkpkkpkpk...', '...kpkpkkpkpk...', '....kpkppkpk....', '....kpkppkpk....', '.....kpkkpk.....', '......k..k......'],
+  frog: ['................', '................', '................', '...kkkk..kkkk...', '..knnwnkknwnnk..', '..knknnkknnknk..', '..knnnnnnnnnnk..', '..knnnnnnnnnnk..', '.knnnnnnnnnnnnk.', '.knnnnnnnnnnnnk.', '.knnnkkkkkknnnk.', '..knnnnnnnnnnk..', '...kNNNNNNNNk...', '....kkkkkkkk....', '................', '................'],
+  pellets: ['................', '................', '.....kkkk.......', '....kMMMmk......', '...kMMMMmmk.....', '...kMMMmmmk.....', '....kmmmmkkkk...', '.kkkkkkkkkMMMk..', 'kMMMmk..kMMMmmk.', 'kMMMmmk.kMMmmmk.', 'kMMmmmk..kmmmk..', 'kkmmmk....kkk...', '..kkk...........', '................', '................', '................'],
+  prawn: ['................', '.k..........k...', '..kk......kk....', '....kkkkkk......', '...kppwppPkkk...', '..kpwpppPpppPk..', '.kpwppPkkkppPpk.', '.kpppPk..kkPppk.', 'kppwPk....k.kkk.', 'kpppPk..........', 'kppPk...........', '.kpppkk.........', '.kkpppPk.kk.....', '...kkppPkPPk....', '.....kkkPPPk....', '........kkk.....'],
+  bug: ['...k........k...', '....k......k....', '.....k....k.....', '......kkkk......', '.k...kMMmmk...k.', '..k.kkkkkkkk.k..', '...kkMMMMMMkk...', '....kkkkkkkk....', '.kkkMMMkkMMmkkk.', 'k..kMoMkkMMmk..k', '...kMoMkkMMmk...', '.kkkMMMkkMMmkkk.', 'k..kMMMkkMMmk..k', '....kMMkkMmk....', '.....kMkkmk.....', '......kkkk......'],
+  leaf: ['................', '..........kkkk..', '.......kkknnnk..', '.....kknnnnNnk..', '....knnnnnNnnk..', '...knnnnnNnnnk..', '..knnnNnNnnnk...', '..knnnnNnnnnk...', '.knnNnNnnnnk....', '.knnnNnnnnk.....', '.knnNnnnkk......', '.kkNnkkk........', '.kNkk...........', 'kNk.............', '.k..............', '................'],
+  feeder: ['................', '................', '................', '.....kkkkk......', 'k...kyyoook.....', 'kkkkyooooookk...', 'kokooooooowkok..', 'kookoooooookook.', 'kokooooooooook..', 'kkkkooooooookk..', 'k...kooooook....', '.....kkkkk......', '................', '................', '................', '................'],
+  meat: ['................', '.........kkkk...', '.......kkMMMMkk.', '......kMMwMMMMmk', '.....kMMwMMMMMmk', '.....kMMMMMMMMmk', '.....kMMMMMMMmmk', '.....kmMMMMMmmk.', '......kmmmmmmk..', '.....kwkmmmkk...', '....kwwkkkk.....', '.kkkwwk.........', 'kwwwwk..........', 'kwwwk...........', '.kwwk...........', '..kk............'],
+};
+const FOOD_PIC = [[/beef|chicken/, 'meat'], [/feeder/, 'feeder'], [/frog/, 'frog'], [/big pieces|large, hard/, 'pellets'], [/brine|daphnia/, 'daphnia'], [/bloodworm|live food/, 'bloodworm'], [/earthworm|mealworm/, 'worm'], [/prawn|shrimp/, 'prawn'],
+  [/mussel/, 'mussel'], [/squid/, 'squid'], [/fish strips|white fish/, 'fillet'], [/lancefish|whitebait/, 'bait'], [/insect|cricket/, 'bug'], [/frozen/, 'frozen'], [/algae|spirulina/, 'wafer'], [/^peas/, 'peas'], [/cucumber|courgette/, 'cucumber'],
+  [/banana|fruit/, 'fruit'], [/spinach|lettuce|vegetable/, 'leaf'], [/flake|most foods|dried food|dry food|freeze-dried/, 'flakes'], [/./, 'pellets']];
+const foodPic = name => FOOD_PIC.find(([re]) => re.test(name.toLowerCase()))[1];
+const foodChip = (name, cls) => `<span class="${cls}">${pixelPic(FOOD_ART[foodPic(name)])}${name}</span>`;
+function pixelPic(rows) {   // one rectangle per run of same-coloured pixels
   let px = '';
-  (HABIT_ART[pic] || HABIT_ART.water).forEach((row, y) => row.replace(/([^.])\1*/g, (run, c, x) => { px += `<rect x="${x}" y="${y}" width="${run.length}" height="1" fill="${HABIT_INK[c]}"/>`; }));
-  return `<div class="mini habit"><b>${title}</b><span class="hpic" aria-hidden="true"><svg viewBox="0 0 16 16" shape-rendering="crispEdges">${px}</svg></span><em>${text}</em></div>`;
+  rows.forEach((row, y) => row.replace(/([^.])\1*/g, (run, c, x) => { px += `<rect x="${x}" y="${y}" width="${run.length}" height="1" fill="${HABIT_INK[c]}"/>`; }));
+  return `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">${px}</svg>`;
+}
+function habitBox(pic, title, text) {
+  return `<div class="mini habit"><b>${title}</b><span class="hpic" aria-hidden="true">${pixelPic(HABIT_ART[pic] || HABIT_ART.water)}</span><em>${text}</em></div>`;
 }
 
-function careView(f, F) {
-  const {A, sp, at, now, last, q, inf} = F, feed = feeding(f), care = feed.care;
+function growthView(f, F) {
+  const {A, sp, at, now, last, q, inf} = F, logs = f.measurements.slice().sort((a, b) => a.date < b.date ? 1 : -1), few = !allLogs && logs.length > 4;
   const months = Array.from({length: 12}, (_, i) => Math.max(0, at(i + 1) - at(i))), top = Math.max(...months, .01);
   const latestL = last ? last.L : A.L0, latestE = last ? last.e : 0, expected = A.priorAt(latestE);
   const vs = latestE > 0 ? (latestL / expected - 1) * 100 : null;
@@ -359,7 +470,7 @@ function careView(f, F) {
   if (A.mode === 'prior') notes.push('No measurements yet, so this is the species average. Log a length to start tuning it.');
   if (A.mode === 'rate') notes.push(`Based on ${A.obs.length} measurement${A.obs.length > 1 ? 's' : ''}: your fish's growth rate is being fitted and adult size is still the species value. The range narrows as you log more.`);
   if (A.mode === 'full') notes.push(`Based on ${A.obs.length} measurements: both growth rate and adult size are being fitted, anchored on the species values.`);
-  if (A.obs.length >= 2 && Math.abs(A.map.k / A.sp.k - 1) >= 0.12) notes.push(`Your fish is growing about ${Math.round(Math.abs(A.map.k / A.sp.k - 1) * 100)}% ${A.map.k > A.sp.k ? 'faster' : 'slower'} than the species average.`);
+  if (A.obs.length >= 2 && Math.abs(ownPace(A)) >= 12) notes.push(`Your fish is growing about ${Math.abs(ownPace(A))}% ${ownPace(A) > 0 ? 'faster' : 'slower'} than the species average.`);
   if (A.obs.length >= 3 && latestE >= 0.4 && latestL < 0.75 * expected) notes.push(`&#9888; Latest length is ${Math.round(-vs)}% below the species curve. Natural variation is common, but check water quality, feeding, temperature and whether the tank is cramped.`);
   const since = (Date.now() - (last ? isoDate(last.date) : A.acq)) / DAY;
   if (A.obs.length >= 1 && since > 56) notes.push(`It has been ${Math.round(since / 7)} weeks since the last log. Time to measure again.`);
@@ -368,25 +479,34 @@ function careView(f, F) {
   return `<div class="card"><h2>Estimated growth, next 12 months</h2><div class="bignum">${fl(now)} &rarr; ${fl(Math.max(now, at(12)))}</div>
       <div class="bars" aria-hidden="true">${months.map(m => `<i style="height:${Math.round(100 * m / top)}%"></i>`).join('')}</div>
       <p class="hint">+${fl(months[0])} this month, slowing to +${fl(months[11])} by month 12.</p></div>
+    ${logOpen ? logCard(f) : ''}
+    <div class="card"><h2>Measurements</h2><table class="logtbl"><thead><tr><th>Date</th><th>${lenWord(sp)}</th><th></th></tr></thead><tbody>
+      ${logs.slice(0, few ? 3 : logs.length).map(m => `<tr><td>${showDate(m.date)}</td><td>${fl(m.cm)}</td><td><button class="btn small danger" onclick="delMeasurement('${m.id}')">Delete</button></td></tr>`).join('')}
+      ${few ? '' : `<tr><td>${showDate(f.acquired)}</td><td>${fl(f.startCm)}</td><td class="foot">starting size</td></tr>`}</tbody></table>
+      ${logs.length > 4 ? `<button type="button" class="linkbtn more" onclick="allLogs = !allLogs; renderFish()">${few ? `Show all ${logs.length}` : 'Show fewer'}</button>` : ''}
+      ${logOpen ? '' : `<button type="button" class="btn primary logbtn" onclick="toggleLog()">Log a ${lenWord(sp).toLowerCase()}</button>`}</div>
     <div class="duo">${tile('Est. age', statSpanPic(fmtAge(F.age), 'Estimated age'), 'from the growth curve')}
       ${tile('Vs species curve', statCurvePic(vs === null ? '&ndash;' : (vs >= 0 ? '+' : '') + Math.round(vs) + '%'), vs === null ? 'needs a measurement' : 'species predicts ' + fl(expected))}</div>
-    <div class="card"><h2>Feeding</h2><div class="feedhead"><div><div class="bignum">${feed.next}</div><p class="hint">${feed.rule}</p></div>
-      <button class="btn primary" onclick="fedToday()" ${feed.since === 0 ? 'disabled' : ''}>${feed.since === 0 ? 'Fed today &#10003;' : 'Mark as fed'}</button></div>
-      <div class="week">${feed.week}</div>
-      <div class="food">${care.foods.map(x => `<span>${x}</span>`).join('')}${care.avoid.map(x => `<span class="no">Avoid: ${x.toLowerCase()}</span>`).join('')}</div>
-      <p class="hint">${care.feed_note}</p>
-      <div class="feedpick"><label for="st_feed">Schedule</label><select id="st_feed" onchange="setFeed(this.value)">${[['', 'Not set'], [1, 'Every day'], [2, 'Every other day'], [3, 'Every 3 days'], [7, 'Once a week']].map(([v, t]) => `<option value="${v}" ${String(feed.every || '') === String(v) ? 'selected' : ''}>${t}</option>`).join('')}</select></div></div>
-    <h2 class="sect">Habits and setup</h2><div class="habits">${care.habits.map(h => habitBox(HABIT_PIC[h[0]], h[0], h[1])).join('')}
-      ${habitBox('temp', `${care.temp[0]}&ndash;${care.temp[1]} &deg;C`, 'Water temperature')}${habitBox('ph', `pH ${care.ph[0].toFixed(1)}&ndash;${care.ph[1].toFixed(1)}`, 'Water acidity')}</div>
-    <p class="caresrc">Care notes: ${care.sources.map(s => `<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join(' &middot; ')}. Check them against your own fish.</p>
-    ${logCard(f)}
-    <div class="card"><h2>Measurements</h2><table class="logtbl"><thead><tr><th>Date</th><th>${lenWord(sp)}</th><th></th></tr></thead><tbody>
-      ${f.measurements.slice().sort((a, b) => a.date < b.date ? 1 : -1).map(m => `<tr><td>${showDate(m.date)}</td><td>${fl(m.cm)}</td><td><button class="btn small danger" onclick="delMeasurement('${m.id}')">Delete</button></td></tr>`).join('')}
-      <tr><td>${showDate(f.acquired)}</td><td>${fl(f.startCm)}</td><td class="foot">starting size</td></tr></tbody></table></div>
     <div class="card"><h2>Logged vs predicted</h2>${fishChart(A)}
       <div class="legend"><span><i style="background:var(--pt);border-radius:50%;width:10px"></i>Your measurements</span><span><i style="background:var(--accent)"></i>Fitted to your fish</span><span><i style="background:var(--band)"></i>Likely range</span><span><i style="border-top:2px dashed var(--muted);height:0"></i>Species average</span><span><i style="border-top:2px dashed var(--bad-ink);height:0"></i>Tank limit</span></div>
       ${notes.map(n => `<p class="hint insight">${n}</p>`).join('')}</div>
     <p class="hint">${esc(sp.name)} growth values are ${sp.confidence}-confidence starting guesses; your measurements override them as you log more.</p>`;
+}
+
+function careView(f, F) {
+  const feed = feeding(f), care = feed.care;
+  return `<div class="card"><h2>Feeding</h2><div class="feedhead"><div><div class="bignum">${feed.next}</div><p class="hint">${feed.rule}${feed.auto ? ', logged for you' : ''}</p></div></div>
+      <div class="week">${feed.week}</div>
+      ${feedJars(f, F)}
+      <h3 class="fdh">What to feed</h3>${[['Main food', care.foods, ''], ['Sometimes', care.sometimes, 'some'], ['Avoid', care.avoid, 'no']].filter(x => x[1].length).map(([t, l, c]) => `<div class="fdrow"><b>${t}</b><div class="food">${l.map(x => foodChip(x, c)).join('')}</div></div>`).join('')}
+      <p class="hint">${care.feed_note}</p>
+      <details class="fdset" ${feedOpen === null ? (feed.every ? '' : 'open') : feedOpen ? 'open' : ''} ontoggle="feedOpen = this.open"><summary><span><b>${feed.every ? `${FEED_EVERY.find(x => x[0] === feed.every)?.[1] || `Every ${feed.every} days`}, ${feed.auto ? 'logged for you' : 'remind me'}` : 'No schedule yet'}</b><small>${feed.every ? 'Change the schedule or how it is logged' : 'Choose how often to feed'}</small></span></summary>
+      <div class="feedpick"><label for="st_feed">Schedule</label><select id="st_feed" onchange="setFeed(this.value)">${FEED_EVERY.map(([v, t]) => `<option value="${v}" ${String(feed.every || '') === String(v) ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+      <h3 class="fdh">Logging</h3><div class="subtabs two fdlog"><button type="button" class="${feed.auto ? '' : 'on'}" aria-pressed="${!feed.auto}" onclick="setFeedAuto(false)">Remind me</button><button type="button" class="${feed.auto ? 'on' : ''}" aria-pressed="${feed.auto}" onclick="setFeedAuto(true)">Log it for me</button></div>
+      <p class="hint">${feed.auto ? 'Counts as fed on every feeding day, so Home stops asking. Switch back if you start missing days.' : (feed.every ? 'Home and Overview show when feeding is due, and you tap once it is done.' : 'Pick a schedule and Home and Overview will show when feeding is due.') + ' Never miss a day, or use an auto feeder? Let the app log it.'}</p></details></div>
+    <h2 class="sect">Habits and setup</h2><div class="habits">${care.habits.map(h => habitBox(HABIT_PIC[h[0]], h[0], h[1])).join('')}
+      ${habitBox('temp', `${care.temp[0]}&ndash;${care.temp[1]} &deg;C`, 'Water temperature')}${habitBox('ph', `pH ${care.ph[0].toFixed(1)}&ndash;${care.ph[1].toFixed(1)}`, 'Water acidity')}</div>
+    <p class="caresrc">Care notes: ${care.sources.map(s => `<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join(' &middot; ')}. Check them against your own fish.</p>`;
 }
 
 // On the add form: one of your tanks, or a new one by size.
@@ -408,7 +528,7 @@ function renderFish() {
   const f = DB.fish.find(x => x.id === DB.sel) || DB.fish[0], only = !hasOwn(DB.fish);
   DB.sel = f.id;
   const showForm = adding;
-  if (heroFish !== f.id) { heroFish = f.id; heroM = 0; }
+  if (heroFish !== f.id) { heroFish = f.id; heroM = 0; allLogs = false; feedOpen = null; }
   const F = showForm ? null : fishFacts(f);
   const head = (ask, sub, pic) => `<div class="vhead"><div><h1>My fish</h1>${ask ? `<p class="ask-h">${ask}</p>` : ''}<p class="sub">${sub}</p></div>${pic ? `<div class="ava">${smallFish(pic, 50)}</div>` : ''}</div>`;
   const chips = () => `<div class="chips">${DB.fish.map(x => { const on = x.id === f.id;
@@ -434,7 +554,7 @@ function renderFish() {
   let h = head(`How's <span>${esc(f.name)}</span> doing?`, `${esc(kindOf(F.sp, f.sex))} &middot; about ${fmtAge(F.age).replace('about ', '')} old`, lookOf(F.sp, F.now, f.sex)) + chips();
   if (only) h += `<p class="samplenote">This is a sample fish so you can look around. Changes to it aren't saved.</p>`;
   h += `<div class="subtabs" role="group" aria-label="View">${FISH_TABS.map(([k, t]) => `<button type="button" class="${k === fishTab ? 'on' : ''}" aria-pressed="${k === fishTab}" onclick="setFishTab('${k}')">${t}</button>`).join('')}</div>`;
-  h += fishTab === 'tank' ? tankView(f, F) : fishTab === 'care' ? careView(f, F) : homeView(f, F);
+  h += `<div class="fpane">${fishTab === 'tank' ? tankView(f, F) : fishTab === 'growth' ? growthView(f, F) : fishTab === 'care' ? careView(f, F) : homeView(f, F)}</div>`;
   if (isSample(f) && !only) h += `<div class="samplebar"><span>This is sample data.</span><button class="btn small" onclick="delFish(true)">Remove sample</button></div>`;
   h += `<div class="row fishfoot">${dataButtons()}${only ? '' : `<button class="btn danger" onclick="delFish()">Delete this fish</button>`}</div>`;
   v.innerHTML = h;

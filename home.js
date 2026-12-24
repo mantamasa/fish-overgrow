@@ -23,7 +23,7 @@ function homeAgenda({T, M}) {
   const hungry = fish.filter(f => feeding(f).next === 'Today');
   if (hungry.length) add({t: today, word: 'Today', title: `Feed ${homeNames(hungry)}`, sub: hungry.length === 1 ? feeding(hungry[0]).rule : `${hungry.length} fish are due`, act: 'Fed', go: `homeFed('${hungry.map(f => f.id).join(',')}')`});
   else {
-    const later = fish.map(f => { const d = feeding(f); return {f, d, wait: d.every ? Math.max(0, d.every - d.since) : null}; }).filter(x => x.wait !== null).sort((a, b) => a.wait - b.wait);
+    const later = fish.filter(f => !feeding(f).auto).map(f => { const d = feeding(f); return {f, d, wait: d.every ? Math.max(0, d.every - d.since) : null}; }).filter(x => x.wait !== null).sort((a, b) => a.wait - b.wait);
     if (later.length) { const next = later.filter(x => x.wait === later[0].wait); add({t: addDays(today, next[0].wait), title: `Feed ${homeNames(next.map(x => x.f))}`, sub: next.length === 1 ? next[0].d.rule : `${next.length} fish are due`}); }
   }
   // a length every five weeks, like the bar on My fish
@@ -61,7 +61,7 @@ function homeRow(x) {
 }
 
 // ----- The tank itself, one slide each -----
-// One fish of yours: its own Tank plan. Several, or the sample: the page of that tank.
+// One fish of yours: its own Tank tab. Several, or the sample: the page of that tank.
 const homeUpgradeGo = (T, M) => { const f = homeFish(M); return f.length === 1 && M.gs.length === 1 ? `homePlan('${f[0].id}')` : `openTank('${T.id}', true)`; };
 function homeSlide({T, M}, i) {
   const n = M.gs.reduce((a, g) => a + g.n, 0), used = Math.round(100 * M.need(0).vol / M.tank.gal);

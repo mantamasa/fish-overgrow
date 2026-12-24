@@ -231,7 +231,7 @@
   .spbuy { width: min(100%, 124px); }
   .spbuy .weed { fill: none; stroke: var(--accent); stroke-width: 3.5; stroke-linecap: round; opacity: .35; }
   .spbuy .num { font-size: 30px; }
-  .sprule, .spgrow, .sptub, .spcurve { width: min(100%, 130px); }
+  .spgrow, .spcurve { width: min(100%, 130px); }
   .spic .fishline, .spic .sketch { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; opacity: .7; }
   .spic .fishline *, .spic .sketch { vector-effect: non-scaling-stroke; }
   .spic .sketch.dash { stroke-dasharray: 5 4; }
@@ -244,7 +244,6 @@
   .sptank .wline { fill: none; stroke: var(--accent); stroke-width: 1.5; opacity: .45; }
   .sprule .num, .spgrow .num { font-size: 18px; }
   .spcurve .num { font-size: 19px; }
-  .sptub .num { font-size: 14px; }
   .spbag .num { font-size: 21px; }
   .spbag .unit { font-size: 11.5px; }
   .spbag .num, .spbag .unit, .spbuy .num { fill: #eefaff; }   /* near-white blue on the dark theme, near-black blue on the light one */
@@ -419,7 +418,7 @@
     --deep: linear-gradient(170deg, #0d2f51, #071c34); --deep-muted: #d6e8fa; --hair: rgba(171, 205, 239, .15);
     --lift: 0 10px 26px rgba(0, 0, 0, .3); --sel: var(--mint); --sel-ink: var(--dk); --warm: var(--peach);
     --nav-line: #fff; --nav-shadow: 0 8px 22px rgba(0, 0, 0, .55); --icon-on: #fff; --nav-bg: #060d19; --icon: #dde9f6; --icon-on-bg: rgba(171, 205, 239, .24);
-    --nofood: #42222a; --nofood-ink: #ffb4a8; --dot: #283f5b; --road3: #2f4b6c; --food: #143c56;
+    --somefood: #46371c; --somefood-ink: #ffd58c; --nofood: #42222a; --nofood-ink: #ffb4a8; --dot: #283f5b; --road3: #2f4b6c; --food: #143c56;
     --well: rgba(0, 0, 0, .22); --scrim: rgba(1, 4, 10, .84); --water-lo: #0b1524; --gravel1: #15273f; --gravel2: #0b1524;
     --glass: rgba(150, 196, 240, .5); --cab: linear-gradient(180deg, #15273f, #0b1524); --cabline: rgba(171, 205, 239, .22); --lid: linear-gradient(180deg, #2f4b6c, #15273f);
     --glow: linear-gradient(180deg, rgba(214, 234, 255, 0.22) 0, rgba(214, 234, 255, 0.055) 34%, transparent 60%); --beam: .14;
@@ -444,7 +443,7 @@
     --deep: linear-gradient(170deg, #1b7fc0, #11609b); --deep-muted: #dcefff; --hair: rgba(20,100,160,.17); --lift: 0 8px 22px rgba(30,100,150,.12);
     --sel: #1275ba; --sel-ink: #fff; --warm: #a84f14; --strong: #11609b; --chip: #d5ecfc;
     --nav-line: #2b8fd0; --nav-bg: #fff; --nav-shadow: 0 8px 22px rgba(20,80,130,.22); --icon: #2c6f9f; --icon-on: #fff; --icon-on-bg: #1275ba;
-    --dot: #c3ddf0; --road3: #b5d4eb; --food: #daf2e8; --nofood: #fde3dc; --nofood-ink: #a5352a;
+    --dot: #c3ddf0; --road3: #b5d4eb; --food: #daf2e8; --somefood: #fdeecb; --somefood-ink: #7a4c00; --nofood: #fde3dc; --nofood-ink: #a5352a;
     --water-lo: #c4e6f8; --gravel1: #d8c9a2; --gravel2: #cbbb92; --well: rgba(14,114,178,.06); --scrim: rgba(15,46,69,.5);
     --ok-bg: rgba(16,140,110,.1); --ok-ink: #0c6b52; --ok-line: rgba(16,140,110,.5);
     --warn-bg: rgba(180,120,10,.12); --warn-ink: #805200; --warn-line: rgba(180,120,10,.5);
@@ -569,6 +568,13 @@
   .chip.add { font-size: 1.35rem; color: var(--warm); }
   .chip canvas { image-rendering: pixelated; }
   .subtabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; margin-bottom: 14px; background: var(--card); border: 1px solid var(--hair); border-radius: 999px; }
+  #fishView > .subtabs { grid-template-columns: repeat(4, 1fr); }
+  .fpane { display: flow-root; touch-action: pan-y pinch-zoom; }
+  .swiping { overflow-x: hidden; }
+  .fpane.fromright { animation: fpane .24s ease-out; --from: 44px; }
+  .fpane.fromleft { animation: fpane .24s ease-out; --from: -44px; }
+  @keyframes fpane { from { transform: translateX(var(--from)); opacity: .3; } }
+  @media (prefers-reduced-motion: reduce) { .fpane { animation: none !important; } }
   .subtabs.two { grid-template-columns: 1fr 1fr; }
   .subtabs button { border: 0; border-radius: 999px; background: transparent; color: var(--muted); padding: 8px 4px; min-height: 38px; font: 800 .85rem var(--font); cursor: pointer; }
   .subtabs button.on { background: var(--sel); color: var(--sel-ink); }
@@ -805,6 +811,13 @@
   .dock > span:nth-child(2) { flex: 1; min-width: 0; }
   .dock b { display: block; font-size: 1rem; line-height: 1.3; }
   .dock small { display: block; font-size: .76rem; color: var(--deep-muted); line-height: 1.4; }
+  .dock.feeddock { margin-bottom: 10px; cursor: default; }
+  .dock .dkgo { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .dkgo > span:nth-child(2) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .dkgo .n { background: #cfe4f7; }
+  .dkgo svg { width: 26px; height: 26px; }
+  .dock .plus.fed { border: 0; padding: 0; font: 800 .92rem var(--font); cursor: pointer; }
+  .dock .plus.fed:disabled { opacity: .75; cursor: default; }
   .dock .plus { flex: none; display: grid; place-items: center; width: 64px; height: 44px; border-radius: 999px; background: var(--peach); color: var(--dk); font-weight: 800; font-size: 1.4rem; line-height: 1; }
 
   /* all fish at a glance */
@@ -869,6 +882,36 @@
   .week div.f i { background: #e88a4e; }
   .week div.done i { background: var(--strong); }
   .food { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .fdh { margin: 20px 0 8px; font-size: .76rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .fdjars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .fdjars button { min-width: 0; padding: 10px 2px 11px; border: 1px solid var(--line-hi); border-radius: 18px; background: none; box-shadow: none; color: var(--ink); font: inherit; text-align: center; cursor: pointer; }
+  .fdjars button[aria-pressed="true"] { padding: 9px 1px 10px; border: 2px solid var(--accent); background: var(--field); }
+  .fdjars b { display: block; font-size: .9rem; }
+  .fdjars svg { display: block; width: 84px; max-width: 100%; height: 47px; margin: 6px auto 4px; }
+  .fdjars strong { display: block; font-size: 1.05rem; color: var(--accent); white-space: nowrap; }
+  .fdjars em { display: block; margin-top: 1px; font-style: normal; font-weight: 700; font-size: .76rem; line-height: 1.25; color: var(--muted); }
+  .subtabs.fdlog { margin: 0; }
+  .fdset { margin-top: 14px; border-radius: 18px; background: var(--field); }
+  .fdset > :not(summary), .fdset > .subtabs.fdlog { margin-left: 14px; margin-right: 14px; }
+  .fdset > :last-child { padding-bottom: 14px; }
+  .fdset summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding: 12px 16px; border-radius: 18px; list-style: none; cursor: pointer; }
+  .fdset summary::-webkit-details-marker { display: none; }
+  .fdset summary b { display: block; font-size: .9rem; }
+  .fdset summary small { display: block; margin-top: 1px; color: var(--muted); font-size: .78rem; }
+  .fdset summary::after { content: ''; flex: none; width: 8px; height: 8px; margin-right: 4px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+  .fdset[open] summary::after { transform: translateY(2px) rotate(225deg); }
+  .fdset .feedpick select, .fdset .fdlog { background: var(--card); }
+  .logbtn { display: block; width: 100%; margin-top: 12px; }
+  .linkbtn.more { display: block; min-height: 40px; margin: 4px auto 0; }
+  .fdpath { margin: 10px 0 0; font-size: .84rem; text-align: center; color: var(--muted); }
+  .fdpath b { color: var(--ink); }
+  .fdwarn { margin: 10px 0 0; padding: 10px 12px; border-radius: 14px; background: var(--nofood); color: var(--nofood-ink); font-size: .82rem; font-weight: 700; line-height: 1.4; }
+  .fdrow { display: grid; grid-template-columns: 78px 1fr; gap: 6px; margin-top: 8px; }
+  .fdrow > b { padding-top: 6px; font-size: .82rem; }
+  .fdrow .food { margin: 0; }
+  .fdrow .food span { display: inline-flex; align-items: center; gap: 6px; padding: 3px 11px 3px 4px; }
+  .fdrow .food svg { flex: none; width: 26px; height: 26px; padding: 4px; box-sizing: border-box; border-radius: 50%; background: #cfe4f7; }
+  .food span.some { background: var(--somefood); color: var(--somefood-ink); }
   .food span { padding: 4px 12px; border-radius: 999px; background: var(--food); color: var(--ok-ink); font-size: .78rem; font-weight: 800; }
   .food span.no { background: var(--nofood); color: var(--nofood-ink); }
   .feedpick { max-width: 240px; margin-top: 12px; }
@@ -3130,6 +3173,18 @@ function wquant(vals, ws, q) {
   return vals[idx[idx.length - 1]];
 }
 
+// How much a fish is fed nudges its growth. f.feeds is a list of {date, amt}: each choice counts from the day it was made,
+// so the past, and today's size, stay as they were. The 15% is a cautious guess, not a measured value.
+const FEED_PACE = {light: .85, normal: 1, heavy: 1.15};
+function feedClock(f, eOf, from) {
+  const segs = (f.feeds || []).filter(x => Object.hasOwn(FEED_PACE, x.amt)).map(x => ({e: Math.max(from, eOf(x.date)), p: FEED_PACE[x.amt]}));
+  return {
+    pace: e => segs.reduce((p, s) => s.e <= e ? s.p : p, 1),   // 1 = the normal pace
+    // years of growing at the normal pace that fit in the first e years
+    grown: e => segs.reduce((t, s, i) => { const end = Math.min(e, i + 1 < segs.length ? segs[i + 1].e : e); return end > s.e ? t + (end - s.e) * (s.p - 1) : t; }, e)
+  };
+}
+
 // Fit growth rate k (and, with 4+ measurements, adult size) to this fish's own data.
 // The curve is anchored at the size it was acquired at. Species values act as a soft prior.
 function analyse(f) {
@@ -3142,6 +3197,7 @@ function analyse(f) {
   // A size, age or adult size typed by hand: the curve runs through that point (f.anchor), and only later lengths tune it.
   const anch = f.anchor ? {e: eOf(f.anchor.date), L: f.anchor.cm} : {e: 0, L: L0};
   const tune = f.anchor ? obs.filter(o => o.date > f.anchor.date) : obs;
+  const {pace, grown} = feedClock(f, eOf, anch.e), gNow = grown(eNow), pNow = pace(eNow);
   const maxL = Math.max(L0, anch.L, ...obs.map(o => o.L));
   const k0 = f.k || sp.k, Linf0 = f.adultCm ? Math.max(f.adultCm, maxL * 1.02) : Math.max(sp.L_inf_cm, maxL * 1.08);
   const mode = tune.length === 0 ? 'prior' : tune.length < 4 ? 'rate' : 'full';
@@ -3156,13 +3212,13 @@ function analyse(f) {
     const a0 = -Math.log(1 - anch.L / Linf) / k - anch.e;
     let cost = 0;
     for (const o of tune) {
-      const pred = Linf * (1 - Math.exp(-k * (a0 + o.e)));
+      const pred = Linf * (1 - Math.exp(-k * (a0 + grown(o.e))));
       const sd = Math.max(0.4, 0.05 * o.L);
       cost += ((o.L - pred) / sd) ** 2;
     }
     cost += (Math.log(k / k0) / 0.5) ** 2;
     if (mode === 'full') cost += (Math.log(Linf / Linf0) / 0.2) ** 2;
-    const tLeft = Lc > 0 && Linf > Lc * 1.001 ? (-Math.log(1 - Lc / Linf) / k - a0 - eNow) * 12 : (Lc === 0 ? 0 : 1e9);
+    const tLeft = Lc > 0 && Linf > Lc * 1.001 ? (-Math.log(1 - Lc / Linf) / k - a0 - gNow) * 12 / pNow : (Lc === 0 ? 0 : 1e9);
     cells.push({k, Linf, a0, cost, tLeft: Math.max(0, tLeft)});
   }
   const minC = Math.min(...cells.map(c => c.cost));
@@ -3172,8 +3228,8 @@ function analyse(f) {
   const q = { p10: wquant(tl, ws, .1), p50: wquant(tl, ws, .5), p90: wquant(tl, ws, .9) };
   const prior = makeCurve(sp, L0, SCEN.mid);
   const priorAt = e => prior.at(e * 12);
-  const mapAt = e => Math.max(.5, map.Linf * (1 - Math.exp(-map.k * (map.a0 + e))));
-  return { sp, acq, eNow, obs, L0, anch, mode, cells, map, q, Lc, tank, priorAt, mapAt, k0 };
+  const mapAt = e => Math.max(.5, map.Linf * (1 - Math.exp(-map.k * (map.a0 + grown(e)))));
+  return { pace, grown, gNow, pNow, sp, acq, eNow, obs, L0, anch, mode, cells, map, q, Lc, tank, priorAt, mapAt, k0 };
 }
 
 function fishChart(A) {
@@ -3187,7 +3243,7 @@ function fishChart(A) {
   const lo = [], hi = [];
   const ws = A.cells.map(c => c.w);
   times.forEach(m => {
-    const e = m / 12, vals = A.cells.map(c => c.Linf * (1 - Math.exp(-c.k * (c.a0 + e))));
+    const e = A.grown(m / 12), vals = A.cells.map(c => c.Linf * (1 - Math.exp(-c.k * (c.a0 + e))));
     lo.push(wquant(vals, ws, .1)); hi.push(wquant(vals, ws, .9));
   });
   const maxCm = Math.max(...hi, A.Lc * 1.03, ...A.obs.map(o => o.L), A.L0) * 1.06;
@@ -3215,13 +3271,48 @@ function fishChart(A) {
     ${pts}</svg>`;
 }
 
-// ---------- My fish: the main page (overview, tank plan, growth and care) ----------
-const CARE = {"red-tail-catfish":{"temp":[21,26],"ph":[6.0,7.5],"feed_every_days":2,"feed_note":"Juveniles: every other day. Feed less often as it grows; adults once a week at most.","foods":["Prawns","Mussels","Earthworms","White fish"],"avoid":["Beef or chicken","Feeder fish"],"habits":[["Swallows gravel","Use sand, big smooth pebbles or a bare floor"],["Eats small fish","Anything that fits in its mouth"],["Messy eater","Needs a large, strong filter"],["Breaks heaters","Big ones can smash glass equipment"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/phractocephalus-hemioliopterus"]]},"endlicheri-bichir":{"temp":[22,27],"ph":[6.0,8.0],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Prawns","Earthworms","Mussels","Lancefish"],"avoid":["Relying on dry food"],"habits":[["Escape artist","Needs a tight-fitting lid"],["Floor space first","Matters more than depth"],["Likes cover","Soft floor, driftwood and smooth rocks"],["Eats small fish","Not safe with anything it can swallow"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/polypterus-endlicherii"]]},"florida-gar":{"temp":[20,28],"ph":[6.0,8.0],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Frozen foods","Live foods"],"avoid":[],"habits":[["Jumper","Needs a tight, weighted lid"],["Air breather","Leave a small gap above the water"],["Messy eater","Strong filter and frequent water changes"],["Eats small fish","Tankmates must be too big to swallow"]],"sources":[["Fishkeeper","https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/florida-garfish"]]},"clown-loach":{"temp":[24,30],"ph":[5.0,7.0],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Bloodworm","Brine shrimp","Quality dry food","Cucumber","Spinach"],"avoid":["Too much earthworm"],"habits":[["Smooth floor","Sand or fine gravel with rounded rocks"],["Shady spots","Driftwood, roots and low light"],["May nip fins","Avoid slow, long-finned tankmates"],["Eats snails","Will prey on aquatic snails"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/chromobotia-macracanthus"]]},"common-pleco":{"temp":[23,27],"ph":[6.5,7.8],"feed_every_days":1,"feed_note":"Daily meals; algae in the tank is not enough on its own. Feeding after lights out suits a night fish.","foods":["Algae wafers","Gel foods","Frozen bloodworm","Vegetables"],"avoid":["Relying on tank algae"],"habits":[["Night feeder","Most active after lights out"],["Grows large","Needs far more room than shops suggest"],["Hides","Give it wood or caves to shelter in"],["Clean water","Hardy, but still needs steady conditions"]],"sources":[["Aquarium Co-Op","https://www.aquariumcoop.com/blogs/aquarium/pleco-care-guide"],["Practical Fishkeeping","https://www.practicalfishkeeping.co.uk/features/the-common-plec-a-big-problem/"]]},"black-ghost-knifefish":{"temp":[23,28],"ph":[6.0,8.0],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Prawns","Earthworms","Insect foods","Carnivore pellets"],"avoid":[],"habits":[["Dim light","Much more active when it is shaded"],["Plenty of cover","Roots, bogwood, stones and plants"],["Sandy floor","It mostly feeds from the bottom"],["Eats small fish","Keep tankmates over about 15 cm"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/apteronotus-albifrons"]]},"oscar":{"temp":[20,28],"ph":[6.0,7.5],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Prawns","Insects","High-protein pellets","Some greens"],"avoid":[],"habits":[["Digs","Rearranges the floor and plants"],["Breaks heaters","Put the heater outside the tank if you can"],["Water changes","30 to 50% every week"],["Eats small fish","Not for tiny tankmates"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/astronotus-ocellatus"]]},"bala-shark":{"temp":[20,28],"ph":[6.0,8.0],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Bloodworm","Daphnia","Flakes and granules","Peas","Spinach"],"avoid":[],"habits":[["Very active","Needs a lot of open swimming space"],["Upsets shy fish","Its activity can stress timid tankmates"],["Clean water","Quite intolerant of poor water"],["Eats tiny fish","Not for very small tankmates"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/balantiocheilos-melanopterus"]]},"comet-goldfish":{"temp":[20,24],"ph":[6.5,7.5],"feed_every_days":1,"feed_note":"Once a day, only what is eaten in under two minutes.","foods":["Goldfish pellets","Flakes"],"avoid":["Overfeeding","Beef heart and meat"],"habits":[["Cool water","No tropical temperatures"],["Messy","Needs strong filtering and water changes"],["Greedy","Feed in a few spots so all get some"],["Big space","Outgrows bowls and small tanks"]],"sources":[["RSPCA Australia","https://kb.rspca.org.au/categories/companion-animals/fish/how-should-i-care-for-my-goldfish"]]},"endler":{"temp":[24,30],"ph":[7.0,8.5],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Most foods","Vegetables","Brine shrimp"],"avoid":[],"habits":[["Not with guppies","They crossbreed with each other"],["More females","Several per male, males pester them"],["Planted tank","Dense and floating plants suit it"],["Breeds readily","Buy only males if you do not want fry"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/poecilia-wingei"]]},"guppy":{"temp":[17,28],"ph":[7.0,8.5],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Most foods"],"avoid":[],"habits":[["Hard water","Soft, acid water harms it over time"],["Gentle flow","Avoid strong currents"],["Breeds readily","Buy one sex if you do not want fry"],["Nippy tankmates","Avoid tiger barbs and similar"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/poecilia-reticulata"]]},"molly":{"temp":[21,28],"ph":[7.0,8.5],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Dried food","Algae wafers","Vegetables"],"avoid":[],"habits":[["Hard water","Weakens quickly in soft, acid water"],["Likes greens","Much of the diet should be plants"],["Males chase","Keep several females per male"],["Eats fry","Separate the mother to save them"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/poecilia-sphenops"]]},"swordtail":{"temp":[16,28],"ph":[7.0,8.0],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Dried food","Daphnia","Brine shrimp","Bloodworm"],"avoid":[],"habits":[["Long tank","At least 120 x 30 cm of floor"],["Males compete","Groups sort out a pecking order"],["Eats most things","Offer a balanced mix"],["Shade","Floating plants soften the light"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/xiphophorus-hellerii"]]},"betta":{"temp":[22,30],"ph":[6.0,8.0],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Dried food","Daphnia","Brine shrimp","Bloodworm"],"avoid":[],"habits":[["Keep alone","Most do not tolerate tankmates"],["Surface cover","Floating and tall plants"],["Small jars","The source advises against them"],["Bubble nests","Males build them at the surface"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/betta-splendens"]]},"platy":{"temp":[20,26],"ph":[7.0,8.2],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Dried food","Frozen food","Live food"],"avoid":[],"habits":[["Hard water","Does not thrive in soft, acid water"],["Peaceful","Suits most community fish"],["Males chase","Keep more females than males"],["Planted tank","Looks and does best with plants"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/xiphophorus-maculatus"]]},"iridescent-shark":{"temp":[22,26],"ph":[6.5,7.5],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Pellets","Earthworms","Bloodworm","Spinach","Peas","Spirulina foods"],"avoid":[],"habits":[["Grows large","Easily passes 90 cm, plan the big tank early"],["Very active","Skittish, and can hit the glass in a small tank"],["Jumper","Breaks the surface, so use a heavy lid"],["Eats small fish","Anything much smaller is food"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/pangasianodon-hypophthalmus"]]},"tiger-shovelnose":{"temp":[22,26],"ph":[6.0,7.6],"feed_every_days":2,"feed_note":"Every other day while young, at most once a week as an adult.","foods":["Prawns","Mussels","Earthworms","White fish"],"avoid":["Beef or chicken","Feeder fish"],"habits":[["Eats small fish","A predator, only keep it with fish its own size"],["Sandy floor","Avoid gravel that can lodge in its gills"],["Hides","Young fish want cover"],["Grows large","Reaches about 1 m, quickly"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/pseudoplatystoma-fasciatum"]]},"asian-arowana":{"temp":[22,28],"ph":[5.0,8.0],"feed_every_days":null,"feed_note":"Every other day is fine once it is over 30 cm. The sources give no schedule for younger fish, so set one that suits yours.","foods":["Prawns","Mussels","Earthworms","Crickets","Fish strips","Bloodworms when young"],"avoid":["Beef or chicken","Feeder fish","Frogs"],"habits":[["Jumper","Needs a tight, heavy lid"],["Needs papers","Protected: buy with a microchip and certificate"],["Territorial","May fight its own kind"],["Eats small fish","Takes small fish and insects from the top"],["Water changes","Change 30-50% every week"],["Big space","At least 2 m long and 1 m wide"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/scleropages-formosus/"],["Practical Fishkeeping","https://www.practicalfishkeeping.co.uk/features/how-to-keep-asian-arowana/"],["Wikipedia","https://en.wikipedia.org/wiki/Asian_arowana"]]},"jardini-arowana":{"temp":[24,29],"ph":[6.8,7.5],"feed_every_days":1,"feed_note":"Once a day when over 30 cm. Under that, small amounts several times a day. Take out what it leaves.","foods":["Earthworms","Mealworms","Prawns","Mussels","Pellets","Bloodworms when young"],"avoid":["Feeder fish"],"habits":[["Jumper","Needs a very heavy, tight lid"],["Territorial","The most aggressive arowana. Add it last"],["Eats small fish","Smaller tankmates get eaten"],["Clean water","Strong filter and regular water changes"],["Big space","180 x 60 cm is the bare minimum"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/scleropages-jardinii/"]]},"motoro-stingray":{"temp":[24,26],"ph":[6.0,7.5],"feed_every_days":1,"feed_note":"Seriously Fish: at least twice a day. The reminder here counts in days, so it shows as every day.","foods":["Earthworms","Prawns","Mussels","Squid","Fish strips","Bloodworms when young"],"avoid":["Beef or chicken","Feeder fish"],"habits":[["Venomous tail","Gloves on, never a net. See a doctor if stung"],["Sandy floor","It buries itself, so use smooth river sand"],["Water changes","Change about 50% every week"],["Heater guard","Rays burn themselves lying on heaters"],["Big space","At least 240 x 90 cm of open floor"],["Eats small fish","Most tankmates are not safe"],["Jumper","Needs a tight lid"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/potamotrygon-motoro/"]]},"leopoldi-stingray":{"temp":[20,29],"ph":[6.0,7.5],"feed_every_days":1,"feed_note":"Seriously Fish: at least twice a day. The reminder here counts in days, so it shows as every day.","foods":["Earthworms","Prawns","Mussels","Squid","Fish strips","Bloodworms when young"],"avoid":["Beef or chicken","Feeder fish"],"habits":[["Venomous tail","Gloves on, never a net. See a doctor if stung"],["Sandy floor","It buries itself, so use smooth river sand"],["Water changes","Change about 50% every week"],["Heater guard","Rays burn themselves lying on heaters"],["Big space","At least 240 x 90 cm of open floor"],["Eats small fish","Most tankmates are not safe"],["Jumper","Needs a tight lid"],["Needs papers","Controlled trade: buy captive-bred"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/potamotrygon-leopoldi/"],["FishBase","https://www.fishbase.se/summary/Potamotrygon-leopoldi.html"]]},"blood-parrot":{"temp":[22,28],"ph":[6.5,8.0],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Mini floating pellets","Pellets made for blood parrots"],"avoid":["Big pieces of food"],"habits":[["Small mouth","Give small food it can scoop up"],["Messy eater","Drops a lot. Clean the floor often"],["Upsets shy fish","Can act like the boss of the tank"],["Dyed fish","Skip painted ones. The dye is injected"]],"sources":[["Aquarium Co-Op","https://www.aquariumcoop.com/blogs/aquarium/blood-parrot-cichlid"],["Wikipedia","https://en.wikipedia.org/wiki/Blood_parrot_cichlid"]]},"datnoid":{"temp":[20,28],"ph":[5.5,7.5],"feed_every_days":3,"feed_note":"Adults: 2 to 3 times a week. Young ones need food more often.","foods":["Earthworms","Prawns","Mussels","Fish strips","Bloodworms when young"],"avoid":["Beef heart and other meat","Feeder fish"],"habits":[["Eats small fish","Its mouth shoots out wide"],["Heater guard","Adults are known to damage heaters"],["Messy","Makes a lot of waste. Use big filters"],["Territorial","Keep one, or five and more"],["Likes cover","Branches or plants overhead"]],"sources":[["Seriously Fish: Siamese","https://www.seriouslyfish.com/species/datnioides-pulcher/"],["Seriously Fish: Indonesian","https://www.seriouslyfish.com/species/datnioides-microlepis/"]]},"peacock-bass":{"temp":[24,27],"ph":[6.5,7.0],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Prawns","Mussels","Whitebait","Lancefish","White fish"],"avoid":[],"habits":[["Eats small fish","Anything small enough is food"],["Big space","305 x 91 cm floor, 122 cm deep"],["Territorial","Only with other large fish"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/cichla-ocellaris/"]]},"rainbow-shark":{"temp":[20,26],"ph":[6.5,8.0],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Bloodworms","Daphnia","Flakes and granules","Peas and cucumber","Algae"],"avoid":[],"habits":[["Keep one","It fights its own kind"],["Territorial","More so with age. Add it last"],["Plenty of cover","Caves, rocks and wood to claim"],["Clean water","Likes a current and lots of oxygen"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/epalzeorhynchos-frenatum/"]]},"kissing-gourami":{"temp":[22,30],"ph":[6.0,8.0],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Flakes","Small pellets","Spirulina","Bloodworms","Brine shrimp"],"avoid":["Large, hard food"],"habits":[["Never just two","The stronger one bullies the other"],["Water changes","30 to 50% every week"],["Air breather","Leave a gap under the lid"],["Eats plants","Picks at leaves. Use tough ones"],["Upsets shy fish","Can be pushy in a small tank"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/helostoma-temminckii/"]]},"angelfish":{"temp":[24,30],"ph":[6.0,7.4],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Flakes","Pellets","Bloodworms","Brine shrimp"],"avoid":[],"habits":[["Tall tank","At least 50 cm high for its fins"],["Eats tiny fish","May eat small ones such as tetras"],["Small groups","It squabbles with its own kind"],["Peaceful","For a cichlid. Expect some chasing"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/pterophyllum-scalare/"]]},"silver-arowana":{"temp":[20,30],"ph":[5.0,7.5],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Prawns","Mussels","Earthworms","Crickets","Fish strips"],"avoid":["Beef or chicken","Feeder fish"],"habits":[["Jumper","Needs a tight, heavy lid"],["Eats small fish","Takes small fish and insects from the top"],["Water changes","Change 30-50% every week"],["Big space","Needs length to turn around"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/osteoglossum-bicirrhosum"]]},"clown-knifefish":{"temp":[20,28],"ph":[6.0,8.0],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Prawns","Mussels","Earthworms","Fish strips","River shrimp"],"avoid":["Beef or chicken","Feeder fish"],"habits":[["Night feeder","Hunts at dusk and at night"],["Plenty of cover","Give it driftwood or a big pipe to rest in"],["Eats small fish","A predator"],["Air breather","Leave a gap of air above the water"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/chitala-ornata"]]},"red-bellied-pacu":{"temp":[23,28],"ph":[4.8,7.5],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Pellets","Floating sticks","Spinach","Lettuce","Banana","Peas"],"avoid":[],"habits":[["Breaks heaters","A charging adult can smash glass heaters"],["Likes greens","Eats fruit, vegetables and your plants"],["Eats small fish","Takes small tankmates"],["Big space","Adults need about 3 m of tank"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/piaractus-brachypomus"]]},"giant-gourami":{"temp":[20,30],"ph":[6.5,8.0],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Pellets","Frozen foods","Algae wafers","Vegetables"],"avoid":[],"habits":[["Air breather","Comes up for air, leave a gap under the lid"],["Messy eater","Needs very strong filtration"],["Eats small fish","Small tankmates are food"],["Grows large","The cute juvenile can reach 70 cm"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/osphronemus-goramy"]]},"koi":{"temp":[18,24],"ph":[7.0,8.6],"feed_every_days":1,"feed_note":"Once a day, twice above 21 °C, only every few days below 13 °C.","foods":["Koi pellets","Flakes","Frozen foods","Freeze-dried foods"],"avoid":[],"habits":[["Big space","A pond fish: a school can need 3,800 L or more"],["Water changes","Change 10-25% every 2-4 weeks"],["Cool water","Feed less as the water cools"],["Likes greens","May eat your pond plants"]],"sources":[["PetMD","https://www.petmd.com/fish/koi-fish-care-sheet"]]},"tinfoil-barb":{"temp":[20,28],"ph":[6.0,8.0],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Flakes and pellets","Frozen foods","Peas","Courgette","Spinach","Fruit"],"avoid":[],"habits":[["Jumper","Needs a heavy, tight lid"],["Very active","Keep six or more, in lots of open water"],["Eats small fish","Not for small tankmates"],["Long tank","At least 2 m of swimming length"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/barbonymus-schwanefeldii"]]},"chinese-algae-eater":{"temp":[22,26],"ph":[6.0,8.0],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Algae wafers","Bloodworm","Daphnia","Peas","Cucumber","Spinach"],"avoid":[],"habits":[["Likes greens","Grazes algae and takes vegetables"],["Clean water","Needs clean, well-oxygenated water"],["Upsets shy fish","Adults turn territorial"],["Big space","Adults want a 150 cm tank"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/gyrinocheilus-aymonieri"]]}};
+// ---------- My fish: the main page (overview, tank, growth, care) ----------
+const CARE = {"red-tail-catfish":{"temp":[21,26],"ph":[6.0,7.5],"feed_every_days":2,"feed_note":"Juveniles: every other day. Feed less often as it grows; adults once a week at most.","foods":["Prawns","Mussels","Earthworms","White fish"],"avoid":["Beef or chicken","Feeder fish"],"habits":[["Swallows gravel","Use sand, big smooth pebbles or a bare floor"],["Eats small fish","Anything that fits in its mouth"],["Messy eater","Needs a large, strong filter"],["Breaks heaters","Big ones can smash glass equipment"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/phractocephalus-hemioliopterus"]],"sometimes":[]},"endlicheri-bichir":{"temp":[22,27],"ph":[6.0,8.0],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Prawns","Earthworms","Mussels","Lancefish"],"avoid":["Relying on dry food"],"habits":[["Escape artist","Needs a tight-fitting lid"],["Floor space first","Matters more than depth"],["Likes cover","Soft floor, driftwood and smooth rocks"],["Eats small fish","Not safe with anything it can swallow"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/polypterus-endlicherii"]],"sometimes":[]},"florida-gar":{"temp":[20,28],"ph":[6.0,8.0],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Pellets","Food sticks"],"avoid":[],"habits":[["Jumper","Needs a tight, weighted lid"],["Air breather","Leave a small gap above the water"],["Messy eater","Strong filter and frequent water changes"],["Eats small fish","Tankmates must be too big to swallow"]],"sources":[["Fishkeeper","https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/florida-garfish"]],"sometimes":["Earthworms","Prawns","Mussels","Whitebait"]},"clown-loach":{"temp":[24,30],"ph":[5.0,7.0],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Quality dry food","Bloodworm","Brine shrimp","Cucumber","Spinach"],"avoid":[],"habits":[["Smooth floor","Sand or fine gravel with rounded rocks"],["Shady spots","Driftwood, roots and low light"],["May nip fins","Avoid slow, long-finned tankmates"],["Eats snails","Will prey on aquatic snails"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/chromobotia-macracanthus"]],"sometimes":["Earthworms"]},"common-pleco":{"temp":[23,27],"ph":[6.5,7.8],"feed_every_days":1,"feed_note":"Daily meals; algae in the tank is not enough on its own. Feeding after lights out suits a night fish.","foods":["Algae wafers","Gel foods","Frozen bloodworm","Vegetables"],"avoid":["Relying on tank algae"],"habits":[["Night feeder","Most active after lights out"],["Grows large","Needs far more room than shops suggest"],["Hides","Give it wood or caves to shelter in"],["Clean water","Hardy, but still needs steady conditions"]],"sources":[["Aquarium Co-Op","https://www.aquariumcoop.com/blogs/aquarium/pleco-care-guide"],["Practical Fishkeeping","https://www.practicalfishkeeping.co.uk/features/the-common-plec-a-big-problem/"]],"sometimes":[]},"black-ghost-knifefish":{"temp":[23,28],"ph":[6.0,8.0],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Prawns","Earthworms","Insect foods","Carnivore pellets"],"avoid":[],"habits":[["Dim light","Much more active when it is shaded"],["Plenty of cover","Roots, bogwood, stones and plants"],["Sandy floor","It mostly feeds from the bottom"],["Eats small fish","Keep tankmates over about 15 cm"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/apteronotus-albifrons"]],"sometimes":[]},"oscar":{"temp":[20,28],"ph":[6.0,7.5],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Cichlid pellets","Earthworms","Prawns","Insects"],"avoid":["Beef or chicken","Feeder fish"],"habits":[["Digs","Rearranges the floor and plants"],["Breaks heaters","Put the heater outside the tank if you can"],["Water changes","30 to 50% every week"],["Eats small fish","Not for tiny tankmates"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/astronotus-ocellatus"]],"sometimes":[]},"bala-shark":{"temp":[20,28],"ph":[6.0,8.0],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Bloodworm","Daphnia","Flakes and granules","Peas","Spinach"],"avoid":[],"habits":[["Very active","Needs a lot of open swimming space"],["Upsets shy fish","Its activity can stress timid tankmates"],["Clean water","Quite intolerant of poor water"],["Eats tiny fish","Not for very small tankmates"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/balantiocheilos-melanopterus"]],"sometimes":[]},"comet-goldfish":{"temp":[20,24],"ph":[6.5,7.5],"feed_every_days":1,"feed_note":"Once a day, only what is eaten in under two minutes.","foods":["Goldfish pellets","Flakes"],"avoid":["Beef heart and meat"],"habits":[["Cool water","No tropical temperatures"],["Messy","Needs strong filtering and water changes"],["Greedy","Feed in a few spots so all get some"],["Big space","Outgrows bowls and small tanks"]],"sources":[["RSPCA Australia","https://kb.rspca.org.au/categories/companion-animals/fish/how-should-i-care-for-my-goldfish"]],"sometimes":["Peas","Brine shrimp","Daphnia"]},"endler":{"temp":[24,30],"ph":[7.0,8.5],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Most foods","Vegetables","Brine shrimp"],"avoid":[],"habits":[["Not with guppies","They crossbreed with each other"],["More females","Several per male, males pester them"],["Planted tank","Dense and floating plants suit it"],["Breeds readily","Buy only males if you do not want fry"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/poecilia-wingei"]],"sometimes":[]},"guppy":{"temp":[17,28],"ph":[7.0,8.5],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Most foods"],"avoid":[],"habits":[["Hard water","Soft, acid water harms it over time"],["Gentle flow","Avoid strong currents"],["Breeds readily","Buy one sex if you do not want fry"],["Nippy tankmates","Avoid tiger barbs and similar"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/poecilia-reticulata"]],"sometimes":[]},"molly":{"temp":[21,28],"ph":[7.0,8.5],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Dried food","Algae wafers","Vegetables"],"avoid":[],"habits":[["Hard water","Weakens quickly in soft, acid water"],["Likes greens","Much of the diet should be plants"],["Males chase","Keep several females per male"],["Eats fry","Separate the mother to save them"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/poecilia-sphenops"]],"sometimes":[]},"swordtail":{"temp":[16,28],"ph":[7.0,8.0],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Dried food","Daphnia","Brine shrimp","Bloodworm"],"avoid":[],"habits":[["Long tank","At least 120 x 30 cm of floor"],["Males compete","Groups sort out a pecking order"],["Eats most things","Offer a balanced mix"],["Shade","Floating plants soften the light"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/xiphophorus-hellerii"]],"sometimes":[]},"betta":{"temp":[22,30],"ph":[6.0,8.0],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Dried food","Daphnia","Brine shrimp","Bloodworm"],"avoid":[],"habits":[["Keep alone","Most do not tolerate tankmates"],["Surface cover","Floating and tall plants"],["Small jars","The source advises against them"],["Bubble nests","Males build them at the surface"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/betta-splendens"]],"sometimes":[]},"platy":{"temp":[20,26],"ph":[7.0,8.2],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Dried food","Frozen food","Live food"],"avoid":[],"habits":[["Hard water","Does not thrive in soft, acid water"],["Peaceful","Suits most community fish"],["Males chase","Keep more females than males"],["Planted tank","Looks and does best with plants"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/xiphophorus-maculatus"]],"sometimes":[]},"iridescent-shark":{"temp":[22,26],"ph":[6.5,7.5],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Pellets","Earthworms","Bloodworm","Spinach","Peas","Spirulina foods"],"avoid":[],"habits":[["Grows large","Easily passes 90 cm, plan the big tank early"],["Very active","Skittish, and can hit the glass in a small tank"],["Jumper","Breaks the surface, so use a heavy lid"],["Eats small fish","Anything much smaller is food"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/pangasianodon-hypophthalmus"]],"sometimes":["Fruit"]},"tiger-shovelnose":{"temp":[22,26],"ph":[6.0,7.6],"feed_every_days":2,"feed_note":"Every other day while young, at most once a week as an adult.","foods":["Prawns","Mussels","Earthworms","White fish"],"avoid":["Beef or chicken","Feeder fish"],"habits":[["Eats small fish","A predator, only keep it with fish its own size"],["Sandy floor","Avoid gravel that can lodge in its gills"],["Hides","Young fish want cover"],["Grows large","Reaches about 1 m, quickly"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/pseudoplatystoma-fasciatum"]],"sometimes":[]},"asian-arowana":{"temp":[22,28],"ph":[5.0,8.0],"feed_every_days":null,"feed_note":"Every other day is fine once it is over 30 cm. The sources give no schedule for younger fish, so set one that suits yours.","foods":["Prawns","Mussels","Earthworms","Crickets","Fish strips","Bloodworms when young"],"avoid":["Beef or chicken","Feeder fish","Frogs"],"habits":[["Jumper","Needs a tight, heavy lid"],["Needs papers","Protected: buy with a microchip and certificate"],["Territorial","May fight its own kind"],["Eats small fish","Takes small fish and insects from the top"],["Water changes","Change 30-50% every week"],["Big space","At least 2 m long and 1 m wide"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/scleropages-formosus/"],["Practical Fishkeeping","https://www.practicalfishkeeping.co.uk/features/how-to-keep-asian-arowana/"],["Wikipedia","https://en.wikipedia.org/wiki/Asian_arowana"]],"sometimes":["Dried pellets"]},"jardini-arowana":{"temp":[24,29],"ph":[6.8,7.5],"feed_every_days":1,"feed_note":"Once a day when over 30 cm. Under that, small amounts several times a day. Take out what it leaves.","foods":["Earthworms","Mealworms","Prawns","Mussels","Pellets","Bloodworms when young"],"avoid":["Feeder fish"],"habits":[["Jumper","Needs a very heavy, tight lid"],["Territorial","The most aggressive arowana. Add it last"],["Eats small fish","Smaller tankmates get eaten"],["Clean water","Strong filter and regular water changes"],["Big space","180 x 60 cm is the bare minimum"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/scleropages-jardinii/"]],"sometimes":[]},"motoro-stingray":{"temp":[24,26],"ph":[6.0,7.5],"feed_every_days":1,"feed_note":"Seriously Fish: at least twice a day. The reminder here counts in days, so it shows as every day.","foods":["Earthworms","Prawns","Mussels","Squid","Fish strips","Bloodworms when young"],"avoid":["Beef or chicken","Feeder fish"],"habits":[["Venomous tail","Gloves on, never a net. See a doctor if stung"],["Sandy floor","It buries itself, so use smooth river sand"],["Water changes","Change about 50% every week"],["Heater guard","Rays burn themselves lying on heaters"],["Big space","At least 240 x 90 cm of open floor"],["Eats small fish","Most tankmates are not safe"],["Jumper","Needs a tight lid"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/potamotrygon-motoro/"]],"sometimes":[]},"leopoldi-stingray":{"temp":[20,29],"ph":[6.0,7.5],"feed_every_days":1,"feed_note":"Seriously Fish: at least twice a day. The reminder here counts in days, so it shows as every day.","foods":["Earthworms","Prawns","Mussels","Squid","Fish strips","Bloodworms when young"],"avoid":["Beef or chicken","Feeder fish"],"habits":[["Venomous tail","Gloves on, never a net. See a doctor if stung"],["Sandy floor","It buries itself, so use smooth river sand"],["Water changes","Change about 50% every week"],["Heater guard","Rays burn themselves lying on heaters"],["Big space","At least 240 x 90 cm of open floor"],["Eats small fish","Most tankmates are not safe"],["Jumper","Needs a tight lid"],["Needs papers","Controlled trade: buy captive-bred"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/potamotrygon-leopoldi/"],["FishBase","https://www.fishbase.se/summary/Potamotrygon-leopoldi.html"]],"sometimes":[]},"blood-parrot":{"temp":[22,28],"ph":[6.5,8.0],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Mini floating pellets","Pellets made for blood parrots"],"avoid":["Big pieces of food"],"habits":[["Small mouth","Give small food it can scoop up"],["Messy eater","Drops a lot. Clean the floor often"],["Upsets shy fish","Can act like the boss of the tank"],["Dyed fish","Skip painted ones. The dye is injected"]],"sources":[["Aquarium Co-Op","https://www.aquariumcoop.com/blogs/aquarium/blood-parrot-cichlid"],["Wikipedia","https://en.wikipedia.org/wiki/Blood_parrot_cichlid"]],"sometimes":[]},"datnoid":{"temp":[20,28],"ph":[5.5,7.5],"feed_every_days":3,"feed_note":"Adults: 2 to 3 times a week. Young ones need food more often.","foods":["Earthworms","Prawns","Mussels","Fish strips","Bloodworms when young"],"avoid":["Beef heart and other meat","Feeder fish"],"habits":[["Eats small fish","Its mouth shoots out wide"],["Heater guard","Adults are known to damage heaters"],["Messy","Makes a lot of waste. Use big filters"],["Territorial","Keep one, or five and more"],["Likes cover","Branches or plants overhead"]],"sources":[["Seriously Fish: Siamese","https://www.seriouslyfish.com/species/datnioides-pulcher/"],["Seriously Fish: Indonesian","https://www.seriouslyfish.com/species/datnioides-microlepis/"]],"sometimes":[]},"peacock-bass":{"temp":[24,27],"ph":[6.5,7.0],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Prawns","Mussels","Whitebait","Lancefish","White fish"],"avoid":[],"habits":[["Eats small fish","Anything small enough is food"],["Big space","305 x 91 cm floor, 122 cm deep"],["Territorial","Only with other large fish"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/cichla-ocellaris/"]],"sometimes":[]},"rainbow-shark":{"temp":[20,26],"ph":[6.5,8.0],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Bloodworms","Daphnia","Flakes and granules","Peas and cucumber","Algae"],"avoid":[],"habits":[["Keep one","It fights its own kind"],["Territorial","More so with age. Add it last"],["Plenty of cover","Caves, rocks and wood to claim"],["Clean water","Likes a current and lots of oxygen"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/epalzeorhynchos-frenatum/"]],"sometimes":[]},"kissing-gourami":{"temp":[22,30],"ph":[6.0,8.0],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Flakes","Small pellets","Spirulina","Bloodworms","Brine shrimp"],"avoid":["Large, hard food"],"habits":[["Never just two","The stronger one bullies the other"],["Water changes","30 to 50% every week"],["Air breather","Leave a gap under the lid"],["Eats plants","Picks at leaves. Use tough ones"],["Upsets shy fish","Can be pushy in a small tank"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/helostoma-temminckii/"]],"sometimes":[]},"angelfish":{"temp":[24,30],"ph":[6.0,7.4],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Flakes","Pellets","Bloodworms","Brine shrimp"],"avoid":[],"habits":[["Tall tank","At least 50 cm high for its fins"],["Eats tiny fish","May eat small ones such as tetras"],["Small groups","It squabbles with its own kind"],["Peaceful","For a cichlid. Expect some chasing"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/pterophyllum-scalare/"]],"sometimes":[]},"silver-arowana":{"temp":[20,30],"ph":[5.0,7.5],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Prawns","Mussels","Earthworms","Crickets","Fish strips"],"avoid":["Beef or chicken","Feeder fish"],"habits":[["Jumper","Needs a tight, heavy lid"],["Eats small fish","Takes small fish and insects from the top"],["Water changes","Change 30-50% every week"],["Big space","Needs length to turn around"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/osteoglossum-bicirrhosum"]],"sometimes":["Floating dried food"]},"clown-knifefish":{"temp":[20,28],"ph":[6.0,8.0],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Prawns","Mussels","Earthworms","Fish strips","River shrimp"],"avoid":["Beef or chicken","Feeder fish"],"habits":[["Night feeder","Hunts at dusk and at night"],["Plenty of cover","Give it driftwood or a big pipe to rest in"],["Eats small fish","A predator"],["Air breather","Leave a gap of air above the water"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/chitala-ornata"]],"sometimes":["Dried pellets"]},"red-bellied-pacu":{"temp":[23,28],"ph":[4.8,7.5],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Pellets","Floating sticks","Spinach","Lettuce","Banana","Peas"],"avoid":[],"habits":[["Breaks heaters","A charging adult can smash glass heaters"],["Likes greens","Eats fruit, vegetables and your plants"],["Eats small fish","Takes small tankmates"],["Big space","Adults need about 3 m of tank"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/piaractus-brachypomus"]],"sometimes":[]},"giant-gourami":{"temp":[20,30],"ph":[6.5,8.0],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Pellets","Frozen foods","Algae wafers","Vegetables"],"avoid":[],"habits":[["Air breather","Comes up for air, leave a gap under the lid"],["Messy eater","Needs very strong filtration"],["Eats small fish","Small tankmates are food"],["Grows large","The cute juvenile can reach 70 cm"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/osphronemus-goramy"]],"sometimes":[]},"koi":{"temp":[18,24],"ph":[7.0,8.6],"feed_every_days":1,"feed_note":"Once a day, twice above 21 °C, only every few days below 13 °C.","foods":["Koi pellets","Flakes","Frozen foods","Freeze-dried foods"],"avoid":[],"habits":[["Big space","A pond fish: a school can need 3,800 L or more"],["Water changes","Change 10-25% every 2-4 weeks"],["Cool water","Feed less as the water cools"],["Likes greens","May eat your pond plants"]],"sources":[["PetMD","https://www.petmd.com/fish/koi-fish-care-sheet"]],"sometimes":[]},"tinfoil-barb":{"temp":[20,28],"ph":[6.0,8.0],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Flakes and pellets","Frozen foods","Peas","Courgette","Spinach","Fruit"],"avoid":[],"habits":[["Jumper","Needs a heavy, tight lid"],["Very active","Keep six or more, in lots of open water"],["Eats small fish","Not for small tankmates"],["Long tank","At least 2 m of swimming length"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/barbonymus-schwanefeldii"]],"sometimes":[]},"chinese-algae-eater":{"temp":[22,26],"ph":[6.0,8.0],"feed_every_days":null,"feed_note":"The source gives no schedule. Set one that suits your fish.","foods":["Algae wafers","Bloodworm","Daphnia","Peas","Cucumber","Spinach"],"avoid":[],"habits":[["Likes greens","Grazes algae and takes vegetables"],["Clean water","Needs clean, well-oxygenated water"],["Upsets shy fish","Adults turn territorial"],["Big space","Adults want a 150 cm tank"]],"sources":[["Seriously Fish","https://www.seriouslyfish.com/species/gyrinocheilus-aymonieri"]],"sometimes":[]}};
 let fishTab = 'home', heroM = 0, heroFish = null, logOpen = false;   // which view; months from now shown on the overview; is the log form open
-const FISH_TABS = [['home', 'Overview'], ['tank', 'Tank plan'], ['care', 'Growth &amp; care']];
+const FISH_TABS = [['home', 'Overview'], ['tank', 'Tank'], ['growth', 'Growth'], ['care', 'Care']];
+let allLogs = false, feedOpen = null;   // Growth: is every length listed; Care: are the feeding settings open (null = only while there is no schedule)
 function setFishTab(t) {
-  fishTab = t; logOpen = false; renderFish();
+  fishTab = t; logOpen = allLogs = false; feedOpen = null; renderFish();
   const bar = $('fishView').querySelector('.subtabs'); if (bar && bar.getBoundingClientRect().top < 0) window.scrollTo(0, 0);
+}
+// Swiping sideways goes to the next tab, and round again from the last to the first. Things that slide themselves
+// (the time slider, the fish row, the row of tanks) keep their own drag, and a half-typed length is never swiped away.
+function wireSwipe() {
+  const v = $('fishView'), root = document.documentElement; let s = null, pane = null;
+  const slides = el => { for (; el && el !== v; el = el.parentElement) if (el.matches('input, select, textarea, .timebar') || (el.scrollWidth > el.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(el).overflowX))) return true; return false; };
+  const drop = () => { if (pane) pane.style.transform = pane.style.opacity = ''; root.classList.remove('swiping'); s = pane = null; };
+  v.addEventListener('touchstart', e => {
+    drop(); const t = e.touches[0];
+    if (e.touches.length > 1 || !v.querySelector('.fpane') || t.clientX < 20 || t.clientX > innerWidth - 20 || slides(e.target) || ($('lg_size') && $('lg_size').value)) return;   // the screen's edges belong to the phone's own back swipe
+    s = {x: t.clientX, y: t.clientY, dx: 0, t: e.timeStamp, on: false};
+  }, {passive: true});
+  v.addEventListener('touchmove', e => {
+    if (!s) return; if (e.touches.length > 1) return drop();
+    const dx = e.touches[0].clientX - s.x, dy = e.touches[0].clientY - s.y;
+    if (!s.on) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 8) return;
+      if (Math.abs(dx) < Math.abs(dy) * 1.3 || !e.cancelable) return drop();   // up or down: the page is being scrolled
+      s.on = true; pane = v.querySelector('.fpane'); root.classList.add('swiping');
+    }
+    if (e.cancelable) e.preventDefault();
+    s.dx = dx;
+    if (!calmMQ.matches) { pane.style.transform = `translateX(${dx * .35}px)`; pane.style.opacity = 1 - Math.min(.5, Math.abs(dx) / 500); }
+  }, {passive: false});
+  v.addEventListener('touchend', e => {
+    if (!s || !s.on) return drop();
+    const {dx} = s, fast = Math.abs(dx) / Math.max(1, e.timeStamp - s.t) > .3, go = Math.abs(dx) > (fast ? 30 : 70) ? -Math.sign(dx) : 0;
+    drop(); if (!go) return;
+    const n = FISH_TABS.length, i = FISH_TABS.findIndex(x => x[0] === fishTab);
+    setFishTab(FISH_TABS[(i + go + n) % n][0]);
+    const p = v.querySelector('.fpane'); root.classList.add('swiping'); p.classList.add(go > 0 ? 'fromright' : 'fromleft');
+    setTimeout(() => { p.classList.remove('fromright', 'fromleft'); if (!s) root.classList.remove('swiping'); }, 260);
+  });
+  v.addEventListener('touchcancel', drop);
 }
 const localISO = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const monthWords = m => { const n = Math.round(m); return n < 24 ? `${n} month${n === 1 ? '' : 's'}` : `${(m / 12).toFixed(1).replace(/\.0$/, '')} years`; };
@@ -3270,20 +3361,57 @@ function fishFacts(f) {
 }
 
 // Feeding: a schedule in days (from the care notes unless changed) counted from the last "fed today".
+// With f.feedAuto the fish counts as fed on every feeding day, so nothing is ever overdue and Home does not ask.
 function feeding(f) {
   const care = CARE[f.speciesId], every = f.feedEvery !== undefined ? f.feedEvery : care.feed_every_days;
-  const since = f.lastFed ? Math.round((isoDate(todayISO()) - isoDate(f.lastFed)) / DAY) : null;
+  const gone = f.lastFed ? Math.round((isoDate(todayISO()) - isoDate(f.lastFed)) / DAY) : null, auto = !!(f.feedAuto && every);
+  const since = auto ? (gone === null ? 0 : Math.max(0, gone) % every) : gone;
   const wait = !every ? null : since === null ? 0 : Math.max(0, every - since);
   const next = !every ? 'Not set' : since === 0 ? 'Done' : wait === 0 ? 'Today' : wait === 1 ? 'Tomorrow' : `In ${wait} days`;
-  const rule = !every ? 'choose a schedule' : every === 1 ? 'feeds every day' : every === 7 ? 'feeds once a week' : `feeds every ${every} days`;
+  const rule = !every ? 'choose a schedule' : every === 1 ? 'feeds every day' : every === 7 ? 'feeds once a week' : every === 2 ? 'feeds every other day' : `feeds every ${every} days`;
   const week = Array.from({length: 7}, (_, i) => {
     const d = new Date(); d.setDate(d.getDate() + i);
     const on = every && (since === null ? i % every === 0 : (since + i) % every === 0 || (since + i > every && i === wait));
     return `<div class="${on ? 'f' : ''}${i === 0 && since === 0 ? ' done' : ''}">${d.toLocaleDateString('en-US', {weekday: 'short'})}<i></i></div>`;
   }).join('');
-  return {care, every, since, next, rule, week};
+  return {care, every, since, next, rule, week, auto};
 }
-function setFeed(v) { const f = curFish(); f.feedEvery = v ? +v : null; save(); renderFish(); }
+// The last day an automatically logged fish was fed becomes a real "fed" date, before anything about its feeding changes.
+function settleFed(f) { const d = feeding(f); if (d.auto) f.lastFed = localISO(addDays(isoDate(todayISO()), -d.since)); }
+function setFeed(v) { const f = curFish(); settleFed(f); f.feedEvery = v ? +v : null; if (!v) delete f.feedAuto; save(); renderFish(); }
+function setFeedAuto(on) {
+  const f = curFish(); if (on === !!f.feedAuto) return; settleFed(f);
+  if (on) { let d = feeding(f); if (!d.every) { f.feedEvery = 1; d = feeding(f); } if (d.next === 'Today') f.lastFed = todayISO(); f.feedAuto = true; } else delete f.feedAuto;
+  save(); renderFish(); const b = $('fishView').querySelector('.fdlog .on'); if (b) b.focus({preventScroll: true});
+}
+const FEED_EVERY = [['', 'Not set'], [1, 'Every day'], [2, 'Every other day'], [3, 'Every 3 days'], [7, 'Once a week']];
+// How much it is fed: the choice counts from today (see feedClock).
+const FEED_AMTS = [['light', 'Light'], ['normal', 'Normal'], ['heavy', 'Heavy']];
+const feedAmt = f => { const l = (f.feeds || []).filter(x => Object.hasOwn(FEED_PACE, x.amt)); return l.length ? l[l.length - 1].amt : 'normal'; };
+function setFeedAmt(amt) {
+  const f = curFish(), today = todayISO(); if (feedAmt(f) === amt) return;
+  f.feeds = (f.feeds || []).filter(x => x.date < today);
+  if (feedAmt(f) !== amt) f.feeds.push({date: today, amt});
+  if (!f.feeds.length) delete f.feeds;
+  save(); renderFish();
+  const on = $('fishView').querySelector('.fdjars [aria-pressed="true"]'); if (on) on.focus({preventScroll: true});
+}
+// How much faster (or, below zero, slower) than the species this fish has been growing, in %, by its own lengths.
+const ownPace = A => Math.round((A.map.k * A.pace(A.obs[A.obs.length - 1].e) / A.sp.k - 1) * 100);
+function statJarPic(rows) {   // a jar of food with one to three rows of pellets
+  return `<svg viewBox="0 0 84 47" aria-hidden="true"><rect x="24" y="10" width="36" height="35" rx="7" fill="var(--sky)"/>${[39, 30, 21].slice(0, rows).map(y => [33, 42, 51].map(x => `<circle cx="${x}" cy="${y}" r="4.4" fill="#e88a4e" stroke="var(--card)" stroke-width="1.3"/>`).join('')).join('')}<g fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linejoin="round"><rect x="24" y="10" width="36" height="35" rx="7"/><path d="M22 4h40v6H22z"/></g></svg>`;
+}
+function feedJars(f, F) {   // a year from now at each amount, all from today's size
+  const {A, now} = F, amt = feedAmt(f), shown = v => +fl(v).split(' ')[0];
+  const year = p => Math.max(now, A.map.Linf * (1 - Math.exp(-A.map.k * (A.map.a0 + A.gNow + p))));
+  const whole = shown(year(FEED_PACE.light)) - shown(now) >= 1 && shown(year(FEED_PACE.heavy)) >= 10;   // all three tiles are rounded alike
+  const more = v => { const d = shown(v) - shown(now); return '+' + (d > 0 ? (whole ? Math.round(d) : +d.toFixed(1)) + ' ' + unit : v - now < .05 ? '0 ' + unit : fl(v - now)); };
+  const own = A.obs.length > 1 && Math.abs(ownPace(A)) >= 5 ? `<b>${esc(f.name)}</b> is growing about <b>${Math.abs(ownPace(A))}% ${ownPace(A) > 0 ? 'faster' : 'slower'}</b> than the species average. ` : '';
+  return `<h3 class="fdh">How much you feed</h3><div class="fdjars">${FEED_AMTS.map(([k, name], i) => `<button type="button" aria-pressed="${k === amt}" onclick="setFeedAmt('${k}')"><b>${name}</b>${statJarPic(i + 1)}<strong>${more(year(FEED_PACE[k]))}</strong><em>growth<br>in a year</em></button>`).join('')}</div>
+      <p class="fdpath"><b>${fl(now)}</b> now &rarr; about <b>${fl(year(FEED_PACE[amt]))}</b> in a year</p>
+      ${amt === 'heavy' ? '<p class="fdwarn">Extra food dirties the water and can make fish fat. Take out leftovers and keep up the water changes.</p>' : ''}
+      <p class="hint">${own}${A.obs.length ? 'These sizes use the lengths you logged. Keep logging to see what your feeding really does.' : 'Rough estimates. Log a length now and then to fit them to your own fish.'}</p>`;
+}
 function fedToday() { const f = curFish(); f.lastFed = todayISO(); save(); renderFish(); }
 const curFish = () => DB.fish.find(x => x.id === DB.sel);
 
@@ -3291,7 +3419,7 @@ const curFish = () => DB.fish.find(x => x.id === DB.sel);
 // The slider runs 0 to 1000. The left part is the past; the rest is the future, with more room for the near months.
 function travel(F) {
   const {A} = F, got = Math.max(0, A.eNow * 12);
-  const toGrown = (-Math.log(.03) / A.map.k - (A.map.a0 + A.eNow)) * 12;
+  const toGrown = (-Math.log(.03) / A.map.k - (A.map.a0 + A.gNow)) * 12 / A.pNow;
   // it ends when the fish is about full size (20 years at most), or two years on for one that already is
   return {got, toGrown, H: toGrown < 1 ? 24 : Math.min(240, Math.round(toGrown)), u0: got < .5 ? 0 : 180};
 }
@@ -3391,10 +3519,12 @@ function nextTankAt(F, f, s) {
 function wireHero() {
   const hero = $('hero'), sl = $('h_sl'); let from = null;
   sl.addEventListener('input', () => slideHero(+sl.value));
-  hero.addEventListener('pointerdown', e => { if (!e.target.closest('button')) { from = {x: e.clientX, u: +sl.value}; hero.setPointerCapture(e.pointerId); } });
+  // with a mouse the tank itself can be dragged too; a finger on it swipes to the next tab
+  hero.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && !e.target.closest('button')) { from = {x: e.clientX, u: +sl.value}; hero.setPointerCapture(e.pointerId); } });
   hero.addEventListener('pointermove', e => { if (from && Math.abs(e.clientX - from.x) > 4) slideHero(from.u + (e.clientX - from.x) * 1000 / hero.clientWidth); });
   ['pointerup', 'pointercancel'].forEach(k => hero.addEventListener(k, () => { from = null; }));
 }
+wireSwipe();
 window.addEventListener('resize', () => { if ($('hero') && $('fishView').offsetParent) drawHero(); });
 
 function logCard(f) {
@@ -3402,12 +3532,20 @@ function logCard(f) {
   return `<div class="card" id="logcard"><h2>Log a ${lenWord(sp).toLowerCase()}</h2>
     <div class="grid"><div><label for="lg_date">Date</label><input type="date" id="lg_date" max="${todayISO()}" value="${todayISO()}"></div>
     <div><label for="lg_size">${lenWord(sp)} (${unit})</label><input type="number" id="lg_size" min="0.5" step="0.1"></div>
-    <div class="row"><button class="btn primary" onclick="addMeasurement()">Add ${disc ? 'width' : 'length'}</button></div></div><div class="hint" id="lg_msg"></div>
+    <div class="row"><button class="btn primary" onclick="addMeasurement()">Add ${disc ? 'width' : 'length'}</button><button type="button" class="btn" onclick="toggleLog()">Cancel</button></div></div><div class="hint" id="lg_msg"></div>
     <p class="hint">${disc ? 'Measure across the widest part of the disc, without the tail. ' : ''}Measure every 4 to 6 weeks. Each one tunes the prediction to your fish.</p></div>`;
 }
 function toggleLog() {
   logOpen = !logOpen; renderFish();
   if (logOpen) { $('logcard').scrollIntoView({block: 'center'}); $('lg_size').focus({preventScroll: true}); }
+}
+// The feeding bar on the overview: what is due, with one tap to log it. The left part opens the Care tab.
+function feedDock(f) {
+  const d = feeding(f), on = d.next.toLowerCase(), rule = d.rule[0].toUpperCase() + d.rule.slice(1);
+  const title = !d.every ? 'No feeding schedule yet' : d.auto ? 'Feeding is logged for you' : d.since === 0 ? 'Fed today' : d.next === 'Today' ? `Feed ${esc(f.name)} today` : `Next feed ${on}`;
+  const note = !d.every ? 'Choose one in Care.' : `${rule}.` + (!d.auto && d.since !== 0 && f.lastFed ? ` Last fed ${d.since === 1 ? 'yesterday' : daysTxt(d.since) + ' ago'}.` : '');
+  return `<div class="dock feeddock"><button type="button" class="dkgo" onclick="setFishTab('care')"><span class="n" aria-hidden="true">${pixelPic(FOOD_ART[foodPic(d.care.foods[0])])}</span><span><b>${title}</b><small>${note}</small></span></button>
+    ${!d.every || d.auto ? '' : `<button type="button" class="plus fed" onclick="fedToday()" aria-label="${d.since === 0 ? 'Fed today' : 'Mark as fed'}" ${d.since === 0 ? 'disabled' : ''}>${d.since === 0 ? '&#10003;' : 'Fed'}</button>`}</div>`;
 }
 function measureDock(F, f) {
   const lastDate = F.last ? F.last.date : f.acquired, due = isoDate(lastDate); due.setDate(due.getDate() + 35);
@@ -3435,15 +3573,14 @@ function upgradeDoor({need, q}, go = "setFishTab('tank')") {
 }
 
 function homeView(f, F) {
-  const feed = feeding(f), {A, now, last} = F;
+  const {A, now} = F;
   const used = F.link ? (F.fitsNow ? Math.round(100 * F.space / A.tank.gal) : null) : A.Lc > 0 ? Math.round(100 * now / A.Lc) : null;
-  const prev = last ? (A.obs.length > 1 ? A.obs[A.obs.length - 2].L : A.L0) : null, gain = last ? last.L - prev : 0;
   return `<div class="hero intank" id="hero" role="group">
       <i class="twater"></i><i class="tbeam"></i><canvas class="weeds" id="h_weeds" aria-hidden="true"></canvas>${bubbles()}<i class="tlid"></i><i class="tlamp"></i><i class="tfeet"></i>
       <div class="hwhen"><small id="h_unit"></small><b id="h_age"></b></div>
       <div class="hpills"><span class="pill white" id="h_like"></span><span class="pill deep" id="h_pace"></span></div>
       <div class="hstage" id="h_stage"><canvas id="h_fish" aria-hidden="true"></canvas></div>${murkLayer(F.link && F.link.T)}${shareBtn('fish', 'Share a growth card')}
-      <div class="cab"><button type="button" class="door" onclick="setFishTab('care')"><small>${lenWord(F.sp)}</small><b id="h_len"></b><em id="h_full"></em>${icon('up')}</button>${upgradeDoor(F)}</div></div>
+      <div class="cab"><button type="button" class="door" onclick="setFishTab('growth')"><small>${lenWord(F.sp)}</small><b id="h_len"></b><em id="h_full"></em>${icon('up')}</button>${upgradeDoor(F)}</div></div>
     <div class="timebar"><button type="button" id="h_prev" aria-label="Earlier" onclick="moveHero(-1)">&minus;</button>
       <div><span id="h_when" aria-live="polite"></span><input type="range" id="h_sl" min="0" max="1000" aria-label="Travel through time"></div>
       <button type="button" id="h_next" aria-label="Later" onclick="moveHero(1)">+</button></div>
@@ -3451,17 +3588,16 @@ function homeView(f, F) {
     <div class="card tankcard"><div class="tchead"><h2>In its tank</h2><span class="pill" id="fk_fit"></span></div>
       ${tankmates(f, F)}
       <div class="tankpic"><canvas id="fk_cv" role="img"></canvas></div><div class="upline" id="fk_up" aria-live="polite"></div><div class="tankcap" id="fk_cap"></div></div>
+    ${feedDock(f)}
     ${measureDock(F, f)}
     ${logOpen ? logCard(f) : ''}
     <div class="duo">${tile('Tank room used', `${statPiePic(used === null ? 2 : used / 100)}<b>${used === null ? 'None' : used > 100 ? 'Over' : used + '%'}</b>`, used === null ? 'too small for it' : F.link ? `${volTxt(roundVol(F.space))} of ${volTxt(A.tank.gal)}` : 'fits up to ' + fl(A.Lc))}
-      ${last ? tile('Since last log', statRulerPic((gain < 0 ? '&minus;' : '+') + fl(Math.abs(gain))), 'logged ' + showDate(last.date)) : tile(isDisc(F.sp) ? 'Starting width' : 'Starting length', statRulerPic(fl(A.L0)), 'log one to compare')}</div>
-    <div class="duo">${tile('Growth rate', statGrowPic('+' + fl(F.rate)), 'a month, estimated', "setFishTab('care')")}
-      ${tile('Feeding', statTubPic(feed.next), feed.rule, "setFishTab('care')")}</div>`;
+      ${tile('Growth rate', statGrowPic('+' + fl(F.rate)), 'a month, estimated', "setFishTab('growth')")}</div>`;
 }
 
 // The plan for a fish you already have: it starts in its current tank and follows the fitted growth.
 function fishPlan(f, F) {
-  const {A, now, q, need} = F, sp = {...F.sp, sex: f.sex, k: A.map.k, L_inf_cm: A.map.Linf};
+  const {A, now, q, need} = F, sp = {...F.sp, sex: f.sex, k: A.map.k * A.pNow, L_inf_cm: A.map.Linf};
   const curves = {mid: makeCurve(sp, now, SCEN.mid), fast: makeCurve(sp, now, SCEN.fast), slow: makeCurve(sp, now, SCEN.slow)};
   const fits = F.fitsNow && (!need || q.p50 > 0);
   const own = !fits ? null : {tank: A.tank, own: true, start: 0, end: need ? q.p50 : null, endFast: need ? q.p10 : null, endSlow: need && q.p90 < 1e8 ? q.p90 : null};
@@ -3561,14 +3697,45 @@ const HABIT_ART = {
 };
 // which picture goes with each habit in care.json
 const HABIT_PIC = {'Venomous tail': 'sting', 'Heater guard': 'heater', 'Needs papers': 'papers', 'Territorial': 'alone', 'Swallows gravel': 'rocks', 'Smooth floor': 'rocks', 'Sandy floor': 'rocks', 'Eats small fish': 'meal', 'Eats tiny fish': 'meal', 'Eats most things': 'meal', 'Greedy': 'meal', 'Eats fry': 'meal', 'Messy eater': 'filter', 'Messy': 'filter', 'Breaks heaters': 'heater', 'Escape artist': 'lid', 'Jumper': 'lid', 'Floor space first': 'space', 'Long tank': 'space', 'Grows large': 'space', 'Big space': 'space', 'Very active': 'space', 'Likes cover': 'wood', 'Plenty of cover': 'wood', 'Hides': 'wood', 'Air breather': 'bubbles', 'Bubble nests': 'bubbles', 'Night feeder': 'moon', 'Dim light': 'moon', 'Shady spots': 'moon', 'Shade': 'moon', 'Eats snails': 'snail', 'May nip fins': 'nip', 'Upsets shy fish': 'nip', 'Males chase': 'nip', 'Males compete': 'nip', 'Nippy tankmates': 'nip', 'More females': 'nip', 'Digs': 'dig', 'Clean water': 'water', 'Water changes': 'water', 'Hard water': 'water', 'Cool water': 'temp', 'Gentle flow': 'flow', 'Breeds readily': 'fry', 'Likes greens': 'plant', 'Surface cover': 'plant', 'Planted tank': 'plant', 'Keep alone': 'alone', 'Keep one': 'alone', 'Never just two': 'nip', 'Small groups': 'peace', 'Small mouth': 'meal', 'Dyed fish': 'papers', 'Eats plants': 'plant', 'Tall tank': 'space', 'Not with guppies': 'alone', 'Small jars': 'jar', 'Peaceful': 'peace'};
-function habitBox(pic, title, text) {   // one rectangle per run of same-coloured pixels
+// foods, in the same 16 x 16 pixel art; the first pattern that fits a food's name picks its picture
+const FOOD_ART = {
+  flakes: ['................', '................', '..kkkk.....kk...', '.krrrrk...kyyk..', '.krrrrrk.kyyyyk.', '..krrrrkkyyyyk..', '...kkkkkkkyyk...', '......knnkkk....', '.....knnnnk.kkk.', '.....knnnnkkoook', '....kkknnkkooook', '..kkyykkk.kooook', '.kyyyyyk..koook.', '.kyyyyyk...kkk..', '..kyykk.........', '...kk...........'],
+  worm: ['................', '................', '.............kk.', '........kk..kppk', '.......kPPk.kppk', '......kPPPPkpppk', '.....kppPPPkppk.', '.....kppkpppppk.', '....kpppkkpppk..', '..k.kppk..kpk...', '.kpkkppk...k....', 'kppppppk........', '.kppppk.........', '..kpppk.........', '...kkk..........', '................'],
+  bloodworm: ['................', '........kk......', '.......krrk.....', '..k...krrrrk....', '.krk.krrkkrrk...', '.krrkkrk..krrk..', '..krrrrk...krrk.', '...krkk.....kk..', '....kkkk........', '....krrrk....kk.', '...krrkrrk..krrk', '...krk.krrkkrrk.', '..krrk..krrrrrk.', '..krk....krrrk..', '...k......kkk...', '................'],
+  daphnia: ['................', '.........k......', '...kkkk.k.k.....', '..kssssk.k......', '..ksssksk.......', '..ksssssk.......', '..ksoossk.......', '..kkssssk......k', '.k..kkkk.kkkk.k.', '........kssssk.k', '........ksssksk.', '........ksssssk.', '........ksoossk.', '........kkssssk.', '.......k..kkkk..', '................'],
+  mussel: ['................', '................', '........kkkkk...', '......kkGGGGGk..', '.....kbbGGGGook.', '....kbbbbGGoook.', '...kbbbGGooooGk.', '..kbbbGGoyooGk..', '..kbGGGoyoGGGk..', '.kbGGooyoGGGk...', '.kGGGooGGGGk....', '.kGGGGGGGGk.....', '..kGGGGGkk......', '...kkkkk........', '................', '................'],
+  fillet: ['................', '................', '................', '.....kkkkkkkkkk.', '....kwpwwwwpwwwk', '...kwpwwwwpwwwk.', '...kpwwwwpwwwwk.', '..kpwwwwpwwwwk..', '..kwwwwpwwwwpk..', '.kwwwwpwwwwpk...', '.kwwwpwwwwpwk...', 'kwwwpwwwwpwk....', 'kwwpwwwwpwwk....', '.kkkkkkkkkk.....', '................', '................'],
+  bait: ['................', '................', '................', '................', '.k..............', 'kgk...kkkkkk....', 'kggkkkGGGGGGkk..', '.kggGGGGGGGGkGk.', '..kgggggggggggk.', '.kggwwwwwwwwwwk.', 'kggkkkwwwwwwkk..', 'kgk...kkkkkk....', '.k..............', '................', '................', '................'],
+  peas: ['................', '................', '................', '.........kkkkk..', '.......kkNNNNNk.', '.....kkNNNwnNNk.', '....kNNNNNnnnNk.', '...kNNNwnNnnNk..', '..kNNNnnnnNNNk..', '..kNnnNnnNNNk...', '.kNnwnNNNNNk....', '.kNnnnNNNkk.....', '.kNNNNNkk.......', '..kkkkk.........', '................', '................'],
+  cucumber: ['................', '.....kkkkkk.....', '....kNNNNNNk....', '...kNNnnnnNNk...', '..kNnnwwwwnnNk..', '.kNNnwwywwwnNNk.', '.kNnwwwwwywwnNk.', '.kNnwywwwwwwnNk.', '.kNnwwwwwwywnNk.', '.kNnwwywwwwwnNk.', '.kNNnwwwywwnNNk.', '..kNnnwwwwnnNk..', '...kNNnnnnNNk...', '....kNNNNNNk....', '.....kkkkkk.....', '................'],
+  fruit: ['................', '................', '................', '................', '...k............', '..kyk...........', '.kmyyk..........', '.kmyyyk.....kkk.', '.kmyyyyk...kyymk', '..kyyyyykkkyyymk', '...kyyyyyyyyyymk', '....kyyyyyyyssmk', '.....kyyyyssssk.', '......kssssskk..', '.......kkkkk....', '................'],
+  wafer: ['................', '................', '................', '.....kkkkkk.....', '...kknnnnnnkk...', '..knnnnnnNnnnk..', '.knnnNnnnnnnnnk.', '.knnnnnnnnnNnnk.', '.knnNnnNnnnnnnk.', '.kNnnnnnnnnnnNk.', '.kNNNnnnnnnNNNk.', '..kNNNNNNNNNNk..', '...kkNNNNNNkk...', '.....kkkkkk.....', '................', '................'],
+  frozen: ['................', '................', '...kkkkkkkkkk...', '..kBBBBBBBBBBk..', '..kBwwBBBBBBBk..', '..kBwBBBBBBBBk..', '..kBBBBrBBBBBk..', '..kBBBrBrBBBBk..', '..kBBBBBBrBBBk..', '..kBBBBrBBBBBk..', '..kBBBrBrBBwBk..', '..kBBBBBBBwBBk..', '..kBBBBBBBBBBk..', '...kkkkkkkkkk...', '................', '................'],
+  squid: ['................', '......kkkk......', '....kkpppPkk....', '...kpkpppPkPk...', '...kpppppPPPk...', '....kppppPPk....', '....kppppPPk....', '....kppppPPk....', '.....kkppkk.....', '....kppppPpk....', '...kpkpkkpkpk...', '...kpkpkkpkpk...', '....kpkppkpk....', '....kpkppkpk....', '.....kpkkpk.....', '......k..k......'],
+  frog: ['................', '................', '................', '...kkkk..kkkk...', '..knnwnkknwnnk..', '..knknnkknnknk..', '..knnnnnnnnnnk..', '..knnnnnnnnnnk..', '.knnnnnnnnnnnnk.', '.knnnnnnnnnnnnk.', '.knnnkkkkkknnnk.', '..knnnnnnnnnnk..', '...kNNNNNNNNk...', '....kkkkkkkk....', '................', '................'],
+  pellets: ['................', '................', '.....kkkk.......', '....kMMMmk......', '...kMMMMmmk.....', '...kMMMmmmk.....', '....kmmmmkkkk...', '.kkkkkkkkkMMMk..', 'kMMMmk..kMMMmmk.', 'kMMMmmk.kMMmmmk.', 'kMMmmmk..kmmmk..', 'kkmmmk....kkk...', '..kkk...........', '................', '................', '................'],
+  prawn: ['................', '.k..........k...', '..kk......kk....', '....kkkkkk......', '...kppwppPkkk...', '..kpwpppPpppPk..', '.kpwppPkkkppPpk.', '.kpppPk..kkPppk.', 'kppwPk....k.kkk.', 'kpppPk..........', 'kppPk...........', '.kpppkk.........', '.kkpppPk.kk.....', '...kkppPkPPk....', '.....kkkPPPk....', '........kkk.....'],
+  bug: ['...k........k...', '....k......k....', '.....k....k.....', '......kkkk......', '.k...kMMmmk...k.', '..k.kkkkkkkk.k..', '...kkMMMMMMkk...', '....kkkkkkkk....', '.kkkMMMkkMMmkkk.', 'k..kMoMkkMMmk..k', '...kMoMkkMMmk...', '.kkkMMMkkMMmkkk.', 'k..kMMMkkMMmk..k', '....kMMkkMmk....', '.....kMkkmk.....', '......kkkk......'],
+  leaf: ['................', '..........kkkk..', '.......kkknnnk..', '.....kknnnnNnk..', '....knnnnnNnnk..', '...knnnnnNnnnk..', '..knnnNnNnnnk...', '..knnnnNnnnnk...', '.knnNnNnnnnk....', '.knnnNnnnnk.....', '.knnNnnnkk......', '.kkNnkkk........', '.kNkk...........', 'kNk.............', '.k..............', '................'],
+  feeder: ['................', '................', '................', '.....kkkkk......', 'k...kyyoook.....', 'kkkkyooooookk...', 'kokooooooowkok..', 'kookoooooookook.', 'kokooooooooook..', 'kkkkooooooookk..', 'k...kooooook....', '.....kkkkk......', '................', '................', '................', '................'],
+  meat: ['................', '.........kkkk...', '.......kkMMMMkk.', '......kMMwMMMMmk', '.....kMMwMMMMMmk', '.....kMMMMMMMMmk', '.....kMMMMMMMmmk', '.....kmMMMMMmmk.', '......kmmmmmmk..', '.....kwkmmmkk...', '....kwwkkkk.....', '.kkkwwk.........', 'kwwwwk..........', 'kwwwk...........', '.kwwk...........', '..kk............'],
+};
+const FOOD_PIC = [[/beef|chicken/, 'meat'], [/feeder/, 'feeder'], [/frog/, 'frog'], [/big pieces|large, hard/, 'pellets'], [/brine|daphnia/, 'daphnia'], [/bloodworm|live food/, 'bloodworm'], [/earthworm|mealworm/, 'worm'], [/prawn|shrimp/, 'prawn'],
+  [/mussel/, 'mussel'], [/squid/, 'squid'], [/fish strips|white fish/, 'fillet'], [/lancefish|whitebait/, 'bait'], [/insect|cricket/, 'bug'], [/frozen/, 'frozen'], [/algae|spirulina/, 'wafer'], [/^peas/, 'peas'], [/cucumber|courgette/, 'cucumber'],
+  [/banana|fruit/, 'fruit'], [/spinach|lettuce|vegetable/, 'leaf'], [/flake|most foods|dried food|dry food|freeze-dried/, 'flakes'], [/./, 'pellets']];
+const foodPic = name => FOOD_PIC.find(([re]) => re.test(name.toLowerCase()))[1];
+const foodChip = (name, cls) => `<span class="${cls}">${pixelPic(FOOD_ART[foodPic(name)])}${name}</span>`;
+function pixelPic(rows) {   // one rectangle per run of same-coloured pixels
   let px = '';
-  (HABIT_ART[pic] || HABIT_ART.water).forEach((row, y) => row.replace(/([^.])\1*/g, (run, c, x) => { px += `<rect x="${x}" y="${y}" width="${run.length}" height="1" fill="${HABIT_INK[c]}"/>`; }));
-  return `<div class="mini habit"><b>${title}</b><span class="hpic" aria-hidden="true"><svg viewBox="0 0 16 16" shape-rendering="crispEdges">${px}</svg></span><em>${text}</em></div>`;
+  rows.forEach((row, y) => row.replace(/([^.])\1*/g, (run, c, x) => { px += `<rect x="${x}" y="${y}" width="${run.length}" height="1" fill="${HABIT_INK[c]}"/>`; }));
+  return `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">${px}</svg>`;
+}
+function habitBox(pic, title, text) {
+  return `<div class="mini habit"><b>${title}</b><span class="hpic" aria-hidden="true">${pixelPic(HABIT_ART[pic] || HABIT_ART.water)}</span><em>${text}</em></div>`;
 }
 
-function careView(f, F) {
-  const {A, sp, at, now, last, q, inf} = F, feed = feeding(f), care = feed.care;
+function growthView(f, F) {
+  const {A, sp, at, now, last, q, inf} = F, logs = f.measurements.slice().sort((a, b) => a.date < b.date ? 1 : -1), few = !allLogs && logs.length > 4;
   const months = Array.from({length: 12}, (_, i) => Math.max(0, at(i + 1) - at(i))), top = Math.max(...months, .01);
   const latestL = last ? last.L : A.L0, latestE = last ? last.e : 0, expected = A.priorAt(latestE);
   const vs = latestE > 0 ? (latestL / expected - 1) * 100 : null;
@@ -3576,7 +3743,7 @@ function careView(f, F) {
   if (A.mode === 'prior') notes.push('No measurements yet, so this is the species average. Log a length to start tuning it.');
   if (A.mode === 'rate') notes.push(`Based on ${A.obs.length} measurement${A.obs.length > 1 ? 's' : ''}: your fish's growth rate is being fitted and adult size is still the species value. The range narrows as you log more.`);
   if (A.mode === 'full') notes.push(`Based on ${A.obs.length} measurements: both growth rate and adult size are being fitted, anchored on the species values.`);
-  if (A.obs.length >= 2 && Math.abs(A.map.k / A.sp.k - 1) >= 0.12) notes.push(`Your fish is growing about ${Math.round(Math.abs(A.map.k / A.sp.k - 1) * 100)}% ${A.map.k > A.sp.k ? 'faster' : 'slower'} than the species average.`);
+  if (A.obs.length >= 2 && Math.abs(ownPace(A)) >= 12) notes.push(`Your fish is growing about ${Math.abs(ownPace(A))}% ${ownPace(A) > 0 ? 'faster' : 'slower'} than the species average.`);
   if (A.obs.length >= 3 && latestE >= 0.4 && latestL < 0.75 * expected) notes.push(`&#9888; Latest length is ${Math.round(-vs)}% below the species curve. Natural variation is common, but check water quality, feeding, temperature and whether the tank is cramped.`);
   const since = (Date.now() - (last ? isoDate(last.date) : A.acq)) / DAY;
   if (A.obs.length >= 1 && since > 56) notes.push(`It has been ${Math.round(since / 7)} weeks since the last log. Time to measure again.`);
@@ -3585,25 +3752,34 @@ function careView(f, F) {
   return `<div class="card"><h2>Estimated growth, next 12 months</h2><div class="bignum">${fl(now)} &rarr; ${fl(Math.max(now, at(12)))}</div>
       <div class="bars" aria-hidden="true">${months.map(m => `<i style="height:${Math.round(100 * m / top)}%"></i>`).join('')}</div>
       <p class="hint">+${fl(months[0])} this month, slowing to +${fl(months[11])} by month 12.</p></div>
+    ${logOpen ? logCard(f) : ''}
+    <div class="card"><h2>Measurements</h2><table class="logtbl"><thead><tr><th>Date</th><th>${lenWord(sp)}</th><th></th></tr></thead><tbody>
+      ${logs.slice(0, few ? 3 : logs.length).map(m => `<tr><td>${showDate(m.date)}</td><td>${fl(m.cm)}</td><td><button class="btn small danger" onclick="delMeasurement('${m.id}')">Delete</button></td></tr>`).join('')}
+      ${few ? '' : `<tr><td>${showDate(f.acquired)}</td><td>${fl(f.startCm)}</td><td class="foot">starting size</td></tr>`}</tbody></table>
+      ${logs.length > 4 ? `<button type="button" class="linkbtn more" onclick="allLogs = !allLogs; renderFish()">${few ? `Show all ${logs.length}` : 'Show fewer'}</button>` : ''}
+      ${logOpen ? '' : `<button type="button" class="btn primary logbtn" onclick="toggleLog()">Log a ${lenWord(sp).toLowerCase()}</button>`}</div>
     <div class="duo">${tile('Est. age', statSpanPic(fmtAge(F.age), 'Estimated age'), 'from the growth curve')}
       ${tile('Vs species curve', statCurvePic(vs === null ? '&ndash;' : (vs >= 0 ? '+' : '') + Math.round(vs) + '%'), vs === null ? 'needs a measurement' : 'species predicts ' + fl(expected))}</div>
-    <div class="card"><h2>Feeding</h2><div class="feedhead"><div><div class="bignum">${feed.next}</div><p class="hint">${feed.rule}</p></div>
-      <button class="btn primary" onclick="fedToday()" ${feed.since === 0 ? 'disabled' : ''}>${feed.since === 0 ? 'Fed today &#10003;' : 'Mark as fed'}</button></div>
-      <div class="week">${feed.week}</div>
-      <div class="food">${care.foods.map(x => `<span>${x}</span>`).join('')}${care.avoid.map(x => `<span class="no">Avoid: ${x.toLowerCase()}</span>`).join('')}</div>
-      <p class="hint">${care.feed_note}</p>
-      <div class="feedpick"><label for="st_feed">Schedule</label><select id="st_feed" onchange="setFeed(this.value)">${[['', 'Not set'], [1, 'Every day'], [2, 'Every other day'], [3, 'Every 3 days'], [7, 'Once a week']].map(([v, t]) => `<option value="${v}" ${String(feed.every || '') === String(v) ? 'selected' : ''}>${t}</option>`).join('')}</select></div></div>
-    <h2 class="sect">Habits and setup</h2><div class="habits">${care.habits.map(h => habitBox(HABIT_PIC[h[0]], h[0], h[1])).join('')}
-      ${habitBox('temp', `${care.temp[0]}&ndash;${care.temp[1]} &deg;C`, 'Water temperature')}${habitBox('ph', `pH ${care.ph[0].toFixed(1)}&ndash;${care.ph[1].toFixed(1)}`, 'Water acidity')}</div>
-    <p class="caresrc">Care notes: ${care.sources.map(s => `<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join(' &middot; ')}. Check them against your own fish.</p>
-    ${logCard(f)}
-    <div class="card"><h2>Measurements</h2><table class="logtbl"><thead><tr><th>Date</th><th>${lenWord(sp)}</th><th></th></tr></thead><tbody>
-      ${f.measurements.slice().sort((a, b) => a.date < b.date ? 1 : -1).map(m => `<tr><td>${showDate(m.date)}</td><td>${fl(m.cm)}</td><td><button class="btn small danger" onclick="delMeasurement('${m.id}')">Delete</button></td></tr>`).join('')}
-      <tr><td>${showDate(f.acquired)}</td><td>${fl(f.startCm)}</td><td class="foot">starting size</td></tr></tbody></table></div>
     <div class="card"><h2>Logged vs predicted</h2>${fishChart(A)}
       <div class="legend"><span><i style="background:var(--pt);border-radius:50%;width:10px"></i>Your measurements</span><span><i style="background:var(--accent)"></i>Fitted to your fish</span><span><i style="background:var(--band)"></i>Likely range</span><span><i style="border-top:2px dashed var(--muted);height:0"></i>Species average</span><span><i style="border-top:2px dashed var(--bad-ink);height:0"></i>Tank limit</span></div>
       ${notes.map(n => `<p class="hint insight">${n}</p>`).join('')}</div>
     <p class="hint">${esc(sp.name)} growth values are ${sp.confidence}-confidence starting guesses; your measurements override them as you log more.</p>`;
+}
+
+function careView(f, F) {
+  const feed = feeding(f), care = feed.care;
+  return `<div class="card"><h2>Feeding</h2><div class="feedhead"><div><div class="bignum">${feed.next}</div><p class="hint">${feed.rule}${feed.auto ? ', logged for you' : ''}</p></div></div>
+      <div class="week">${feed.week}</div>
+      ${feedJars(f, F)}
+      <h3 class="fdh">What to feed</h3>${[['Main food', care.foods, ''], ['Sometimes', care.sometimes, 'some'], ['Avoid', care.avoid, 'no']].filter(x => x[1].length).map(([t, l, c]) => `<div class="fdrow"><b>${t}</b><div class="food">${l.map(x => foodChip(x, c)).join('')}</div></div>`).join('')}
+      <p class="hint">${care.feed_note}</p>
+      <details class="fdset" ${feedOpen === null ? (feed.every ? '' : 'open') : feedOpen ? 'open' : ''} ontoggle="feedOpen = this.open"><summary><span><b>${feed.every ? `${FEED_EVERY.find(x => x[0] === feed.every)?.[1] || `Every ${feed.every} days`}, ${feed.auto ? 'logged for you' : 'remind me'}` : 'No schedule yet'}</b><small>${feed.every ? 'Change the schedule or how it is logged' : 'Choose how often to feed'}</small></span></summary>
+      <div class="feedpick"><label for="st_feed">Schedule</label><select id="st_feed" onchange="setFeed(this.value)">${FEED_EVERY.map(([v, t]) => `<option value="${v}" ${String(feed.every || '') === String(v) ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+      <h3 class="fdh">Logging</h3><div class="subtabs two fdlog"><button type="button" class="${feed.auto ? '' : 'on'}" aria-pressed="${!feed.auto}" onclick="setFeedAuto(false)">Remind me</button><button type="button" class="${feed.auto ? 'on' : ''}" aria-pressed="${feed.auto}" onclick="setFeedAuto(true)">Log it for me</button></div>
+      <p class="hint">${feed.auto ? 'Counts as fed on every feeding day, so Home stops asking. Switch back if you start missing days.' : (feed.every ? 'Home and Overview show when feeding is due, and you tap once it is done.' : 'Pick a schedule and Home and Overview will show when feeding is due.') + ' Never miss a day, or use an auto feeder? Let the app log it.'}</p></details></div>
+    <h2 class="sect">Habits and setup</h2><div class="habits">${care.habits.map(h => habitBox(HABIT_PIC[h[0]], h[0], h[1])).join('')}
+      ${habitBox('temp', `${care.temp[0]}&ndash;${care.temp[1]} &deg;C`, 'Water temperature')}${habitBox('ph', `pH ${care.ph[0].toFixed(1)}&ndash;${care.ph[1].toFixed(1)}`, 'Water acidity')}</div>
+    <p class="caresrc">Care notes: ${care.sources.map(s => `<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join(' &middot; ')}. Check them against your own fish.</p>`;
 }
 
 // On the add form: one of your tanks, or a new one by size.
@@ -3625,7 +3801,7 @@ function renderFish() {
   const f = DB.fish.find(x => x.id === DB.sel) || DB.fish[0], only = !hasOwn(DB.fish);
   DB.sel = f.id;
   const showForm = adding;
-  if (heroFish !== f.id) { heroFish = f.id; heroM = 0; }
+  if (heroFish !== f.id) { heroFish = f.id; heroM = 0; allLogs = false; feedOpen = null; }
   const F = showForm ? null : fishFacts(f);
   const head = (ask, sub, pic) => `<div class="vhead"><div><h1>My fish</h1>${ask ? `<p class="ask-h">${ask}</p>` : ''}<p class="sub">${sub}</p></div>${pic ? `<div class="ava">${smallFish(pic, 50)}</div>` : ''}</div>`;
   const chips = () => `<div class="chips">${DB.fish.map(x => { const on = x.id === f.id;
@@ -3651,7 +3827,7 @@ function renderFish() {
   let h = head(`How's <span>${esc(f.name)}</span> doing?`, `${esc(kindOf(F.sp, f.sex))} &middot; about ${fmtAge(F.age).replace('about ', '')} old`, lookOf(F.sp, F.now, f.sex)) + chips();
   if (only) h += `<p class="samplenote">This is a sample fish so you can look around. Changes to it aren't saved.</p>`;
   h += `<div class="subtabs" role="group" aria-label="View">${FISH_TABS.map(([k, t]) => `<button type="button" class="${k === fishTab ? 'on' : ''}" aria-pressed="${k === fishTab}" onclick="setFishTab('${k}')">${t}</button>`).join('')}</div>`;
-  h += fishTab === 'tank' ? tankView(f, F) : fishTab === 'care' ? careView(f, F) : homeView(f, F);
+  h += `<div class="fpane">${fishTab === 'tank' ? tankView(f, F) : fishTab === 'growth' ? growthView(f, F) : fishTab === 'care' ? careView(f, F) : homeView(f, F)}</div>`;
   if (isSample(f) && !only) h += `<div class="samplebar"><span>This is sample data.</span><button class="btn small" onclick="delFish(true)">Remove sample</button></div>`;
   h += `<div class="row fishfoot">${dataButtons()}${only ? '' : `<button class="btn danger" onclick="delFish()">Delete this fish</button>`}</div>`;
   v.innerHTML = h;
@@ -3692,7 +3868,7 @@ const SEX_ART = {m: '<circle cx="9.500" cy="14.500" r="5.500"/><path d="m13.500 
 const sexRow = f => !hasSexes(f.speciesId) ? '' : `<div class="sexrow" role="group" aria-label="Male or female">${Object.entries(SEXES).filter(([k]) => k !== 'mix' || f.count > 1).map(([k, t]) => `<button type="button" data-sex="${k}" class="${f.sex === k ? 'on' : ''}" aria-pressed="${f.sex === k}" onclick="setSex('${k}')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${SEX_ART[k]}</svg>${t}</button>`).join('')}</div>`;
 
 // ----- Can they live together? -----
-// Which species eat others, nip, or crossbreed comes from the pages linked under Growth & care.
+// Which species eat others, nip, or crossbreed comes from the pages linked under Care.
 // Those pages say "anything that fits in its mouth" but give no size. The share of the hunter's length used here is this app's own rough rule.
 const HUNTS = {'red-tail-catfish': .5, 'endlicheri-bichir': .5, 'florida-gar': .5, 'tiger-shovelnose': .5, 'silver-arowana': .5, 'asian-arowana': .5, 'jardini-arowana': .5, 'motoro-stingray': .33, 'leopoldi-stingray': .33, 'clown-knifefish': .5, 'iridescent-shark': .5, 'peacock-bass': .5, 'datnoid': .5,
   'oscar': .33, 'black-ghost-knifefish': .33, 'bala-shark': .33, 'red-bellied-pacu': .33, 'giant-gourami': .33, 'tinfoil-barb': .33, 'angelfish': .25, 'blood-parrot': .25};
@@ -4233,7 +4409,8 @@ function readExport(raw, saved) {   // saved: this browser's own data, so specie
   own(raw.fish).forEach(f => {
     if (!SP.some(s => s.id === f.speciesId) || !date(f.acquired) || !num(f.startCm, .1, 1000)) { out.bad++; return; }
     out.fish.push({id: id(f.id), name: text(f.name, 80, 'My fish'), speciesId: f.speciesId, ...(SEXES[f.sex] && hasSexes(f.speciesId) ? {sex: f.sex} : {}), acquired: f.acquired, startCm: f.startCm, ...size(f), count: count(f.count), measurements: lengths(f.measurements), ...typed(f),
-      ...(date(f.lastFed) ? {lastFed: f.lastFed} : {}), ...(f.feedEvery === null || num(f.feedEvery, 1, 60) ? {feedEvery: f.feedEvery} : {})});
+      ...(date(f.lastFed) ? {lastFed: f.lastFed} : {}), ...(f.feedEvery === null || num(f.feedEvery, 1, 60) ? {feedEvery: f.feedEvery} : {}), ...(f.feedAuto === true ? {feedAuto: true} : {}),
+      ...(list(f.feeds).length ? {feeds: list(f.feeds).filter(x => date(x.date) && typeof x.amt === 'string' && Object.hasOwn(FEED_PACE, x.amt)).map(x => ({date: x.date, amt: x.amt})).sort((a, b) => a.date < b.date ? -1 : 1).slice(-60)} : {})});
   });
   own(raw.tanks).forEach(t => {
     const water = list(t.water).filter(w => date(w.date) && num(w.pct, 1, 100)).map(w => ({id: id(w.id), date: w.date, pct: w.pct})).slice(-60);
@@ -4512,7 +4689,7 @@ function statCalPic(band, body, label, tick, flip) {   // flip: the band at the 
 // a length of time ('4.5 yr', '6 weeks', 'now') as a calendar page: the unit on the band and the number below
 function statSpanPic(text, label) {
   const [num, unit] = text.replace('about ', '').split(' ');
-  return statCalPic(unit ? ({yr: 'YEARS', mo: 'MONTHS'}[unit] || unit.toUpperCase()) : 'DUE', unit ? num : 'NOW', `${label}: ${text}`, false, true);
+  return statCalPic(unit ? ({yr: num === '1' ? 'YEAR' : 'YEARS', mo: num === '1' ? 'MONTH' : 'MONTHS'}[unit] || unit.toUpperCase()) : 'DUE', unit ? num : 'NOW', `${label}: ${text}`, false, true);
 }
 function statDatePic(m, label) {   // the month and year that is m months from now
   const [mon, yr] = dateAt(m).split(' ');
@@ -4529,16 +4706,8 @@ function statTankPic(text) {   // one big tank with the number of tanks to buy i
     `<rect class="empty" x="3" y="5" width="94" height="62" rx="6"/><path class="used" d="M4.5 18q11.5-4 23 0t23 0t23 0t22 0v43.500a4 4 0 0 1-4 4h-83a4 4 0 0 1-4-4Z"/>` +
     `<path class="weed" d="M15 66c4-12 4-21 0-32M25 66c3-9 3-15 0-23M84 66c4-12 4-19 0-29"/><rect class="rim" x="3" y="5" width="94" height="62" rx="6"/><text class="num" x="52" y="49">${text}</text>`);
 }
-function statRulerPic(text) {   // a length, written on a ruler
-  const ticks = Array.from({length: 11}, (_, i) => `M${10 + i * 8} 44v${i % 2 ? -5 : -9}`).join('');
-  return statSvg('sprule', 100, 50, text, `<rect class="empty" x="2" y="6" width="96" height="38" rx="6"/><path class="sketch" d="${ticks}"/><rect class="rim" x="2" y="6" width="96" height="38" rx="6"/><text class="num" x="50" y="27">${text}</text>`);
-}
 function statGrowPic(text) {   // rising bars behind the rate
   return statSvg('spgrow', 100, 64, text, statGap(100, 64, 50, 42, 18, text, [[6, 46], [30, 36], [54, 24], [78, 8]].map(([x, y]) => `<rect class="sketch" x="${x}" y="${y}" width="16" height="${60 - y}" rx="3"/>`).join('')) + `<text class="num" x="50" y="42">${text}</text>`);
-}
-function statTubPic(text) {   // a tub of fish food, labelled with the next feed
-  return statSvg('sptub', 100, 68, `Next feed: ${text}`,
-    `<rect class="used" x="26" y="3" width="48" height="11" rx="3"/><rect class="empty" x="14" y="14" width="72" height="51" rx="10"/><rect class="rim" x="14" y="14" width="72" height="51" rx="10"/><text class="num" x="50" y="45">${text}</text>`);
 }
 function statCurvePic(text) {   // your fish's curve against the species curve, behind the difference
   return statSvg('spcurve', 100, 64, text, `<path class="sketch" d="M6 4v54h90"/><path class="sketch" d="M8 56C24 26 50 14 92 9"/><path class="sketch dash" d="M8 56C30 38 56 30 92 27"/><text class="num" x="56" y="53">${text}</text>`);
@@ -5371,7 +5540,7 @@ function homeAgenda({T, M}) {
   const hungry = fish.filter(f => feeding(f).next === 'Today');
   if (hungry.length) add({t: today, word: 'Today', title: `Feed ${homeNames(hungry)}`, sub: hungry.length === 1 ? feeding(hungry[0]).rule : `${hungry.length} fish are due`, act: 'Fed', go: `homeFed('${hungry.map(f => f.id).join(',')}')`});
   else {
-    const later = fish.map(f => { const d = feeding(f); return {f, d, wait: d.every ? Math.max(0, d.every - d.since) : null}; }).filter(x => x.wait !== null).sort((a, b) => a.wait - b.wait);
+    const later = fish.filter(f => !feeding(f).auto).map(f => { const d = feeding(f); return {f, d, wait: d.every ? Math.max(0, d.every - d.since) : null}; }).filter(x => x.wait !== null).sort((a, b) => a.wait - b.wait);
     if (later.length) { const next = later.filter(x => x.wait === later[0].wait); add({t: addDays(today, next[0].wait), title: `Feed ${homeNames(next.map(x => x.f))}`, sub: next.length === 1 ? next[0].d.rule : `${next.length} fish are due`}); }
   }
   // a length every five weeks, like the bar on My fish
@@ -5409,7 +5578,7 @@ function homeRow(x) {
 }
 
 // ----- The tank itself, one slide each -----
-// One fish of yours: its own Tank plan. Several, or the sample: the page of that tank.
+// One fish of yours: its own Tank tab. Several, or the sample: the page of that tank.
 const homeUpgradeGo = (T, M) => { const f = homeFish(M); return f.length === 1 && M.gs.length === 1 ? `homePlan('${f[0].id}')` : `openTank('${T.id}', true)`; };
 function homeSlide({T, M}, i) {
   const n = M.gs.reduce((a, g) => a + g.n, 0), used = Math.round(100 * M.need(0).vol / M.tank.gal);

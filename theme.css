@@ -9,7 +9,7 @@
     --deep: linear-gradient(170deg, #0d2f51, #071c34); --deep-muted: #d6e8fa; --hair: rgba(171, 205, 239, .15);
     --lift: 0 10px 26px rgba(0, 0, 0, .3); --sel: var(--mint); --sel-ink: var(--dk); --warm: var(--peach);
     --nav-line: #fff; --nav-shadow: 0 8px 22px rgba(0, 0, 0, .55); --icon-on: #fff; --nav-bg: #060d19; --icon: #dde9f6; --icon-on-bg: rgba(171, 205, 239, .24);
-    --nofood: #42222a; --nofood-ink: #ffb4a8; --dot: #283f5b; --road3: #2f4b6c; --food: #143c56;
+    --somefood: #46371c; --somefood-ink: #ffd58c; --nofood: #42222a; --nofood-ink: #ffb4a8; --dot: #283f5b; --road3: #2f4b6c; --food: #143c56;
     --well: rgba(0, 0, 0, .22); --scrim: rgba(1, 4, 10, .84); --water-lo: #0b1524; --gravel1: #15273f; --gravel2: #0b1524;
     --glass: rgba(150, 196, 240, .5); --cab: linear-gradient(180deg, #15273f, #0b1524); --cabline: rgba(171, 205, 239, .22); --lid: linear-gradient(180deg, #2f4b6c, #15273f);
     --glow: linear-gradient(180deg, rgba(214, 234, 255, 0.22) 0, rgba(214, 234, 255, 0.055) 34%, transparent 60%); --beam: .14;
@@ -34,7 +34,7 @@
     --deep: linear-gradient(170deg, #1b7fc0, #11609b); --deep-muted: #dcefff; --hair: rgba(20,100,160,.17); --lift: 0 8px 22px rgba(30,100,150,.12);
     --sel: #1275ba; --sel-ink: #fff; --warm: #a84f14; --strong: #11609b; --chip: #d5ecfc;
     --nav-line: #2b8fd0; --nav-bg: #fff; --nav-shadow: 0 8px 22px rgba(20,80,130,.22); --icon: #2c6f9f; --icon-on: #fff; --icon-on-bg: #1275ba;
-    --dot: #c3ddf0; --road3: #b5d4eb; --food: #daf2e8; --nofood: #fde3dc; --nofood-ink: #a5352a;
+    --dot: #c3ddf0; --road3: #b5d4eb; --food: #daf2e8; --somefood: #fdeecb; --somefood-ink: #7a4c00; --nofood: #fde3dc; --nofood-ink: #a5352a;
     --water-lo: #c4e6f8; --gravel1: #d8c9a2; --gravel2: #cbbb92; --well: rgba(14,114,178,.06); --scrim: rgba(15,46,69,.5);
     --ok-bg: rgba(16,140,110,.1); --ok-ink: #0c6b52; --ok-line: rgba(16,140,110,.5);
     --warn-bg: rgba(180,120,10,.12); --warn-ink: #805200; --warn-line: rgba(180,120,10,.5);
@@ -159,6 +159,13 @@
   .chip.add { font-size: 1.35rem; color: var(--warm); }
   .chip canvas { image-rendering: pixelated; }
   .subtabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; margin-bottom: 14px; background: var(--card); border: 1px solid var(--hair); border-radius: 999px; }
+  #fishView > .subtabs { grid-template-columns: repeat(4, 1fr); }
+  .fpane { display: flow-root; touch-action: pan-y pinch-zoom; }
+  .swiping { overflow-x: hidden; }
+  .fpane.fromright { animation: fpane .24s ease-out; --from: 44px; }
+  .fpane.fromleft { animation: fpane .24s ease-out; --from: -44px; }
+  @keyframes fpane { from { transform: translateX(var(--from)); opacity: .3; } }
+  @media (prefers-reduced-motion: reduce) { .fpane { animation: none !important; } }
   .subtabs.two { grid-template-columns: 1fr 1fr; }
   .subtabs button { border: 0; border-radius: 999px; background: transparent; color: var(--muted); padding: 8px 4px; min-height: 38px; font: 800 .85rem var(--font); cursor: pointer; }
   .subtabs button.on { background: var(--sel); color: var(--sel-ink); }
@@ -395,6 +402,13 @@
   .dock > span:nth-child(2) { flex: 1; min-width: 0; }
   .dock b { display: block; font-size: 1rem; line-height: 1.3; }
   .dock small { display: block; font-size: .76rem; color: var(--deep-muted); line-height: 1.4; }
+  .dock.feeddock { margin-bottom: 10px; cursor: default; }
+  .dock .dkgo { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .dkgo > span:nth-child(2) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .dkgo .n { background: #cfe4f7; }
+  .dkgo svg { width: 26px; height: 26px; }
+  .dock .plus.fed { border: 0; padding: 0; font: 800 .92rem var(--font); cursor: pointer; }
+  .dock .plus.fed:disabled { opacity: .75; cursor: default; }
   .dock .plus { flex: none; display: grid; place-items: center; width: 64px; height: 44px; border-radius: 999px; background: var(--peach); color: var(--dk); font-weight: 800; font-size: 1.4rem; line-height: 1; }
 
   /* all fish at a glance */
@@ -459,6 +473,36 @@
   .week div.f i { background: #e88a4e; }
   .week div.done i { background: var(--strong); }
   .food { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .fdh { margin: 20px 0 8px; font-size: .76rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .fdjars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .fdjars button { min-width: 0; padding: 10px 2px 11px; border: 1px solid var(--line-hi); border-radius: 18px; background: none; box-shadow: none; color: var(--ink); font: inherit; text-align: center; cursor: pointer; }
+  .fdjars button[aria-pressed="true"] { padding: 9px 1px 10px; border: 2px solid var(--accent); background: var(--field); }
+  .fdjars b { display: block; font-size: .9rem; }
+  .fdjars svg { display: block; width: 84px; max-width: 100%; height: 47px; margin: 6px auto 4px; }
+  .fdjars strong { display: block; font-size: 1.05rem; color: var(--accent); white-space: nowrap; }
+  .fdjars em { display: block; margin-top: 1px; font-style: normal; font-weight: 700; font-size: .76rem; line-height: 1.25; color: var(--muted); }
+  .subtabs.fdlog { margin: 0; }
+  .fdset { margin-top: 14px; border-radius: 18px; background: var(--field); }
+  .fdset > :not(summary), .fdset > .subtabs.fdlog { margin-left: 14px; margin-right: 14px; }
+  .fdset > :last-child { padding-bottom: 14px; }
+  .fdset summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding: 12px 16px; border-radius: 18px; list-style: none; cursor: pointer; }
+  .fdset summary::-webkit-details-marker { display: none; }
+  .fdset summary b { display: block; font-size: .9rem; }
+  .fdset summary small { display: block; margin-top: 1px; color: var(--muted); font-size: .78rem; }
+  .fdset summary::after { content: ''; flex: none; width: 8px; height: 8px; margin-right: 4px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+  .fdset[open] summary::after { transform: translateY(2px) rotate(225deg); }
+  .fdset .feedpick select, .fdset .fdlog { background: var(--card); }
+  .logbtn { display: block; width: 100%; margin-top: 12px; }
+  .linkbtn.more { display: block; min-height: 40px; margin: 4px auto 0; }
+  .fdpath { margin: 10px 0 0; font-size: .84rem; text-align: center; color: var(--muted); }
+  .fdpath b { color: var(--ink); }
+  .fdwarn { margin: 10px 0 0; padding: 10px 12px; border-radius: 14px; background: var(--nofood); color: var(--nofood-ink); font-size: .82rem; font-weight: 700; line-height: 1.4; }
+  .fdrow { display: grid; grid-template-columns: 78px 1fr; gap: 6px; margin-top: 8px; }
+  .fdrow > b { padding-top: 6px; font-size: .82rem; }
+  .fdrow .food { margin: 0; }
+  .fdrow .food span { display: inline-flex; align-items: center; gap: 6px; padding: 3px 11px 3px 4px; }
+  .fdrow .food svg { flex: none; width: 26px; height: 26px; padding: 4px; box-sizing: border-box; border-radius: 50%; background: #cfe4f7; }
+  .food span.some { background: var(--somefood); color: var(--somefood-ink); }
   .food span { padding: 4px 12px; border-radius: 999px; background: var(--food); color: var(--ok-ink); font-size: .78rem; font-weight: 800; }
   .food span.no { background: var(--nofood); color: var(--nofood-ink); }
   .feedpick { max-width: 240px; margin-top: 12px; }

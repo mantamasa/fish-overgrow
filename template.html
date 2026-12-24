@@ -231,7 +231,7 @@
   .spbuy { width: min(100%, 124px); }
   .spbuy .weed { fill: none; stroke: var(--accent); stroke-width: 3.5; stroke-linecap: round; opacity: .35; }
   .spbuy .num { font-size: 30px; }
-  .sprule, .spgrow, .sptub, .spcurve { width: min(100%, 130px); }
+  .spgrow, .spcurve { width: min(100%, 130px); }
   .spic .fishline, .spic .sketch { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; opacity: .7; }
   .spic .fishline *, .spic .sketch { vector-effect: non-scaling-stroke; }
   .spic .sketch.dash { stroke-dasharray: 5 4; }
@@ -244,7 +244,6 @@
   .sptank .wline { fill: none; stroke: var(--accent); stroke-width: 1.5; opacity: .45; }
   .sprule .num, .spgrow .num { font-size: 18px; }
   .spcurve .num { font-size: 19px; }
-  .sptub .num { font-size: 14px; }
   .spbag .num { font-size: 21px; }
   .spbag .unit { font-size: 11.5px; }
   .spbag .num, .spbag .unit, .spbuy .num { fill: #eefaff; }   /* near-white blue on the dark theme, near-black blue on the light one */
@@ -2512,6 +2511,18 @@ function wquant(vals, ws, q) {
   return vals[idx[idx.length - 1]];
 }
 
+// How much a fish is fed nudges its growth. f.feeds is a list of {date, amt}: each choice counts from the day it was made,
+// so the past, and today's size, stay as they were. The 15% is a cautious guess, not a measured value.
+const FEED_PACE = {light: .85, normal: 1, heavy: 1.15};
+function feedClock(f, eOf, from) {
+  const segs = (f.feeds || []).filter(x => Object.hasOwn(FEED_PACE, x.amt)).map(x => ({e: Math.max(from, eOf(x.date)), p: FEED_PACE[x.amt]}));
+  return {
+    pace: e => segs.reduce((p, s) => s.e <= e ? s.p : p, 1),   // 1 = the normal pace
+    // years of growing at the normal pace that fit in the first e years
+    grown: e => segs.reduce((t, s, i) => { const end = Math.min(e, i + 1 < segs.length ? segs[i + 1].e : e); return end > s.e ? t + (end - s.e) * (s.p - 1) : t; }, e)
+  };
+}
+
 // Fit growth rate k (and, with 4+ measurements, adult size) to this fish's own data.
 // The curve is anchored at the size it was acquired at. Species values act as a soft prior.
 function analyse(f) {
@@ -2524,6 +2535,7 @@ function analyse(f) {
   // A size, age or adult size typed by hand: the curve runs through that point (f.anchor), and only later lengths tune it.
   const anch = f.anchor ? {e: eOf(f.anchor.date), L: f.anchor.cm} : {e: 0, L: L0};
   const tune = f.anchor ? obs.filter(o => o.date > f.anchor.date) : obs;
+  const {pace, grown} = feedClock(f, eOf, anch.e), gNow = grown(eNow), pNow = pace(eNow);
   const maxL = Math.max(L0, anch.L, ...obs.map(o => o.L));
   const k0 = f.k || sp.k, Linf0 = f.adultCm ? Math.max(f.adultCm, maxL * 1.02) : Math.max(sp.L_inf_cm, maxL * 1.08);
   const mode = tune.length === 0 ? 'prior' : tune.length < 4 ? 'rate' : 'full';
@@ -2538,13 +2550,13 @@ function analyse(f) {
     const a0 = -Math.log(1 - anch.L / Linf) / k - anch.e;
     let cost = 0;
     for (const o of tune) {
-      const pred = Linf * (1 - Math.exp(-k * (a0 + o.e)));
+      const pred = Linf * (1 - Math.exp(-k * (a0 + grown(o.e))));
       const sd = Math.max(0.4, 0.05 * o.L);
       cost += ((o.L - pred) / sd) ** 2;
     }
     cost += (Math.log(k / k0) / 0.5) ** 2;
     if (mode === 'full') cost += (Math.log(Linf / Linf0) / 0.2) ** 2;
-    const tLeft = Lc > 0 && Linf > Lc * 1.001 ? (-Math.log(1 - Lc / Linf) / k - a0 - eNow) * 12 : (Lc === 0 ? 0 : 1e9);
+    const tLeft = Lc > 0 && Linf > Lc * 1.001 ? (-Math.log(1 - Lc / Linf) / k - a0 - gNow) * 12 / pNow : (Lc === 0 ? 0 : 1e9);
     cells.push({k, Linf, a0, cost, tLeft: Math.max(0, tLeft)});
   }
   const minC = Math.min(...cells.map(c => c.cost));
@@ -2554,8 +2566,8 @@ function analyse(f) {
   const q = { p10: wquant(tl, ws, .1), p50: wquant(tl, ws, .5), p90: wquant(tl, ws, .9) };
   const prior = makeCurve(sp, L0, SCEN.mid);
   const priorAt = e => prior.at(e * 12);
-  const mapAt = e => Math.max(.5, map.Linf * (1 - Math.exp(-map.k * (map.a0 + e))));
-  return { sp, acq, eNow, obs, L0, anch, mode, cells, map, q, Lc, tank, priorAt, mapAt, k0 };
+  const mapAt = e => Math.max(.5, map.Linf * (1 - Math.exp(-map.k * (map.a0 + grown(e)))));
+  return { pace, grown, gNow, pNow, sp, acq, eNow, obs, L0, anch, mode, cells, map, q, Lc, tank, priorAt, mapAt, k0 };
 }
 
 function fishChart(A) {
@@ -2569,7 +2581,7 @@ function fishChart(A) {
   const lo = [], hi = [];
   const ws = A.cells.map(c => c.w);
   times.forEach(m => {
-    const e = m / 12, vals = A.cells.map(c => c.Linf * (1 - Math.exp(-c.k * (c.a0 + e))));
+    const e = A.grown(m / 12), vals = A.cells.map(c => c.Linf * (1 - Math.exp(-c.k * (c.a0 + e))));
     lo.push(wquant(vals, ws, .1)); hi.push(wquant(vals, ws, .9));
   });
   const maxCm = Math.max(...hi, A.Lc * 1.03, ...A.obs.map(o => o.L), A.L0) * 1.06;
@@ -2676,7 +2688,8 @@ function readExport(raw, saved) {   // saved: this browser's own data, so specie
   own(raw.fish).forEach(f => {
     if (!SP.some(s => s.id === f.speciesId) || !date(f.acquired) || !num(f.startCm, .1, 1000)) { out.bad++; return; }
     out.fish.push({id: id(f.id), name: text(f.name, 80, 'My fish'), speciesId: f.speciesId, ...(SEXES[f.sex] && hasSexes(f.speciesId) ? {sex: f.sex} : {}), acquired: f.acquired, startCm: f.startCm, ...size(f), count: count(f.count), measurements: lengths(f.measurements), ...typed(f),
-      ...(date(f.lastFed) ? {lastFed: f.lastFed} : {}), ...(f.feedEvery === null || num(f.feedEvery, 1, 60) ? {feedEvery: f.feedEvery} : {})});
+      ...(date(f.lastFed) ? {lastFed: f.lastFed} : {}), ...(f.feedEvery === null || num(f.feedEvery, 1, 60) ? {feedEvery: f.feedEvery} : {}), ...(f.feedAuto === true ? {feedAuto: true} : {}),
+      ...(list(f.feeds).length ? {feeds: list(f.feeds).filter(x => date(x.date) && typeof x.amt === 'string' && Object.hasOwn(FEED_PACE, x.amt)).map(x => ({date: x.date, amt: x.amt})).sort((a, b) => a.date < b.date ? -1 : 1).slice(-60)} : {})});
   });
   own(raw.tanks).forEach(t => {
     const water = list(t.water).filter(w => date(w.date) && num(w.pct, 1, 100)).map(w => ({id: id(w.id), date: w.date, pct: w.pct})).slice(-60);
@@ -2955,7 +2968,7 @@ function statCalPic(band, body, label, tick, flip) {   // flip: the band at the 
 // a length of time ('4.5 yr', '6 weeks', 'now') as a calendar page: the unit on the band and the number below
 function statSpanPic(text, label) {
   const [num, unit] = text.replace('about ', '').split(' ');
-  return statCalPic(unit ? ({yr: 'YEARS', mo: 'MONTHS'}[unit] || unit.toUpperCase()) : 'DUE', unit ? num : 'NOW', `${label}: ${text}`, false, true);
+  return statCalPic(unit ? ({yr: num === '1' ? 'YEAR' : 'YEARS', mo: num === '1' ? 'MONTH' : 'MONTHS'}[unit] || unit.toUpperCase()) : 'DUE', unit ? num : 'NOW', `${label}: ${text}`, false, true);
 }
 function statDatePic(m, label) {   // the month and year that is m months from now
   const [mon, yr] = dateAt(m).split(' ');
@@ -2972,16 +2985,8 @@ function statTankPic(text) {   // one big tank with the number of tanks to buy i
     `<rect class="empty" x="3" y="5" width="94" height="62" rx="6"/><path class="used" d="M4.5 18q11.5-4 23 0t23 0t23 0t22 0v43.500a4 4 0 0 1-4 4h-83a4 4 0 0 1-4-4Z"/>` +
     `<path class="weed" d="M15 66c4-12 4-21 0-32M25 66c3-9 3-15 0-23M84 66c4-12 4-19 0-29"/><rect class="rim" x="3" y="5" width="94" height="62" rx="6"/><text class="num" x="52" y="49">${text}</text>`);
 }
-function statRulerPic(text) {   // a length, written on a ruler
-  const ticks = Array.from({length: 11}, (_, i) => `M${10 + i * 8} 44v${i % 2 ? -5 : -9}`).join('');
-  return statSvg('sprule', 100, 50, text, `<rect class="empty" x="2" y="6" width="96" height="38" rx="6"/><path class="sketch" d="${ticks}"/><rect class="rim" x="2" y="6" width="96" height="38" rx="6"/><text class="num" x="50" y="27">${text}</text>`);
-}
 function statGrowPic(text) {   // rising bars behind the rate
   return statSvg('spgrow', 100, 64, text, statGap(100, 64, 50, 42, 18, text, [[6, 46], [30, 36], [54, 24], [78, 8]].map(([x, y]) => `<rect class="sketch" x="${x}" y="${y}" width="16" height="${60 - y}" rx="3"/>`).join('')) + `<text class="num" x="50" y="42">${text}</text>`);
-}
-function statTubPic(text) {   // a tub of fish food, labelled with the next feed
-  return statSvg('sptub', 100, 68, `Next feed: ${text}`,
-    `<rect class="used" x="26" y="3" width="48" height="11" rx="3"/><rect class="empty" x="14" y="14" width="72" height="51" rx="10"/><rect class="rim" x="14" y="14" width="72" height="51" rx="10"/><text class="num" x="50" y="45">${text}</text>`);
 }
 function statCurvePic(text) {   // your fish's curve against the species curve, behind the difference
   return statSvg('spcurve', 100, 64, text, `<path class="sketch" d="M6 4v54h90"/><path class="sketch" d="M8 56C24 26 50 14 92 9"/><path class="sketch dash" d="M8 56C30 38 56 30 92 27"/><text class="num" x="56" y="53">${text}</text>`);
