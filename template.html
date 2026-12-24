@@ -1507,6 +1507,98 @@ const FISH_SPRITES = {
   spots: [[41, 11], [34, 11], [39, 17], [36, 21], [27, 16], [45, 21]], dots: [[50, 6], [43, 5], [38, 4], [33, 5], [47, 12], [35, 16], [24, 18], [41, 23], [51, 20]]}),
   'leopoldi-stingray': raySprite({c: {far: '#4c556b', hi: '#3d4457', mid: '#2c3241', lo: '#1f232f', rim: '#5a6379', under: '#c3cad8', tail: '#2c3140', band: '#e9e4d2', whip: '#566079', spot: '#fffdf2', spotLo: '#ddd6be', dot: '#f3eedd', line: '#0a0d14', eye: '#76819b'}, bands: 3, ink: '#0a0d14',
   spots: [[41, 11], [34, 11], [37, 15], [41, 16], [41, 21], [29, 15], [36, 20], [47, 21]], dots: [[50, 6], [46, 6], [42, 5], [38, 4], [35, 6], [31, 8], [48, 12], [38, 12], [31, 12], [40, 18], [26, 14], [24, 18], [27, 18], [21, 13], [38, 24], [45, 24], [51, 21], [33, 16], [44, 13]]}),
+  'blood-parrot': {   // after photos: a round orange fish with a steep head, a small beak that never closes and a big yellow eye
+    x0: 17, x1: 53, cy: 15,
+    prof: [[17,3,3],[20,6,5.6],[25,10,9],[31,12.2,11],[38,12.4,11.2],[44,10.6,10],[49,6.8,7.2],[52,2.8,3.6],[53,1.6,2.4]],
+    cols: ['#ff8f4e', '#f4692f', '#ffa468'], cut: [.3, .74],
+    pat: (x, y, t) => {
+      if (x > 41 + Math.round(2 * Math.sin((y - 6) / 18 * Math.PI))) return t < .3 ? '#ff9a58' : t > .7 ? '#ffb27c' : null;
+      return (x + (y % 4 < 2 ? 0 : 2)) % 4 === 0 && y % 2 === 0 && t > .12 && t < .9 ? '#dd5222' : null;   // scales
+    },
+    back: (() => { const ray = (x, y) => (x - y + 60) % 4 === 0 ? '#ffb27c' : null, fin = p => ({p, c: '#f0662c', e: '#c4451b', pat: ray});
+      return [fin([[19,10],[13,7],[8,6],[6,9],[7,15],[6,21],[8,24],[13,23],[19,20]]), fin([[43,5],[39,2],[32,1],[24,1],[17,2],[12,4],[15,8],[21,11],[30,8]]), fin([[36,25],[32,28],[24,29],[16,28],[13,25],[17,21],[23,20]])]; })(),
+    front: [{p: [[38,17],[32,17],[27,20],[26,23],[31,24],[37,21]], c: '#ff9a58', e: '#c4451b'}],
+    detail: ({set}) => {
+      sprGill(set, 41, 8, 22, '#cf4a1d', 2);
+      sprLine(set, [[52,15],[51,15],[50,16],[50,17],[51,18]], '#8f2c10'); set(53, 15, '#ffd0ae');   // the beak
+      for (let i = -2; i < 4; i++) for (let j = -2; j < 4; j++) if (Math.hypot(i - .5, j - .5) < 2.7) set(46 + i, 10 + j, '#ffe08a');
+      sprEye(set, 46, 10, 2, null);
+    }
+  },
+  'datnoid': {   // after photos: a deep golden body with broad slanted black bars, a hollow forehead and a long pointed face
+    x0: 13, x1: 58, cy: 15,
+    prof: [[13,3,3],[17,4.6,4.4],[24,8.8,7.4],[31,10.6,8.6],[37,10.2,8.8],[43,7.6,8],[48,4.8,6.6],[53,2.6,4.8],[58,.4,2.2]],
+    cols: ['#c98f38', '#e6b552', '#f2d893'], cut: [.24, .74],
+    pat: (x, y, t) => {
+      const u = x - (15 - y) * .42;   // the bars lean, top end forward
+      for (const [a, b] of [[14.5, 17], [20, 25.5], [30, 35.5], [40, 43]]) if (u >= a && u <= b) return t > .92 ? '#5a4326' : '#2b211b';
+      if (x > 44 && Math.abs(y - 13 - (50 - x) * -.1 - (x < 50 ? (50 - x) * .75 : 0)) < 1 && x < 51) return '#2b211b';   // dark streak behind the eye
+      return x < 44 && (x + y) % 4 === 0 && y % 2 ? '#d4a044' : null;
+    },
+    back: (() => { const ray = (x, y) => (x + y) % 3 === 0 ? '#8d8268' : null;
+      return [{p: [[15,11],[10,9],[4,9],[2,12],[2,18],[4,21],[10,21],[15,19]], c: '#6a6250', e: '#3b352b', pat: ray},
+        {p: [[42,7],[38,3],[35,4],[33,1],[31,3],[28,1],[26,4],[24,3],[22,7],[26,9]], c: '#4a4032', e: '#2b241c'},
+        {p: [[23,7],[18,3],[13,3],[11,7],[14,11],[19,11]], c: '#6a6250', e: '#3b352b', pat: ray}, {p: [[25,21],[20,25],[14,26],[12,22],[15,18],[20,19]], c: '#6a6250', e: '#3b352b', pat: ray}]; })(),
+    front: [{p: [[40,17],[35,17],[31,19],[32,22],[37,22],[40,20]], c: '#d9c08a', e: '#7a6234'}, {p: [[41,23],[37,27],[33,28],[36,23]], c: '#4a4032', e: '#2b241c'}],
+    detail: ({set}) => { sprGill(set, 43, 10, 21, '#7a5a22', 2); sprLine(set, [[58,15],[57,16],[56,16],[55,17],[54,17],[53,18],[52,18]], '#5a3f18'); sprEye(set, 50, 13, 2, '#f7e2a4'); }
+  },
+  'peacock-bass': {   // after photos: a big-mouthed golden cichlid with three broken black bars, red lower fins and a ringed spot on the tail
+    x0: 13, x1: 58, cy: 14,
+    prof: [[13,2.8,2.8],[18,3.8,3.4],[26,6,5],[34,7.6,6.2],[42,8.2,6.8],[47,7.2,6.6],[52,4.4,5.8],[56,1.6,4.2],[58,.2,2.8]],
+    cols: ['#66692f', '#c4a63c', '#f0dd9a'], cut: [.26, .74],
+    pat: (x, y, t) => {
+      for (const [a, b] of [[20, 23.5], [28, 32], [36.5, 40.5]]) if (x >= a && x <= b && t < .68) return sprHash(x, y, 441) > (t < .4 ? .97 : .72) ? '#c4a63c' : '#20231c';
+      if (x > 45) return t < .3 ? '#7d8034' : t > .72 ? '#f6e7ae' : '#d9b83e';
+      return t > .2 && t < .6 && sprHash(x, y, 442) > .9 ? '#4a4c26' : null;
+    },
+    back: (() => { const dot = (x, y) => (x + 2 * y) % 5 === 0 ? '#9fc3d4' : null;
+      return [{p: [[15,11],[10,8],[4,5],[2,5],[3,10],[3,14],[14,14]], c: '#4f7c93', e: '#274555', pat: dot}, {p: [[14,14],[3,14],[3,18],[2,23],[4,23],[10,20],[15,17]], c: '#dd5a2c', e: '#8e2f14'},
+        {p: [[43,7],[40,2],[34,1],[29,3],[26,6],[25,9],[34,9]], c: '#4a5a4c', e: '#27332c'}, {p: [[26,8],[22,2],[16,2],[13,6],[17,11],[24,11]], c: '#4f7c93', e: '#274555', pat: dot},
+        {p: [[27,18],[23,23],[17,25],[15,22],[18,17]], c: '#dd5a2c', e: '#8e2f14'}, {p: [[41,19],[37,24],[32,26],[31,23],[35,19]], c: '#e8703a', e: '#8e2f14'}]; })(),
+    front: [{p: [[42,15],[37,14],[31,16],[30,18],[35,20],[41,18]], c: '#e0c878', e: '#7d6a24'}],
+    detail: ({set}) => {
+      for (let i = -3; i < 4; i++) for (let j = -3; j < 4; j++) { const d = Math.hypot(i, j); if (d < 3.3) set(10 + i, 13 + j, d < 1.9 ? '#14160f' : '#f6d24a'); }   // the peacock spot
+      sprGill(set, 43, 9, 19, '#6d5a18', 2); sprLine(set, [[58,14],[57,15],[56,15],[55,16],[54,17],[53,17],[52,18],[51,18]], '#4e4215'); sprEye(set, 49, 10, 2, '#e8472a');
+    }
+  },
+  'rainbow-shark': {   // after photos: a slim slate-blue fish with orange-red fins, a black spot at the tail and a dark stripe through the eye
+    x0: 13, x1: 58, cy: 16,
+    prof: [[13,2,2],[19,2.8,2.6],[27,4.6,3.8],[35,5.8,4.4],[43,5.2,4.4],[50,3.8,3.8],[55,2.2,3],[58,.6,1.8]],
+    cols: ['#3f465f', '#5e6785', '#8d95ad'], cut: [.32, .74],
+    pat: (x, y, t) => {
+      if (x <= 17) return '#15171f';   // spot at the base of the tail
+      if (x > 44 && t > .3 && t < .56) return '#1d2130';   // stripe from the snout to the gill
+      return x < 46 && (x + (y % 2) * 2) % 4 === 0 && t > .15 && t < .85 ? '#4c5571' : null;
+    },
+    back: (() => { const ray = (x, y) => (x + y) % 4 === 0 ? '#ff8a4c' : null, fin = p => ({p, c: '#e4482a', e: '#9c2413', pat: ray});
+      return [fin([[16,14],[10,8],[3,4],[1,5],[4,11],[7,15],[7,17],[4,21],[1,27],[3,28],[10,24],[16,18]]), fin([[40,12],[36,4],[33,2],[31,5],[28,9],[25,13],[33,13]]), fin([[24,18],[21,24],[18,26],[17,23],[18,18]]), fin([[36,19],[33,25],[29,27],[28,24],[30,19]])]; })(),
+    front: [{p: [[46,19],[42,20],[37,23],[36,25],[41,24],[46,21]], c: '#e4482a', e: '#9c2413'}],
+    detail: ({set}) => { sprGill(set, 46, 12, 19, '#2c3146', 1); sprEye(set, 51, 14, 2, '#d9b86a'); sprLine(set, [[57,18],[56,18],[55,18]], '#2c3146'); },
+    post: ({set}) => sprLine(set, [[59,18],[59,19]], '#8d95ad')
+  },
+  'kissing-gourami': {   // after photos: a flat pink oval with long see-through fins above and below, and thick lips that stick out
+    x0: 14, x1: 55, cy: 15,
+    prof: [[14,3,3],[18,5.4,5.2],[25,8.8,8.2],[33,10.4,9.6],[40,9.4,9.2],[46,6.6,7.4],[51,3.6,4.8],[55,1.8,2.4]],
+    cols: ['#e3a0a4', '#f2bfbd', '#fbe1da'], cut: [.24, .7],
+    pat: (x, y, t) => x > 43 ? (t < .32 ? '#e8aaa6' : t > .6 ? '#fbe1da' : null) : (x + (y % 4 < 2 ? 0 : 2)) % 4 === 0 && y % 2 === 0 && t > .1 && t < .92 ? '#dd9a9f' : null,
+    back: (() => { const ray = (x, y) => x % 3 === 0 ? '#fbe6e2' : null, fin = p => ({p, c: '#eebfc4', e: '#b8727c', pat: ray});
+      return [fin([[16,11],[9,8],[3,6],[2,9],[5,15],[2,21],[3,24],[9,22],[16,19]]), fin([[45,8],[40,3],[33,1],[24,2],[16,4],[12,7],[15,12],[25,9],[34,6]]), fin([[44,22],[39,26],[31,28],[22,28],[15,26],[12,23],[15,18],[25,21],[34,24]])]; })(),
+    front: [{p: [[43,17],[38,17],[33,20],[34,23],[40,21]], c: '#fbe6e2', e: '#cf8c93'},
+      {p: [[54,12],[57,11],[59,12],[59,14],[57,15],[59,16],[59,18],[56,19],[54,18]], c: '#f7a586', e: '#d9785c'}],   // the kissing lips
+    detail: ({set}) => { sprGill(set, 43, 10, 21, '#d08a90', 2); sprLine(set, [[59,15],[58,15],[57,15],[56,15]], '#a84f3c'); sprEye(set, 48, 12, 2, '#f8dc92'); }
+  },
+  'angelfish': {   // after photos: a silver disc taller than it is long, with black bars, swept fins and two trailing feelers
+    x0: 25, x1: 45, cy: 14,
+    prof: [[25,2,2],[28,4.6,4.8],[32,7.2,7.6],[36,7.4,8],[40,5.4,6.2],[43,2.8,3.4],[45,.8,1.4]],
+    cols: ['#c2cfd6', '#e8eef0', '#ffffff'], cut: [.22, .72],
+    pat: (x, y, t) => x >= 32 && x <= 34 || x <= 26 ? '#1f242b' : x >= 40 && x <= 41 && t > .06 ? '#1f242b' : x > 34 && t < .3 ? '#dcc98a' : (x + y) % 4 === 0 && t > .2 ? '#cfdae0' : null,
+    back: (() => { const bar = lean => (x, y) => { const u = x + (y < 14 ? 14 - y : y - 14) * lean; return u > 32 && u < 35.5 ? '#1f242b' : u > 25 && u < 28 ? '#1f242b' : (x + y) % 3 === 0 ? '#eef3f5' : null; };
+      return [{p: [[27,11],[22,9],[17,7],[15,8],[18,14],[15,20],[17,21],[22,19],[27,17]], c: '#c3d0d7', e: '#6f7f89', pat: (x, y) => x % 3 === 0 ? '#eef3f5' : null},
+        {p: [[38,8],[34,5],[29,2],[23,1],[17,1],[20,4],[24,8],[27,11],[33,10]], c: '#c3d0d7', e: '#6f7f89', pat: bar(.42)}, {p: [[38,21],[34,24],[29,27],[23,29],[18,29],[21,25],[24,20],[27,17],[33,18]], c: '#c3d0d7', e: '#6f7f89', pat: bar(.42)}]; })(),
+    detail: ({set}) => { sprEye(set, 40, 11, 2, '#e8633a'); sprLine(set, [[45,14],[44,15],[43,15]], '#5d6a72'); },
+    post: ({set}) => { [[37,20,22],[38,23,25],[37,26,27],[36,28,29]].forEach(([x,a,b]) => { for (let y = a; y <= b; y++) set(x, y, '#eef3f5'); });   // two long feelers
+      [[40,19,20],[41,21,23],[42,24,26],[41,27,28]].forEach(([x,a,b]) => { for (let y = a; y <= b; y++) set(x, y, '#c3d0d7'); }); }
+  },
   'silver-arowana': {   // after photos: dead-straight back, upturned mouth with chin barbels, very long rear fins, big scales
     x0: 8, x1: 57, cy: 13,
     prof: [[8,1.2,1.6],[13,2,2.6],[20,2.8,4],[30,3,5.6],[38,3,6.6],[46,3,6.6],[51,3,5.4],[55,3,2.6],[57,3,.4]],
@@ -2256,7 +2348,7 @@ const MAN_SVG = `<svg viewBox="158 0 196 512" class="cmpicon" aria-hidden="true"
 const HAND_SVG = `<svg viewBox="88 56 185 251" class="cmpicon" aria-hidden="true"><path d="${HAND_PATH}"/></svg>`;
 // Up to 40 cm the fish is next to a 19 cm hand, lying in it when it is small enough; a bigger one floats beside a 170 cm person. Sizes are in cm times --k (px per cm), set in the styles.
 function cmpHTML(sp, cm) {
-  const hand = cm <= 40, palm = cm <= 17, what = hand ? 'a hand (about 19 cm long)' : 'a 170 cm person', num = `<b class="cmpnum">${fl(cm)}</b>`;
+  const hand = cm <= 40, box = spriteBox(sp.id), palm = cm <= 17 && box.h < box.w * .8, what = hand ? 'a hand (about 19 cm long)' : 'a 170 cm person', num = `<b class="cmpnum">${fl(cm)}</b>`;
   return `<span class="cmp ${palm ? 'palm' : hand ? 'hand' : 'man'}" style="--cm:${drawnCm(sp.id, cm).toFixed(1)}" role="img" aria-label="Adult ${esc(sp.name)}, ${fl(cm)} ${isDisc(sp) ? 'across the disc' : 'long'}, next to ${what}" title="Drawn to scale next to ${what}">
     ${palm ? `<span class="cmphand">${HAND_SVG}<span class="cmpin"><canvas class="cmpfish" data-sp="${sp.id}"></canvas>${num}</span></span>` : `${hand ? HAND_SVG : MAN_SVG}<span class="cmpside"><canvas class="cmpfish" data-sp="${sp.id}"></canvas>${num}</span>`}</span>`;
 }

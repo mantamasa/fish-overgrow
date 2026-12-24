@@ -26,9 +26,9 @@ const sexRow = f => !hasSexes(f.speciesId) ? '' : `<div class="sexrow" role="gro
 // ----- Can they live together? -----
 // Which species eat others, nip, or crossbreed comes from the pages linked under Growth & care.
 // Those pages say "anything that fits in its mouth" but give no size. The share of the hunter's length used here is this app's own rough rule.
-const HUNTS = {'red-tail-catfish': .5, 'endlicheri-bichir': .5, 'florida-gar': .5, 'tiger-shovelnose': .5, 'silver-arowana': .5, 'asian-arowana': .5, 'jardini-arowana': .5, 'motoro-stingray': .33, 'leopoldi-stingray': .33, 'clown-knifefish': .5, 'iridescent-shark': .5,
-  'oscar': .33, 'black-ghost-knifefish': .33, 'bala-shark': .33, 'red-bellied-pacu': .33, 'giant-gourami': .33, 'tinfoil-barb': .33};
-const CROSSES = [['guppy', 'endler'], ['platy', 'swordtail'], ['motoro-stingray', 'leopoldi-stingray']], NIPS = [['clown-loach', 'guppy'], ['clown-loach', 'betta']];
+const HUNTS = {'red-tail-catfish': .5, 'endlicheri-bichir': .5, 'florida-gar': .5, 'tiger-shovelnose': .5, 'silver-arowana': .5, 'asian-arowana': .5, 'jardini-arowana': .5, 'motoro-stingray': .33, 'leopoldi-stingray': .33, 'clown-knifefish': .5, 'iridescent-shark': .5, 'peacock-bass': .5, 'datnoid': .5,
+  'oscar': .33, 'black-ghost-knifefish': .33, 'bala-shark': .33, 'red-bellied-pacu': .33, 'giant-gourami': .33, 'tinfoil-barb': .33, 'angelfish': .25, 'blood-parrot': .25};
+const CROSSES = [['guppy', 'endler'], ['platy', 'swordtail'], ['motoro-stingray', 'leopoldi-stingray']], NIPS = [['clown-loach', 'guppy'], ['clown-loach', 'betta'], ['clown-loach', 'angelfish']];
 const LEVELS = {bad: 'Not safe', warn: 'Watch out', note: 'Caution', ok: 'Looks fine'};
 const joinNames = list => list.length < 2 ? list[0] || '' : `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}`;
 // gs: [{sp, n, sex, name, at(months from now)}]. Returns what to know about the group, worst first.
@@ -62,6 +62,15 @@ function mixCheck(gs, me) {
   // Asian and Jardini arowanas fight other arowanas, silver ones included
   const aros = ['jardini-arowana', 'asian-arowana', 'silver-arowana'].filter(first), aro = aros[0] && aros[0] !== 'silver-arowana' && first(aros[0]);
   if (aro && aros.reduce((t, id) => t + of(id).reduce((a, x) => a + x.n, 0), 0) > 1) add('warn', aro, aros[1] ? first(aros[1]) : aro, 'Arowanas may fight', `${esc(aro.sp.name)}s are territorial. Keep only one arowana, unless the tank is very large and they are all of similar size.`);
+  // fish that fall out with their own kind, or with look-alikes on the same patch of floor
+  const many = id => of(id).reduce((t, x) => t + x.n, 0), rs = first('rainbow-shark'), dn = first('datnoid'), kg = first('kissing-gourami');
+  if (many('rainbow-shark') > 1) add('warn', rs, rs, 'Keep only one rainbow shark', 'They fight each other, and it gets worse with age. More than one only works in a very large tank with lots of cover.');
+  if (rs) [['chinese-algae-eater', 'warn', 'It attacks fish that look and live like it. Better keep only one of these two.'], ['common-pleco', 'note', 'It may pick on other fish that live on the floor. Give both their own hiding places.']].forEach(([id, lvl, why]) => {
+    if (first(id)) add(lvl, rs, first(id), `${esc(rs.name)} may bully ${esc(first(id).name)}`, why);
+  });
+  if (many('datnoid') > 1 && many('datnoid') < 5) add('warn', dn, dn, 'Datnoids may fight', 'Adults turn on their own kind. Keep one, or a group of five or more in a very large tank.');
+  const bp = first('blood-parrot'); if (many('blood-parrot') === 2) add('note', bp, bp, 'Two blood parrots can be tricky', 'One often bosses the other around. One, or three and more, tends to go better.');
+  if (many('kissing-gourami') === 2) add('warn', kg, kg, 'Never keep just two kissing gouramis', 'The stronger one keeps bullying the weaker one. Keep one, or raise a group together from young in a big tank.');
   gs.filter((g, i) => g.sp.keep_alone && gs.findIndex(x => x.sp.id === g.sp.id) === i).forEach(g => {
     const n = of(g.sp.id).reduce((t, x) => t + x.n, 0), other = gs.find(x => x.sp.id !== g.sp.id);
     if (n > 1) add('bad', g, g, 'Only one betta to a tank', 'They are aggressive with each other. Keep males and females apart too, unless you are breeding them.');

@@ -946,6 +946,285 @@
    ]
   ]
  },
+ "blood-parrot": {
+  "temp": [
+   22,
+   28
+  ],
+  "ph": [
+   6.5,
+   8.0
+  ],
+  "feed_every_days": null,
+  "feed_note": "The source gives no schedule. Set one that suits your fish.",
+  "foods": [
+   "Mini floating pellets",
+   "Pellets made for blood parrots"
+  ],
+  "avoid": [
+   "Big pieces of food"
+  ],
+  "habits": [
+   [
+    "Small mouth",
+    "Give small food it can scoop up"
+   ],
+   [
+    "Messy eater",
+    "Drops a lot. Clean the floor often"
+   ],
+   [
+    "Upsets shy fish",
+    "Can act like the boss of the tank"
+   ],
+   [
+    "Dyed fish",
+    "Skip painted ones. The dye is injected"
+   ]
+  ],
+  "sources": [
+   [
+    "Aquarium Co-Op",
+    "https://www.aquariumcoop.com/blogs/aquarium/blood-parrot-cichlid"
+   ],
+   [
+    "Wikipedia",
+    "https://en.wikipedia.org/wiki/Blood_parrot_cichlid"
+   ]
+  ]
+ },
+ "datnoid": {
+  "temp": [
+   20,
+   28
+  ],
+  "ph": [
+   5.5,
+   7.5
+  ],
+  "feed_every_days": 3,
+  "feed_note": "Adults: 2 to 3 times a week. Young ones need food more often.",
+  "foods": [
+   "Earthworms",
+   "Prawns",
+   "Mussels",
+   "Fish strips",
+   "Bloodworms when young"
+  ],
+  "avoid": [
+   "Beef heart and other meat",
+   "Feeder fish"
+  ],
+  "habits": [
+   [
+    "Eats small fish",
+    "Its mouth shoots out wide"
+   ],
+   [
+    "Heater guard",
+    "Adults are known to damage heaters"
+   ],
+   [
+    "Messy",
+    "Makes a lot of waste. Use big filters"
+   ],
+   [
+    "Territorial",
+    "Keep one, or five and more"
+   ],
+   [
+    "Likes cover",
+    "Branches or plants overhead"
+   ]
+  ],
+  "sources": [
+   [
+    "Seriously Fish: Siamese",
+    "https://www.seriouslyfish.com/species/datnioides-pulcher/"
+   ],
+   [
+    "Seriously Fish: Indonesian",
+    "https://www.seriouslyfish.com/species/datnioides-microlepis/"
+   ]
+  ]
+ },
+ "peacock-bass": {
+  "temp": [
+   24,
+   27
+  ],
+  "ph": [
+   6.5,
+   7.0
+  ],
+  "feed_every_days": null,
+  "feed_note": "The source gives no schedule. Set one that suits your fish.",
+  "foods": [
+   "Prawns",
+   "Mussels",
+   "Whitebait",
+   "Lancefish",
+   "White fish"
+  ],
+  "avoid": [],
+  "habits": [
+   [
+    "Eats small fish",
+    "Anything small enough is food"
+   ],
+   [
+    "Big space",
+    "305 x 91 cm floor, 122 cm deep"
+   ],
+   [
+    "Territorial",
+    "Only with other large fish"
+   ]
+  ],
+  "sources": [
+   [
+    "Seriously Fish",
+    "https://www.seriouslyfish.com/species/cichla-ocellaris/"
+   ]
+  ]
+ },
+ "rainbow-shark": {
+  "temp": [
+   20,
+   26
+  ],
+  "ph": [
+   6.5,
+   8.0
+  ],
+  "feed_every_days": null,
+  "feed_note": "The source gives no schedule. Set one that suits your fish.",
+  "foods": [
+   "Bloodworms",
+   "Daphnia",
+   "Flakes and granules",
+   "Peas and cucumber",
+   "Algae"
+  ],
+  "avoid": [],
+  "habits": [
+   [
+    "Keep one",
+    "It fights its own kind"
+   ],
+   [
+    "Territorial",
+    "More so with age. Add it last"
+   ],
+   [
+    "Plenty of cover",
+    "Caves, rocks and wood to claim"
+   ],
+   [
+    "Clean water",
+    "Likes a current and lots of oxygen"
+   ]
+  ],
+  "sources": [
+   [
+    "Seriously Fish",
+    "https://www.seriouslyfish.com/species/epalzeorhynchos-frenatum/"
+   ]
+  ]
+ },
+ "kissing-gourami": {
+  "temp": [
+   22,
+   30
+  ],
+  "ph": [
+   6.0,
+   8.0
+  ],
+  "feed_every_days": null,
+  "feed_note": "The source gives no schedule. Set one that suits your fish.",
+  "foods": [
+   "Flakes",
+   "Small pellets",
+   "Spirulina",
+   "Bloodworms",
+   "Brine shrimp"
+  ],
+  "avoid": [
+   "Large, hard food"
+  ],
+  "habits": [
+   [
+    "Never just two",
+    "The stronger one bullies the other"
+   ],
+   [
+    "Water changes",
+    "30 to 50% every week"
+   ],
+   [
+    "Air breather",
+    "Leave a gap under the lid"
+   ],
+   [
+    "Eats plants",
+    "Picks at leaves. Use tough ones"
+   ],
+   [
+    "Upsets shy fish",
+    "Can be pushy in a small tank"
+   ]
+  ],
+  "sources": [
+   [
+    "Seriously Fish",
+    "https://www.seriouslyfish.com/species/helostoma-temminckii/"
+   ]
+  ]
+ },
+ "angelfish": {
+  "temp": [
+   24,
+   30
+  ],
+  "ph": [
+   6.0,
+   7.4
+  ],
+  "feed_every_days": null,
+  "feed_note": "The source gives no schedule. Set one that suits your fish.",
+  "foods": [
+   "Flakes",
+   "Pellets",
+   "Bloodworms",
+   "Brine shrimp"
+  ],
+  "avoid": [],
+  "habits": [
+   [
+    "Tall tank",
+    "At least 50 cm high for its fins"
+   ],
+   [
+    "Eats tiny fish",
+    "May eat small ones such as tetras"
+   ],
+   [
+    "Small groups",
+    "It squabbles with its own kind"
+   ],
+   [
+    "Peaceful",
+    "For a cichlid. Expect some chasing"
+   ]
+  ],
+  "sources": [
+   [
+    "Seriously Fish",
+    "https://www.seriouslyfish.com/species/pterophyllum-scalare/"
+   ]
+  ]
+ },
  "silver-arowana": {
   "temp": [
    20,

@@ -895,6 +895,313 @@
   ]
 },
 {
+  "id": "blood-parrot",
+  "name": "Blood parrot",
+  "scientific_name": "Amphilophus citrinellus x Vieja melanurus",
+  "scientific_aliases": [
+    "Red parrot",
+    "Parrot fish",
+    "Parrotfish",
+    "Parrot cichlid",
+    "Bloody parrot",
+    "Jellybean parrot",
+    "King Kong parrot"
+  ],
+  "L_inf_cm": 20,
+  "k": 0.9,
+  "t0": 0.0,
+  "sold_size_cm": 5,
+  "typical_adult_cm_captive": "15-20",
+  "length_multiplier": 6,
+  "width_multiplier": 1.6,
+  "min_group_size": 1,
+  "behavior_type": "active",
+  "growth_speed": "medium-fast",
+  "confidence": "low",
+  "notes": "A man-made cross between two cichlids, first bred in Taiwan around 1986. Its small beak cannot fully close, so it needs food that is easy to swallow. Tank advice differs: Aquarium Co-Op says 30 gal (about 115 L) for one, Wikipedia 55 gal (about 210 L). The painted ones are injected with dye. King Kong parrots are a related type that grows larger. Growth speed comes from one hobby guide, not a study.",
+  "fishbase": {
+    "vb_growth": "none",
+    "max_length_cm": null,
+    "length_type": "",
+    "common_length_cm": null,
+    "note": "Not on FishBase: a man-made hybrid."
+  },
+  "sources": [
+    {
+      "title": "Wikipedia: Blood parrot cichlid",
+      "url": "https://en.wikipedia.org/wiki/Blood_parrot_cichlid",
+      "quality": "about 20 cm, 10 to 15 years, parentage, mouth, 55 gal for one plus 20 gal for each extra"
+    },
+    {
+      "title": "Aquarium Co-Op: blood parrot care",
+      "url": "https://www.aquariumcoop.com/blogs/aquarium/blood-parrot-cichlid",
+      "quality": "20 cm, 30 gal for one or 55 gal for three, water, food, tankmates"
+    },
+    {
+      "title": "Fish Tank Setups: blood parrot",
+      "url": "https://fishtanksetups.com/?p=5048",
+      "quality": "hobby guide: 13 to 15 cm in the first year; read in a search summary"
+    }
+  ]
+},
+{
+  "id": "datnoid",
+  "name": "Datnoid",
+  "scientific_name": "Datnioides pulcher",
+  "scientific_aliases": [
+    "Datnioides microlepis",
+    "Siamese tiger perch",
+    "Siamese tigerfish",
+    "Siamese tiger fish",
+    "Indonesian tigerfish",
+    "Indo datnoid",
+    "Tiger datnoid",
+    "Dat",
+    "Datz",
+    "Ikan tiger"
+  ],
+  "L_inf_cm": 45,
+  "k": 0.18,
+  "t0": 0.0,
+  "sold_size_cm": 7,
+  "typical_adult_cm_captive": "35-45",
+  "length_multiplier": 4,
+  "width_multiplier": 1.33,
+  "min_group_size": 1,
+  "behavior_type": "active",
+  "growth_speed": "slow",
+  "confidence": "low",
+  "notes": "Covers the Siamese (pulcher, about 4 broad bars) and the Indonesian (microlepis, 6 to 7 bars), which is often sold as the Siamese one. The Siamese datnoid is critically endangered in the wild. It grows slowly, about 5 to 8 cm a year going by keepers. Seriously Fish thinks it only suits the very largest home tanks.",
+  "fishbase": {
+    "vb_growth": "none",
+    "max_length_cm": 40,
+    "length_type": "SL",
+    "common_length_cm": null,
+    "note": "Datnioides pulcher. No growth parameters listed. D. microlepis reaches 50 cm SL on Seriously Fish."
+  },
+  "sources": [
+    {
+      "title": "Seriously Fish: Datnioides pulcher",
+      "url": "https://www.seriouslyfish.com/species/datnioides-pulcher/",
+      "quality": "max 40 cm SL, water, food, temperament, heater guard"
+    },
+    {
+      "title": "Seriously Fish: Datnioides microlepis",
+      "url": "https://www.seriouslyfish.com/species/datnioides-microlepis/",
+      "quality": "max 50 cm SL, 6 to 7 bars, sold as pulcher"
+    },
+    {
+      "title": "FishBase: Datnioides pulcher",
+      "url": "https://www.fishbase.se/summary/Datnioides-pulcher.html",
+      "quality": "max 40 cm SL, critically endangered"
+    },
+    {
+      "title": "MonsterFishKeepers: datnoid growth",
+      "url": "https://www.monsterfishkeepers.com/forums/threads/growth-rate-on-datnioides-microlepis.213056/",
+      "quality": "keepers' reports: about 2 to 3 inches a year, faster when small; read in a search summary"
+    }
+  ]
+},
+{
+  "id": "peacock-bass",
+  "name": "Peacock bass",
+  "scientific_name": "Cichla ocellaris",
+  "scientific_aliases": [
+    "Cichla monoculus",
+    "Pbass",
+    "P bass",
+    "Pbas",
+    "Butterfly peacock bass",
+    "Tucunare",
+    "Peacock cichlid"
+  ],
+  "L_inf_cm": 60,
+  "k": 0.6,
+  "t0": 0.0,
+  "sold_size_cm": 5,
+  "typical_adult_cm_captive": "45-60",
+  "length_multiplier": 5,
+  "width_multiplier": 1.5,
+  "min_group_size": 1,
+  "behavior_type": "active",
+  "growth_speed": "very fast",
+  "confidence": "medium",
+  "notes": "Often sold as cute 5 cm babies. Wild ones can reach 74 cm, but over 61 cm is rare in a tank. Keepers report 3 to 4 cm a month at first. Shops mix it up with Cichla monoculus, and other Cichla species can grow larger.",
+  "fishbase": {
+    "vb_growth": "Cichla monoculus only: L_inf 53.6 cm, K 0.38 (Lago Grande, Brazil)",
+    "max_length_cm": 74,
+    "length_type": "TL",
+    "common_length_cm": null,
+    "note": "No growth parameters for C. ocellaris itself."
+  },
+  "sources": [
+    {
+      "title": "Seriously Fish: Cichla ocellaris",
+      "url": "https://www.seriouslyfish.com/species/cichla-ocellaris/",
+      "quality": "10 x 3 x 4 ft tank, water, food, tankmates, sold as 2 inch babies"
+    },
+    {
+      "title": "FishBase: Cichla ocellaris",
+      "url": "https://www.fishbase.se/summary/Cichla-ocellaris.html",
+      "quality": "max 74 cm TL"
+    },
+    {
+      "title": "FishBase: Cichla monoculus growth",
+      "url": "https://www.fishbase.se/popdyn/PopGrowthList.php?ID=13270",
+      "quality": "wild growth of its close relative"
+    },
+    {
+      "title": "Wikipedia: Cichla ocellaris",
+      "url": "https://en.wikipedia.org/wiki/Cichla_ocellaris",
+      "quality": "up to 74 cm, average 30 to 36 cm"
+    }
+  ]
+},
+{
+  "id": "rainbow-shark",
+  "name": "Rainbow shark",
+  "scientific_name": "Epalzeorhynchos frenatum",
+  "scientific_aliases": [
+    "Epalzeorhynchos frenatus",
+    "Labeo erythrurus",
+    "Ruby shark",
+    "Red fin shark",
+    "Redfin shark",
+    "Red-finned shark",
+    "Albino rainbow shark"
+  ],
+  "L_inf_cm": 15,
+  "k": 0.8,
+  "t0": 0.0,
+  "sold_size_cm": 5,
+  "typical_adult_cm_captive": "12-15",
+  "length_multiplier": 8,
+  "width_multiplier": 3,
+  "min_group_size": 1,
+  "behavior_type": "bottom",
+  "growth_speed": "medium",
+  "confidence": "low",
+  "notes": "Not a real shark, but a carp relative. It gets more territorial as it grows and can live over 15 years, so most should be the only one in the tank. No growth study was found: the speed here is an estimate from its adult size.",
+  "fishbase": {
+    "vb_growth": "none",
+    "max_length_cm": 15,
+    "length_type": "TL",
+    "common_length_cm": null,
+    "note": "No growth parameters listed."
+  },
+  "sources": [
+    {
+      "title": "Seriously Fish: Epalzeorhynchos frenatum",
+      "url": "https://www.seriouslyfish.com/species/epalzeorhynchos-frenatum/",
+      "quality": "max 15 cm SL, 120 x 45 cm tank for one, water, food, tankmates"
+    },
+    {
+      "title": "FishBase: Epalzeorhynchos frenatum",
+      "url": "https://www.fishbase.se/summary/Epalzeorhynchos-frenatum.html",
+      "quality": "max 15 cm TL"
+    }
+  ]
+},
+{
+  "id": "kissing-gourami",
+  "name": "Kissing gourami",
+  "scientific_name": "Helostoma temminckii",
+  "scientific_aliases": [
+    "Helostoma temminkii",
+    "Kissing gurami",
+    "Pink kisser",
+    "Kisser",
+    "Kissing fish",
+    "Tambakan",
+    "Gurami cium"
+  ],
+  "L_inf_cm": 25,
+  "k": 0.65,
+  "t0": 0.0,
+  "sold_size_cm": 5,
+  "typical_adult_cm_captive": "20-25",
+  "length_multiplier": 6,
+  "width_multiplier": 1.8,
+  "min_group_size": 1,
+  "behavior_type": "active",
+  "growth_speed": "medium-fast",
+  "confidence": "medium",
+  "notes": "The pink one is a colour form bred for aquariums; wild ones are grey-green. The kissing is often fighting. It can live over 20 years. Balloon types are bred misshapen and live shorter lives. Growth is set a little slower than a wild river study, with a larger adult size.",
+  "fishbase": {
+    "vb_growth": "L_inf 20.6 cm TL, K 0.84, t0 -0.21 (Barumun River, Indonesia)",
+    "max_length_cm": 30,
+    "length_type": "TL",
+    "common_length_cm": null,
+    "note": "One study."
+  },
+  "sources": [
+    {
+      "title": "Seriously Fish: Helostoma temminckii",
+      "url": "https://www.seriouslyfish.com/species/helostoma-temminckii/",
+      "quality": "max 25 cm SL, 150 x 45 cm tank, water changes, food, temperament"
+    },
+    {
+      "title": "FishBase: Helostoma temminckii",
+      "url": "https://www.fishbase.se/summary/Helostoma-temminckii.html",
+      "quality": "max 30 cm TL"
+    },
+    {
+      "title": "Bioflux 2021: kissing gourami in the Barumun River",
+      "url": "https://bioflux.com.ro/docs/2021.635-642.pdf",
+      "quality": "wild growth study"
+    }
+  ]
+},
+{
+  "id": "angelfish",
+  "name": "Angelfish",
+  "scientific_name": "Pterophyllum scalare",
+  "scientific_aliases": [
+    "Freshwater angelfish",
+    "Angel fish",
+    "Scalare",
+    "Manfish",
+    "Koi angelfish",
+    "Marble angelfish"
+  ],
+  "L_inf_cm": 15,
+  "k": 1.3,
+  "t0": 0.0,
+  "sold_size_cm": 4,
+  "typical_adult_cm_captive": "12-15",
+  "length_multiplier": 6.5,
+  "width_multiplier": 2.7,
+  "min_group_size": 5,
+  "behavior_type": "social",
+  "growth_speed": "fast",
+  "confidence": "low",
+  "notes": "Taller than it is long: with its fins it can stand over 20 cm high, so it needs a tank at least 50 cm tall. Peaceful for a cichlid, but it squabbles with its own kind and may eat small fish such as tetras. Growth speed is set from one feeding trial with young fish.",
+  "fishbase": {
+    "vb_growth": "none",
+    "max_length_cm": 10.5,
+    "length_type": "TL",
+    "common_length_cm": null,
+    "note": "FishBase lists a smaller maximum than Seriously Fish does (15 cm body length)."
+  },
+  "sources": [
+    {
+      "title": "Seriously Fish: Pterophyllum scalare",
+      "url": "https://www.seriouslyfish.com/species/pterophyllum-scalare/",
+      "quality": "max 15 cm SL, over 20 cm tall, 100 x 40 x 50 cm tank, water, food, temperament"
+    },
+    {
+      "title": "FishBase: Pterophyllum scalare",
+      "url": "https://www.fishbase.se/summary/Pterophyllum-scalare.html",
+      "quality": "max 10.5 cm TL"
+    },
+    {
+      "title": "Revista de Biologia Tropical 2009: angelfish fecundity and growth",
+      "url": "https://revistas.ucr.ac.cr/index.php/rbt/article/view/5488",
+      "quality": "6.3 cm at about 135 days on the best diet; read in a search summary"
+    }
+  ]
+},
+{
   "id": "silver-arowana",
   "name": "Silver arowana",
   "scientific_name": "Osteoglossum bicirrhosum",
@@ -1013,6 +1320,10 @@
   "id": "giant-gourami",
   "name": "Giant gourami",
   "scientific_name": "Osphronemus goramy",
+  "scientific_aliases": [
+    "Gurami",
+    "Gurame"
+  ],
   "L_inf_cm": 60,
   "k": 0.45,
   "t0": -0.1,

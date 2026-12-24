@@ -75,7 +75,8 @@ const curFish = () => DB.fish.find(x => x.id === DB.sel);
 function travel(F) {
   const {A} = F, got = Math.max(0, A.eNow * 12);
   const toGrown = (-Math.log(.03) / A.map.k - (A.map.a0 + A.eNow)) * 12;
-  return {got, H: Math.round(Math.max(24, Math.min(240, toGrown))), u0: got < .5 ? 0 : 180};
+  // it ends when the fish is about full size (20 years at most), or two years on for one that already is
+  return {got, toGrown, H: toGrown < 1 ? 24 : Math.min(240, Math.round(toGrown)), u0: got < .5 ? 0 : 180};
 }
 const uToM = (u, T) => u < T.u0 ? -T.got * (1 - u / T.u0) : T.H * Math.pow((u - T.u0) / (1000 - T.u0), 2);
 const mToU = (m, T) => m < 0 ? T.u0 * (1 + m / T.got) : T.u0 + (1000 - T.u0) * Math.sqrt(m / T.H);
@@ -89,7 +90,7 @@ const sizeLike = (cm, sp) => 'Size of ' + ((isDisc(sp) ? LIKE_DISC : LIKE).find(
 function heroState(F, T) {
   const m = heroM, end = m >= T.H - .01, start = m < 0 && m <= -T.got + .05;
   const cm = end ? Math.max(F.now, F.A.map.Linf) : start ? F.A.L0 : m === 0 ? F.now : m < 0 ? F.at(m) : Math.max(F.now, F.at(m));
-  const label = end ? 'Fully grown' : start ? 'The day you got it' : m === 0 ? 'Today' : m < 0 ? `${spanWords(-m)} ago` : `In ${spanWords(m)}`;
+  const label = end ? (T.toGrown < 1 ? 'Full-grown' : `${T.toGrown < 60 ? monthWords(T.toGrown) : `${Math.round(T.toGrown / 12)} years`} (full-grown)`) : start ? 'The day you got it' : m === 0 ? 'Today' : m < 0 ? `${spanWords(-m)} ago` : `In ${spanWords(m)}`;
   const months = Math.max(0, (F.age + m / 12) * 12);
   const [unitWord, ageNum] = end ? ['Age', 'Adult'] : months < 1 ? ['Week', Math.max(1, Math.round(months * 4.345))] : months < 36 ? ['Month', Math.round(months)] : ['Year', (months / 12).toFixed(1).replace(/\.0$/, '')];
   const gain = Math.max(0, F.at(m + 1) - F.at(m)) / cm, share = cm / F.A.map.Linf;
@@ -342,7 +343,7 @@ const HABIT_ART = {
   peace: ['................', '..kkkk....kkkk..', '.kpppp.k.kppppk.', 'kpwwpppkppppppk.', 'kpwppppppppppppk', 'kppppppppppppppk', 'kpppppppppppppPk', '.kppppppppppPPk.', '..kpppppppppPk..', '...kpppppppPk...', '....kpppppPk....', '.....kpppPk.....', '......kpPk......', '.......kk.......', '................', '................'],
 };
 // which picture goes with each habit in care.json
-const HABIT_PIC = {'Venomous tail': 'sting', 'Heater guard': 'heater', 'Needs papers': 'papers', 'Territorial': 'alone', 'Swallows gravel': 'rocks', 'Smooth floor': 'rocks', 'Sandy floor': 'rocks', 'Eats small fish': 'meal', 'Eats tiny fish': 'meal', 'Eats most things': 'meal', 'Greedy': 'meal', 'Eats fry': 'meal', 'Messy eater': 'filter', 'Messy': 'filter', 'Breaks heaters': 'heater', 'Escape artist': 'lid', 'Jumper': 'lid', 'Floor space first': 'space', 'Long tank': 'space', 'Grows large': 'space', 'Big space': 'space', 'Very active': 'space', 'Likes cover': 'wood', 'Plenty of cover': 'wood', 'Hides': 'wood', 'Air breather': 'bubbles', 'Bubble nests': 'bubbles', 'Night feeder': 'moon', 'Dim light': 'moon', 'Shady spots': 'moon', 'Shade': 'moon', 'Eats snails': 'snail', 'May nip fins': 'nip', 'Upsets shy fish': 'nip', 'Males chase': 'nip', 'Males compete': 'nip', 'Nippy tankmates': 'nip', 'More females': 'nip', 'Digs': 'dig', 'Clean water': 'water', 'Water changes': 'water', 'Hard water': 'water', 'Cool water': 'temp', 'Gentle flow': 'flow', 'Breeds readily': 'fry', 'Likes greens': 'plant', 'Surface cover': 'plant', 'Planted tank': 'plant', 'Keep alone': 'alone', 'Not with guppies': 'alone', 'Small jars': 'jar', 'Peaceful': 'peace'};
+const HABIT_PIC = {'Venomous tail': 'sting', 'Heater guard': 'heater', 'Needs papers': 'papers', 'Territorial': 'alone', 'Swallows gravel': 'rocks', 'Smooth floor': 'rocks', 'Sandy floor': 'rocks', 'Eats small fish': 'meal', 'Eats tiny fish': 'meal', 'Eats most things': 'meal', 'Greedy': 'meal', 'Eats fry': 'meal', 'Messy eater': 'filter', 'Messy': 'filter', 'Breaks heaters': 'heater', 'Escape artist': 'lid', 'Jumper': 'lid', 'Floor space first': 'space', 'Long tank': 'space', 'Grows large': 'space', 'Big space': 'space', 'Very active': 'space', 'Likes cover': 'wood', 'Plenty of cover': 'wood', 'Hides': 'wood', 'Air breather': 'bubbles', 'Bubble nests': 'bubbles', 'Night feeder': 'moon', 'Dim light': 'moon', 'Shady spots': 'moon', 'Shade': 'moon', 'Eats snails': 'snail', 'May nip fins': 'nip', 'Upsets shy fish': 'nip', 'Males chase': 'nip', 'Males compete': 'nip', 'Nippy tankmates': 'nip', 'More females': 'nip', 'Digs': 'dig', 'Clean water': 'water', 'Water changes': 'water', 'Hard water': 'water', 'Cool water': 'temp', 'Gentle flow': 'flow', 'Breeds readily': 'fry', 'Likes greens': 'plant', 'Surface cover': 'plant', 'Planted tank': 'plant', 'Keep alone': 'alone', 'Keep one': 'alone', 'Never just two': 'nip', 'Small groups': 'peace', 'Small mouth': 'meal', 'Dyed fish': 'papers', 'Eats plants': 'plant', 'Tall tank': 'space', 'Not with guppies': 'alone', 'Small jars': 'jar', 'Peaceful': 'peace'};
 function habitBox(pic, title, text) {   // one rectangle per run of same-coloured pixels
   let px = '';
   (HABIT_ART[pic] || HABIT_ART.water).forEach((row, y) => row.replace(/([^.])\1*/g, (run, c, x) => { px += `<rect x="${x}" y="${y}" width="${run.length}" height="1" fill="${HABIT_INK[c]}"/>`; }));
