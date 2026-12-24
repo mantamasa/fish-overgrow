@@ -815,7 +815,7 @@
   }
   .road { display: flex; gap: 3px; margin: 0 2px; }
   .road div { display: grid; place-items: center; min-width: 0; height: 40px; padding: 0 6px; overflow: hidden; white-space: nowrap; font-size: .76rem; font-weight: 800; color: var(--accent-ink); background: var(--accent); }
-  .road div:first-child { background: var(--peach); border-radius: 20px 5px 5px 20px; }
+  .road div:first-child { background: var(--peach); color: var(--dk); border-radius: 20px 5px 5px 20px; }
   .road div:last-child { border-radius: 5px 20px 20px 5px; }
   .road div:nth-child(3) { background: var(--road3); color: var(--ink); }
   .when { display: flex; justify-content: space-between; gap: 8px; margin: 6px 6px 18px; font-size: .75rem; font-weight: 700; color: var(--muted); }
@@ -902,6 +902,11 @@
   :root:not([data-theme="light"]) .pill.bad { background: #e39a8d; }
   :root:not([data-theme="light"]) .road div:first-child { background: var(--mint); }   /* today, paler than the tank that comes next */
   :root:not([data-theme="light"]) input::placeholder { color: #7088a3; }
+
+  /* a long name without spaces breaks onto the next line instead of widening the page */
+  .sub, .hint, .callout, .spname, .tankmates, .shead > span, .linkbtn, .upcard { overflow-wrap: anywhere; }
+  .linkbtn { max-width: 100%; text-align: inherit; }
+  .shead > *, .spname { min-width: 0; }
 </style>
 </head>
 <body>
@@ -917,7 +922,7 @@
       <div class="seg" id="vunits" aria-label="Volume units"><button data-v="gal">gal</button><button data-v="L" class="on">L</button></div>
     </div>
   </header>
-  <nav class="tabs" id="tabs"><button data-t="fish">My fish</button><button data-t="buy">Before you buy</button><button data-t="home" class="on">Home</button><button data-t="tanks">My tanks</button><button data-t="breed">Breeding</button></nav>
+  <nav class="tabs" id="tabs"><button data-t="buy">Before you buy</button><button data-t="fish">My fish</button><button data-t="home" class="on">Home</button><button data-t="tanks">My tanks</button><button data-t="breed">Breeding</button></nav>
   <nav class="iconbar" id="iconbar" aria-label="Pages"></nav>
   <button type="button" class="totop" id="toTop" aria-label="Back to top" onclick="toTop()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6M6 11.5 12 5.5l6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 
@@ -1067,6 +1072,7 @@ function ft(inches) { return (inches / 12).toFixed(1).replace(/\.0$/, ''); }
 function fp(l, w) { return unit === 'cm' ? `${Math.round(l * 2.54)} &times; ${Math.round(w * 2.54)} cm` : `${ft(l)} &times; ${ft(w)} ft`; }
 // Tank volume display: tanks are stored in US gallons; show gallons or litres.
 const L_PER_GAL = 3.78541;
+const roundVol = gal => gal < 10 ? gal : Math.round(gal / 5) * 5;   // space needed: to the nearest 5 gal, but as it is when small, so it agrees with the percentage
 function volTxt(gal) { return vunit === 'gal' ? Math.round(gal).toLocaleString('en-US') + ' gal' : Math.round(gal * L_PER_GAL).toLocaleString('en-US') + ' L'; }
 // A tank can be one of the standard sizes, or a custom one typed in as length x width x height (stored in inches).
 const CUSTOM = '__custom';
@@ -2416,6 +2422,10 @@ function init() {
   $('tanksView').addEventListener('click', e => { const sp = e.target.closest('.ed'); if (sp) startEdit(sp); });
   $('tanksView').addEventListener('keydown', e => { const sp = e.target.closest && e.target.closest('.ed'); if (sp && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); startEdit(sp); } });
   placeUnits('home'); $('unitRow').classList.add('hidden');
+  // Pressing a button while a box is still open: the press comes first (it would get lost if the screen changed under the finger), then the box is saved, then the button does its job.
+  const openBox = e => { const a = document.activeElement; return a && a.matches('input, select') && a !== e.target && e.target.closest && e.target.closest('button, .ed') ? a : null; };
+  document.addEventListener('mousedown', e => { if (openBox(e)) e.preventDefault(); }, true);
+  document.addEventListener('click', e => { const a = openBox(e); if (a) a.blur(); }, true);
   $('themeBtn').addEventListener('click', toggleTheme);
   applyTheme(document.documentElement.dataset.theme);
   resetInputs();
@@ -2459,13 +2469,13 @@ function resetInputs() {
 
 function render() {
   const sp = cur();
-  const v = parseFloat($('size').value), n = Math.max(1, Math.round(parseFloat($('group').value) || 1));
+  const v = parseFloat($('size').value), n = fishCount($('group').value);
   const out = $('out');
   const hint = [];
   if (sp.keep_alone && n > 1) hint.push(`&#9888; ${sp.name} is best kept alone.`);
   if (n < sp.min_group_size) hint.push(`&#9888; ${sp.name} does best in groups of ${sp.min_group_size}+. Fewer fish risks stress and aggression.`);
   else if (sp.min_group_size > 1) hint.push(`Social species: default group is ${sp.min_group_size}.`);
-  if (!(v > 0)) { out.innerHTML = '<div class="card">Enter a starting size.</div>'; $('inputHint').innerHTML = hint.join(' '); return; }
+  if (!okLen(v)) { out.innerHTML = `<div class="card">${tooLong(v) ? LONG_MSG : 'Enter a starting size.'}</div>`; $('inputHint').innerHTML = hint.join(' '); return; }
   const L0 = unit === 'cm' ? v : v * 2.54;
   if (L0 > sp.L_inf_cm * 0.98) hint.push('That is already near or above the typical adult size for this species, so little more growth is predicted.');
   $('inputHint').innerHTML = hint.join(' ');
@@ -2651,13 +2661,11 @@ function chart(P, sp, T, first = 'Buy') {
 const KEY = 'fishgrow.v1';
 let DB = { fish: [], sel: null };
 let adding = false;
-try { const raw = localStorage.getItem(KEY); if (raw) DB = JSON.parse(raw); } catch (e) {}
 // Samples: a tab with nothing of your own shows one, so there is always something to look at.
 // Fish, tanks and females are all flagged the same way; ones saved before the flag existed are recognised by their name.
 const isSample = x => !!x.sample || /\(sample( data)?\)$/.test(x.name);
 const hasOwn = list => list.some(x => !isSample(x));
 const toStore = list => hasOwn(list) ? list : [];   // a sample on its own is not saved, so it is always fresh
-if (!hasOwn(DB.fish)) DB.fish = [];
 function save() { try { localStorage.setItem(KEY, JSON.stringify({...DB, fish: toStore(DB.fish)})); } catch (e) {} }
 const SAMPLE_TAG = '<em class="stag">Sample</em>';
 // The pointer beside the + button while only the sample is there.
@@ -2667,6 +2675,11 @@ const todayISO = () => { const d = new Date(); return d.getFullYear() + '-' + St
 const isoDate = s => new Date(s + 'T00:00:00');
 const toCm = v => unit === 'cm' ? v : v * 2.54;
 const showDate = s => isoDate(s).toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'});
+// Typed lengths and numbers of fish, kept to what makes sense: a slip of the thumb must not reach the drawings.
+const MAX_CM = 300, okLen = v => v > 0 && toCm(v) >= .1 && toCm(v) <= MAX_CM, tooLong = v => toCm(v) > MAX_CM, LONG_MSG = 'That is longer than any fish here gets. Check the number.';
+const fishCount = v => Math.min(999, Math.max(1, parseInt(v) || 1));
+// Finish the box being typed in before its screen is rebuilt. Otherwise removing it would save it, and draw again, in the middle of drawing.
+function settle(v) { const a = document.activeElement; if (a && a !== v && v.contains(a)) a.blur(); }
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const uid = () => Math.random().toString(36).slice(2, 10);
 
@@ -2999,7 +3012,7 @@ function homeView(f, F) {
     <div class="card tankcard"><div class="tchead"><h2>In its tank</h2><span class="pill" id="fk_fit"></span></div>
       ${tankmates(f, F)}
       <div class="tankpic"><canvas id="fk_cv" role="img"></canvas></div><div class="upline" id="fk_up" aria-live="polite"></div><div class="tankcap" id="fk_cap"></div></div>
-    <div class="duo">${tile('Tank room used', `${statPiePic(used === null ? 2 : used / 100)}<b>${used === null ? 'None' : used > 100 ? 'Over' : used + '%'}</b>`, used === null ? 'too small for it' : F.link ? `${volTxt(Math.max(5, Math.round(F.space / 5) * 5))} of ${volTxt(A.tank.gal)}` : 'fits up to ' + fl(A.Lc))}
+    <div class="duo">${tile('Tank room used', `${statPiePic(used === null ? 2 : used / 100)}<b>${used === null ? 'None' : used > 100 ? 'Over' : used + '%'}</b>`, used === null ? 'too small for it' : F.link ? `${volTxt(roundVol(F.space))} of ${volTxt(A.tank.gal)}` : 'fits up to ' + fl(A.Lc))}
       ${last ? tile('Since last log', statRulerPic((gain < 0 ? '&minus;' : '+') + fl(Math.abs(gain))), 'logged ' + showDate(last.date)) : tile('Starting length', statRulerPic(fl(A.L0)), 'log one to compare')}</div>
     <div class="duo">${tile('Growth rate', statGrowPic('+' + fl(F.rate)), 'a month, estimated', "setFishTab('care')")}
       ${tile('Feeding', statTubPic(feed.next), feed.rule, "setFishTab('care')")}</div>
@@ -3066,7 +3079,7 @@ function tankView(f, F) {
   const settings = `<div class="card"><h2>Tank settings</h2><div class="grid">
       ${home}
       <div class="wide"><label for="st_tank">Tank size</label><select id="st_tank" onchange="settingsTank('fish', this.value)">${tankOptions(f.tank)}</select></div>
-      <div class="wide-m"><label for="st_count">How many of this kind</label><input type="number" id="st_count" min="1" value="${f.count}" onchange="updateFish('count', this.value)"></div>
+      <div class="wide-m"><label for="st_count">How many of this kind</label><input type="number" id="st_count" min="1" max="999" value="${f.count}" onchange="updateFish('count', this.value)"></div>
       ${customDimsHTML('st', f.tank === CUSTOM ? f.custom : null, "saveCustom('fish')")}
       ${lk ? `<div class="row" style="align-items:end"><button type="button" class="btn" onclick="openTank('${lk.T.id}')">Open tank</button></div>` : ''}</div>
       ${F.G ? `<p class="hint">Changing the size changes ${esc(lk.T.name)} for every fish in it.</p>` : ''}</div>`;
@@ -3163,7 +3176,7 @@ function homeOptions() {
 function bubbles() { return Array.from({length: 13}, (_, i) => `<i class="bubble b${i + 1}"></i>`).join(''); }
 
 function renderFish() {
-  const v = $('fishView');
+  const v = $('fishView'); settle(v);
   // keep half-typed form values across re-renders
   const keep = {}; v.querySelectorAll('input,select').forEach(el => { if (el.id) keep[el.id] = el.value; });
   syncTanks();
@@ -3179,14 +3192,14 @@ function renderFish() {
 
   if (showForm) {
     let h = head('', 'Each fish gets its own growth curve, tank plan and care notes.');
-    h += `<div class="card"><h2>Add ${only ? 'your' : 'a'} fish</h2><div class="addhead"><div><label for="nf_name">Name</label><input type="text" id="nf_name" placeholder="e.g. Rex"></div>
+    h += `<div class="card"><h2>Add ${only ? 'your' : 'a'} fish</h2><div class="addhead"><div><label for="nf_name">Name</label><input type="text" id="nf_name" maxlength="60" placeholder="e.g. Rex"></div>
       <div class="fishpic" id="nf_pic" aria-hidden="true"><canvas></canvas><div class="cap"></div></div></div>
     <div class="grid">
       <div style="grid-column: 1 / -1"><label for="nf_species_q">Species</label>${comboHTML('nf_species', SP[0].id)}</div>
       <div><label for="nf_date">Date you got it</label><input type="date" id="nf_date" max="${todayISO()}" value="${todayISO()}"></div>
       <div><label for="nf_size">Length then (${unit})</label><input type="number" id="nf_size" min="0.5" step="0.1"></div>
       <div class="wide"><label for="nf_tank">Tank</label><select id="nf_tank" onchange="tankPick('nf')">${homeOptions()}</select></div>
-      <div class="wide-m"><label for="nf_count">How many of this kind</label><input type="number" id="nf_count" min="1" value="1"></div>
+      <div class="wide-m"><label for="nf_count">How many of this kind</label><input type="number" id="nf_count" min="1" max="999" value="1"></div>
       ${customDimsHTML('nf', null, '')}
       <div class="row" style="grid-column: 1 / -1"><button class="btn primary" onclick="addFish()">Save fish</button><button class="btn" onclick="toggleAdd()">Cancel</button></div></div><div class="hint" id="nf_msg"></div></div>`;
     v.innerHTML = h; restore(v, keep); paintChipFish(v); return;
@@ -3232,12 +3245,12 @@ function selectFish(id) { DB.sel = id; logOpen = false; save(); renderFish(); }
 function addFish() {
   const name = $('nf_name').value.trim() || 'My fish', size = parseFloat($('nf_size').value), date = $('nf_date').value;
   const msg = $('nf_msg');
-  if (!(size > 0)) { msg.textContent = 'Enter the length when you got it.'; return; }
+  if (!okLen(size)) { msg.textContent = tooLong(size) ? LONG_MSG : 'Enter the length when you got it.'; return; }
   if (!date || isoDate(date) > new Date()) { msg.textContent = 'Pick a date that is not in the future.'; return; }
   const pick = $('nf_tank').value, into = pick.startsWith('t:') ? TDB.tanks.find(t => t.id === pick.slice(2)) : null;
   const tank = into ? into.tank : pick, custom = into ? into.custom : tank === CUSTOM ? readCustom('nf') : null;
   if (tank === CUSTOM && !custom) { msg.textContent = 'Enter your tank\u2019s volume, or its length, width and height.'; return; }
-  const f = { id: uid(), name, speciesId: $('nf_species').value, acquired: date, startCm: toCm(size), tank, ...(custom ? {custom} : {}), count: Math.max(1, parseInt($('nf_count').value) || 1), measurements: [] };
+  const f = { id: uid(), name, speciesId: $('nf_species').value, acquired: date, startCm: toCm(size), tank, ...(custom ? {custom} : {}), count: fishCount($('nf_count').value), measurements: [] };
   if (!hasOwn(DB.fish)) DB.fish = [];   // your first fish takes the sample's place
   DB.fish.push(f); DB.sel = f.id; putInTank(f, into || newTank(`${f.name} tank`, tank, custom));
   adding = false; fishTab = 'home'; save(); saveT(); renderFish();
@@ -3245,7 +3258,7 @@ function addFish() {
 function addMeasurement() {
   const f = DB.fish.find(x => x.id === DB.sel), msg = $('lg_msg');
   const size = parseFloat($('lg_size').value), date = $('lg_date').value;
-  if (!(size > 0)) { msg.textContent = 'Enter a length.'; return; }
+  if (!okLen(size)) { msg.textContent = tooLong(size) ? LONG_MSG : 'Enter a length.'; return; }
   if (!date || isoDate(date) > new Date()) { msg.textContent = 'Pick a date that is not in the future.'; return; }
   if (isoDate(date) <= isoDate(f.acquired)) { msg.textContent = 'Pick a date after the day you got the fish.'; return; }
   f.measurements.push({ id: uid(), date, cm: toCm(size) });
@@ -3253,9 +3266,9 @@ function addMeasurement() {
   $('lg_size').value = ''; logOpen = false; heroM = 0; save(); renderFish();
 }
 function delMeasurement(id) { const f = DB.fish.find(x => x.id === DB.sel); f.measurements = f.measurements.filter(m => m.id !== id); tkMem.fk = null; save(); renderFish(); }
-function updateFish(key, val) { const f = DB.fish.find(x => x.id === DB.sel); f[key] = key === 'count' ? Math.max(1, parseInt(val) || 1) : val; save(); renderFish(); }
+function updateFish(key, val) { const f = DB.fish.find(x => x.id === DB.sel); f[key] = key === 'count' ? fishCount(val) : val; save(); renderFish(); }
 function delFish(skipConfirm) {
-  const f = DB.fish.find(x => x.id === DB.sel);
+  const f = DB.fish.find(x => x.id === DB.sel); if (!f) return;
   if (!(skipConfirm && isSample(f)) && !confirm('Delete ' + f.name + ' and all its measurements?')) return;
   takeOut(f.id); DB.fish = DB.fish.filter(x => x.id !== f.id); DB.sel = DB.fish.length ? DB.fish[0].id : null; save(); saveT(); renderFish();
 }
@@ -3268,23 +3281,22 @@ function exportData() {
 // Import only ever adds: anything already here (same id) is left exactly as it is. Every value is checked first,
 // because the file may be damaged, edited by hand, or not from this app at all.
 const dataButtons = () => `${hasOwn(DB.fish) || hasOwn(TDB.tanks) || (typeof BDB !== 'undefined' && hasOwn(BDB.females)) ? '<button class="btn" onclick="exportData()">Export data</button>' : ''}<button class="btn" onclick="$('importFile').click()">Import data</button>`;
-function readExport(raw) {
+function readExport(raw, saved) {   // saved: this browser's own data, so species that are no longer tracked are kept
   if (!raw || typeof raw !== 'object' || !['fish', 'tanks', 'females'].some(k => Array.isArray(raw[k]))) return null;
-  const today = todayISO(), ids = {}, out = {fish: [], tanks: [], females: [], sel: null, bad: 0};
+  const soon = new Date(); soon.setDate(soon.getDate() + 2);   // a day or two ahead is fine: that is what crossing time zones does to a date
+  const latest = localISO(soon), ids = {}, out = {fish: [], tanks: [], females: [], sel: null, bad: 0};
   const list = v => (Array.isArray(v) ? v : []).filter(x => x && typeof x === 'object');
   const id = v => typeof v === 'string' && /^[\w-]{1,40}$/.test(v) ? v : (ids[v] = ids[v] || uid());   // ids end up inside buttons, so only plain ones are kept
   const num = (v, lo, hi) => typeof v === 'number' && v >= lo && v <= hi ? v : null;
-  const date = v => typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v) && v >= '1950' && v <= today && !isNaN(isoDate(v)) ? v : null;
+  const date = v => typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v) && v >= '1950' && v <= latest && !isNaN(isoDate(v)) ? v : null;
   const text = (v, max, or) => typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : or;
   const size = x => {   // a standard tank, or a custom one with sensible sizes
-    const c = x.custom;
-    if (x.tank === CUSTOM && c && ['l', 'w', 'h'].every(k => num(c[k], .5, 2000)) && (!c.est || num(c.gal, .5, 50000)))
-      return {tank: CUSTOM, custom: {l: c.l, w: c.w, h: c.h, ...(c.est ? {gal: c.gal, est: true} : {})}};
-    return {tank: LADDER.some(t => t.label === x.tank) ? x.tank : LADDER[0].label};
+    const c = x.custom, ok = c && ['l', 'w', 'h'].every(k => num(c[k], .5, 2000)) && (!c.est || num(c.gal, .5, 50000));   // sizes typed earlier are kept beside a standard tank too
+    return {tank: x.tank === CUSTOM && ok || LADDER.some(t => t.label === x.tank) ? x.tank : LADDER[0].label, ...(ok ? {custom: {l: c.l, w: c.w, h: c.h, ...(c.est ? {gal: c.gal, est: true} : {})}} : {})};
   };
   const lengths = v => list(v).filter(m => date(m.date) && num(m.cm, .1, 1000)).map(m => ({id: id(m.id), date: m.date, cm: m.cm}));
   const typed = x => ({...(x.anchor && date(x.anchor.date) && num(x.anchor.cm, .1, 1000) ? {anchor: {date: x.anchor.date, cm: x.anchor.cm}} : {}), ...(num(x.k, 1e-6, 100) ? {k: x.k} : {}), ...(num(x.adultCm, .5, 1000) ? {adultCm: x.adultCm} : {})});
-  const count = v => Math.round(num(v, 1, 10000) || 1);
+  const count = v => fishCount(Math.round(num(v, 1, 1e6)));
   const own = v => list(v).filter(x => !isSample({...x, name: String(x.name)}));
   own(raw.fish).forEach(f => {
     if (!SP.some(s => s.id === f.speciesId) || !date(f.acquired) || !num(f.startCm, .1, 1000)) { out.bad++; return; }
@@ -3296,7 +3308,7 @@ function readExport(raw) {
       : SP.some(s => s.id === e.speciesId) && date(e.added) && num(e.startCm, .1, 1000) ? {id: id(e.id), speciesId: e.speciesId, count: count(e.count), startCm: e.startCm, added: e.added, ...typed(e)} : null).filter(Boolean)});
   });
   own(raw.females).forEach(f => {
-    if (!LB.species.some(s => s.id === f.speciesId)) { out.bad++; return; }
+    if (!LB.species.some(s => s.id === f.speciesId) && !(saved && typeof f.speciesId === 'string' && /^[\w-]{1,40}$/.test(f.speciesId))) { out.bad++; return; }
     const births = list(f.births).filter(b => date(b.date)).map(b => { const L = lengths(b.lengths); return {id: id(b.id), date: b.date, count: num(b.count, 0, 1e5), ...(L.length ? {lengths: L} : {})}; });
     if (f.fryOnly && !births.length) { out.bad++; return; }
     out.females.push({id: id(f.id), name: text(f.name, 80, 'My fish'), speciesId: f.speciesId, tankId: f.tankId ? id(f.tankId) : '', ...(f.fryOnly ? {fryOnly: true} : {}), births,
@@ -3306,6 +3318,17 @@ function readExport(raw) {
   out.sel = raw.sel;
   return out;
 }
+// Read what this browser saved, with the same checks, so one damaged entry can't stop the whole app from opening.
+// If anything has to be left out, the original text stays in the browser under the same name plus ".damaged".
+function loadSaved(key, field) {
+  let raw = null, d = null; try { raw = localStorage.getItem(key); } catch (e) {}
+  if (!raw) return {[field]: [], sel: null};
+  try { d = JSON.parse(raw); } catch (e) {}
+  const had = d && Array.isArray(d[field]) ? d[field] : null, good = had ? readExport({[field]: had}, true)[field] : [];
+  if (!had || good.length < had.filter(x => !(x && isSample(x))).length) try { localStorage.setItem(key + '.damaged', raw); } catch (e) {}
+  return {[field]: good, sel: d && typeof d.sel === 'string' ? d.sel : null};
+}
+DB = loadSaved(KEY, 'fish');
 function addImported(d) {   // returns how many of each were new
   const n = {fish: 0, tanks: 0, females: 0}, fresh = new Set();
   const add = (db, key, x) => { if (db[key].some(y => y.id === x.id)) return false; if (!hasOwn(db[key])) db[key] = []; db[key].push(x); n[key]++; return true; };
@@ -3353,8 +3376,7 @@ function sampleFish() {
 // =====================================================================
 const TKEY = 'fishgrow.tanks.v1';
 let TDB = { tanks: [], sel: null }, addingTank = false, TMW = null;
-try { const raw = localStorage.getItem(TKEY); if (raw) TDB = JSON.parse(raw); } catch (e) {}
-if (!hasOwn(TDB.tanks)) TDB.tanks = [];
+TDB = loadSaved(TKEY, 'tanks');
 function saveT() { try { localStorage.setItem(TKEY, JSON.stringify({...TDB, tanks: toStore(TDB.tanks)})); } catch (e) {} }
 const ownTanks = () => TDB.tanks.filter(t => !isSample(t));
 
@@ -3491,7 +3513,7 @@ function rulerTicksTime(hi, W) {   // month ruler: numbered marks every few mont
   for (let m = 0; m <= hi + 1e-9; m += fine) {
     const left = `calc(5px + (100% - 10px) * ${(m / hi).toFixed(5)})`, cls = m % M === 0 ? 'mj' : m % (M / 2) === 0 ? 'hf' : 'mn';
     h += `<i class="${cls}" style="left:${left}"></i>`;
-    if (cls === 'mj') h += `<em style="left:${m === 0 ? 'calc(5px + 12px)' : left}${m / hi > .94 ? ';transform:translateX(-100%)' : ''}">${m === 0 ? 'now' : m % 12 === 0 ? m / 12 + ' yr' : m + ' mo'}</em>`;
+    if (cls === 'mj') h += `<em style="left:${m === 0 ? '12px;transform:none' : left}${m / hi > .94 ? ';transform:translateX(-100%)' : ''}">${m === 0 ? 'now' : m % 12 === 0 ? m / 12 + ' yr' : m + ' mo'}</em>`;
   }
   return h;
 }
@@ -3509,7 +3531,7 @@ function tmRefresh() {
   $('tm_rl').style.setProperty('--pct', m / M.horizon);
   const nd = M.need(m), ok = M.fits(m);
   const sizes = M.gs.map(g => `${g.n} &times; ${esc(g.sp.name)} ${fl(g.at(m))}`).join(' &middot; ');
-  $('tm_lab').innerHTML = `<b>${m === 0 ? 'Today' : fmtMonths(m) + ' from now'}</b><span>${sizes}.</span><span>Space needed: ${volTxt(Math.round(nd.vol / 5) * 5)} of ${volTxt(M.tank.gal)}. ${m > 0 ? 'Around ' + dateAt(m) + '.' : ''}</span>` +
+  $('tm_lab').innerHTML = `<b>${m === 0 ? 'Today' : fmtMonths(m) + ' from now'}</b><span>${sizes}.</span><span>Space needed: ${volTxt(roundVol(nd.vol))} of ${volTxt(M.tank.gal)}. ${m > 0 ? 'Around ' + dateAt(m) + '.' : ''}</span>` +
     (ok ? '' : `<span class="sbwarn">&#9888; Too crowded at this point.</span>`);
 }
 
@@ -3592,6 +3614,7 @@ const statBox = (label, pic, sub) => `<div class="stat"><div class="l">${label}<
 
 function renderTanks() {
   const v = $('tanksView'); if (!v) return;
+  settle(v);
   const keep = {}; v.querySelectorAll('input,select').forEach(el => { if (el.id) keep[el.id] = el.value; });
   syncTanks();
   if (!TDB.tanks.length) TDB.tanks = [sampleTank()];
@@ -3608,7 +3631,7 @@ function renderTanks() {
   } else {
     h += `<div class="card"><h2>Add a tank</h2><div class="grid">
       ${unitSlot}
-      <div class="wide-m"><label for="nt_name">Name</label><input type="text" id="nt_name" placeholder="e.g. Living room"></div>
+      <div class="wide-m"><label for="nt_name">Name</label><input type="text" id="nt_name" maxlength="60" placeholder="e.g. Living room"></div>
       <div class="wide"><label for="nt_tank">Tank size</label><select id="nt_tank" onchange="tankPick('nt')">${tankOptions('')}</select></div>
       ${customDimsHTML('nt', null, '')}
       <div class="row" style="grid-column: 1 / -1"><button class="btn primary" onclick="addTank()">Save tank</button><button class="btn" onclick="toggleAddTank()">Cancel</button></div></div><div class="hint" id="nt_msg"></div></div>`;
@@ -3616,20 +3639,19 @@ function renderTanks() {
   if (addingTank) { v.innerHTML = h; putUnits(); restoreT(v, keep); return; }
 
   const M = tankModel(T), {tank, gs} = M, total = gs.reduce((a, g) => a + g.n, 0), nd0 = gs.length ? M.need(0) : {vol: 0, l: 0, w: 0};
-  const round5 = x => Math.max(5, Math.round(x / 5) * 5);
   const recText = M.rec ? `a ${/ custom/.test(tn(M.rec)) ? tn(M.rec).replace(/ custom.*$/, ' custom') : tn(M.rec)} tank` : 'a custom tank or indoor pond';
   let cls = 'ok', head, body = '';
   if (!gs.length) { head = 'Add fish to see how well this tank holds them.'; }
   else if (!M.fits(0)) {
     cls = 'bad'; head = `The ${tn(tank)} is already too small for this stock.`;
-    body = `Today's sizes need about ${volTxt(round5(nd0.vol))} and a ${fp(nd0.l, nd0.w)} footprint. As adults they need about ${volTxt(round5(M.peak.vol))}, so plan on ${recText}.`;
+    body = `Today's sizes need about ${volTxt(roundVol(nd0.vol))} and a ${fp(nd0.l, nd0.w)} footprint. As adults they need about ${volTxt(roundVol(M.peak.vol))}, so plan on ${recText}.`;
   } else if (M.outgrown !== null) {
     cls = M.outgrown <= 6 ? 'bad' : M.outgrown <= 12 ? 'warn' : 'ok';
     head = `Everyone fits now, but plan to upgrade around ${dateAt(M.outgrown)}.`;
-    body = `As adults they need about ${volTxt(round5(M.peak.vol))} and a ${fp(M.peak.l, M.peak.w)} footprint, so plan on ${recText}.`;
+    body = `As adults they need about ${volTxt(roundVol(M.peak.vol))} and a ${fp(M.peak.l, M.peak.w)} footprint, so plan on ${recText}.`;
   } else {
     head = `The ${tn(tank)} should be big enough for everyone as adults.`;
-    body = `Fully grown, the group needs about ${volTxt(round5(M.peak.vol))} of the tank's ${volTxt(tank.gal)}.`;
+    body = `Fully grown, the group needs about ${volTxt(roundVol(M.peak.vol))} of the tank's ${volTxt(tank.gal)}.`;
   }
   const notes = gs.filter(g => g.n < g.sp.min_group_size).map(g => `&#9888; ${esc(g.sp.name)} does best in groups of ${g.sp.min_group_size}+ (you have ${g.n}).`);
   if (gs.some(g => g.sp.keep_alone) && gs.reduce((a, g) => a + g.n, 0) > 1) notes.push('&#9888; A betta is best kept alone.');
@@ -3649,13 +3671,13 @@ function renderTanks() {
   h += `<div class="card"><h2>Add fish to this tank</h2>${moveList}<div class="grid">
       ${unitSlot}
       <div style="grid-column: 1 / -1"><label for="mt_species_q">Species</label>${comboHTML('mt_species', SP[0].id)}</div>
-      <div style="grid-column: 1 / -1"><label for="mt_name">Name (optional)</label><input type="text" id="mt_name" placeholder="e.g. Rex"></div>
-      <div><label for="mt_count">How many</label><input type="number" id="mt_count" min="1" value="1"></div>
+      <div style="grid-column: 1 / -1"><label for="mt_name">Name (optional)</label><input type="text" id="mt_name" maxlength="60" placeholder="e.g. Rex"></div>
+      <div><label for="mt_count">How many</label><input type="number" id="mt_count" min="1" max="999" value="1"></div>
       <div><label for="mt_size">Length now (${unit})</label><input type="number" id="mt_size" min="0.5" step="0.1"></div>
       <div><label for="mt_date">Date you got them</label><input type="date" id="mt_date" max="${todayISO()}" value="${todayISO()}"></div>
       <div class="row" style="grid-column: 1 / -1"><button class="btn primary" onclick="addTankFish()">Add to tank</button></div></div><div class="hint" id="mt_msg"></div></div>`;
   h += `<div class="card"><h2>Tank settings</h2><div class="grid">
-      <div class="wide-m"><label for="ts_name">Name</label><input type="text" id="ts_name" value="${esc(T.name)}" onchange="updateTank('name', this.value)"></div>
+      <div class="wide-m"><label for="ts_name">Name</label><input type="text" id="ts_name" maxlength="60" value="${esc(T.name)}" onchange="updateTank('name', this.value)"></div>
       <div class="wide"><label for="ts_tank">Tank size</label><select id="ts_tank" onchange="settingsTank('tank', this.value)">${tankOptions(T.tank)}</select></div>
       ${customDimsHTML('ts', T.tank === CUSTOM ? T.custom : null, "saveCustom('tank')")}
       ${only ? '' : `<div class="row" style="align-items:end"><button class="btn danger" onclick="delTank()">Delete this tank</button></div>`}</div>
@@ -3669,13 +3691,13 @@ function renderTanks() {
   const calNote = !gs.length ? '&nbsp;' : M.outgrown === null ? 'No upgrade needed' : M.outgrown <= 0 ? 'Upgrade now' : `Upgrade in ${countdown(M.outgrown)}`;
   h += `<div class="stats picstats">${[
     statBox('Fish in tank', statFishPic(total), `${spCount} species`),
-    statBox('Space used today', `${statPiePic(used)}<span>${Math.round(used * 100)}%</span>`, gs.length ? `${volTxt(round5(nd0.vol))} of ${volTxt(tank.gal)}` : `of ${volTxt(tank.gal)}`),
-    statBox('Needed as adults', statAdultPic(gs.length ? volTxt(round5(M.peak.vol)) : ''), gs.length ? `${fp(M.peak.l, M.peak.w)} footprint` : 'Add fish first'),
+    statBox('Space used today', `${statPiePic(used)}<span>${Math.round(used * 100)}%</span>`, gs.length ? `${volTxt(roundVol(nd0.vol))} of ${volTxt(tank.gal)}` : `of ${volTxt(tank.gal)}`),
+    statBox('Needed as adults', statAdultPic(gs.length ? volTxt(roundVol(M.peak.vol)) : ''), gs.length ? `${fp(M.peak.l, M.peak.w)} footprint` : 'Add fish first'),
     statBox('Upgrade by', cal, calNote)].join('')}</div>`;
   h += `<div class="card"><h2>Fish in this tank</h2>`;
   if (gs.length) h += `<table class="resp"><thead><tr><th>Species</th><th>How many</th><th>Size now</th><th>Adult size</th><th>Est. age</th><th></th></tr></thead><tbody>${gs.map(g =>
     `<tr><td class="ttl"><div class="spcell"><canvas class="rowfish" data-sp="${g.sp.id}" aria-hidden="true"></canvas><div class="spname"><b>${esc(g.linked ? g.linked.name : g.sp.name)}</b><span class="foot">${g.linked ? `${esc(g.sp.name)} &middot; <button class="linkbtn" onclick="openFish('${g.linked.id}')">Open in My fish</button>` : `added ${showDate(g.e.added)}`}</span></div></div></td><td class="n" data-label="How many"><span>${ed(g, 'count', g.n)}</span></td><td class="n" data-label="Size now"><span>${ed(g, 'size', fl(g.at(0)))}</span></td><td class="n" data-label="Adult size"><span>${ed(g, 'adult', fl(g.cur.Linf))}</span></td><td class="n" data-label="Est. age"><span>${ed(g, 'age', fmtAge(g.cur.a0 + g.sp.t0 + g.m0 / 12))}</span></td><td data-label=""><span><button class="btn small danger" onclick="delTankFish('${g.e.id}')">${g.linked ? 'Take out' : 'Remove'}</button></span></td></tr>`).join('')}</tbody></table>`;
-  else h += `<p class="hint" style="margin-top:0">No fish in this tank yet. Add some below.</p>`;
+  else h += `<p class="hint" style="margin-top:0">No fish in this tank yet. Use the form above to add some.</p>`;
   if (gs.length) notes.unshift('Tap or click any number to change it. Setting the size or age re-anchors that fish to today.');
   if (gs.some(g => g.linked)) notes.unshift('These are the same fish as on My fish, so a change in either place shows in both. Taking a fish out keeps it in My fish.');
   const breed = BDB.females.filter(x => !isSample(x) && x.tankId === T.id && LB.species.some(s => s.id === x.speciesId));
@@ -3710,6 +3732,8 @@ function parseAge(t) {   // "7 months", "1.8 yr", "6 weeks", "10 days"; a bare n
   return /^y/.test(u) ? n : /^w/.test(u) ? n / 52.18 : /^d/.test(u) ? n / 365.25 : n / 12;
 }
 function startEdit(span) {
+  if (!span.isConnected) span = [...document.querySelectorAll('#tanksView .ed')].find(s => s.dataset.id === span.dataset.id && s.dataset.k === span.dataset.k);   // the table was redrawn by the box you just left
+  if (!span) return;
   const T = TDB.tanks.find(x => x.id === TDB.sel), g = tankModel(T).gs.find(x => x.e.id === span.dataset.id), k = span.dataset.k; if (!g) return;
   const disp = cm => +(unit === 'cm' ? cm : cm / 2.54).toFixed(1);
   const val = k === 'count' ? g.n : k === 'size' ? disp(g.at(0)) : k === 'adult' ? disp(g.cur.Linf) : fmtAge(g.cur.a0 + g.sp.t0 + g.m0 / 12).replace('about ', '');
@@ -3727,11 +3751,11 @@ function applyEdit(id, k, raw) {
   const T = TDB.tanks.find(x => x.id === TDB.sel), e = T.fish.find(x => x.id === id), g = tankModel(T).gs.find(x => x.e.id === id), today = todayISO();
   if (e && g && g.linked) {   // your own fish: the change goes on the fish itself, so My fish shows it too
     const f = g.linked, t0 = g.sp.t0, L = g.at(0), age = g.cur.a0 + t0 + g.m0 / 12;
-    if (k === 'count') { const n = parseInt(raw); if (n >= 1) f.count = n; }
-    else if (k === 'size') { const v = parseFloat(raw); if (v > 0 && Math.abs(toCm(v) - L) > .05) setFishLength(f, toCm(v)); }
+    if (k === 'count') { const n = parseInt(raw); if (n >= 1) f.count = fishCount(n); }
+    else if (k === 'size') { const v = parseFloat(raw); if (okLen(v) && Math.abs(toCm(v) - L) > .05) setFishLength(f, toCm(v)); }
     else if (k === 'adult') {   // new adult size; keep today's size and age, and refit the growth rate to them
       const v = parseFloat(raw);
-      if (v > 0 && Math.abs(toCm(v) - g.cur.Linf) > .05) {
+      if (okLen(v) && Math.abs(toCm(v) - g.cur.Linf) > .05) {
         const Linf = Math.max(toCm(v), L * 1.02);
         f.adultCm = Linf;
         if (age - t0 >= .02) { f.k = -Math.log(1 - L / Linf) / (age - t0); f.anchor = {date: today, cm: L}; }
@@ -3743,11 +3767,11 @@ function applyEdit(id, k, raw) {
     }
     save(); tkMem.fk = null;
   } else if (e && g) {
-    if (k === 'count') { const n = parseInt(raw); if (n >= 1) e.count = n; }
-    else if (k === 'size') { const v = parseFloat(raw); if (v > 0) e.anchor = {date: today, cm: toCm(v)}; }
+    if (k === 'count') { const n = parseInt(raw); if (n >= 1) e.count = fishCount(n); }
+    else if (k === 'size') { const v = parseFloat(raw); if (okLen(v)) e.anchor = {date: today, cm: toCm(v)}; }
     else if (k === 'adult') {   // new adult size; keep today's size and age, and refit the growth rate to them
       const v = parseFloat(raw);
-      if (v > 0) {
+      if (okLen(v)) {
         const A = g.cur.a0 + g.sp.t0 + g.m0 / 12, L = g.at(0), Linf = Math.max(toCm(v), L * 1.02);
         e.adultCm = toCm(v);
         if (A - g.sp.t0 >= .02) { e.k = -Math.log(1 - L / Linf) / (A - g.sp.t0); e.anchor = {date: today, cm: L}; }
@@ -3773,8 +3797,8 @@ function addTank() {
 }
 function addTankFish() {
   let T = TDB.tanks.find(x => x.id === TDB.sel); const msg = $('mt_msg');
-  const size = parseFloat($('mt_size').value), date = $('mt_date').value, count = Math.max(1, parseInt($('mt_count').value) || 1);
-  if (!(size > 0)) { msg.textContent = 'Enter how long they are now.'; return; }
+  const size = parseFloat($('mt_size').value), date = $('mt_date').value, count = fishCount($('mt_count').value);
+  if (!okLen(size)) { msg.textContent = tooLong(size) ? LONG_MSG : 'Enter how long they are now.'; return; }
   if (!date || isoDate(date) > new Date()) { msg.textContent = 'Pick a date that is not in the future.'; return; }
   const sp = SP.find(s => s.id === $('mt_species').value);
   if (isSample(T)) T = newTank('My tank', T.tank, T.custom);
@@ -3809,8 +3833,6 @@ init();
 const LB = {"about":"Rough defaults for the Breeding tab. A species is listed only if its breeding timing, newborn size (from a study or breeding manual) and adult size have a source.","reference_temp_c":25,"percent_faster_per_degree":3.8,"temp_rule_source":{"title":"Vondracek, Wurtsbaugh \u0026 Cech 1988 (mosquitofish): time between broods was 22.6 days at 25 C and 18.6 days at 30 C","url":"https://link.springer.com/article/10.1007/BF02984442"},"species":[{"id":"guppy","name":"Guppy","scientific_name":"Poecilia reticulata","gestation_days":[28,42],"gestation_basis":"Seriously Fish: 4 to 6 weeks.","temp_c":[17,28],"ph":[7.0,8.5],"separate_to":"a breeder box or birthing tank","sources":[{"title":"Seriously Fish: guppy","url":"https://www.seriouslyfish.com/species/poecilia-reticulata"}],"birth_cm":0.65,"adult_cm":6,"safe_fraction":0.33,"fry_basis":"Birth size: studies report 4.5 to 8.5 mm. Adult size: Seriously Fish lists up to 6 cm.","fry_feeding":"2–3 small meals a day","fry_feeding_basis":"The guppy growth study we could read does not give a feeding schedule, so this is borrowed from the advice for Endler\u0027s fish, a close relative.","fry_feeding_source":{"title":"Seriously Fish: Endler\u0027s livebearer","url":"https://www.seriouslyfish.com/species/poecilia-wingei"},"fry_k":1.9,"growth_basis":"Growth speed is fitted to one guppy study (4.5 to 5 mm at birth, 11.9 to 13.5 mm at day 30).","fry_source":{"title":"Guppy larvae study","url":"https://www.academia.edu/61712139/Growth_and_morphological_development_of_guppy_Poecilia_reticulata_Cyprinodontiformes_Poeciliidae_larvae"}},{"id":"molly","name":"Molly (short-finned)","scientific_name":"Poecilia sphenops","gestation_days":[49,63],"gestation_basis":"Seriously Fish: around 8 weeks. The one week either side is an added margin. It also advises against breeder traps for this species.","temp_c":[21,28],"ph":[7.0,8.5],"separate_to":"a separate birthing tank","sources":[{"title":"Seriously Fish: molly","url":"https://www.seriouslyfish.com/species/poecilia-sphenops"}],"birth_cm":1.0,"adult_cm":8,"safe_fraction":0.33,"fry_basis":"Newborn size about 1 cm: a study of wild fish measured embryos at 10.9 mm on average. Adult size: Seriously Fish lists up to 8 cm.","fry_feeding":"2–3 small meals a day","fry_feeding_basis":"Seriously Fish: fry take brine shrimp nauplii or powdered flake from birth. It gives no number of meals, so that is borrowed from its advice for Endler\u0027s fish.","fry_feeding_source":{"title":"Seriously Fish: short-finned molly","url":"https://www.seriouslyfish.com/species/poecilia-sphenops"},"fry_k":1.5,"growth_basis":"Growth speed is an estimate: no growth curve was found for mollies, so log lengths to fit it.","fry_source":{"title":"Gomez-Marquez et al. 2016, reproduction of Poecilia sphenops","url":"https://www.scielo.br/j/ni/a/k8KDwdzPd87QF6bsJ3dMGVd/?lang=en"}},{"id":"swordtail","name":"Swordtail","scientific_name":"Xiphophorus hellerii","gestation_days":[26,30],"gestation_basis":"CTSA breeding manual: 26 to 30 days at 22 to 26 C. Published reports range from 26 to 63 days, longer in cool water.","temp_c":[16,28],"ph":[7.0,8.0],"separate_to":"a breeder box or birthing tank","sources":[{"title":"CTSA manual: commercial production of the swordtail","url":"http://www.ctsa.org/files/publications/CTSA_1286316728616527475841.pdf"},{"title":"Seriously Fish: swordtail (temperature, pH)","url":"https://www.seriouslyfish.com/species/xiphophorus-hellerii"}],"birth_cm":0.87,"adult_cm":10,"safe_fraction":0.33,"fry_basis":"Newborns about 8.7 mm: from the manual\u0027s growth curve. Adult size: Seriously Fish lists up to 14 cm for wild fish; 10 cm is used here for home tanks.","fry_source":{"title":"CTSA manual: commercial production of the swordtail","url":"http://www.ctsa.org/files/publications/CTSA_1286316728616527475841.pdf"},"fry_feeding":"3 meals a day, as much as they will eat","fry_feeding_basis":"The CTSA manual feeds young fry a commercial food three times a day until full, and kept feeding to fullness during its 90-day growth trial.","fry_feeding_source":{"title":"CTSA manual: commercial production of the swordtail","url":"http://www.ctsa.org/files/publications/CTSA_1286316728616527475841.pdf"},"fry_k":2.4,"growth_basis":"Growth speed is fitted to the growth curve in the same manual (day 0 to 90)."},{"id":"endler","name":"Endler\u0027s livebearer","scientific_name":"Poecilia wingei","gestation_days":[22,26],"gestation_basis":"Seriously Fish: a new brood every 23 to 24 days. The range was widened slightly.","temp_c":[24,30],"ph":[7.0,8.5],"separate_to":"a breeder box or birthing tank","sources":[{"title":"Seriously Fish: Endler\u0027s livebearer","url":"https://www.seriouslyfish.com/species/poecilia-wingei"}],"birth_cm":0.8,"adult_cm":4,"safe_fraction":0.33,"fry_basis":"Birth size: a lab study measured 7.75 mm on average. Adult size: Seriously Fish lists 2.5 cm, which is small for a female, so 4 cm is used here as a judgement call.","fry_source":{"title":"Hernandez-Lopez \u0026 Luna-Vivaldo 2021, life history of Endler\u0027s fish","url":"https://bioflux.com.ro/docs/2021.1727-1733.pdf"},"fry_feeding":"2–3 small meals a day","fry_feeding_basis":"Seriously Fish: fry take brine shrimp nauplii or powdered flake from birth and grow very quickly if fed 2 to 3 times a day.","fry_feeding_source":{"title":"Seriously Fish: Endler\u0027s livebearer","url":"https://www.seriouslyfish.com/species/poecilia-wingei"},"fry_k":1.9,"growth_basis":"Growth speed is borrowed from a guppy study, its close relative, so log lengths to fit it."},{"id":"betta","name":"Betta","scientific_name":"Betta splendens","kind":"eggs","hatch_days":[1,2],"free_swim_days":[4,6],"separate_weeks":[8,13],"temp_c":[22,30],"ph":[6.0,8.0],"birth_cm":0.25,"adult_cm":6,"fry_feeding":"2–3 small meals a day","fry_feeding_basis":"Seriously Fish: infusoria-grade food for the first few days, then microworm and brine shrimp nauplii. It gives no number of meals, so 2 to 3 is this app’s assumption.","fry_feeding_source":{"title":"Seriously Fish: Siamese fighting fish","url":"https://www.seriouslyfish.com/species/betta-splendens"},"fry_k":3.0,"timing_basis":"Seriously Fish: eggs hatch in 24 to 48 hours and stay in the nest 3 to 4 more days until the fry swim. The father guards the nest and loses interest once they swim.","separate_basis":"Young males are usually moved to their own containers between 8 and 13 weeks, sooner if they flare or nip. This comes from a hobby guide.","fry_basis":"Newly hatched fry are roughly 2.5 mm (seen in a search summary only). Adult size: Seriously Fish lists up to 7 cm.","growth_basis":"Growth speed is an estimate, so log lengths to fit it.","sources":[{"title":"Seriously Fish: betta","url":"https://www.seriouslyfish.com/species/betta-splendens"},{"title":"Duarte et al. 2012, betta embryos (hatched at 38 hours)","url":"https://www.scielo.br/j/rbspa/a/mWf4tFHd44XSWqxTJFcwyWr/?lang=en"},{"title":"Betta Care Fish Guide: separating fry","url":"https://www.bettacarefishguide.com/how-long-can-you-keep-betta-fry-together/"}]}]};
 const BKEY = 'fishgrow.breeding.v1';
 let BDB = {females: [], sel: null};
-try { const s = JSON.parse(localStorage.getItem(BKEY)); if (s && Array.isArray(s.females)) BDB = s; } catch (e) {}
-if (!hasOwn(BDB.females)) BDB.females = [];
 let addingFemale = false, addingFry = false;
 // An entry with fryOnly set is a batch of young with no mother logged: one birth date, and nothing about pregnancy.
 const ADD_FRY = '<button type="button" class="btn addfry" onclick="toggleAddFry()">+ Add fry</button>';
@@ -3821,6 +3843,7 @@ const BELLY = ['1 - flat, no dark spot', '2 - slightly rounded', '3 - rounded, s
 const BELLY_LEFT = {2: [0.5, 1], 3: [0.3, 0.75], 4: [0.1, 0.4], 5: [0, 0.2]};
 const BEHAVIOUR = ['Hiding', 'Near the heater or surface', 'Not eating'];
 const DAY_MS = 864e5;
+BDB = loadSaved(BKEY, 'females');
 
 const lbSpecies = id => LB.species.find(s => s.id === id) || LB.species[0];
 const addDays = (date, n) => { const d = new Date(date); d.setDate(d.getDate() + Math.round(n)); return d; };
@@ -3833,6 +3856,12 @@ function dateRange(a, b) {
   if (a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth())
     return `${a.toLocaleDateString('en-US', {month: 'short'})} ${a.getDate()}&ndash;${b.getDate()}` + (b.getFullYear() !== thisYear ? ', ' + b.getFullYear() : '');
   return `${md(a)} &ndash; ${md(b)}`;
+}
+
+// The same range inside a sentence: "between Dec 29 and Jan 9, 2027".
+function between(a, b) {
+  const one = d => dateRange(d, d), sameYear = a.getFullYear() === b.getFullYear();
+  return +a === +b ? `around ${one(a)}` : `between ${sameYear ? one(a).replace(/, \d+$/, '') : one(a)} and ${one(b)}`;
 }
 
 // The next drop window. Returns {why} when there is not enough to go on.
@@ -3891,7 +3920,7 @@ function dropCallout(f, p) {
   const from = isoDate(p.fromMating || (p.last ? p.last.date : p.fromBelly.date));
   const pct = Math.max(4, Math.min(100, Math.round(100 * (today - from) / Math.max(1, p.start - from))));
   return `<div class="upcard${toMove > 4 ? ' calm' : ''}"><span class="ul">${toStart > 0 ? 'Fry due in' : 'Fry due'}</span><span class="ub">${big}</span>
-    <span class="ut">Likely to drop ${+p.start === +p.end ? 'around' : 'between'} ${dateRange(p.start, p.end)}. ${action}</span>
+    <span class="ut">Likely to drop ${between(p.start, p.end)}. ${action}</span>
     <span class="um"><i style="width:${pct}%"></i></span><span class="ue"><span>${p.fromMating ? 'mated ' : p.last ? 'last birth ' : 'checked '}${dateRange(from, from)}</span><span>${p.confidence} confidence</span></span>
     ${extra.length ? `<span class="megawarn">${extra.join('<br>')}</span>` : ''}</div>`;
 }
@@ -3973,7 +4002,7 @@ function fryCard(m) {
   const title = m.alone ? (left <= 0 ? 'Safe with bigger fish' : 'Safe with bigger fish in') : left <= 0 ? 'Fry safe to move back' : 'Fry safe to move back in';
   return `<div class="upcard${left <= 0 ? ' calm' : ''}"><span class="ul">${title}</span><span class="ub">${big}</span>
     <span class="ut">${left <= 0 ? `At about ${fl(m.now)} they should be too big for ${esc(m.mate.what)} to swallow. Look before you move them.`
-      : `Around ${dateRange(day(m.p50), day(m.p50))}, likely between ${dateRange(day(m.p10), day(m.p90))}.`}</span>
+      : `Around ${dateRange(day(m.p50), day(m.p50))}, likely ${between(day(m.p10), day(m.p90))}.`}</span>
     <span class="um"><i style="width:${Math.min(100, Math.round(100 * m.now / m.safe))}%"></i></span><span class="ue"><span>about ${fl(m.now)} now</span><span>safe at ${fl(m.safe)}</span></span></div>`;
 }
 
@@ -4111,7 +4140,7 @@ function spawnCard(sp, b, alone) {
   if (alone && age < j0) {
     const w = Math.ceil((j0 - age) / 7); calm = w > 1;
     title = 'Separate young males in'; big = `${w} week${w === 1 ? '' : 's'}`;
-    text = `Between ${dateRange(day(j0), day(j1))}, sooner if they flare or nip.`;
+    text = `B${between(day(j0), day(j1)).slice(1)}, sooner if they flare or nip.`;
   } else if (age < s0) {
     title = 'Fry swimming in'; big = `${span(s0 - age, s1 - age)} days`;
     text = `${age <= sp.hatch_days[1] ? `Eggs hatch around ${dateRange(day(sp.hatch_days[0]), day(sp.hatch_days[1]))}. ` : 'They should have hatched. '}Leave the father to look after the nest.`;
@@ -4120,7 +4149,7 @@ function spawnCard(sp, b, alone) {
   } else if (age < j0) {
     const w = Math.ceil((j0 - age) / 7); calm = w > 1;
     title = 'Separate young males in'; big = `${w} week${w === 1 ? '' : 's'}`;
-    text = `Between ${dateRange(day(j0), day(j1))}, sooner if they flare or nip. The father should be out by now.`;
+    text = `B${between(day(j0), day(j1)).slice(1)}, sooner if they flare or nip. The father should be out by now.`;
   } else {
     title = 'Separate young males'; big = age <= j1 ? 'Now' : 'Overdue'; calm = false;
     text = 'Give each male his own space. Check the others for flaring and nipping.';
@@ -4149,7 +4178,7 @@ function spawnView(f) {
 
 function femaleSettings(f) {
   return `<div class="card"><h2>Settings</h2><div class="grid">
-    <div class="wide-m"><label for="bs_name">Nickname</label><input type="text" id="bs_name" value="${esc(f.name)}" onchange="updateFemale('name', this.value)"></div>
+    <div class="wide-m"><label for="bs_name">Nickname</label><input type="text" id="bs_name" maxlength="60" value="${esc(f.name)}" onchange="updateFemale('name', this.value)"></div>
     <div class="wide"><label for="bs_tank">Tank</label><select id="bs_tank" onchange="updateFemale('tankId', this.value)">${bTankOptions(f.tankId)}</select></div>
     <div class="row wide" style="align-items:end;flex-wrap:wrap;white-space:nowrap">${dataButtons()}${hasOwn(BDB.females) ? `<button class="btn danger" onclick="delFemale()">Delete</button>` : ''}</div></div>
     <p class="hint">Data is saved only in this browser.</p></div>`;
@@ -4168,7 +4197,7 @@ function delFryLength(bid, id) {
   const b = curFemale().births.find(x => x.id === bid); if (!confirm('Delete this length?')) return;
   b.lengths = b.lengths.filter(x => x.id !== id); saveB(); renderBreeding(false);
 }
-function setBig(v) { const f = curFemale(), n = parseFloat(v); if (n > 0) f.bigCm = toCm(n); else delete f.bigCm; saveB(); renderBreeding(false); }
+function setBig(v) { const f = curFemale(), n = parseFloat(v); if (okLen(n)) f.bigCm = toCm(n); else delete f.bigCm; saveB(); renderBreeding(false); }
 
 function pregnancyView(f) {
   const p = predictDrop(f), sp = p.sp;
@@ -4212,6 +4241,7 @@ let breedTab = 'preg';
 function setBreedTab(t) { breedTab = t; renderBreeding(false); }
 function renderBreeding(keepTyped = true) {
   const v = $('breedView'); if (!v) return;
+  settle(v);
   const keep = {};
   if (keepTyped) v.querySelectorAll('input,select,textarea').forEach(el => { if (el.id) keep[el.id] = el.type === 'checkbox' ? el.checked : el.value; });
   if (!BDB.females.length) BDB.females = [sampleFemale()];
@@ -4229,7 +4259,7 @@ function renderBreeding(keepTyped = true) {
     h += addFryForm(f, known);
   } else if (showForm) {
     h += `<div class="card"><h2>Add a female or pair</h2><div class="grid">
-      <div class="wide-m"><label for="bn_name">Nickname</label><input type="text" id="bn_name" placeholder="e.g. Bella"></div>
+      <div class="wide-m"><label for="bn_name">Nickname</label><input type="text" id="bn_name" maxlength="60" placeholder="e.g. Bella"></div>
       <div class="wide"><label for="bn_species_q">Species</label>${comboHTML('bn_species', LB.species[0].id)}</div>
       <div class="wide"><label for="bn_tank">Tank</label><select id="bn_tank">${bTankOptions('')}</select></div>
       <div><label for="bn_birth">Last birth or spawn (if you know it)</label><input type="date" id="bn_birth" max="${todayISO()}"></div>
@@ -4273,8 +4303,8 @@ function addFryForm(f, known) {
   const mums = fryMothers(), cur = mums.some(x => x.id === f.id) ? f.id : '', opt = (v, t) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${t}</option>`;
   return `<div class="card"><h2>Add fry</h2><div class="grid">
       <div class="wide"><label for="nb_mother">Mother</label><select id="nb_mother" onchange="syncFryForm()">${mums.map(x => opt(x.id, `${esc(x.name)} (${esc(lbSpecies(x.speciesId).name.toLowerCase())})`)).join('')}${opt('', 'No mother, or not sure')}${opt('new', 'A mother not listed yet')}</select></div>
-      <div class="wide-m" data-for="new"><label for="nb_mname">Her name</label><input type="text" id="nb_mname" maxlength="80" placeholder="e.g. Bella"></div>
-      <div class="wide-m" data-for="none"><label for="nb_name">Name for the fry (optional)</label><input type="text" id="nb_name" maxlength="80" placeholder="e.g. Balcony tub"></div>
+      <div class="wide-m" data-for="new"><label for="nb_mname">Her name</label><input type="text" id="nb_mname" maxlength="60" placeholder="e.g. Bella"></div>
+      <div class="wide-m" data-for="none"><label for="nb_name">Name for the fry (optional)</label><input type="text" id="nb_name" maxlength="60" placeholder="e.g. Balcony tub"></div>
       <div class="wide" data-for="none new"><label for="nb_species_q">Species</label>${comboHTML('nb_species', known ? f.speciesId : LB.species[0].id)}</div>
       <div class="newrow"><label for="nb_age">Rough age now</label><div class="agein"><input type="number" id="nb_age" min="0" step="1" value="0" oninput="setFryAge()"><select id="nb_ageu" aria-label="Unit of age" onchange="setFryAge()"><option value="1">days</option><option value="7">weeks</option><option value="30.44">months</option></select></div></div>
       <div><label for="nb_date" id="nb_datel"></label><input type="date" id="nb_date" max="${todayISO()}" value="${todayISO()}" onchange="setFryDate()"></div>
@@ -4312,7 +4342,7 @@ function addFry() {
   if (!date || date > todayISO()) { msg.textContent = 'Pick a date that is not in the future.'; return; }
   if (mum && mum.births.some(b => b.date === date)) { msg.textContent = `${mum.name} already has fry logged on that date.`; return; }
   if (size > 0 && toCm(size) > sp.adult_cm * 1.3) { msg.textContent = 'That is longer than an adult. Check the number.'; return; }
-  const birth = {id: uid(), date, count: n > 0 ? n : null, ...(size > 0 ? {lengths: [{id: uid(), date: todayISO(), cm: toCm(size)}]} : {})};
+  const birth = {id: uid(), date, count: n > 0 ? Math.min(n, 9999) : null, ...(size > 0 ? {lengths: [{id: uid(), date: todayISO(), cm: toCm(size)}]} : {})};
   let f = mum;
   if (mum) mum.births.push(birth);
   else {
@@ -4342,7 +4372,7 @@ function addBirth() {
   const f = curFemale(), date = $('bb_date').value, n = parseInt($('bb_count').value, 10);
   if (!date || date > todayISO()) { $('bb_msg').textContent = 'Pick a date that is not in the future.'; return; }
   if (f.births.some(b => b.date === date)) { $('bb_msg').textContent = 'A birth is already logged on that date.'; return; }
-  f.births.push({id: uid(), date, count: n >= 0 ? n : null});
+  f.births.push({id: uid(), date, count: n >= 0 ? Math.min(n, 9999) : null});
   saveB(); renderBreeding(false);
 }
 function delEntry(kind, id) {

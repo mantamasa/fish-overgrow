@@ -411,7 +411,7 @@
   }
   .road { display: flex; gap: 3px; margin: 0 2px; }
   .road div { display: grid; place-items: center; min-width: 0; height: 40px; padding: 0 6px; overflow: hidden; white-space: nowrap; font-size: .76rem; font-weight: 800; color: var(--accent-ink); background: var(--accent); }
-  .road div:first-child { background: var(--peach); border-radius: 20px 5px 5px 20px; }
+  .road div:first-child { background: var(--peach); color: var(--dk); border-radius: 20px 5px 5px 20px; }
   .road div:last-child { border-radius: 5px 20px 20px 5px; }
   .road div:nth-child(3) { background: var(--road3); color: var(--ink); }
   .when { display: flex; justify-content: space-between; gap: 8px; margin: 6px 6px 18px; font-size: .75rem; font-weight: 700; color: var(--muted); }
@@ -498,3 +498,8 @@
   :root:not([data-theme="light"]) .pill.bad { background: #e39a8d; }
   :root:not([data-theme="light"]) .road div:first-child { background: var(--mint); }   /* today, paler than the tank that comes next */
   :root:not([data-theme="light"]) input::placeholder { color: #7088a3; }
+
+  /* a long name without spaces breaks onto the next line instead of widening the page */
+  .sub, .hint, .callout, .spname, .tankmates, .shead > span, .linkbtn, .upcard { overflow-wrap: anywhere; }
+  .linkbtn { max-width: 100%; text-align: inherit; }
+  .shead > *, .spname { min-width: 0; }

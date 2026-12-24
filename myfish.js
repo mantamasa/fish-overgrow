@@ -228,7 +228,7 @@ function homeView(f, F) {
     <div class="card tankcard"><div class="tchead"><h2>In its tank</h2><span class="pill" id="fk_fit"></span></div>
       ${tankmates(f, F)}
       <div class="tankpic"><canvas id="fk_cv" role="img"></canvas></div><div class="upline" id="fk_up" aria-live="polite"></div><div class="tankcap" id="fk_cap"></div></div>
-    <div class="duo">${tile('Tank room used', `${statPiePic(used === null ? 2 : used / 100)}<b>${used === null ? 'None' : used > 100 ? 'Over' : used + '%'}</b>`, used === null ? 'too small for it' : F.link ? `${volTxt(Math.max(5, Math.round(F.space / 5) * 5))} of ${volTxt(A.tank.gal)}` : 'fits up to ' + fl(A.Lc))}
+    <div class="duo">${tile('Tank room used', `${statPiePic(used === null ? 2 : used / 100)}<b>${used === null ? 'None' : used > 100 ? 'Over' : used + '%'}</b>`, used === null ? 'too small for it' : F.link ? `${volTxt(roundVol(F.space))} of ${volTxt(A.tank.gal)}` : 'fits up to ' + fl(A.Lc))}
       ${last ? tile('Since last log', statRulerPic((gain < 0 ? '&minus;' : '+') + fl(Math.abs(gain))), 'logged ' + showDate(last.date)) : tile('Starting length', statRulerPic(fl(A.L0)), 'log one to compare')}</div>
     <div class="duo">${tile('Growth rate', statGrowPic('+' + fl(F.rate)), 'a month, estimated', "setFishTab('care')")}
       ${tile('Feeding', statTubPic(feed.next), feed.rule, "setFishTab('care')")}</div>
@@ -295,7 +295,7 @@ function tankView(f, F) {
   const settings = `<div class="card"><h2>Tank settings</h2><div class="grid">
       ${home}
       <div class="wide"><label for="st_tank">Tank size</label><select id="st_tank" onchange="settingsTank('fish', this.value)">${tankOptions(f.tank)}</select></div>
-      <div class="wide-m"><label for="st_count">How many of this kind</label><input type="number" id="st_count" min="1" value="${f.count}" onchange="updateFish('count', this.value)"></div>
+      <div class="wide-m"><label for="st_count">How many of this kind</label><input type="number" id="st_count" min="1" max="999" value="${f.count}" onchange="updateFish('count', this.value)"></div>
       ${customDimsHTML('st', f.tank === CUSTOM ? f.custom : null, "saveCustom('fish')")}
       ${lk ? `<div class="row" style="align-items:end"><button type="button" class="btn" onclick="openTank('${lk.T.id}')">Open tank</button></div>` : ''}</div>
       ${F.G ? `<p class="hint">Changing the size changes ${esc(lk.T.name)} for every fish in it.</p>` : ''}</div>`;
@@ -392,7 +392,7 @@ function homeOptions() {
 function bubbles() { return Array.from({length: 13}, (_, i) => `<i class="bubble b${i + 1}"></i>`).join(''); }
 
 function renderFish() {
-  const v = $('fishView');
+  const v = $('fishView'); settle(v);
   // keep half-typed form values across re-renders
   const keep = {}; v.querySelectorAll('input,select').forEach(el => { if (el.id) keep[el.id] = el.value; });
   syncTanks();
@@ -408,14 +408,14 @@ function renderFish() {
 
   if (showForm) {
     let h = head('', 'Each fish gets its own growth curve, tank plan and care notes.');
-    h += `<div class="card"><h2>Add ${only ? 'your' : 'a'} fish</h2><div class="addhead"><div><label for="nf_name">Name</label><input type="text" id="nf_name" placeholder="e.g. Rex"></div>
+    h += `<div class="card"><h2>Add ${only ? 'your' : 'a'} fish</h2><div class="addhead"><div><label for="nf_name">Name</label><input type="text" id="nf_name" maxlength="60" placeholder="e.g. Rex"></div>
       <div class="fishpic" id="nf_pic" aria-hidden="true"><canvas></canvas><div class="cap"></div></div></div>
     <div class="grid">
       <div style="grid-column: 1 / -1"><label for="nf_species_q">Species</label>${comboHTML('nf_species', SP[0].id)}</div>
       <div><label for="nf_date">Date you got it</label><input type="date" id="nf_date" max="${todayISO()}" value="${todayISO()}"></div>
       <div><label for="nf_size">Length then (${unit})</label><input type="number" id="nf_size" min="0.5" step="0.1"></div>
       <div class="wide"><label for="nf_tank">Tank</label><select id="nf_tank" onchange="tankPick('nf')">${homeOptions()}</select></div>
-      <div class="wide-m"><label for="nf_count">How many of this kind</label><input type="number" id="nf_count" min="1" value="1"></div>
+      <div class="wide-m"><label for="nf_count">How many of this kind</label><input type="number" id="nf_count" min="1" max="999" value="1"></div>
       ${customDimsHTML('nf', null, '')}
       <div class="row" style="grid-column: 1 / -1"><button class="btn primary" onclick="addFish()">Save fish</button><button class="btn" onclick="toggleAdd()">Cancel</button></div></div><div class="hint" id="nf_msg"></div></div>`;
     v.innerHTML = h; restore(v, keep); paintChipFish(v); return;

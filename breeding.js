@@ -5,8 +5,6 @@
 const LB = /*LIVEBEARERS*/null;
 const BKEY = 'fishgrow.breeding.v1';
 let BDB = {females: [], sel: null};
-try { const s = JSON.parse(localStorage.getItem(BKEY)); if (s && Array.isArray(s.females)) BDB = s; } catch (e) {}
-if (!hasOwn(BDB.females)) BDB.females = [];
 let addingFemale = false, addingFry = false;
 // An entry with fryOnly set is a batch of young with no mother logged: one birth date, and nothing about pregnancy.
 const ADD_FRY = '<button type="button" class="btn addfry" onclick="toggleAddFry()">+ Add fry</button>';
@@ -17,6 +15,7 @@ const BELLY = ['1 - flat, no dark spot', '2 - slightly rounded', '3 - rounded, s
 const BELLY_LEFT = {2: [0.5, 1], 3: [0.3, 0.75], 4: [0.1, 0.4], 5: [0, 0.2]};
 const BEHAVIOUR = ['Hiding', 'Near the heater or surface', 'Not eating'];
 const DAY_MS = 864e5;
+BDB = loadSaved(BKEY, 'females');
 
 const lbSpecies = id => LB.species.find(s => s.id === id) || LB.species[0];
 const addDays = (date, n) => { const d = new Date(date); d.setDate(d.getDate() + Math.round(n)); return d; };
@@ -29,6 +28,12 @@ function dateRange(a, b) {
   if (a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth())
     return `${a.toLocaleDateString('en-US', {month: 'short'})} ${a.getDate()}&ndash;${b.getDate()}` + (b.getFullYear() !== thisYear ? ', ' + b.getFullYear() : '');
   return `${md(a)} &ndash; ${md(b)}`;
+}
+
+// The same range inside a sentence: "between Dec 29 and Jan 9, 2027".
+function between(a, b) {
+  const one = d => dateRange(d, d), sameYear = a.getFullYear() === b.getFullYear();
+  return +a === +b ? `around ${one(a)}` : `between ${sameYear ? one(a).replace(/, \d+$/, '') : one(a)} and ${one(b)}`;
 }
 
 // The next drop window. Returns {why} when there is not enough to go on.
@@ -87,7 +92,7 @@ function dropCallout(f, p) {
   const from = isoDate(p.fromMating || (p.last ? p.last.date : p.fromBelly.date));
   const pct = Math.max(4, Math.min(100, Math.round(100 * (today - from) / Math.max(1, p.start - from))));
   return `<div class="upcard${toMove > 4 ? ' calm' : ''}"><span class="ul">${toStart > 0 ? 'Fry due in' : 'Fry due'}</span><span class="ub">${big}</span>
-    <span class="ut">Likely to drop ${+p.start === +p.end ? 'around' : 'between'} ${dateRange(p.start, p.end)}. ${action}</span>
+    <span class="ut">Likely to drop ${between(p.start, p.end)}. ${action}</span>
     <span class="um"><i style="width:${pct}%"></i></span><span class="ue"><span>${p.fromMating ? 'mated ' : p.last ? 'last birth ' : 'checked '}${dateRange(from, from)}</span><span>${p.confidence} confidence</span></span>
     ${extra.length ? `<span class="megawarn">${extra.join('<br>')}</span>` : ''}</div>`;
 }
@@ -169,7 +174,7 @@ function fryCard(m) {
   const title = m.alone ? (left <= 0 ? 'Safe with bigger fish' : 'Safe with bigger fish in') : left <= 0 ? 'Fry safe to move back' : 'Fry safe to move back in';
   return `<div class="upcard${left <= 0 ? ' calm' : ''}"><span class="ul">${title}</span><span class="ub">${big}</span>
     <span class="ut">${left <= 0 ? `At about ${fl(m.now)} they should be too big for ${esc(m.mate.what)} to swallow. Look before you move them.`
-      : `Around ${dateRange(day(m.p50), day(m.p50))}, likely between ${dateRange(day(m.p10), day(m.p90))}.`}</span>
+      : `Around ${dateRange(day(m.p50), day(m.p50))}, likely ${between(day(m.p10), day(m.p90))}.`}</span>
     <span class="um"><i style="width:${Math.min(100, Math.round(100 * m.now / m.safe))}%"></i></span><span class="ue"><span>about ${fl(m.now)} now</span><span>safe at ${fl(m.safe)}</span></span></div>`;
 }
 
@@ -307,7 +312,7 @@ function spawnCard(sp, b, alone) {
   if (alone && age < j0) {
     const w = Math.ceil((j0 - age) / 7); calm = w > 1;
     title = 'Separate young males in'; big = `${w} week${w === 1 ? '' : 's'}`;
-    text = `Between ${dateRange(day(j0), day(j1))}, sooner if they flare or nip.`;
+    text = `B${between(day(j0), day(j1)).slice(1)}, sooner if they flare or nip.`;
   } else if (age < s0) {
     title = 'Fry swimming in'; big = `${span(s0 - age, s1 - age)} days`;
     text = `${age <= sp.hatch_days[1] ? `Eggs hatch around ${dateRange(day(sp.hatch_days[0]), day(sp.hatch_days[1]))}. ` : 'They should have hatched. '}Leave the father to look after the nest.`;
@@ -316,7 +321,7 @@ function spawnCard(sp, b, alone) {
   } else if (age < j0) {
     const w = Math.ceil((j0 - age) / 7); calm = w > 1;
     title = 'Separate young males in'; big = `${w} week${w === 1 ? '' : 's'}`;
-    text = `Between ${dateRange(day(j0), day(j1))}, sooner if they flare or nip. The father should be out by now.`;
+    text = `B${between(day(j0), day(j1)).slice(1)}, sooner if they flare or nip. The father should be out by now.`;
   } else {
     title = 'Separate young males'; big = age <= j1 ? 'Now' : 'Overdue'; calm = false;
     text = 'Give each male his own space. Check the others for flaring and nipping.';
@@ -345,7 +350,7 @@ function spawnView(f) {
 
 function femaleSettings(f) {
   return `<div class="card"><h2>Settings</h2><div class="grid">
-    <div class="wide-m"><label for="bs_name">Nickname</label><input type="text" id="bs_name" value="${esc(f.name)}" onchange="updateFemale('name', this.value)"></div>
+    <div class="wide-m"><label for="bs_name">Nickname</label><input type="text" id="bs_name" maxlength="60" value="${esc(f.name)}" onchange="updateFemale('name', this.value)"></div>
     <div class="wide"><label for="bs_tank">Tank</label><select id="bs_tank" onchange="updateFemale('tankId', this.value)">${bTankOptions(f.tankId)}</select></div>
     <div class="row wide" style="align-items:end;flex-wrap:wrap;white-space:nowrap">${dataButtons()}${hasOwn(BDB.females) ? `<button class="btn danger" onclick="delFemale()">Delete</button>` : ''}</div></div>
     <p class="hint">Data is saved only in this browser.</p></div>`;
@@ -364,7 +369,7 @@ function delFryLength(bid, id) {
   const b = curFemale().births.find(x => x.id === bid); if (!confirm('Delete this length?')) return;
   b.lengths = b.lengths.filter(x => x.id !== id); saveB(); renderBreeding(false);
 }
-function setBig(v) { const f = curFemale(), n = parseFloat(v); if (n > 0) f.bigCm = toCm(n); else delete f.bigCm; saveB(); renderBreeding(false); }
+function setBig(v) { const f = curFemale(), n = parseFloat(v); if (okLen(n)) f.bigCm = toCm(n); else delete f.bigCm; saveB(); renderBreeding(false); }
 
 function pregnancyView(f) {
   const p = predictDrop(f), sp = p.sp;
@@ -408,6 +413,7 @@ let breedTab = 'preg';
 function setBreedTab(t) { breedTab = t; renderBreeding(false); }
 function renderBreeding(keepTyped = true) {
   const v = $('breedView'); if (!v) return;
+  settle(v);
   const keep = {};
   if (keepTyped) v.querySelectorAll('input,select,textarea').forEach(el => { if (el.id) keep[el.id] = el.type === 'checkbox' ? el.checked : el.value; });
   if (!BDB.females.length) BDB.females = [sampleFemale()];
@@ -425,7 +431,7 @@ function renderBreeding(keepTyped = true) {
     h += addFryForm(f, known);
   } else if (showForm) {
     h += `<div class="card"><h2>Add a female or pair</h2><div class="grid">
-      <div class="wide-m"><label for="bn_name">Nickname</label><input type="text" id="bn_name" placeholder="e.g. Bella"></div>
+      <div class="wide-m"><label for="bn_name">Nickname</label><input type="text" id="bn_name" maxlength="60" placeholder="e.g. Bella"></div>
       <div class="wide"><label for="bn_species_q">Species</label>${comboHTML('bn_species', LB.species[0].id)}</div>
       <div class="wide"><label for="bn_tank">Tank</label><select id="bn_tank">${bTankOptions('')}</select></div>
       <div><label for="bn_birth">Last birth or spawn (if you know it)</label><input type="date" id="bn_birth" max="${todayISO()}"></div>
@@ -469,8 +475,8 @@ function addFryForm(f, known) {
   const mums = fryMothers(), cur = mums.some(x => x.id === f.id) ? f.id : '', opt = (v, t) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${t}</option>`;
   return `<div class="card"><h2>Add fry</h2><div class="grid">
       <div class="wide"><label for="nb_mother">Mother</label><select id="nb_mother" onchange="syncFryForm()">${mums.map(x => opt(x.id, `${esc(x.name)} (${esc(lbSpecies(x.speciesId).name.toLowerCase())})`)).join('')}${opt('', 'No mother, or not sure')}${opt('new', 'A mother not listed yet')}</select></div>
-      <div class="wide-m" data-for="new"><label for="nb_mname">Her name</label><input type="text" id="nb_mname" maxlength="80" placeholder="e.g. Bella"></div>
-      <div class="wide-m" data-for="none"><label for="nb_name">Name for the fry (optional)</label><input type="text" id="nb_name" maxlength="80" placeholder="e.g. Balcony tub"></div>
+      <div class="wide-m" data-for="new"><label for="nb_mname">Her name</label><input type="text" id="nb_mname" maxlength="60" placeholder="e.g. Bella"></div>
+      <div class="wide-m" data-for="none"><label for="nb_name">Name for the fry (optional)</label><input type="text" id="nb_name" maxlength="60" placeholder="e.g. Balcony tub"></div>
       <div class="wide" data-for="none new"><label for="nb_species_q">Species</label>${comboHTML('nb_species', known ? f.speciesId : LB.species[0].id)}</div>
       <div class="newrow"><label for="nb_age">Rough age now</label><div class="agein"><input type="number" id="nb_age" min="0" step="1" value="0" oninput="setFryAge()"><select id="nb_ageu" aria-label="Unit of age" onchange="setFryAge()"><option value="1">days</option><option value="7">weeks</option><option value="30.44">months</option></select></div></div>
       <div><label for="nb_date" id="nb_datel"></label><input type="date" id="nb_date" max="${todayISO()}" value="${todayISO()}" onchange="setFryDate()"></div>
@@ -508,7 +514,7 @@ function addFry() {
   if (!date || date > todayISO()) { msg.textContent = 'Pick a date that is not in the future.'; return; }
   if (mum && mum.births.some(b => b.date === date)) { msg.textContent = `${mum.name} already has fry logged on that date.`; return; }
   if (size > 0 && toCm(size) > sp.adult_cm * 1.3) { msg.textContent = 'That is longer than an adult. Check the number.'; return; }
-  const birth = {id: uid(), date, count: n > 0 ? n : null, ...(size > 0 ? {lengths: [{id: uid(), date: todayISO(), cm: toCm(size)}]} : {})};
+  const birth = {id: uid(), date, count: n > 0 ? Math.min(n, 9999) : null, ...(size > 0 ? {lengths: [{id: uid(), date: todayISO(), cm: toCm(size)}]} : {})};
   let f = mum;
   if (mum) mum.births.push(birth);
   else {
@@ -538,7 +544,7 @@ function addBirth() {
   const f = curFemale(), date = $('bb_date').value, n = parseInt($('bb_count').value, 10);
   if (!date || date > todayISO()) { $('bb_msg').textContent = 'Pick a date that is not in the future.'; return; }
   if (f.births.some(b => b.date === date)) { $('bb_msg').textContent = 'A birth is already logged on that date.'; return; }
-  f.births.push({id: uid(), date, count: n >= 0 ? n : null});
+  f.births.push({id: uid(), date, count: n >= 0 ? Math.min(n, 9999) : null});
   saveB(); renderBreeding(false);
 }
 function delEntry(kind, id) {
