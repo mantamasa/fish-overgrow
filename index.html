@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#1d3d46">
+<meta name="theme-color" content="#0a1629">
 <script>
 // pick the look before anything is drawn: the saved choice, else the device's setting
 (function () { var t; try { t = localStorage.getItem('fishgrow.theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'; document.documentElement.dataset.theme = t; })();
@@ -76,7 +76,7 @@
   label { display: block; font-size: .74rem; font-weight: 800; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .09em; }
   select, input[type=number], input[type=date], input[type=text] { width: 100%; min-height: 44px; padding: 9px 12px; font: inherit; font-weight: 500; color: var(--ink);
     background: var(--field); border: 2px solid var(--line-hi); border-radius: 8px; transition: border-color .15s, box-shadow .15s; }
-  select:focus, input:focus { outline: none; border-color: var(--accent); box-shadow: 3px 3px 0 rgba(98,201,176,.35); }
+  select:focus, input:focus { outline: none; border-color: var(--accent); box-shadow: 3px 3px 0 var(--band); }
   input::placeholder { color: #5b7f84; }
   select { appearance: none; padding-right: 36px;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238aa8a8' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
@@ -404,23 +404,31 @@
     .bhistory li > span:nth-child(2) { grid-column: 1; grid-row: 2; }
     .bhistory li > button { grid-column: 2; grid-row: 1 / span 2; }
   }
-  /* ===== Theme: mint and peach feature cards. Dark mode is deep teal, light mode is bluish white with bright blue. ===== */
+  /* ===== Theme. Dark mode is blue-black with a night-time tank, light mode is bluish white with bright blue. ===== */
   :root {
-    --bg: #143038; --bg-top: #1d3d46; --card: #18363e; --card-hi: #23505a; --field: #122c33; --line: #2a555f; --line-hi: #356670; --edge: rgba(0,0,0,.3);
-    --ink: #eaf6f3; --muted: #9bbcbd; --accent: #6fd3bb; --accent-ink: #06231c; --accent-soft: rgba(111,211,187,.14);
-    --mint: #d3f0ea; --mint2: #b2dfd6; --sky: #1f6a70; --aqua: #b4ebe0; --calm1: #e3f8f3;
-    --window: radial-gradient(125% 100% at 60% 44%, #5fc0b4 0, #35958f 24%, #1f6a72 52%, #144956 78%, #0f3743 100%); --peach: #ffc99f; --peach2: #ffe2cc; --dk: #0d2b31; --dkmuted: #44666b;
-    --deep: linear-gradient(170deg, #146771, #0a3f47); --deep-muted: #c3e2df; --hair: rgba(150,224,212,.16); --lift: 0 10px 26px rgba(0,0,0,.2);
-    --sel: var(--mint); --sel-ink: var(--dk); --warm: var(--peach); --strong: #0f5a63; --chip: rgba(255,201,159,.14);
-    --nav-line: #fff; --nav-bg: #122c33; --nav-shadow: 0 8px 22px rgba(0,0,0,.45); --icon: #d9eef4; --icon-on: #fff; --icon-on-bg: rgba(160,215,232,.26);
-    --dot: #2b535c; --road3: #3d6d77; --food: #1d4d45; --nofood: #4a2c25; --nofood-ink: #ffb4a0;
-    --water-lo: #12343c; --gravel1: #1c434a; --gravel2: #183b42; --well: rgba(0,0,0,.16); --scrim: rgba(3,10,12,.82);
-    --glass: rgba(205,244,237,.6); --cab: linear-gradient(180deg, #24505a, #1b414a); --cabline: rgba(180,235,224,.22); --lid: linear-gradient(180deg, #35616b, #234a53);
-    --glow: linear-gradient(180deg, rgba(255,250,232,.42) 0, rgba(255,250,232,.1) 34%, transparent 60%); --beam: .3;
+    --bg: #050b17; --bg-top: #0a1629; --card: #0b1524; --card-hi: #15273f; --field: #060d19; --line: #1c3049; --line-hi: #2f4b6c;
+    --edge: rgba(0, 0, 0, .3); --ink: #edf4fc; --muted: #97abc4; --accent: #70bcf6; --accent-ink: #04182b; --accent-soft: rgba(112, 188, 246, .14);
+    --mint: #d6e8fa; --mint2: #abcdef; --sky: #0f3659; --aqua: #b7dffb; --calm1: #e4f1fd; --chip: #15273f;
+    --window: radial-gradient(125% 100% at 60% 44%, #1f5a93 0, #154574 24%, #0e3359 52%, #0a2541 78%, #06182c 100%);
+    --peach: #8dc1ee; --peach2: #8dc1ee; --dk: #0a1a2c; --dkmuted: #455a72; --strong: #124576;
+    --deep: linear-gradient(170deg, #0d2f51, #071c34); --deep-muted: #d6e8fa; --hair: rgba(171, 205, 239, .15);
+    --lift: 0 10px 26px rgba(0, 0, 0, .3); --sel: var(--mint); --sel-ink: var(--dk); --warm: var(--peach);
+    --nav-line: #fff; --nav-shadow: 0 8px 22px rgba(0, 0, 0, .55); --icon-on: #fff; --nav-bg: #060d19; --icon: #dde9f6; --icon-on-bg: rgba(171, 205, 239, .24);
+    --nofood: #42222a; --nofood-ink: #ffb4a8; --dot: #283f5b; --road3: #2f4b6c; --food: #143c56;
+    --well: rgba(0, 0, 0, .22); --scrim: rgba(1, 4, 10, .84); --water-lo: #0b1524; --gravel1: #15273f; --gravel2: #0b1524;
+    --glass: rgba(150, 196, 240, .5); --cab: linear-gradient(180deg, #15273f, #0b1524); --cabline: rgba(171, 205, 239, .22); --lid: linear-gradient(180deg, #2f4b6c, #15273f);
+    --glow: linear-gradient(180deg, rgba(214, 234, 255, 0.22) 0, rgba(214, 234, 255, 0.055) 34%, transparent 60%); --beam: .14;
+    --band: rgba(112, 188, 246, .2); --shade: rgba(112, 188, 246, .1);
+    --ok-bg: rgba(112, 188, 246, .1); --ok-ink: #b3dcf7; --ok-line: rgba(112, 188, 246, .5); --pt: #ffc99f;
+    /* highlight boxes: dark, with a thin bright outline, so they stand out without glaring (used at the end of this file) */
+    --box: linear-gradient(135deg, #184a78, #103557); --box-line: rgba(116, 188, 246, .5); --box-ink: #f1f8ff; --box-sub: #b5d4ef; --box-bar: #74bcf6;
+    --quiet: linear-gradient(135deg, #12263b, #0c1b2c); --quiet-line: rgba(171, 205, 239, .28);
+    --alarm: linear-gradient(135deg, #4a2028, #35161d); --alarm-line: rgba(255, 150, 140, .5); --alarm-ink: #ffd0c8; --alarm-sub: #f0a79e;
     --r: 24px;
   }
   :root[data-theme="light"] {
     color-scheme: only light;
+    --peach: #ffc99f; --peach2: #ffe2cc;
     --bg: #eef7fd; --bg-top: #cde8fb; --card: #ffffff; --card-hi: #e2f1fc; --field: #f4faff; --line: #d3e6f4; --line-hi: #b5d4eb; --edge: rgba(20,70,110,.14);
     --ink: #0f2e45; --muted: #4f6d85; --accent: #0e72b2; --accent-ink: #fff; --accent-soft: rgba(14,114,178,.1);
     --mint: #d6eefd; --mint2: #b7defa; --sky: #c6e6fa; --aqua: #c9efff; --calm1: #e8f6ff;
@@ -458,7 +466,7 @@
 
   /* controls */
   select, input[type=number], input[type=date], input[type=text] { border: 1px solid var(--line-hi); border-radius: 16px; }
-  select:focus, input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(111,211,187,.28); }
+  select:focus, input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--band); }
   .btn, .btn:hover, .btn:active, .btn.small { border: 1px solid var(--line-hi); border-radius: 999px; box-shadow: none; transform: none; }
   .btn:hover { border-color: var(--accent); }
   .btn.primary, .btn.primary:hover, .btn.primary:active { background: var(--peach); border-color: var(--peach); color: var(--dk); font-weight: 800; }
@@ -831,6 +839,25 @@
   @media (max-width: 360px) {
     .duo { grid-template-columns: 1fr; }
   }
+
+  /* ===== Dark mode only: the big highlight boxes. Light mode keeps its bright ones. ===== */
+  :root:not([data-theme="light"]) .door.up, :root:not([data-theme="light"]) .upcard, :root:not([data-theme="light"]) .callout.warn, :root:not([data-theme="light"]) .due, :root:not([data-theme="light"]) .upline.on { background: var(--box); border: 1px solid var(--box-line); color: var(--box-ink); }
+  :root:not([data-theme="light"]) .door.up.calm, :root:not([data-theme="light"]) .upcard.calm, :root:not([data-theme="light"]) .callout.ok { background: var(--quiet); border: 1px solid var(--quiet-line); color: var(--ink); }
+  :root:not([data-theme="light"]) .door.up.now, :root:not([data-theme="light"]) .callout.bad { background: var(--alarm); border: 1px solid var(--alarm-line); color: var(--alarm-ink); }
+  :root:not([data-theme="light"]) .door.up small, :root:not([data-theme="light"]) .door.up em, :root:not([data-theme="light"]) .upcard .ul, :root:not([data-theme="light"]) .upcard .ue, :root:not([data-theme="light"]) .due .duebody small { color: var(--box-sub); }
+  :root:not([data-theme="light"]) .door.up.now small, :root:not([data-theme="light"]) .door.up.now em, :root:not([data-theme="light"]) .due .duebody .red { color: var(--alarm-sub); }
+  :root:not([data-theme="light"]) .due .shead { color: inherit; border-color: rgba(255, 255, 255, .16); }
+  :root:not([data-theme="light"]) .um { background: rgba(255, 255, 255, .14); }
+  :root:not([data-theme="light"]) .um i, :root:not([data-theme="light"]) .upcard.calm .um i { background: var(--box-bar); }
+  :root:not([data-theme="light"]) .upcard .megawarn, :root:not([data-theme="light"]) .callout .megawarn { border-color: rgba(255, 255, 255, .3); }
+  /* nothing pure white on the dark page */
+  :root:not([data-theme="light"]) .hstats { background: rgba(5, 13, 25, .55); border: 1px solid rgba(171, 205, 239, .2); color: var(--ink); }
+  :root:not([data-theme="light"]) .hstats small { color: var(--muted); }
+  :root:not([data-theme="light"]) .hstats div + div { border-color: rgba(171, 205, 239, .2); }
+  :root:not([data-theme="light"]) .pill.white, :root:not([data-theme="light"]) .srow em, :root:not([data-theme="light"]) .ask { background: var(--mint); }
+  :root:not([data-theme="light"]) .pill.bad { background: #e39a8d; }
+  :root:not([data-theme="light"]) .road div:first-child { background: var(--mint); }   /* today, paler than the tank that comes next */
+  :root:not([data-theme="light"]) input::placeholder { color: #7088a3; }
 </style>
 </head>
 <body>
@@ -1922,12 +1949,12 @@ function showNfFish() {
 
 // ---------- tank scene (Before you buy) ----------
 // A side view of the tank for the chosen step of the plan, with the fish drawn to the same scale as the tank.
-const TK_DARK = {glass: '#5aa39d', trim: '#34494f', trimHi: '#46616a', stand: '#27363c', standHi: '#33464d', floor: '#0a2429', floorHi: '#17454c',
-  air: '#0c2b31', surf: '#8fdad3', water: ['#2d7d8b', '#276f7d', '#205f6c', '#1a505c'], gravel: ['#8a7a5c', '#6e6048', '#a39577', '#5a4e3b'],
-  rock: ['#7f8d8f', '#5d6c6f'], plant: ['#3f9d5c', '#2d7a47'], dim: '#7fa8a5', ghost: '#ffc99f',
-  weed: ['#4fb56c', '#3b9a58', '#2d7a47'], weedFar: ['#2b7a62', '#246a56']};
+const TK_DARK = {glass: '#4a83b3', trim: '#293a50', trimHi: '#3b5070', stand: '#162234', standHi: '#25364e', floor: '#03070f', floorHi: '#10203a',
+  air: '#07111f', surf: '#7fb9e4', water: ['#174a76', '#133f66', '#103556', '#0d2b47'], gravel: ['#8a7a5c', '#6e6048', '#a39577', '#5a4e3b'],
+  rock: ['#7f8d8f', '#5d6c6f'], plant: ['#3f9d5c', '#2d7a47'], dim: '#819cb9', ghost: '#8dc1ee', ghostFill: 'rgba(141,193,238,.16)', man: '#4d86b4',
+  weed: ['#4fb56c', '#3b9a58', '#2d7a47'], weedFar: ['#194f5e', '#154350']};
 const TK_LIGHT = {...TK_DARK, glass: '#3f86b0', trim: '#35566e', trimHi: '#4d7390', stand: '#45657d', standHi: '#5d8099', floor: '#b4cfe3', floorHi: '#93b7d1',
-  air: '#e4f4fd', surf: '#effbff', water: ['#6cc3ea', '#5cb5e2', '#4da7d8', '#3f99cd'], dim: '#3f6a86', ghost: '#c4581a', weedFar: ['#2f8f8a', '#287f7c']};
+  air: '#e4f4fd', surf: '#effbff', water: ['#6cc3ea', '#5cb5e2', '#4da7d8', '#3f99cd'], dim: '#3f6a86', ghost: '#c4581a', ghostFill: 'rgba(255,201,159,.16)', man: '#5ac1f0', weedFar: ['#2f8f8a', '#287f7c']};
 const TK_C = {...TK_DARK};
 const PIX_FONT = {'0':'111101101101111','1':'010110010010111','2':'111001111100111','3':'111001111001111','4':'101101111001001','5':'111100111001111','6':'111100111101111',
   '7':'111001001001001','8':'111101111101111','9':'111101111001111','i':'010000010010010','n':'000111101101101','c':'000111100100111','m':'000111111101101',',':'000000000010100'};
@@ -1978,12 +2005,11 @@ const SCALE_REF = {
   hand: {w: 5.53, h: 7.5, vb: [88, 56, 185, 251], d: HAND_PATH, label: '19 cm', labelIn: '7 in'},
   man: {w: 25.6, h: 66.9, vb: [158, 0, 196, 512], d: MAN_PATH, label: '170 cm', labelIn: '67 in'}
 };
-const REF_BLUE = '#5ac1f0';
 function paintScaleRef(ctx, ref, x0, y0, w, h) {
   const [vx, vy, vw, vh] = ref.vb, path = new Path2D(ref.d), k = w / vw;
   ctx.save(); ctx.translate(x0, y0); ctx.scale(k, h / vh); ctx.translate(-vx, -vy);
   ctx.lineJoin = 'round'; ctx.lineWidth = 2.2 / k; ctx.strokeStyle = SPR_OUT; ctx.stroke(path);
-  ctx.fillStyle = REF_BLUE; ctx.fill(path);
+  ctx.fillStyle = TK_C.man; ctx.fill(path);
   ctx.restore();
 }
 // groups: [{sp, Lcm, n}], so a tank can hold several species. Returns how many fish were drawn.
@@ -2027,7 +2053,7 @@ function paintTank(canvas, tank, groups, small, ghost, fixed) {
     ctx.fillStyle = TK_C.dim; ctx.fillRect(bx, floorY - rh0, 1, rh0); ctx.fillRect(bx - 2, floorY - rh0, 5, 1); ctx.fillRect(bx - 2, floorY - 1, 5, 1);
     tkText(ctx, refText, bx + 4 + (refText.length * 4 - 1) / 2, floorY - Math.round(rh0 / 2) - 2, TK_C.dim);
   }
-  if (ghost) { ctx.fillStyle = 'rgba(255,201,159,.16)'; ctx.fillRect(gx, standY - gtall, gw, gtall); }
+  if (ghost) { ctx.fillStyle = TK_C.ghostFill; ctx.fillRect(gx, standY - gtall, gw, gtall); }
   // stand with two door seams
   tkBox(ctx, tx - 3, standY, tw + 6, stand, TK_C.stand);
   ctx.fillStyle = TK_C.standHi; ctx.fillRect(tx - 3, standY, tw + 6, 1);
@@ -2312,7 +2338,7 @@ const THEME_ICONS = {dark: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 2
 function applyTheme(t) {
   document.documentElement.dataset.theme = t;
   Object.assign(TK_C, t === 'light' ? TK_LIGHT : TK_DARK);   // the tank pictures are painted, so they need their own colours
-  document.querySelector('meta[name=theme-color]').content = t === 'light' ? '#cde8fb' : '#1d3d46';
+  document.querySelector('meta[name=theme-color]').content = t === 'light' ? '#cde8fb' : '#0a1629';
   const b = $('themeBtn'), label = `Switch to ${t === 'light' ? 'dark' : 'light'} mode`;
   b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${THEME_ICONS[t]}</svg>`;
   b.setAttribute('aria-label', label); b.title = label;

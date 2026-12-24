@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#1d3d46">
+<meta name="theme-color" content="#0a1629">
 <script>
 // pick the look before anything is drawn: the saved choice, else the device's setting
 (function () { var t; try { t = localStorage.getItem('fishgrow.theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'; document.documentElement.dataset.theme = t; })();
@@ -76,7 +76,7 @@
   label { display: block; font-size: .74rem; font-weight: 800; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .09em; }
   select, input[type=number], input[type=date], input[type=text] { width: 100%; min-height: 44px; padding: 9px 12px; font: inherit; font-weight: 500; color: var(--ink);
     background: var(--field); border: 2px solid var(--line-hi); border-radius: 8px; transition: border-color .15s, box-shadow .15s; }
-  select:focus, input:focus { outline: none; border-color: var(--accent); box-shadow: 3px 3px 0 rgba(98,201,176,.35); }
+  select:focus, input:focus { outline: none; border-color: var(--accent); box-shadow: 3px 3px 0 var(--band); }
   input::placeholder { color: #5b7f84; }
   select { appearance: none; padding-right: 36px;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238aa8a8' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
@@ -1468,12 +1468,12 @@ function showNfFish() {
 
 // ---------- tank scene (Before you buy) ----------
 // A side view of the tank for the chosen step of the plan, with the fish drawn to the same scale as the tank.
-const TK_DARK = {glass: '#5aa39d', trim: '#34494f', trimHi: '#46616a', stand: '#27363c', standHi: '#33464d', floor: '#0a2429', floorHi: '#17454c',
-  air: '#0c2b31', surf: '#8fdad3', water: ['#2d7d8b', '#276f7d', '#205f6c', '#1a505c'], gravel: ['#8a7a5c', '#6e6048', '#a39577', '#5a4e3b'],
-  rock: ['#7f8d8f', '#5d6c6f'], plant: ['#3f9d5c', '#2d7a47'], dim: '#7fa8a5', ghost: '#ffc99f',
-  weed: ['#4fb56c', '#3b9a58', '#2d7a47'], weedFar: ['#2b7a62', '#246a56']};
+const TK_DARK = {glass: '#4a83b3', trim: '#293a50', trimHi: '#3b5070', stand: '#162234', standHi: '#25364e', floor: '#03070f', floorHi: '#10203a',
+  air: '#07111f', surf: '#7fb9e4', water: ['#174a76', '#133f66', '#103556', '#0d2b47'], gravel: ['#8a7a5c', '#6e6048', '#a39577', '#5a4e3b'],
+  rock: ['#7f8d8f', '#5d6c6f'], plant: ['#3f9d5c', '#2d7a47'], dim: '#819cb9', ghost: '#8dc1ee', ghostFill: 'rgba(141,193,238,.16)', man: '#4d86b4',
+  weed: ['#4fb56c', '#3b9a58', '#2d7a47'], weedFar: ['#194f5e', '#154350']};
 const TK_LIGHT = {...TK_DARK, glass: '#3f86b0', trim: '#35566e', trimHi: '#4d7390', stand: '#45657d', standHi: '#5d8099', floor: '#b4cfe3', floorHi: '#93b7d1',
-  air: '#e4f4fd', surf: '#effbff', water: ['#6cc3ea', '#5cb5e2', '#4da7d8', '#3f99cd'], dim: '#3f6a86', ghost: '#c4581a', weedFar: ['#2f8f8a', '#287f7c']};
+  air: '#e4f4fd', surf: '#effbff', water: ['#6cc3ea', '#5cb5e2', '#4da7d8', '#3f99cd'], dim: '#3f6a86', ghost: '#c4581a', ghostFill: 'rgba(255,201,159,.16)', man: '#5ac1f0', weedFar: ['#2f8f8a', '#287f7c']};
 const TK_C = {...TK_DARK};
 const PIX_FONT = {'0':'111101101101111','1':'010110010010111','2':'111001111100111','3':'111001111001111','4':'101101111001001','5':'111100111001111','6':'111100111101111',
   '7':'111001001001001','8':'111101111101111','9':'111101111001111','i':'010000010010010','n':'000111101101101','c':'000111100100111','m':'000111111101101',',':'000000000010100'};
@@ -1524,12 +1524,11 @@ const SCALE_REF = {
   hand: {w: 5.53, h: 7.5, vb: [88, 56, 185, 251], d: HAND_PATH, label: '19 cm', labelIn: '7 in'},
   man: {w: 25.6, h: 66.9, vb: [158, 0, 196, 512], d: MAN_PATH, label: '170 cm', labelIn: '67 in'}
 };
-const REF_BLUE = '#5ac1f0';
 function paintScaleRef(ctx, ref, x0, y0, w, h) {
   const [vx, vy, vw, vh] = ref.vb, path = new Path2D(ref.d), k = w / vw;
   ctx.save(); ctx.translate(x0, y0); ctx.scale(k, h / vh); ctx.translate(-vx, -vy);
   ctx.lineJoin = 'round'; ctx.lineWidth = 2.2 / k; ctx.strokeStyle = SPR_OUT; ctx.stroke(path);
-  ctx.fillStyle = REF_BLUE; ctx.fill(path);
+  ctx.fillStyle = TK_C.man; ctx.fill(path);
   ctx.restore();
 }
 // groups: [{sp, Lcm, n}], so a tank can hold several species. Returns how many fish were drawn.
@@ -1573,7 +1572,7 @@ function paintTank(canvas, tank, groups, small, ghost, fixed) {
     ctx.fillStyle = TK_C.dim; ctx.fillRect(bx, floorY - rh0, 1, rh0); ctx.fillRect(bx - 2, floorY - rh0, 5, 1); ctx.fillRect(bx - 2, floorY - 1, 5, 1);
     tkText(ctx, refText, bx + 4 + (refText.length * 4 - 1) / 2, floorY - Math.round(rh0 / 2) - 2, TK_C.dim);
   }
-  if (ghost) { ctx.fillStyle = 'rgba(255,201,159,.16)'; ctx.fillRect(gx, standY - gtall, gw, gtall); }
+  if (ghost) { ctx.fillStyle = TK_C.ghostFill; ctx.fillRect(gx, standY - gtall, gw, gtall); }
   // stand with two door seams
   tkBox(ctx, tx - 3, standY, tw + 6, stand, TK_C.stand);
   ctx.fillStyle = TK_C.standHi; ctx.fillRect(tx - 3, standY, tw + 6, 1);
@@ -1858,7 +1857,7 @@ const THEME_ICONS = {dark: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 2
 function applyTheme(t) {
   document.documentElement.dataset.theme = t;
   Object.assign(TK_C, t === 'light' ? TK_LIGHT : TK_DARK);   // the tank pictures are painted, so they need their own colours
-  document.querySelector('meta[name=theme-color]').content = t === 'light' ? '#cde8fb' : '#1d3d46';
+  document.querySelector('meta[name=theme-color]').content = t === 'light' ? '#cde8fb' : '#0a1629';
   const b = $('themeBtn'), label = `Switch to ${t === 'light' ? 'dark' : 'light'} mode`;
   b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${THEME_ICONS[t]}</svg>`;
   b.setAttribute('aria-label', label); b.title = label;
