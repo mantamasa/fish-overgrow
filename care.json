@@ -702,6 +702,250 @@
    ]
   ]
  },
+ "asian-arowana": {
+  "temp": [
+   22,
+   28
+  ],
+  "ph": [
+   5.0,
+   8.0
+  ],
+  "feed_every_days": null,
+  "feed_note": "Every other day is fine once it is over 30 cm. The sources give no schedule for younger fish, so set one that suits yours.",
+  "foods": [
+   "Prawns",
+   "Mussels",
+   "Earthworms",
+   "Crickets",
+   "Fish strips",
+   "Bloodworms when young"
+  ],
+  "avoid": [
+   "Beef or chicken",
+   "Feeder fish",
+   "Frogs"
+  ],
+  "habits": [
+   [
+    "Jumper",
+    "Needs a tight, heavy lid"
+   ],
+   [
+    "Needs papers",
+    "Protected: buy with a microchip and certificate"
+   ],
+   [
+    "Territorial",
+    "May fight its own kind"
+   ],
+   [
+    "Eats small fish",
+    "Takes small fish and insects from the top"
+   ],
+   [
+    "Water changes",
+    "Change 30-50% every week"
+   ],
+   [
+    "Big space",
+    "At least 2 m long and 1 m wide"
+   ]
+  ],
+  "sources": [
+   [
+    "Seriously Fish",
+    "https://www.seriouslyfish.com/species/scleropages-formosus/"
+   ],
+   [
+    "Practical Fishkeeping",
+    "https://www.practicalfishkeeping.co.uk/features/how-to-keep-asian-arowana/"
+   ],
+   [
+    "Wikipedia",
+    "https://en.wikipedia.org/wiki/Asian_arowana"
+   ]
+  ]
+ },
+ "jardini-arowana": {
+  "temp": [
+   24,
+   29
+  ],
+  "ph": [
+   6.8,
+   7.5
+  ],
+  "feed_every_days": 1,
+  "feed_note": "Once a day when over 30 cm. Under that, small amounts several times a day. Take out what it leaves.",
+  "foods": [
+   "Earthworms",
+   "Mealworms",
+   "Prawns",
+   "Mussels",
+   "Pellets",
+   "Bloodworms when young"
+  ],
+  "avoid": [
+   "Feeder fish"
+  ],
+  "habits": [
+   [
+    "Jumper",
+    "Needs a very heavy, tight lid"
+   ],
+   [
+    "Territorial",
+    "The most aggressive arowana. Add it last"
+   ],
+   [
+    "Eats small fish",
+    "Smaller tankmates get eaten"
+   ],
+   [
+    "Clean water",
+    "Strong filter and regular water changes"
+   ],
+   [
+    "Big space",
+    "180 x 60 cm is the bare minimum"
+   ]
+  ],
+  "sources": [
+   [
+    "Seriously Fish",
+    "https://www.seriouslyfish.com/species/scleropages-jardinii/"
+   ]
+  ]
+ },
+ "motoro-stingray": {
+  "temp": [
+   24,
+   26
+  ],
+  "ph": [
+   6.0,
+   7.5
+  ],
+  "feed_every_days": 1,
+  "feed_note": "Seriously Fish: at least twice a day. The reminder here counts in days, so it shows as every day.",
+  "foods": [
+   "Earthworms",
+   "Prawns",
+   "Mussels",
+   "Squid",
+   "Fish strips",
+   "Bloodworms when young"
+  ],
+  "avoid": [
+   "Beef or chicken",
+   "Feeder fish"
+  ],
+  "habits": [
+   [
+    "Venomous tail",
+    "Gloves on, never a net. See a doctor if stung"
+   ],
+   [
+    "Sandy floor",
+    "It buries itself, so use smooth river sand"
+   ],
+   [
+    "Water changes",
+    "Change about 50% every week"
+   ],
+   [
+    "Heater guard",
+    "Rays burn themselves lying on heaters"
+   ],
+   [
+    "Big space",
+    "At least 240 x 90 cm of open floor"
+   ],
+   [
+    "Eats small fish",
+    "Most tankmates are not safe"
+   ],
+   [
+    "Jumper",
+    "Needs a tight lid"
+   ]
+  ],
+  "sources": [
+   [
+    "Seriously Fish",
+    "https://www.seriouslyfish.com/species/potamotrygon-motoro/"
+   ]
+  ]
+ },
+ "leopoldi-stingray": {
+  "temp": [
+   20,
+   29
+  ],
+  "ph": [
+   6.0,
+   7.5
+  ],
+  "feed_every_days": 1,
+  "feed_note": "Seriously Fish: at least twice a day. The reminder here counts in days, so it shows as every day.",
+  "foods": [
+   "Earthworms",
+   "Prawns",
+   "Mussels",
+   "Squid",
+   "Fish strips",
+   "Bloodworms when young"
+  ],
+  "avoid": [
+   "Beef or chicken",
+   "Feeder fish"
+  ],
+  "habits": [
+   [
+    "Venomous tail",
+    "Gloves on, never a net. See a doctor if stung"
+   ],
+   [
+    "Sandy floor",
+    "It buries itself, so use smooth river sand"
+   ],
+   [
+    "Water changes",
+    "Change about 50% every week"
+   ],
+   [
+    "Heater guard",
+    "Rays burn themselves lying on heaters"
+   ],
+   [
+    "Big space",
+    "At least 240 x 90 cm of open floor"
+   ],
+   [
+    "Eats small fish",
+    "Most tankmates are not safe"
+   ],
+   [
+    "Jumper",
+    "Needs a tight lid"
+   ],
+   [
+    "Needs papers",
+    "Controlled trade: buy captive-bred"
+   ]
+  ],
+  "sources": [
+   [
+    "Seriously Fish",
+    "https://www.seriouslyfish.com/species/potamotrygon-leopoldi/"
+   ],
+   [
+    "FishBase",
+    "https://www.fishbase.se/summary/Potamotrygon-leopoldi.html"
+   ]
+  ]
+ },
  "silver-arowana": {
   "temp": [
    20,

@@ -75,7 +75,7 @@ function homeSlide({T, M}, i) {
 }
 // The fish in rows, drawn to scale with each other and never overlapping.
 function homeSwim(stage, M) {
-  const all = []; M.gs.forEach(g => { for (let k = 0; k < g.n; k++) all.push({id: lookOf(g.sp, g.at(0), g.sex === 'mix' ? (k % 2 ? 'm' : 'f') : g.sex), cm: g.at(0), k}); });
+  const all = []; M.gs.forEach(g => { for (let k = 0; k < g.n; k++) { const id = lookOf(g.sp, g.at(0), g.sex === 'mix' ? (k % 2 ? 'm' : 'f') : g.sex); all.push({id, cm: drawnCm(id, g.at(0)), k}); } });
   all.sort((a, b) => a.k - b.k || b.cm - a.cm);   // one of each kind before seconds, in case there are too many to show
   const fish = all.slice(0, 9).sort((a, b) => b.cm - a.cm).map(x => { const b = spriteBox(x.id); return {...x, box: b, tall: x.cm * b.h / b.w}; }); if (!fish.length) return;
   const W = stage.clientWidth - 8, H = 156, rows = Array.from({length: fish.length < 2 ? 1 : fish.length < 5 ? 2 : 3}, () => ({fish: [], w: 0, h: 0}));
@@ -85,9 +85,12 @@ function homeSwim(stage, M) {
   rows.sort((a, b) => a.h - b.h);   // small ones higher up, clear of the big one
   const free = (H - tall * s) / rows.length; let y = 92;   // starts below the tank's name
   rows.forEach((r, ri) => {
-    const spare = W - r.w * s, gap = spare / (r.fish.length + 1), nudge = r.fish.length === 1 && rows.length > 1 ? (ri % 2 ? -.5 : .75) * gap : (ri % 2 ? -.3 : .3) * gap;
+    const spare = W - r.w * s; let gap = spare / (r.fish.length + 1); const nudge = r.fish.length === 1 && rows.length > 1 ? (ri % 2 ? -.5 : .75) * gap : (ri % 2 ? -.3 : .3) * gap;
     let x = 4 + gap + nudge; const mid = y + (r.h * s + free) / 2, right = x + r.w * s + gap * (r.fish.length - 1);
-    if (ri === rows.length - 1) x = Math.max(4, x - Math.max(0, right - (W - 52)));   // the lowest row leaves the corner to the share button
+    if (ri === rows.length - 1 && right > W - 52) {   // the lowest row leaves the corner to the share button, closing up when it is full
+      x = Math.max(4, x - (right - (W - 52)));
+      if (r.fish.length > 1) gap = Math.max(4, Math.min(gap, (W - 52 - x - r.w * s) / (r.fish.length - 1)));
+    }
     r.fish.forEach((f, i) => {
       const w = Math.max(12, Math.round(f.cm * s)), b = fishBitmap(f.id, Math.min(w, f.box.w)), c = document.createElement('canvas');
       c.width = b.width; c.height = b.height; c.getContext('2d').drawImage(b, 0, 0);

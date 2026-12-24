@@ -26,9 +26,9 @@ const sexRow = f => !hasSexes(f.speciesId) ? '' : `<div class="sexrow" role="gro
 // ----- Can they live together? -----
 // Which species eat others, nip, or crossbreed comes from the pages linked under Growth & care.
 // Those pages say "anything that fits in its mouth" but give no size. The share of the hunter's length used here is this app's own rough rule.
-const HUNTS = {'red-tail-catfish': .5, 'endlicheri-bichir': .5, 'florida-gar': .5, 'tiger-shovelnose': .5, 'silver-arowana': .5, 'clown-knifefish': .5, 'iridescent-shark': .5,
+const HUNTS = {'red-tail-catfish': .5, 'endlicheri-bichir': .5, 'florida-gar': .5, 'tiger-shovelnose': .5, 'silver-arowana': .5, 'asian-arowana': .5, 'jardini-arowana': .5, 'motoro-stingray': .33, 'leopoldi-stingray': .33, 'clown-knifefish': .5, 'iridescent-shark': .5,
   'oscar': .33, 'black-ghost-knifefish': .33, 'bala-shark': .33, 'red-bellied-pacu': .33, 'giant-gourami': .33, 'tinfoil-barb': .33};
-const CROSSES = [['guppy', 'endler'], ['platy', 'swordtail']], NIPS = [['clown-loach', 'guppy'], ['clown-loach', 'betta']];
+const CROSSES = [['guppy', 'endler'], ['platy', 'swordtail'], ['motoro-stingray', 'leopoldi-stingray']], NIPS = [['clown-loach', 'guppy'], ['clown-loach', 'betta']];
 const LEVELS = {bad: 'Not safe', warn: 'Watch out', note: 'Caution', ok: 'Looks fine'};
 const joinNames = list => list.length < 2 ? list[0] || '' : `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}`;
 // gs: [{sp, n, sex, name, at(months from now)}]. Returns what to know about the group, worst first.
@@ -59,6 +59,9 @@ function mixCheck(gs, me) {
     add('warn', first(a), first(b), `${esc(first(a).sp.name)} and ${esc(first(b).sp.name)} crossbreed`, 'Their young will be a mix of both. Use separate tanks, or keep only males or only females.');
   });
   NIPS.forEach(([a, b]) => { if (first(a) && first(b)) add('warn', first(a), first(b), `${esc(first(a).name)} may nip ${esc(first(b).name)}`, 'Clown loaches can go for long, trailing fins.'); });
+  // Asian and Jardini arowanas fight other arowanas, silver ones included
+  const aros = ['jardini-arowana', 'asian-arowana', 'silver-arowana'].filter(first), aro = aros[0] && aros[0] !== 'silver-arowana' && first(aros[0]);
+  if (aro && aros.reduce((t, id) => t + of(id).reduce((a, x) => a + x.n, 0), 0) > 1) add('warn', aro, aros[1] ? first(aros[1]) : aro, 'Arowanas may fight', `${esc(aro.sp.name)}s are territorial. Keep only one arowana, unless the tank is very large and they are all of similar size.`);
   gs.filter((g, i) => g.sp.keep_alone && gs.findIndex(x => x.sp.id === g.sp.id) === i).forEach(g => {
     const n = of(g.sp.id).reduce((t, x) => t + x.n, 0), other = gs.find(x => x.sp.id !== g.sp.id);
     if (n > 1) add('bad', g, g, 'Only one betta to a tank', 'They are aggressive with each other. Keep males and females apart too, unless you are breeding them.');
@@ -235,29 +238,29 @@ function growthCard(f) {   // the fish when you got it and now
   const sure = m => m ? '' : '\u2248 ', grown = now - A.L0 > .05 && A.eNow * 365 >= 1;
   const small = grown ? {cm: A.L0, l: `${fl(A.L0)}`, s: showDate(f.acquired)} : {cm: now, l: `${sure(!last && A.eNow * 365 < 1)}${fl(now)}`, s: 'today'};
   const big = grown ? {cm: now, l: `${sure(last && now === last.L)}${fl(now)}`, s: 'today'} : {cm: Math.max(now, A.map.Linf), l: `\u2248 ${fl(A.map.Linf)}`, s: 'fully grown'};
-  [small, big].forEach(x => { x.look = lookOf(sp, x.cm, f.sex === 'mix' ? '' : f.sex); x.b = spriteBox(x.look); });
+  [small, big].forEach(x => { x.look = lookOf(sp, x.cm, f.sex === 'mix' ? '' : f.sex); x.b = spriteBox(x.look); x.w = drawnCm(x.look, x.cm); });
   const months = A.eNow * 12, time = months < 2 ? daysTxt(Math.max(1, Math.round(A.eNow * 365.25))).replace(/^(\d+) days$/, (s, d) => d >= 14 ? `${Math.round(d / 7)} weeks` : s) : monthWords(months);
   return shareCard({title: f.name.replace(/ \(sample\)$/, '') + (f.count > 1 ? ` \u00d7 ${f.count}` : ''), sub: kindOf(sp, f.sex),
     big: grown ? `Grew ${fl(now - A.L0)}` : `Could reach ${fl(A.map.Linf)}`,
-    small: grown ? `in ${time}${now / A.L0 >= 1.5 ? ` \u00b7 ${(now / A.L0).toFixed(1).replace(/\.0$/, '')} times as long` : ''}` : 'when fully grown',
+    small: grown ? `in ${time}${now / A.L0 >= 1.5 ? ` \u00b7 ${(now / A.L0).toFixed(1).replace(/\.0$/, '')} times as ${isDisc(sp) ? 'wide' : 'long'}` : ''}` : 'when fully grown',
     paint: ({c, font, text, fish, tx, ty, tw, th}) => {
       // both fish, each with its ruler and label under it (LAB), share the height between the lamp and the gravel
-      const LAB = 86, room = th - 60 - 58, tall = x => x.cm * x.b.h / x.b.w, k = Math.min(860 / big.cm, (room - 2 * LAB - 30) / (tall(small) + tall(big)));
+      const LAB = 86, room = th - 60 - 58, tall = x => x.w * x.b.h / x.b.w, k = Math.min(860 / big.w, (room - 2 * LAB - 30) / (tall(small) + tall(big)));
       const hs = Math.max(22 * small.b.h / small.b.w, tall(small) * k), hb = tall(big) * k, gap = Math.max(10, (room - 2 * LAB - hs - hb) / 3), top = ty + 46 + gap;
       const draw = (x, left, cy) => {
-        const w = Math.max(22, x.cm * k), h = w * x.b.h / x.b.w; fish(x.look, left, cy - h / 2, w);
+        const all = Math.max(22, x.w * k), h = all * x.b.h / x.b.w, w = all * x.cm / x.w; fish(x.look, left, cy - h / 2, all); left += all - w;   // a ray's ruler is under its disc, not its tail
         const y = cy + h / 2 + 26; c.fillStyle = '#ffffff'; c.fillRect(left, y, w, 5); c.fillRect(left, y - 10, 5, 25); c.fillRect(left + w - 5, y - 10, 5, 25);
         c.save(); c.shadowColor = 'rgba(0,30,60,.55)'; c.shadowBlur = 10;
         const wide = w > 330, x0 = wide ? left + w / 2 : left; c.font = `800 44px ${font}`;
         const lw = c.measureText(x.l).width; c.font = `700 30px ${font}`; const sw = c.measureText(x.s).width, start = wide ? x0 - (lw + 16 + sw) / 2 : x0;
         text(x.l, start, y + 58, 44, '#ffffff'); text(x.s, start + lw + 16, y + 58, 30, '#e6f4ff', {b: 700}); c.restore();
       };
-      const bw = big.cm * k; draw(small, 110, top + hs / 2); draw(big, tx + (tw - bw) / 2, top + hs + LAB + gap + hb / 2);
+      const bw = big.w * k; draw(small, 110, top + hs / 2); draw(big, tx + (tw - bw) / 2, top + hs + LAB + gap + hb / 2);
     }});
 }
 // Everyone in the tank, drawn to scale with each other in one to four rows, whichever shows them biggest.
 function tankCard(T, M) {
-  const all = []; M.gs.forEach(g => { for (let k = 0; k < g.n && k < 30; k++) { const id = lookOf(g.sp, g.at(0), g.sex === 'mix' ? (k % 2 ? 'm' : 'f') : g.sex), b = spriteBox(id); all.push({id, k, cm: g.at(0), r: b.h / b.w}); } });
+  const all = []; M.gs.forEach(g => { for (let k = 0; k < g.n && k < 30; k++) { const id = lookOf(g.sp, g.at(0), g.sex === 'mix' ? (k % 2 ? 'm' : 'f') : g.sex), b = spriteBox(id); all.push({id, k, cm: drawnCm(id, g.at(0)), r: b.h / b.w}); } });
   const show = all.sort((a, b) => a.k - b.k || b.cm - a.cm).slice(0, 14).sort((a, b) => b.cm - a.cm), n = M.gs.reduce((a, g) => a + g.n, 0), used = Math.round(100 * M.need(0).vol / M.tank.gal);
   const names = M.gs.map(g => `${g.linked ? g.linked.name : g.sp.name}${g.n > 1 ? ` \u00d7 ${g.n}` : ''}`), kinds = new Set(M.gs.map(g => g.sp.id)).size;
   return shareCard({title: T.name.replace(/ \(sample data\)$/, ''), sub: `${tn(M.tank)} \u00b7 ${tkDims(M.tank)}`,

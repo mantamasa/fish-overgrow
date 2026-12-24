@@ -83,7 +83,8 @@ const spanWords = m => m < 1 ? `${Math.max(1, Math.round(m * 4.345))} week${Math
 // Everyday things to picture a length by (upper limit in cm, then the thing).
 const LIKE = [[2, 'a fingernail'], [3.5, 'a coin'], [6, 'a paperclip'], [9, 'a lipstick'], [12, 'a crayon'], [16, 'a pen'], [23, 'a banana'],
   [34, 'a school ruler'], [50, 'a forearm'], [72, 'a tennis racket'], [95, 'a baseball bat'], [140, 'a golf club']];
-const sizeLike = cm => 'Size of ' + (LIKE.find(x => cm < x[0]) || [0, 'a grown-up'])[1];
+const LIKE_DISC = [[10, 'a coaster'], [16, 'a CD'], [23, 'a side plate'], [29, 'a dinner plate'], [34, 'a vinyl record'], [40, 'a steering wheel'], [47, 'an extra-large pizza'], [57, 'a trash can lid'], [75, 'a bike wheel']];   // across a ray's disc
+const sizeLike = (cm, sp) => 'Size of ' + ((isDisc(sp) ? LIKE_DISC : LIKE).find(x => cm < x[0]) || [0, isDisc(sp) ? 'a round table' : 'a grown-up'])[1];
 
 function heroState(F, T) {
   const m = heroM, end = m >= T.H - .01, start = m < 0 && m <= -T.got + .05;
@@ -123,7 +124,7 @@ function drawHero() {
   const f = curFish(); if (!$('hero') || !f) return;
   const F = fishFacts(f), T = travel(F), s = heroState(F, T), {A, sp} = F, Linf = Math.max(F.now, A.map.Linf);
   $('h_unit').textContent = s.unitWord; $('h_age').textContent = s.ageNum;
-  $('h_like').textContent = sizeLike(s.cm); $('h_pace').textContent = s.pace;
+  $('h_like').textContent = sizeLike(s.cm, sp); $('h_pace').textContent = s.pace;
   $('h_len').textContent = `${s.exact ? '' : '\u2248 '}${fl(s.cm)}`; $('h_full').textContent = `of ${fl(Linf)} adult size`;
   // the fish grows with time: full width of the stage at adult size
   const box = spriteBox(lookOf(sp, 1e6, f.sex)), stage = $('h_stage'), maxW = Math.min((stage.clientWidth || 320) - 8, 160 * box.w / box.h);
@@ -179,11 +180,12 @@ function wireHero() {
 window.addEventListener('resize', () => { if ($('hero') && $('fishView').offsetParent) drawHero(); });
 
 function logCard(f) {
-  return `<div class="card" id="logcard"><h2>Log a length</h2>
+  const sp = SP.find(s => s.id === f.speciesId), disc = isDisc(sp);
+  return `<div class="card" id="logcard"><h2>Log a ${lenWord(sp).toLowerCase()}</h2>
     <div class="grid"><div><label for="lg_date">Date</label><input type="date" id="lg_date" max="${todayISO()}" value="${todayISO()}"></div>
-    <div><label for="lg_size">Length (${unit})</label><input type="number" id="lg_size" min="0.5" step="0.1"></div>
-    <div class="row"><button class="btn primary" onclick="addMeasurement()">Add length</button></div></div><div class="hint" id="lg_msg"></div>
-    <p class="hint">Measure every 4 to 6 weeks. Each one tunes the prediction to your fish.</p></div>`;
+    <div><label for="lg_size">${lenWord(sp)} (${unit})</label><input type="number" id="lg_size" min="0.5" step="0.1"></div>
+    <div class="row"><button class="btn primary" onclick="addMeasurement()">Add ${disc ? 'width' : 'length'}</button></div></div><div class="hint" id="lg_msg"></div>
+    <p class="hint">${disc ? 'Measure across the widest part of the disc, without the tail. ' : ''}Measure every 4 to 6 weeks. Each one tunes the prediction to your fish.</p></div>`;
 }
 function toggleLog() {
   logOpen = !logOpen; renderFish();
@@ -193,7 +195,7 @@ function measureDock(F, f) {
   const lastDate = F.last ? F.last.date : f.acquired, due = isoDate(lastDate); due.setDate(due.getDate() + 35);
   const days = Math.round((due - isoDate(todayISO())) / DAY);
   return `<button type="button" class="dock" onclick="toggleLog()" aria-expanded="${logOpen}"><span class="n">${days > 0 ? days : '!'}</span>
-    <span><b>${days > 0 ? 'Next measurement' : 'Time to measure'}</b><small>${days > 0 ? `${showDate(localISO(due))} &middot; in ${days} day${days === 1 ? '' : 's'}` : `Last one ${showDate(lastDate)}`}. Tap to log a length.</small></span>
+    <span><b>${days > 0 ? 'Next measurement' : 'Time to measure'}</b><small>${days > 0 ? `${showDate(localISO(due))} &middot; in ${days} day${days === 1 ? '' : 's'}` : `Last one ${showDate(lastDate)}`}. Tap to log a ${lenWord(F.sp).toLowerCase()}.</small></span>
     <span class="plus" aria-hidden="true">${logOpen ? '&times;' : '+'}</span></button>`;
 }
 
@@ -223,7 +225,7 @@ function homeView(f, F) {
       <div class="hwhen"><small id="h_unit"></small><b id="h_age"></b></div>
       <div class="hpills"><span class="pill white" id="h_like"></span><span class="pill deep" id="h_pace"></span></div>
       <div class="hstage" id="h_stage"><canvas id="h_fish" aria-hidden="true"></canvas></div>${murkLayer(F.link && F.link.T)}${shareBtn('fish', 'Share a growth card')}
-      <div class="cab"><button type="button" class="door" onclick="setFishTab('care')"><small>Length</small><b id="h_len"></b><em id="h_full"></em>${icon('up')}</button>${upgradeDoor(F)}</div></div>
+      <div class="cab"><button type="button" class="door" onclick="setFishTab('care')"><small>${lenWord(F.sp)}</small><b id="h_len"></b><em id="h_full"></em>${icon('up')}</button>${upgradeDoor(F)}</div></div>
     <div class="timebar"><button type="button" id="h_prev" aria-label="Earlier" onclick="moveHero(-1)">&minus;</button>
       <div><span id="h_when" aria-live="polite"></span><input type="range" id="h_sl" min="0" max="1000" aria-label="Travel through time"></div>
       <button type="button" id="h_next" aria-label="Later" onclick="moveHero(1)">+</button></div>
@@ -234,7 +236,7 @@ function homeView(f, F) {
     ${measureDock(F, f)}
     ${logOpen ? logCard(f) : ''}
     <div class="duo">${tile('Tank room used', `${statPiePic(used === null ? 2 : used / 100)}<b>${used === null ? 'None' : used > 100 ? 'Over' : used + '%'}</b>`, used === null ? 'too small for it' : F.link ? `${volTxt(roundVol(F.space))} of ${volTxt(A.tank.gal)}` : 'fits up to ' + fl(A.Lc))}
-      ${last ? tile('Since last log', statRulerPic((gain < 0 ? '&minus;' : '+') + fl(Math.abs(gain))), 'logged ' + showDate(last.date)) : tile('Starting length', statRulerPic(fl(A.L0)), 'log one to compare')}</div>
+      ${last ? tile('Since last log', statRulerPic((gain < 0 ? '&minus;' : '+') + fl(Math.abs(gain))), 'logged ' + showDate(last.date)) : tile(isDisc(F.sp) ? 'Starting width' : 'Starting length', statRulerPic(fl(A.L0)), 'log one to compare')}</div>
     <div class="duo">${tile('Growth rate', statGrowPic('+' + fl(F.rate)), 'a month, estimated', "setFishTab('care')")}
       ${tile('Feeding', statTubPic(feed.next), feed.rule, "setFishTab('care')")}</div>`;
 }
@@ -261,7 +263,7 @@ function tankView(f, F) {
       <div class="due"><div class="shead"><span>Next upgrade</span><span>${volTxt(A.tank.gal)} now</span></div>
         <div class="duebody"><div>${due}</div><canvas id="due_cv" aria-hidden="true"></canvas></div></div>
       ${need && step ? `<button type="button" class="ask" onclick="showOptions()"><i class="ico">${icon('tank')}</i>See tank options<span class="plus" aria-hidden="true">&raquo;</span></button>` : ''}
-      ${row('ruler', 'Length', last ? 'Last logged ' + showDate(last.date) : 'Estimated from its starting size', fl(now))}
+      ${row('ruler', lenWord(sp), last ? 'Last logged ' + showDate(last.date) : 'Estimated from its starting size', fl(now))}
       ${row('tank', 'Tank', 'Current home', volTxt(A.tank.gal))}
       ${F.G ? row('fish', 'Tankmates', 'Counted in the dates above', F.G.gs.reduce((a, g) => a + g.n, 0) - f.count) : row('fish', 'Tank limit', 'Longest fish it can hold', A.Lc > 0 ? fl(A.Lc) : 'None')}
       ${row('need', 'Needs today', `At least a ${fp(sp.length_multiplier * now / 2.54, sp.width_multiplier * now / 2.54)} base`, volTxt(F.G ? F.space : volNeeded(now / 2.54, f.count)))}
@@ -288,7 +290,7 @@ function tankView(f, F) {
   const ends = P.steps.map(s => s.end).filter(e => e != null);
   if (ends.length) T = Math.min(120, Math.max(T, Math.ceil(Math.max(...ends) * 1.2 / 6) * 6));
   const graph = `<div class="card"><h2>Growth and tank timeline</h2>${chart(P, plan.sp, T, 'Now')}
-      <div class="legend"><span><i style="background:var(--accent)"></i>Predicted length</span><span><i style="background:var(--band)"></i>Slower to faster growth</span><span><i style="background:var(--shade);border:1px solid var(--line)"></i>Tank adequate</span></div></div>`;
+      <div class="legend"><span><i style="background:var(--accent)"></i>Predicted ${lenWord(F.sp).toLowerCase()}</span><span><i style="background:var(--band)"></i>Slower to faster growth</span><span><i style="background:var(--shade);border:1px solid var(--line)"></i>Tank adequate</span></div></div>`;
   const tanks = `<div class="card"><h2>Your tanks, in order</h2><div class="tlwrap"><div class="tline" tabindex="0" aria-label="Tank steps from now to adult, left to right">${fishTimelineRows(f, plan)}</div></div>
       ${P.steps.length > 1 ? '<p class="hint tlswipe">Swipe sideways to follow the steps &rarr;</p>' : ''}
       <p class="hint">Each fish is drawn at the size it will be when that tank is outgrown.${F.G ? ` The graph and the later steps are sized for ${esc(f.name)} alone.` : ''}</p></div>`;
@@ -335,10 +337,12 @@ const HABIT_ART = {
   plant: ['................', '.......n........', '..nn...nN..nn...', '..nNn..nN.nNn...', '...nNn.nNnNn....', '....nNnnNNn.....', '.nn..nNnNn..nn..', '.nNnn.nNN.nnNn..', '..nNNn.N.nNNn...', '....nNNNNNn.....', '.......N........', '.......N........', '..kkkkkNkkkkk...', 'sSsssSsNsSssSsSs', '................', '................'],
   alone: ['.....gg..gg.....', '...g........g...', '..g..........g..', '.g............g.', '.....rrr........', 'g.bb.rrrrr.....g', 'g.bbrbbbbbb....g', '..bbbbbbbwkb....', 'g.bbrbbbbbbb...g', 'g.bb.rrrr......g', '.......rr.......', '.g............g.', '..g..........g..', '...g........g...', '.....gg..gg.....', '................'],
   jar: ['................', '....kkkkkkkk....', '....kGGGGGGk....', '.....kkkkkk.....', '...kkBBBBBBkk...', '..kBwBBBBBBBBk..', '..kBrrBBBBrrBk..', '..kBBrrBBrrBBk..', '..kbbbrrrrbbbk..', '..kbbbbrrbbbbk..', '..kbbbrrrrbbbk..', '..kbbrrbbrrbbk..', '..kbrrbbbbrrbk..', '..kbbbbbbbbbbk..', '...kkkkkkkkkk...', '................'],
+  papers: ['................', '...kkkkkkkkk....', '...kwwwwwwwkk...', '...kwggggwwwwk..', '...kwwwwwwwwwk..', '...kwggggggwwk..', '...kwwwwwwwwwk..', '...kwgggggwwwk..', '...kwwwwwwwwwk..', '...kwgggwrrrwk..', '...kwwwwrryrrk..', '...kwwwwrrrrrk..', '...kwwwwwrrrwk..', '...kkkkkkrkrkk..', '.........r.r....', '................'],
+  sting: ['................', '............kk..', '...........kwk..', '..........kwwk..', '.........kwwk...', '........kwwk....', '.......kwwk.....', '..kkk.kwwk......', '.kggGkwwk..r....', 'kggGGGkk..rrr...', 'kgGGGk...rrrrr..', 'kGGGk....rrwrr..', '.kkk......rrr...', '................', '................', '................'],
   peace: ['................', '..kkkk....kkkk..', '.kpppp.k.kppppk.', 'kpwwpppkppppppk.', 'kpwppppppppppppk', 'kppppppppppppppk', 'kpppppppppppppPk', '.kppppppppppPPk.', '..kpppppppppPk..', '...kpppppppPk...', '....kpppppPk....', '.....kpppPk.....', '......kpPk......', '.......kk.......', '................', '................'],
 };
 // which picture goes with each habit in care.json
-const HABIT_PIC = {'Swallows gravel': 'rocks', 'Smooth floor': 'rocks', 'Sandy floor': 'rocks', 'Eats small fish': 'meal', 'Eats tiny fish': 'meal', 'Eats most things': 'meal', 'Greedy': 'meal', 'Eats fry': 'meal', 'Messy eater': 'filter', 'Messy': 'filter', 'Breaks heaters': 'heater', 'Escape artist': 'lid', 'Jumper': 'lid', 'Floor space first': 'space', 'Long tank': 'space', 'Grows large': 'space', 'Big space': 'space', 'Very active': 'space', 'Likes cover': 'wood', 'Plenty of cover': 'wood', 'Hides': 'wood', 'Air breather': 'bubbles', 'Bubble nests': 'bubbles', 'Night feeder': 'moon', 'Dim light': 'moon', 'Shady spots': 'moon', 'Shade': 'moon', 'Eats snails': 'snail', 'May nip fins': 'nip', 'Upsets shy fish': 'nip', 'Males chase': 'nip', 'Males compete': 'nip', 'Nippy tankmates': 'nip', 'More females': 'nip', 'Digs': 'dig', 'Clean water': 'water', 'Water changes': 'water', 'Hard water': 'water', 'Cool water': 'temp', 'Gentle flow': 'flow', 'Breeds readily': 'fry', 'Likes greens': 'plant', 'Surface cover': 'plant', 'Planted tank': 'plant', 'Keep alone': 'alone', 'Not with guppies': 'alone', 'Small jars': 'jar', 'Peaceful': 'peace'};
+const HABIT_PIC = {'Venomous tail': 'sting', 'Heater guard': 'heater', 'Needs papers': 'papers', 'Territorial': 'alone', 'Swallows gravel': 'rocks', 'Smooth floor': 'rocks', 'Sandy floor': 'rocks', 'Eats small fish': 'meal', 'Eats tiny fish': 'meal', 'Eats most things': 'meal', 'Greedy': 'meal', 'Eats fry': 'meal', 'Messy eater': 'filter', 'Messy': 'filter', 'Breaks heaters': 'heater', 'Escape artist': 'lid', 'Jumper': 'lid', 'Floor space first': 'space', 'Long tank': 'space', 'Grows large': 'space', 'Big space': 'space', 'Very active': 'space', 'Likes cover': 'wood', 'Plenty of cover': 'wood', 'Hides': 'wood', 'Air breather': 'bubbles', 'Bubble nests': 'bubbles', 'Night feeder': 'moon', 'Dim light': 'moon', 'Shady spots': 'moon', 'Shade': 'moon', 'Eats snails': 'snail', 'May nip fins': 'nip', 'Upsets shy fish': 'nip', 'Males chase': 'nip', 'Males compete': 'nip', 'Nippy tankmates': 'nip', 'More females': 'nip', 'Digs': 'dig', 'Clean water': 'water', 'Water changes': 'water', 'Hard water': 'water', 'Cool water': 'temp', 'Gentle flow': 'flow', 'Breeds readily': 'fry', 'Likes greens': 'plant', 'Surface cover': 'plant', 'Planted tank': 'plant', 'Keep alone': 'alone', 'Not with guppies': 'alone', 'Small jars': 'jar', 'Peaceful': 'peace'};
 function habitBox(pic, title, text) {   // one rectangle per run of same-coloured pixels
   let px = '';
   (HABIT_ART[pic] || HABIT_ART.water).forEach((row, y) => row.replace(/([^.])\1*/g, (run, c, x) => { px += `<rect x="${x}" y="${y}" width="${run.length}" height="1" fill="${HABIT_INK[c]}"/>`; }));
@@ -375,7 +379,7 @@ function careView(f, F) {
       ${habitBox('temp', `${care.temp[0]}&ndash;${care.temp[1]} &deg;C`, 'Water temperature')}${habitBox('ph', `pH ${care.ph[0].toFixed(1)}&ndash;${care.ph[1].toFixed(1)}`, 'Water acidity')}</div>
     <p class="caresrc">Care notes: ${care.sources.map(s => `<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join(' &middot; ')}. Check them against your own fish.</p>
     ${logCard(f)}
-    <div class="card"><h2>Measurements</h2><table class="logtbl"><thead><tr><th>Date</th><th>Length</th><th></th></tr></thead><tbody>
+    <div class="card"><h2>Measurements</h2><table class="logtbl"><thead><tr><th>Date</th><th>${lenWord(sp)}</th><th></th></tr></thead><tbody>
       ${f.measurements.slice().sort((a, b) => a.date < b.date ? 1 : -1).map(m => `<tr><td>${showDate(m.date)}</td><td>${fl(m.cm)}</td><td><button class="btn small danger" onclick="delMeasurement('${m.id}')">Delete</button></td></tr>`).join('')}
       <tr><td>${showDate(f.acquired)}</td><td>${fl(f.startCm)}</td><td class="foot">starting size</td></tr></tbody></table></div>
     <div class="card"><h2>Logged vs predicted</h2>${fishChart(A)}
