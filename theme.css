@@ -1,5 +1,6 @@
   /* ===== Theme. Dark mode is blue-black with a night-time tank, light mode is bluish white with bright blue. ===== */
   :root {
+    --logo-tank: #93d2ff;
     --bg: #050b17; --bg-top: #0a1629; --card: #0b1524; --card-hi: #15273f; --field: #060d19; --line: #1c3049; --line-hi: #2f4b6c;
     --edge: rgba(0, 0, 0, .3); --ink: #edf4fc; --muted: #97abc4; --accent: #70bcf6; --accent-ink: #04182b; --accent-soft: rgba(112, 188, 246, .14);
     --mint: #d6e8fa; --mint2: #abcdef; --sky: #0f3659; --aqua: #b7dffb; --calm1: #e4f1fd; --chip: #15273f;
@@ -23,6 +24,7 @@
   }
   :root[data-theme="light"] {
     color-scheme: only light;
+    --logo-tank: #2b8fe0;
     --plas: #e6f0f8; --plas2: #94b4cd; --wall: rgba(236, 247, 255, .95); --shine: .22;
     --peach: #ffc99f; --peach2: #ffe2cc;
     --bg: #eef7fd; --bg-top: #cde8fb; --card: #ffffff; --card-hi: #e2f1fc; --field: #f4faff; --line: #d3e6f4; --line-hi: #b5d4eb; --edge: rgba(20,70,110,.14);
@@ -48,8 +50,6 @@
   .themebtn svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   h2 { font-size: .76rem; }
   h2::before, .sbtitle::before { content: none; }
-  .brand .logo { border: 0; border-radius: 16px; box-shadow: none; background: var(--sel); color: var(--sel-ink); }
-  .brand .logo svg circle { fill: var(--sel); }
   .bname { display: flex; align-items: center; gap: 7px; }
   .bname .stag { line-height: 1.5; }
 
@@ -460,11 +460,10 @@
     /* header on one line: small brand, then the unit switches */
     .top { flex-wrap: nowrap; gap: 8px; }
     .brand { gap: 6px; min-width: 0; }
-    .brand .logo { flex: none; width: 34px; height: 34px; border-radius: 12px; }
+    .brand .logo { width: 45px; height: 34px; }
     .bname { gap: 0 5px; flex-wrap: wrap; min-width: 0; }   /* the pill drops under the name when the two don't fit side by side */
     .bname .stag { font-size: .56rem; padding: 1px 5px; letter-spacing: .02em; }
     .themebtn { width: 32px; height: 32px; }
-    .brand .logo svg { width: 22px; height: 22px; }
     .brand b { font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .brand small { display: none; }
     .top .row { width: auto; margin-left: auto; gap: 5px; }
@@ -476,7 +475,6 @@
   @media (max-width: 374px) {
     .bname { flex-direction: column; align-items: flex-start; gap: 0; }   /* no room beside the name: the pill goes under it */
   }
-  @media (max-width: 335px) { .bname { display: none; } }
   @media (max-width: 345px) { .fl { grid-template-columns: 1fr; } }   /* fish cards on Home: one per row */
   @media (max-width: 360px) {
     .duo { grid-template-columns: 1fr; }
