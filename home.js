@@ -73,7 +73,7 @@ function homeSlide({T, M}, i) {
 }
 // The fish in rows, drawn to scale with each other and never overlapping.
 function homeSwim(stage, M) {
-  const all = []; M.gs.forEach(g => { for (let k = 0; k < g.n; k++) all.push({id: g.sp.id, cm: g.at(0), k}); });
+  const all = []; M.gs.forEach(g => { for (let k = 0; k < g.n; k++) all.push({id: lookOf(g.sp, g.at(0)), cm: g.at(0), k}); });
   all.sort((a, b) => a.k - b.k || b.cm - a.cm);   // one of each kind before seconds, in case there are too many to show
   const fish = all.slice(0, 9).sort((a, b) => b.cm - a.cm).map(x => { const b = spriteBox(x.id); return {...x, box: b, tall: x.cm * b.h / b.w}; }); if (!fish.length) return;
   const W = stage.clientWidth - 8, H = 156, rows = Array.from({length: fish.length < 2 ? 1 : fish.length < 5 ? 2 : 3}, () => ({fish: [], w: 0, h: 0}));
@@ -103,7 +103,7 @@ function homeTankPic(M) {
 function homeDetails() {
   const i = homeIndex(), {T, M} = homeList[i], jobs = homeAgenda(homeList[i]), mine = homeFish(M), sample = isSample(T);
   const cards = M.gs.map(g => {
-    const f = g.linked, now = g.at(0), rate = f ? fishFacts(f).rate : Math.max(0, g.at(1) - now), inner = `<span class="fp">${smallFish(g.sp.id, 46)}</span><span class="ft"><b>${esc(f ? f.name : g.sp.name)}${g.n > 1 ? ` &times; ${g.n}` : ''}</b><small>${fl(now)}</small><small>+${fl(rate)}/mo</small></span>`;
+    const f = g.linked, now = g.at(0), rate = f ? fishFacts(f).rate : Math.max(0, g.at(1) - now), inner = `<span class="fp">${smallFish(lookOf(g.sp, now), 46)}</span><span class="ft"><b>${esc(f ? f.name : g.sp.name)}${g.n > 1 ? ` &times; ${g.n}` : ''}</b><small>${fl(now)}</small><small>+${fl(rate)}/mo</small></span>`;
     return f ? `<button type="button" class="mini" onclick="openFish('${f.id}')">${inner}</button>` : `<div class="mini">${inner}</div>`;
   }).join('');
   const tiles = homeList.map((x, k) => { const o = x.M.outgrown, busy = k !== i && homeAgenda(x).some(a => a.word && !a.anyTank);

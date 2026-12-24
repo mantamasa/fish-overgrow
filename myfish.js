@@ -128,7 +128,8 @@ function drawHero() {
   // the fish grows with time: full width of the stage at adult size
   const box = spriteBox(f.speciesId), stage = $('h_stage'), maxW = Math.min((stage.clientWidth || 320) - 8, 160 * box.w / box.h);
   const w = Math.round(maxW * (.36 + .64 * Math.sqrt(Math.min(1, s.cm / Linf))));
-  const cv = $('h_fish'), bmp = fishBitmap(f.speciesId, w < box.w ? w : box.w);
+  const look = lookOf(sp, s.cm), own = spriteBox(look);   // fry until it has grown out of looking like one, so it changes as you drag
+  const cv = $('h_fish'), bmp = fishBitmap(look, w < own.w ? w : own.w);
   cv.width = bmp.width; cv.height = bmp.height; cv.getContext('2d').drawImage(bmp, 0, 0); cv.style.width = w + 'px';
   drawWeeds($('h_weeds'), $('hero').clientWidth);
   // the time control
@@ -335,7 +336,7 @@ const HABIT_ART = {
   peace: ['................', '..kkkk....kkkk..', '.kpppp.k.kppppk.', 'kpwwpppkppppppk.', 'kpwppppppppppppk', 'kppppppppppppppk', 'kpppppppppppppPk', '.kppppppppppPPk.', '..kpppppppppPk..', '...kpppppppPk...', '....kpppppPk....', '.....kpppPk.....', '......kpPk......', '.......kk.......', '................', '................'],
 };
 // which picture goes with each habit in care.json
-const HABIT_PIC = {'Swallows gravel': 'rocks', 'Smooth floor': 'rocks', 'Sandy floor': 'rocks', 'Eats small fish': 'meal', 'Eats tiny fish': 'meal', 'Eats most things': 'meal', 'Greedy': 'meal', 'Eats fry': 'meal', 'Messy eater': 'filter', 'Messy': 'filter', 'Breaks heaters': 'heater', 'Escape artist': 'lid', 'Jumper': 'lid', 'Floor space first': 'space', 'Long tank': 'space', 'Grows large': 'space', 'Big space': 'space', 'Very active': 'space', 'Likes cover': 'wood', 'Plenty of cover': 'wood', 'Hides': 'wood', 'Air breather': 'bubbles', 'Bubble nests': 'bubbles', 'Night feeder': 'moon', 'Dim light': 'moon', 'Shady spots': 'moon', 'Shade': 'moon', 'Eats snails': 'snail', 'May nip fins': 'nip', 'Upsets shy fish': 'nip', 'Males chase': 'nip', 'Males compete': 'nip', 'Nippy tankmates': 'nip', 'Digs': 'dig', 'Clean water': 'water', 'Water changes': 'water', 'Hard water': 'water', 'Cool water': 'temp', 'Gentle flow': 'flow', 'Breeds readily': 'fry', 'Likes greens': 'plant', 'Surface cover': 'plant', 'Planted tank': 'plant', 'Keep alone': 'alone', 'Small jars': 'jar', 'Peaceful': 'peace'};
+const HABIT_PIC = {'Swallows gravel': 'rocks', 'Smooth floor': 'rocks', 'Sandy floor': 'rocks', 'Eats small fish': 'meal', 'Eats tiny fish': 'meal', 'Eats most things': 'meal', 'Greedy': 'meal', 'Eats fry': 'meal', 'Messy eater': 'filter', 'Messy': 'filter', 'Breaks heaters': 'heater', 'Escape artist': 'lid', 'Jumper': 'lid', 'Floor space first': 'space', 'Long tank': 'space', 'Grows large': 'space', 'Big space': 'space', 'Very active': 'space', 'Likes cover': 'wood', 'Plenty of cover': 'wood', 'Hides': 'wood', 'Air breather': 'bubbles', 'Bubble nests': 'bubbles', 'Night feeder': 'moon', 'Dim light': 'moon', 'Shady spots': 'moon', 'Shade': 'moon', 'Eats snails': 'snail', 'May nip fins': 'nip', 'Upsets shy fish': 'nip', 'Males chase': 'nip', 'Males compete': 'nip', 'Nippy tankmates': 'nip', 'More females': 'nip', 'Digs': 'dig', 'Clean water': 'water', 'Water changes': 'water', 'Hard water': 'water', 'Cool water': 'temp', 'Gentle flow': 'flow', 'Breeds readily': 'fry', 'Likes greens': 'plant', 'Surface cover': 'plant', 'Planted tank': 'plant', 'Keep alone': 'alone', 'Not with guppies': 'alone', 'Small jars': 'jar', 'Peaceful': 'peace'};
 function habitBox(pic, title, text) {   // one rectangle per run of same-coloured pixels
   let px = '';
   (HABIT_ART[pic] || HABIT_ART.water).forEach((row, y) => row.replace(/([^.])\1*/g, (run, c, x) => { px += `<rect x="${x}" y="${y}" width="${run.length}" height="1" fill="${HABIT_INK[c]}"/>`; }));
@@ -404,7 +405,7 @@ function renderFish() {
   const F = showForm ? null : fishFacts(f);
   const head = (ask, sub, pic) => `<div class="vhead"><div><h1>My fish</h1>${ask ? `<p class="ask-h">${ask}</p>` : ''}<p class="sub">${sub}</p></div>${pic ? `<div class="ava">${smallFish(pic, 50)}</div>` : ''}</div>`;
   const chips = () => `<div class="chips">${DB.fish.map(x => { const on = x.id === f.id;
-    return `<button type="button" class="chip${on ? ' on' : ''}" aria-pressed="${on}" aria-label="${esc(x.name)}" onclick="selectFish('${x.id}')">${smallFish(x.speciesId, 34)}${on ? `<span>${esc(x.name)}</span>` : ''}${isSample(x) ? SAMPLE_TAG : ''}</button>`; }).join('')}<button type="button" class="chip add" onclick="toggleAdd()" aria-label="Add a fish">+</button>${only ? addHint('fish', 'toggleAdd') : ''}</div>`;
+    return `<button type="button" class="chip${on ? ' on' : ''}" aria-pressed="${on}" aria-label="${esc(x.name)}" onclick="selectFish('${x.id}')">${smallFish(lookNow(x), 34)}${on ? `<span>${esc(x.name)}</span>` : ''}${isSample(x) ? SAMPLE_TAG : ''}</button>`; }).join('')}<button type="button" class="chip add" onclick="toggleAdd()" aria-label="Add a fish">+</button>${only ? addHint('fish', 'toggleAdd') : ''}</div>`;
 
   if (showForm) {
     let h = head('', 'Each fish gets its own growth curve, tank plan and care notes.');
@@ -421,7 +422,7 @@ function renderFish() {
     v.innerHTML = h; restore(v, keep); paintChipFish(v); return;
   }
 
-  let h = head(`How's <span>${esc(f.name)}</span> doing?`, `${esc(F.sp.name)} &middot; about ${fmtAge(F.age)} old`, f.speciesId) + chips();
+  let h = head(`How's <span>${esc(f.name)}</span> doing?`, `${esc(F.sp.name)} &middot; about ${fmtAge(F.age).replace('about ', '')} old`, lookOf(F.sp, F.now)) + chips();
   if (only) h += `<p class="samplenote">This is a sample fish so you can look around. Changes to it aren't saved.</p>`;
   h += `<div class="subtabs" role="group" aria-label="View">${FISH_TABS.map(([k, t]) => `<button type="button" class="${k === fishTab ? 'on' : ''}" aria-pressed="${k === fishTab}" onclick="setFishTab('${k}')">${t}</button>`).join('')}</div>`;
   h += fishTab === 'tank' ? tankView(f, F) : fishTab === 'care' ? careView(f, F) : homeView(f, F);

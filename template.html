@@ -1539,6 +1539,9 @@ function spriteBox(id) {   // bounding box of the painted pixels in the 60x30 sp
   return {x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1};
 }
 // Resample a species sprite to fw pixels wide. Shrinking keeps hard pixel edges by thresholding the blended alpha and redrawing the outline.
+// Which picture suits a fish of this length: the small breeding species look like fry until about fry_until_cm (see fry_look_basis in species.json).
+const lookOf = (sp, cm) => !(cm < sp.fry_until_cm) ? sp.id : cm < sp.newborn_cm ? 'fry-new' : 'fry';
+const lookNow = f => { const sp = SP.find(s => s.id === f.speciesId); return sp.fry_until_cm ? lookOf(sp, fishNow(analyse(f))) : sp.id; };   // a fish of yours, as it is today
 function fishBitmap(id, fw) {
   const b = spriteBox(id), fh = Math.max(3, Math.round(fw * b.h / b.w));
   const src = document.createElement('canvas'); paintFish(src, id);
@@ -1667,10 +1670,10 @@ function paintTank(canvas, tank, groups, small, ghost, fixed) {
   const counts = groups.map(g => total > CAP ? Math.max(1, Math.floor(g.n * CAP / total)) : g.n);
   while (counts.reduce((a, c) => a + c, 0) > CAP) { const i = counts.indexOf(Math.max(...counts)); if (counts[i] <= 1) break; counts[i]--; }
   const info = groups.map(g => {
-    const b = spriteBox(g.sp.id);
+    const look = lookOf(g.sp, g.Lcm), b = spriteBox(look);
     let fw = Math.max(6, Math.round(g.Lcm / 2.54 * s));
     fw = Math.max(3, Math.min(fw, Math.round((iw - 4) * .96), Math.round((wy1 - wy0) * b.w / b.h)));
-    const bmp = fishBitmap(g.sp.id, fw);
+    const bmp = fishBitmap(look, fw);
     return {fw, bmp, fh: bmp.height, flipped: flipBitmap(bmp)};
   });
   const order = []; for (let k = 0, left = true; left; k++) { left = false; counts.forEach((c, gi) => { if (k < c) { order.push(gi); left = true; } }); }
@@ -2696,7 +2699,7 @@ function renderTanks() {
   const here = new Set(T.fish.map(e => e.fishId)), others = ownFish().filter(f => !here.has(f.id));
   const moveList = !others.length ? '' : `<div class="movelist">${others.map(f => {
     const l = fishLink(f), sp = SP.find(s => s.id === f.speciesId);
-    return `<div class="moverow"><canvas class="rowfish" data-sp="${f.speciesId}" aria-hidden="true"></canvas><div class="spname"><b>${esc(f.name)}</b><span class="foot">${esc(sp.name)} &middot; ${l ? 'in ' + esc(l.T.name) : 'not in a tank yet'}</span></div>` +
+    return `<div class="moverow"><canvas class="rowfish" data-sp="${lookNow(f)}" aria-hidden="true"></canvas><div class="spname"><b>${esc(f.name)}</b><span class="foot">${esc(sp.name)} &middot; ${l ? 'in ' + esc(l.T.name) : 'not in a tank yet'}</span></div>` +
       `<button type="button" class="btn small primary" onclick="moveHere('${f.id}')">${isSample(T) ? 'Make its tank' : l ? 'Move here' : 'Add here'}</button></div>`;
   }).join('')}</div><h3 class="orhead">Or add a new fish</h3>`;
   h += `<div class="card"><h2>Add fish to this tank</h2>${moveList}<div class="grid">
@@ -2727,7 +2730,7 @@ function renderTanks() {
     statBox('Upgrade by', cal, calNote)].join('')}</div>`;
   h += `<div class="card"><h2>Fish in this tank</h2>`;
   if (gs.length) h += `<table class="resp"><thead><tr><th>Species</th><th>How many</th><th>Size now</th><th>Adult size</th><th>Est. age</th><th></th></tr></thead><tbody>${gs.map(g =>
-    `<tr><td class="ttl"><div class="spcell"><canvas class="rowfish" data-sp="${g.sp.id}" aria-hidden="true"></canvas><div class="spname"><b>${esc(g.linked ? g.linked.name : g.sp.name)}</b><span class="foot">${g.linked ? `${esc(g.sp.name)} &middot; <button class="linkbtn" onclick="openFish('${g.linked.id}')">Open in My fish</button>` : `added ${showDate(g.e.added)}`}</span></div></div></td><td class="n" data-label="How many"><span>${ed(g, 'count', g.n)}</span></td><td class="n" data-label="Size now"><span>${ed(g, 'size', fl(g.at(0)))}</span></td><td class="n" data-label="Adult size"><span>${ed(g, 'adult', fl(g.cur.Linf))}</span></td><td class="n" data-label="Est. age"><span>${ed(g, 'age', fmtAge(g.cur.a0 + g.sp.t0 + g.m0 / 12))}</span></td><td data-label=""><span><button class="btn small danger" onclick="delTankFish('${g.e.id}')">${g.linked ? 'Take out' : 'Remove'}</button></span></td></tr>`).join('')}</tbody></table>`;
+    `<tr><td class="ttl"><div class="spcell"><canvas class="rowfish" data-sp="${lookOf(g.sp, g.at(0))}" aria-hidden="true"></canvas><div class="spname"><b>${esc(g.linked ? g.linked.name : g.sp.name)}</b><span class="foot">${g.linked ? `${esc(g.sp.name)} &middot; <button class="linkbtn" onclick="openFish('${g.linked.id}')">Open in My fish</button>` : `added ${showDate(g.e.added)}`}</span></div></div></td><td class="n" data-label="How many"><span>${ed(g, 'count', g.n)}</span></td><td class="n" data-label="Size now"><span>${ed(g, 'size', fl(g.at(0)))}</span></td><td class="n" data-label="Adult size"><span>${ed(g, 'adult', fl(g.cur.Linf))}</span></td><td class="n" data-label="Est. age"><span>${ed(g, 'age', fmtAge(g.cur.a0 + g.sp.t0 + g.m0 / 12))}</span></td><td data-label=""><span><button class="btn small danger" onclick="delTankFish('${g.e.id}')">${g.linked ? 'Take out' : 'Remove'}</button></span></td></tr>`).join('')}</tbody></table>`;
   else h += `<p class="hint" style="margin-top:0">No fish in this tank yet. Use the form above to add some.</p>`;
   if (gs.length) notes.unshift('Tap or click any number to change it. Setting the size or age re-anchors that fish to today.');
   if (gs.some(g => g.linked)) notes.unshift('These are the same fish as on My fish, so a change in either place shows in both. Taking a fish out keeps it in My fish.');

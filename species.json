@@ -403,12 +403,47 @@
                                     ]
                     },
 {
+  "id": "endler",
+  "name": "Endler's livebearer",
+  "scientific_name": "Poecilia wingei",
+  "L_inf_cm": 4,
+  "k": 2.3,
+  "t0": -0.09,
+  "sold_size_cm": 2,
+  "typical_adult_cm_captive": "2.5-4",
+  "length_multiplier": 11,
+  "width_multiplier": 6.25,
+  "min_group_size": 3,
+  "behavior_type": "social",
+  "growth_speed": "fast",
+  "confidence": "low",
+  "newborn_cm": 0.85,
+  "fry_until_cm": 1.5,
+  "fry_look_basis": "Seriously Fish: males colour up at 3 to 5 weeks. Hernandez-Lopez & Luna-Vivaldo 2021: 7.75 mm at birth and 18.4 mm when males mature at about 37 days, so 1.5 cm falls in between.",
+  "notes": "Crossbreeds with guppies, so keep the two apart. Females grow larger than males. Growth speed is borrowed from the guppy, its close relative.",
+  "fishbase": {
+    "note": "Not checked for this species."
+  },
+  "sources": [
+    {
+      "title": "Seriously Fish: Endler's livebearer",
+      "url": "https://www.seriouslyfish.com/species/poecilia-wingei",
+      "quality": "Max 25 mm standard length, tank base 45 x 30 cm; 4 cm is used here for females, and a 25 cm wide tank counts as enough because the floor area is nearly the same: both judgement calls"
+    },
+    {
+      "title": "Life history of Endler's fish (2021)",
+      "url": "https://bioflux.com.ro/docs/2021.1727-1733.pdf",
+      "quality": "7.75 mm at birth; males mature at about 37 days, 18.4 mm"
+    }
+  ]
+},
+{
   "id": "guppy",
   "name": "Guppy",
   "scientific_name": "Poecilia reticulata",
   "L_inf_cm": 5,
   "k": 2.3,
-  "t0": 0,
+  "t0": -0.06,
   "sold_size_cm": 2.5,
   "typical_adult_cm_captive": "3-5",
   "length_multiplier": 9,
@@ -417,6 +452,9 @@
   "behavior_type": "social",
   "growth_speed": "fast",
   "confidence": "medium",
+  "newborn_cm": 0.75,
+  "fry_until_cm": 1.5,
+  "fry_look_basis": "Arisaka & Hamai 1975: lab-reared males showed black spots at 12.7 mm and colour at 13.8 mm body length, about 7 to 9 weeks old. Rounded to 1.5 cm total length. https://hdl.handle.net/2115/23552",
   "notes": "Females grow larger than males. Keep several females to each male. Growth is fitted to lab-reared fry up to 30 days.",
   "fishbase": {
     "note": "Not checked for this species."
@@ -440,7 +478,7 @@
   "scientific_name": "Poecilia sphenops",
   "L_inf_cm": 8,
   "k": 1.5,
-  "t0": 0,
+  "t0": -0.09,
   "sold_size_cm": 3.5,
   "typical_adult_cm_captive": "6-8",
   "length_multiplier": 11,
@@ -449,6 +487,9 @@
   "behavior_type": "social",
   "growth_speed": "medium-fast",
   "confidence": "low",
+  "newborn_cm": 1.1,
+  "fry_until_cm": 1.8,
+  "fry_look_basis": "No study found for this species, so this is an estimate: hobby guides put the juvenile stage at about 4 weeks.",
   "notes": "Needs hard, alkaline water. Growth speed is an estimate: no growth curve was found for this species.",
   "fishbase": {
     "note": "Not checked for this species."
@@ -467,7 +508,7 @@
   "scientific_name": "Xiphophorus hellerii",
   "L_inf_cm": 10,
   "k": 2.4,
-  "t0": 0,
+  "t0": -0.04,
   "sold_size_cm": 4,
   "typical_adult_cm_captive": "8-10",
   "length_multiplier": 12,
@@ -476,6 +517,9 @@
   "behavior_type": "active",
   "growth_speed": "fast",
   "confidence": "medium",
+  "newborn_cm": 0.95,
+  "fry_until_cm": 2.0,
+  "fry_look_basis": "One guide gives 1.5 to 2 cm at about a month, when colour starts and the sexes can be told apart. The upper end is used. https://www.aquariumnexus.com/?p=158",
   "notes": "Active and needs a long tank. Lengths here do not count the male's sword. Growth is fitted to a 90-day farm trial.",
   "fishbase": {
     "note": "Not checked for this species."
@@ -499,7 +543,7 @@
   "scientific_name": "Betta splendens",
   "L_inf_cm": 6,
   "k": 3.0,
-  "t0": 0,
+  "t0": -0.014,
   "sold_size_cm": 4.5,
   "typical_adult_cm_captive": "5-6",
   "length_multiplier": 7,
@@ -508,6 +552,9 @@
   "behavior_type": "surface",
   "growth_speed": "fast",
   "confidence": "low",
+  "newborn_cm": 0.4,
+  "fry_until_cm": 1.5,
+  "fry_look_basis": "Poungcharean & Limpivadhana 2022: juveniles at 40 to 45 days, 11.9 mm standard length for this species. About 1.5 cm with the tail. https://mapress.com/zt/article/download/zootaxa.5214.1.4/49177/55557",
   "notes": "Best kept alone: males fight each other and may attack long-finned fish. Growth speed is an estimate.",
   "keep_alone": true,
   "fishbase": {

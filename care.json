@@ -400,6 +400,7 @@
    ]
   ]
  },
+ "endler": {"temp": [24, 30], "ph": [7.0, 8.5], "feed_every_days": null, "feed_note": "The source gives no schedule. Set one that suits your fish.", "foods": ["Most foods", "Vegetables", "Brine shrimp"], "avoid": [], "habits": [["Not with guppies", "They crossbreed with each other"], ["More females", "Several per male, males pester them"], ["Planted tank", "Dense and floating plants suit it"], ["Breeds readily", "Buy only males if you do not want fry"]], "sources": [["Seriously Fish", "https://www.seriouslyfish.com/species/poecilia-wingei"]]},
  "guppy": {
   "temp": [
    17,
