@@ -648,6 +648,11 @@
   .sharego .btn[hidden] { display: none; }
   .sharego svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
   @media (max-width: 429px) { .sharego { grid-auto-flow: row; } }
+  @media (max-width: 640px) {   /* on a phone: at the bottom of the screen, with Close last, within reach of a thumb */
+    .shareov { align-items: flex-end; padding: 10px 10px calc(10px + env(safe-area-inset-bottom)); }
+    .sharedlg .pickhead { display: contents; } .sharedlg .pickhead h2 { margin: 2px 0 12px; }
+    .sharedlg .pickhead .btn { order: 1; flex: none; width: 100%; min-height: 48px; margin-top: 10px; font-size: 1rem; }
+  }
   #toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 120; max-width: calc(100vw - 32px); padding: 11px 20px; border-radius: 999px; background: var(--strong); color: #fff; font: 800 .88rem var(--font); text-align: center; box-shadow: 0 8px 24px rgba(0,20,40,.4); opacity: 0; transform: translate(-50%, 12px); pointer-events: none; transition: opacity .25s, transform .25s; }
   #toast.on { opacity: 1; transform: translate(-50%, 0); }
   @media (prefers-reduced-motion: reduce) { .intank > i.tmurk, #toast { transition: none; } }

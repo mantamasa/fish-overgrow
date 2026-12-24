@@ -474,8 +474,8 @@ const breedChoices = () => LB.species.map(s => {
 }).sort((a, b) => a.name.localeCompare(b.name));
 const curFemale = () => BDB.females.find(x => x.id === BDB.sel);
 function selectFemale(id) { BDB.sel = id; saveB(); renderBreeding(false); }
-function toggleAddFemale() { addingFemale = !addingFemale; addingFry = false; renderBreeding(false); }
-function toggleAddFry() { addingFry = !addingFry; addingFemale = false; renderBreeding(false); window.scrollTo(0, 0); }
+function toggleAddFemale() { addingFemale = !addingFemale; addingFry = false; formStep(); renderBreeding(false); }
+function toggleAddFry() { addingFry = !addingFry; addingFemale = false; formStep(); renderBreeding(false); window.scrollTo(0, 0); }
 // One form for all fry. With a listed mother it saves the same record as "Log a birth" on her page, so nothing is stored twice.
 const fryMothers = () => BDB.females.filter(x => !x.fryOnly && !isSample(x) && LB.species.some(s => s.id === x.speciesId));
 function addFryForm(f, known) {
@@ -530,7 +530,7 @@ function addFry() {
     f = {id: uid(), name: $(pick === 'new' ? 'nb_mname' : 'nb_name').value.trim() || sp.name + (pick === 'new' ? '' : ' fry') + nr, speciesId: sp.id, tankId: $('nb_tank').value, ...(pick === 'new' ? {} : {fryOnly: true}), births: [birth], obs: []};
     BDB.females.push(f);
   }
-  BDB.sel = f.id; addingFry = false; breedTab = 'fry'; saveB(); renderBreeding(false); window.scrollTo(0, 0);
+  BDB.sel = f.id; addingFry = false; formStep(); breedTab = 'fry'; saveB(); renderBreeding(false); window.scrollTo(0, 0);
 }
 function addFemale() {
   const speciesId = $('bn_species').value, birth = $('bn_birth').value;
@@ -538,7 +538,7 @@ function addFemale() {
   const f = {id: uid(), name, speciesId, tankId: $('bn_tank').value, births: birth && birth <= todayISO() ? [{id: uid(), date: birth, count: null}] : [], obs: []};
   const mated = $('bn_mated').value; if (mated && mated <= todayISO() && !layers(lbSpecies(speciesId))) f.mated = mated;
   if (!hasOwn(BDB.females)) BDB.females = [];   // your first female takes the sample's place
-  BDB.females.push(f); BDB.sel = f.id; addingFemale = false; saveB(); renderBreeding(false);
+  BDB.females.push(f); BDB.sel = f.id; addingFemale = false; formStep(); saveB(); renderBreeding(false);
 }
 function addCheck() {
   const f = curFemale(), date = $('bo_date').value, raw = $('bo_temp').value, temp = raw === '' ? null : parseFloat(raw);

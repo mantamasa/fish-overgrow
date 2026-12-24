@@ -733,10 +733,12 @@ function sizePickPics() {
 }
 window.addEventListener('resize', sizePickPics);
 function openPicker(hidden, input, from) {   // from: what was tapped, if not the field itself
-  const ov = pickModal(); pickState = {hidden, input, from: from || input};
+  const ov = pickModal(); if (!ov.hidden) return;
+  pickState = {hidden, input, from: from || input};
   ov.hidden = false; document.body.style.overflow = 'hidden'; fitPicker();
   $('pick_q').value = ''; renderPick('');
   const sel = ov.querySelector('.pickcard[aria-pressed="true"]'); if (sel) sel.scrollIntoView({block: 'center'});
+  popOpened(closePicker);
   if (matchMedia('(pointer: fine)').matches) $('pick_q').focus(); else ov.firstElementChild.focus();   // no keyboard popping up on a phone
 }
 // The search box is at the bottom on a phone, where the keyboard opens: keep the whole window in the part of the screen that is left.
@@ -749,7 +751,7 @@ function fitPicker() {
 if (window.visualViewport) ['resize', 'scroll'].forEach(e => visualViewport.addEventListener(e, fitPicker));
 function closePicker() {
   const ov = document.getElementById('pickov'); if (!ov || ov.hidden) return;
-  ov.hidden = true; document.body.style.overflow = ''; fitPicker();
+  ov.hidden = true; document.body.style.overflow = ''; fitPicker(); popDone();
   if (pickState) pickState.from.focus({preventScroll: true});
   pickState = null;
 }
@@ -2677,7 +2679,7 @@ function buyAdd() {   // from Before you buy: My fish's form, with this species,
   const pick = $('nf_species'); mixTouched = true; pick.value = sp.id; $('nf_species_q').value = sp.name; pick.dispatchEvent(new Event('change', {bubbles: true}));
   $('nf_size').value = size; $('nf_count').value = n; mixPreview('nf'); window.scrollTo(0, 0);
 }
-function toggleAdd() { adding = !adding; renderFish(); window.scrollTo(0, 0); }
+function toggleAdd() { adding = !adding; formStep(); renderFish(); window.scrollTo(0, 0); }
 function selectFish(id) { DB.sel = id; logOpen = false; save(); renderFish(); }
 function addFish() {
   const name = $('nf_name').value.trim() || 'My fish', size = parseFloat($('nf_size').value), date = $('nf_date').value;
@@ -2690,7 +2692,7 @@ function addFish() {
   const f = { id: uid(), name, speciesId: $('nf_species').value, ...readSex('nf_sex', $('nf_species').value), acquired: date, startCm: toCm(size), tank, ...(custom ? {custom} : {}), count: fishCount($('nf_count').value), measurements: [] };
   if (!hasOwn(DB.fish)) DB.fish = [];   // your first fish takes the sample's place
   DB.fish.push(f); DB.sel = f.id; putInTank(f, into || newTank(`${f.name} tank`, tank, custom));
-  adding = false; fishTab = 'home'; save(); saveT(); renderFish();
+  adding = false; formStep(); fishTab = 'home'; save(); saveT(); renderFish();
 }
 function addMeasurement() {
   const f = DB.fish.find(x => x.id === DB.sel), msg = $('lg_msg');
@@ -2890,9 +2892,38 @@ window.addEventListener('scroll', () => {   // the arrow: far from the top, and 
   const y = window.scrollY, far = y > window.innerHeight * 1.2, end = y + window.innerHeight > document.documentElement.scrollHeight - 8;
   if (!far || Math.abs(y - lastY) > 4 || end) { $('toTop').classList.toggle('on', far && (end || y < lastY)); lastY = y; }
 }, {passive: true});
+// The phone's Back button: it closes an open pop-up, then an open add form, then goes to the page you were on before. Each of those is one step in the browser's history.
+let popClose = null, skipPop = 0, later = [];   // popClose: closes the pop-up that is open. skipPop: we are stepping back ourselves. later: steps taken meanwhile
+const formOpen = t => t === 'fish' ? adding : t === 'tanks' ? addingTank : t === 'breed' && (addingFemale || addingFry);
+function pushStep(s) {
+  s = {tab: curTab, form: formOpen(curTab), ...s}; if (skipPop) { later.push(s); return; }
+  try { history.replaceState({...history.state, y: Math.round(scrollY)}, ''); history.pushState(s, ''); } catch (e) {}   // a browser may refuse too many steps at once
+}
+function stepBack(kind) {   // closed on the page itself: take its step out again
+  if (later.length && later[later.length - 1][kind]) { later.pop(); return; }
+  if (!skipPop && history.state && history.state[kind]) { skipPop = setTimeout(endSkip, 600); history.back(); }
+}
+function endSkip() { clearTimeout(skipPop); skipPop = 0; later.splice(0).forEach(pushStep); }
+function popOpened(close) { popClose = close; pushStep({pop: true}); }
+function popDone() { if (popClose) { popClose = null; stepBack('pop'); } }
+function formStep() {   // call after an add form opens or closes
+  const s = later[later.length - 1] || history.state || {}, open = formOpen(curTab);
+  if (open && !s.own) pushStep({own: true}); else if (!open && s.own) stepBack('own'); else if (!open && s.form && !later.length) history.replaceState({...s, form: false}, '');
+}
+window.addEventListener('popstate', e => {
+  if (skipPop) { endSkip(); return; }
+  if (popClose) { const close = popClose; popClose = null; close(); return; }
+  if (INFO[location.hash.slice(1)]) { readHash(); return; }
+  const s = e.state || {}, t = s.tab || curTab;
+  if (infoOpen && t === curTab) { leaveInfo(); return; }
+  const drop = k => { if (k === 'fish') adding = false; if (k === 'tanks') addingTank = false; if (k === 'breed') addingFemale = addingFry = false; };
+  if (t !== curTab) drop(curTab); if (!s.form) drop(t);   // Back also cancels a form
+  showTab(t, true); window.scrollTo(0, s.y || 0);
+});
 let curTab = 'home';
-function showTab(t) {
-  curTab = t; closeInfo();
+function showTab(t, back) {
+  const isNew = !back && !infoOpen && t !== curTab;
+  curTab = t; closeInfo(); if (isNew) pushStep();
   document.querySelectorAll('#tabs button, #iconbar button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
   ['home', 'buy', 'fish', 'tanks', 'breed'].forEach(k => $(k + 'View').classList.toggle('hidden', k !== t));
   $('unitRow').classList.toggle('hidden', t === 'breed' || t === 'home');   // the switches sit with the lengths and volumes you type
@@ -3230,7 +3261,7 @@ function applyEdit(id, k, raw) {
   }
   renderTanks();
 }
-function toggleAddTank() { addingTank = !addingTank; renderTanks(); }
+function toggleAddTank() { addingTank = !addingTank; formStep(); renderTanks(); }
 function selectTank(id) { TDB.sel = id; tkMem.tm = null; saveT(); renderTanks(); }
 function addTank() {
   const name = $('nt_name').value.trim() || 'My tank';
@@ -3238,7 +3269,7 @@ function addTank() {
   if (tank === CUSTOM && !custom) { $('nt_msg').textContent = 'Enter your tank\u2019s volume, or its length, width and height.'; return; }
   const T = { id: uid(), name, tank, ...(custom ? {custom} : {}), fish: [] };
   if (!hasOwn(TDB.tanks)) TDB.tanks = [];   // your first tank takes the sample's place
-  TDB.tanks.push(T); TDB.sel = T.id; addingTank = false; tkMem.tm = null; saveT(); renderTanks();
+  TDB.tanks.push(T); TDB.sel = T.id; addingTank = false; formStep(); tkMem.tm = null; saveT(); renderTanks();
 }
 function addTankFish() {
   let T = TDB.tanks.find(x => x.id === TDB.sel); const msg = $('mt_msg');

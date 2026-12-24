@@ -90,11 +90,12 @@ function closeInfo() {   // showTab calls this too, so any tab also leaves these
   if (!infoOpen) return;
   infoOpen = null; $('infoView').classList.add('hidden'); $('infoView').innerHTML = '';
   document.querySelectorAll('.sitefoot a').forEach(a => a.removeAttribute('aria-current'));
-  if (INFO[location.hash.slice(1)]) history.replaceState(null, '', location.pathname + location.search);
+  if (INFO[location.hash.slice(1)]) history.replaceState({tab: curTab, form: formOpen(curTab)}, '', location.pathname + location.search);
 }
 function leaveInfo() { const y = infoFrom || 0; showTab(curTab); window.scrollTo(0, y); }
 function readHash() { const id = location.hash.slice(1); if (INFO[id]) openInfo(id); else if (infoOpen) leaveInfo(); }
-window.addEventListener('popstate', readHash);
+history.scrollRestoration = 'manual';   // going back puts you where you were by itself
+if (!INFO[location.hash.slice(1)]) history.replaceState({tab: curTab}, '');
 document.addEventListener('click', e => {
   const a = e.target.closest('a[href="#about"], a[href="#references"], a[href="#contact"]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
   e.preventDefault(); const id = a.getAttribute('href').slice(1); if (id === infoOpen) { if (id === 'contact') toForm(); else toTop(); return; }

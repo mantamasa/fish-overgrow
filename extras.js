@@ -455,7 +455,7 @@ function shareModal() {
 }
 function closeShare() {
   const ov = $('shareov'); if (!ov || ov.hidden) return;
-  ov.hidden = true; document.body.style.overflow = '';
+  ov.hidden = true; document.body.style.overflow = ''; popDone();
   const {url, btn} = shareNow; shareNow = null; setTimeout(() => URL.revokeObjectURL(url), 30000);   // a download may still be reading it
   if (btn.isConnected) btn.focus({preventScroll: true});
 }
@@ -477,6 +477,6 @@ async function shareIt(btn, kind, id) {
     const ov = shareModal(), can = !!(navigator.canShare && navigator.canShare({files: [file]}));
     shareNow = {file, url: URL.createObjectURL(blob), btn};
     $('share_img').src = shareNow.url; $('share_go').hidden = !can; $('share_dl').classList.toggle('primary', !can);
-    ov.hidden = false; document.body.style.overflow = 'hidden'; ov.firstElementChild.focus({preventScroll: true});
+    ov.hidden = false; document.body.style.overflow = 'hidden'; popOpened(closeShare); ov.firstElementChild.focus({preventScroll: true});
   } catch (e) { toast('Could not make the picture. Please try again.'); } finally { btn.disabled = false; }
 }

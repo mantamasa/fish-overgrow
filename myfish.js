@@ -146,7 +146,7 @@ function feedInfo(btn) {
     <h3>How sure is it?</h3><p><b>The ${pct('light')} and ${pct('heavy')} are our own careful guesses</b>, not measured numbers. In a <a href="https://www.scielo.br/j/rbz/a/Gr3LBJ8GnmxGk78jhkbfzYB/?lang=en" target="_blank" rel="noopener">12-week angelfish study</a>, the least food slowed growth, but the most food did no better than the middle amount. That is why Heavy adds so little here.</p>
     <p>Your own lengths beat any of this. Log one every month or so.</p>
     <details><summary>Show the formula</summary><code>length = adult &times; (1 &minus; e<sup>&minus;k &times; age</sup>)</code><p>For ${name}: adult ${fl(A.map.Linf)}, k ${A.map.k.toFixed(2)} a year. Light multiplies k by ${FEED_PACE.light} and Heavy by ${FEED_PACE.heavy}, from the day you choose it.</p></details></div></div>`;
-  const shut = () => { ov.remove(); document.body.style.overflow = ''; const b = btn.isConnected ? btn : $('fishView').querySelector('.askq'); if (b) b.focus({preventScroll: true}); };
+  const shut = () => { ov.remove(); document.body.style.overflow = ''; popDone(); const b = btn.isConnected ? btn : $('fishView').querySelector('.askq'); if (b) b.focus({preventScroll: true}); };
   ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('.pickhead .btn')) shut(); });
   ov.addEventListener('keydown', e => {
     if (e.key === 'Escape') { e.preventDefault(); shut(); }
@@ -155,7 +155,7 @@ function feedInfo(btn) {
       if (e.shiftKey && i <= 0) { e.preventDefault(); all[all.length - 1].focus(); } else if (!e.shiftKey && i === all.length - 1) { e.preventDefault(); all[0].focus(); }
     }
   });
-  document.body.appendChild(ov); document.body.style.overflow = 'hidden'; ov.querySelector('.feeddlg').focus({preventScroll: true});
+  document.body.appendChild(ov); document.body.style.overflow = 'hidden'; popOpened(shut); ov.querySelector('.feeddlg').focus({preventScroll: true});
 }
 function feedJars(f, F) {   // a year from now at each amount, all from today's size
   const {A, now} = F, amt = feedAmt(f), shown = v => +fl(v).split(' ')[0];

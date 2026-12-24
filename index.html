@@ -1067,6 +1067,11 @@
   .sharego .btn[hidden] { display: none; }
   .sharego svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
   @media (max-width: 429px) { .sharego { grid-auto-flow: row; } }
+  @media (max-width: 640px) {   /* on a phone: at the bottom of the screen, with Close last, within reach of a thumb */
+    .shareov { align-items: flex-end; padding: 10px 10px calc(10px + env(safe-area-inset-bottom)); }
+    .sharedlg .pickhead { display: contents; } .sharedlg .pickhead h2 { margin: 2px 0 12px; }
+    .sharedlg .pickhead .btn { order: 1; flex: none; width: 100%; min-height: 48px; margin-top: 10px; font-size: 1rem; }
+  }
   #toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 120; max-width: calc(100vw - 32px); padding: 11px 20px; border-radius: 999px; background: var(--strong); color: #fff; font: 800 .88rem var(--font); text-align: center; box-shadow: 0 8px 24px rgba(0,20,40,.4); opacity: 0; transform: translate(-50%, 12px); pointer-events: none; transition: opacity .25s, transform .25s; }
   #toast.on { opacity: 1; transform: translate(-50%, 0); }
   @media (prefers-reduced-motion: reduce) { .intank > i.tmurk, #toast { transition: none; } }
@@ -1446,10 +1451,12 @@ function sizePickPics() {
 }
 window.addEventListener('resize', sizePickPics);
 function openPicker(hidden, input, from) {   // from: what was tapped, if not the field itself
-  const ov = pickModal(); pickState = {hidden, input, from: from || input};
+  const ov = pickModal(); if (!ov.hidden) return;
+  pickState = {hidden, input, from: from || input};
   ov.hidden = false; document.body.style.overflow = 'hidden'; fitPicker();
   $('pick_q').value = ''; renderPick('');
   const sel = ov.querySelector('.pickcard[aria-pressed="true"]'); if (sel) sel.scrollIntoView({block: 'center'});
+  popOpened(closePicker);
   if (matchMedia('(pointer: fine)').matches) $('pick_q').focus(); else ov.firstElementChild.focus();   // no keyboard popping up on a phone
 }
 // The search box is at the bottom on a phone, where the keyboard opens: keep the whole window in the part of the screen that is left.
@@ -1462,7 +1469,7 @@ function fitPicker() {
 if (window.visualViewport) ['resize', 'scroll'].forEach(e => visualViewport.addEventListener(e, fitPicker));
 function closePicker() {
   const ov = document.getElementById('pickov'); if (!ov || ov.hidden) return;
-  ov.hidden = true; document.body.style.overflow = ''; fitPicker();
+  ov.hidden = true; document.body.style.overflow = ''; fitPicker(); popDone();
   if (pickState) pickState.from.focus({preventScroll: true});
   pickState = null;
 }
@@ -3520,7 +3527,7 @@ function feedInfo(btn) {
     <h3>How sure is it?</h3><p><b>The ${pct('light')} and ${pct('heavy')} are our own careful guesses</b>, not measured numbers. In a <a href="https://www.scielo.br/j/rbz/a/Gr3LBJ8GnmxGk78jhkbfzYB/?lang=en" target="_blank" rel="noopener">12-week angelfish study</a>, the least food slowed growth, but the most food did no better than the middle amount. That is why Heavy adds so little here.</p>
     <p>Your own lengths beat any of this. Log one every month or so.</p>
     <details><summary>Show the formula</summary><code>length = adult &times; (1 &minus; e<sup>&minus;k &times; age</sup>)</code><p>For ${name}: adult ${fl(A.map.Linf)}, k ${A.map.k.toFixed(2)} a year. Light multiplies k by ${FEED_PACE.light} and Heavy by ${FEED_PACE.heavy}, from the day you choose it.</p></details></div></div>`;
-  const shut = () => { ov.remove(); document.body.style.overflow = ''; const b = btn.isConnected ? btn : $('fishView').querySelector('.askq'); if (b) b.focus({preventScroll: true}); };
+  const shut = () => { ov.remove(); document.body.style.overflow = ''; popDone(); const b = btn.isConnected ? btn : $('fishView').querySelector('.askq'); if (b) b.focus({preventScroll: true}); };
   ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('.pickhead .btn')) shut(); });
   ov.addEventListener('keydown', e => {
     if (e.key === 'Escape') { e.preventDefault(); shut(); }
@@ -3529,7 +3536,7 @@ function feedInfo(btn) {
       if (e.shiftKey && i <= 0) { e.preventDefault(); all[all.length - 1].focus(); } else if (!e.shiftKey && i === all.length - 1) { e.preventDefault(); all[0].focus(); }
     }
   });
-  document.body.appendChild(ov); document.body.style.overflow = 'hidden'; ov.querySelector('.feeddlg').focus({preventScroll: true});
+  document.body.appendChild(ov); document.body.style.overflow = 'hidden'; popOpened(shut); ov.querySelector('.feeddlg').focus({preventScroll: true});
 }
 function feedJars(f, F) {   // a year from now at each amount, all from today's size
   const {A, now} = F, amt = feedAmt(f), shown = v => +fl(v).split(' ')[0];
@@ -4453,7 +4460,7 @@ function shareModal() {
 }
 function closeShare() {
   const ov = $('shareov'); if (!ov || ov.hidden) return;
-  ov.hidden = true; document.body.style.overflow = '';
+  ov.hidden = true; document.body.style.overflow = ''; popDone();
   const {url, btn} = shareNow; shareNow = null; setTimeout(() => URL.revokeObjectURL(url), 30000);   // a download may still be reading it
   if (btn.isConnected) btn.focus({preventScroll: true});
 }
@@ -4475,7 +4482,7 @@ async function shareIt(btn, kind, id) {
     const ov = shareModal(), can = !!(navigator.canShare && navigator.canShare({files: [file]}));
     shareNow = {file, url: URL.createObjectURL(blob), btn};
     $('share_img').src = shareNow.url; $('share_go').hidden = !can; $('share_dl').classList.toggle('primary', !can);
-    ov.hidden = false; document.body.style.overflow = 'hidden'; ov.firstElementChild.focus({preventScroll: true});
+    ov.hidden = false; document.body.style.overflow = 'hidden'; popOpened(closeShare); ov.firstElementChild.focus({preventScroll: true});
   } catch (e) { toast('Could not make the picture. Please try again.'); } finally { btn.disabled = false; }
 }
 function restore(v, keep) {
@@ -4496,7 +4503,7 @@ function buyAdd() {   // from Before you buy: My fish's form, with this species,
   const pick = $('nf_species'); mixTouched = true; pick.value = sp.id; $('nf_species_q').value = sp.name; pick.dispatchEvent(new Event('change', {bubbles: true}));
   $('nf_size').value = size; $('nf_count').value = n; mixPreview('nf'); window.scrollTo(0, 0);
 }
-function toggleAdd() { adding = !adding; renderFish(); window.scrollTo(0, 0); }
+function toggleAdd() { adding = !adding; formStep(); renderFish(); window.scrollTo(0, 0); }
 function selectFish(id) { DB.sel = id; logOpen = false; save(); renderFish(); }
 function addFish() {
   const name = $('nf_name').value.trim() || 'My fish', size = parseFloat($('nf_size').value), date = $('nf_date').value;
@@ -4509,7 +4516,7 @@ function addFish() {
   const f = { id: uid(), name, speciesId: $('nf_species').value, ...readSex('nf_sex', $('nf_species').value), acquired: date, startCm: toCm(size), tank, ...(custom ? {custom} : {}), count: fishCount($('nf_count').value), measurements: [] };
   if (!hasOwn(DB.fish)) DB.fish = [];   // your first fish takes the sample's place
   DB.fish.push(f); DB.sel = f.id; putInTank(f, into || newTank(`${f.name} tank`, tank, custom));
-  adding = false; fishTab = 'home'; save(); saveT(); renderFish();
+  adding = false; formStep(); fishTab = 'home'; save(); saveT(); renderFish();
 }
 function addMeasurement() {
   const f = DB.fish.find(x => x.id === DB.sel), msg = $('lg_msg');
@@ -4709,9 +4716,38 @@ window.addEventListener('scroll', () => {   // the arrow: far from the top, and 
   const y = window.scrollY, far = y > window.innerHeight * 1.2, end = y + window.innerHeight > document.documentElement.scrollHeight - 8;
   if (!far || Math.abs(y - lastY) > 4 || end) { $('toTop').classList.toggle('on', far && (end || y < lastY)); lastY = y; }
 }, {passive: true});
+// The phone's Back button: it closes an open pop-up, then an open add form, then goes to the page you were on before. Each of those is one step in the browser's history.
+let popClose = null, skipPop = 0, later = [];   // popClose: closes the pop-up that is open. skipPop: we are stepping back ourselves. later: steps taken meanwhile
+const formOpen = t => t === 'fish' ? adding : t === 'tanks' ? addingTank : t === 'breed' && (addingFemale || addingFry);
+function pushStep(s) {
+  s = {tab: curTab, form: formOpen(curTab), ...s}; if (skipPop) { later.push(s); return; }
+  try { history.replaceState({...history.state, y: Math.round(scrollY)}, ''); history.pushState(s, ''); } catch (e) {}   // a browser may refuse too many steps at once
+}
+function stepBack(kind) {   // closed on the page itself: take its step out again
+  if (later.length && later[later.length - 1][kind]) { later.pop(); return; }
+  if (!skipPop && history.state && history.state[kind]) { skipPop = setTimeout(endSkip, 600); history.back(); }
+}
+function endSkip() { clearTimeout(skipPop); skipPop = 0; later.splice(0).forEach(pushStep); }
+function popOpened(close) { popClose = close; pushStep({pop: true}); }
+function popDone() { if (popClose) { popClose = null; stepBack('pop'); } }
+function formStep() {   // call after an add form opens or closes
+  const s = later[later.length - 1] || history.state || {}, open = formOpen(curTab);
+  if (open && !s.own) pushStep({own: true}); else if (!open && s.own) stepBack('own'); else if (!open && s.form && !later.length) history.replaceState({...s, form: false}, '');
+}
+window.addEventListener('popstate', e => {
+  if (skipPop) { endSkip(); return; }
+  if (popClose) { const close = popClose; popClose = null; close(); return; }
+  if (INFO[location.hash.slice(1)]) { readHash(); return; }
+  const s = e.state || {}, t = s.tab || curTab;
+  if (infoOpen && t === curTab) { leaveInfo(); return; }
+  const drop = k => { if (k === 'fish') adding = false; if (k === 'tanks') addingTank = false; if (k === 'breed') addingFemale = addingFry = false; };
+  if (t !== curTab) drop(curTab); if (!s.form) drop(t);   // Back also cancels a form
+  showTab(t, true); window.scrollTo(0, s.y || 0);
+});
 let curTab = 'home';
-function showTab(t) {
-  curTab = t; closeInfo();
+function showTab(t, back) {
+  const isNew = !back && !infoOpen && t !== curTab;
+  curTab = t; closeInfo(); if (isNew) pushStep();
   document.querySelectorAll('#tabs button, #iconbar button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
   ['home', 'buy', 'fish', 'tanks', 'breed'].forEach(k => $(k + 'View').classList.toggle('hidden', k !== t));
   $('unitRow').classList.toggle('hidden', t === 'breed' || t === 'home');   // the switches sit with the lengths and volumes you type
@@ -5049,7 +5085,7 @@ function applyEdit(id, k, raw) {
   }
   renderTanks();
 }
-function toggleAddTank() { addingTank = !addingTank; renderTanks(); }
+function toggleAddTank() { addingTank = !addingTank; formStep(); renderTanks(); }
 function selectTank(id) { TDB.sel = id; tkMem.tm = null; saveT(); renderTanks(); }
 function addTank() {
   const name = $('nt_name').value.trim() || 'My tank';
@@ -5057,7 +5093,7 @@ function addTank() {
   if (tank === CUSTOM && !custom) { $('nt_msg').textContent = 'Enter your tank\u2019s volume, or its length, width and height.'; return; }
   const T = { id: uid(), name, tank, ...(custom ? {custom} : {}), fish: [] };
   if (!hasOwn(TDB.tanks)) TDB.tanks = [];   // your first tank takes the sample's place
-  TDB.tanks.push(T); TDB.sel = T.id; addingTank = false; tkMem.tm = null; saveT(); renderTanks();
+  TDB.tanks.push(T); TDB.sel = T.id; addingTank = false; formStep(); tkMem.tm = null; saveT(); renderTanks();
 }
 function addTankFish() {
   let T = TDB.tanks.find(x => x.id === TDB.sel); const msg = $('mt_msg');
@@ -5566,8 +5602,8 @@ const breedChoices = () => LB.species.map(s => {
 }).sort((a, b) => a.name.localeCompare(b.name));
 const curFemale = () => BDB.females.find(x => x.id === BDB.sel);
 function selectFemale(id) { BDB.sel = id; saveB(); renderBreeding(false); }
-function toggleAddFemale() { addingFemale = !addingFemale; addingFry = false; renderBreeding(false); }
-function toggleAddFry() { addingFry = !addingFry; addingFemale = false; renderBreeding(false); window.scrollTo(0, 0); }
+function toggleAddFemale() { addingFemale = !addingFemale; addingFry = false; formStep(); renderBreeding(false); }
+function toggleAddFry() { addingFry = !addingFry; addingFemale = false; formStep(); renderBreeding(false); window.scrollTo(0, 0); }
 // One form for all fry. With a listed mother it saves the same record as "Log a birth" on her page, so nothing is stored twice.
 const fryMothers = () => BDB.females.filter(x => !x.fryOnly && !isSample(x) && LB.species.some(s => s.id === x.speciesId));
 function addFryForm(f, known) {
@@ -5622,7 +5658,7 @@ function addFry() {
     f = {id: uid(), name: $(pick === 'new' ? 'nb_mname' : 'nb_name').value.trim() || sp.name + (pick === 'new' ? '' : ' fry') + nr, speciesId: sp.id, tankId: $('nb_tank').value, ...(pick === 'new' ? {} : {fryOnly: true}), births: [birth], obs: []};
     BDB.females.push(f);
   }
-  BDB.sel = f.id; addingFry = false; breedTab = 'fry'; saveB(); renderBreeding(false); window.scrollTo(0, 0);
+  BDB.sel = f.id; addingFry = false; formStep(); breedTab = 'fry'; saveB(); renderBreeding(false); window.scrollTo(0, 0);
 }
 function addFemale() {
   const speciesId = $('bn_species').value, birth = $('bn_birth').value;
@@ -5630,7 +5666,7 @@ function addFemale() {
   const f = {id: uid(), name, speciesId, tankId: $('bn_tank').value, births: birth && birth <= todayISO() ? [{id: uid(), date: birth, count: null}] : [], obs: []};
   const mated = $('bn_mated').value; if (mated && mated <= todayISO() && !layers(lbSpecies(speciesId))) f.mated = mated;
   if (!hasOwn(BDB.females)) BDB.females = [];   // your first female takes the sample's place
-  BDB.females.push(f); BDB.sel = f.id; addingFemale = false; saveB(); renderBreeding(false);
+  BDB.females.push(f); BDB.sel = f.id; addingFemale = false; formStep(); saveB(); renderBreeding(false);
 }
 function addCheck() {
   const f = curFemale(), date = $('bo_date').value, raw = $('bo_temp').value, temp = raw === '' ? null : parseFloat(raw);
@@ -5942,11 +5978,12 @@ function closeInfo() {   // showTab calls this too, so any tab also leaves these
   if (!infoOpen) return;
   infoOpen = null; $('infoView').classList.add('hidden'); $('infoView').innerHTML = '';
   document.querySelectorAll('.sitefoot a').forEach(a => a.removeAttribute('aria-current'));
-  if (INFO[location.hash.slice(1)]) history.replaceState(null, '', location.pathname + location.search);
+  if (INFO[location.hash.slice(1)]) history.replaceState({tab: curTab, form: formOpen(curTab)}, '', location.pathname + location.search);
 }
 function leaveInfo() { const y = infoFrom || 0; showTab(curTab); window.scrollTo(0, y); }
 function readHash() { const id = location.hash.slice(1); if (INFO[id]) openInfo(id); else if (infoOpen) leaveInfo(); }
-window.addEventListener('popstate', readHash);
+history.scrollRestoration = 'manual';   // going back puts you where you were by itself
+if (!INFO[location.hash.slice(1)]) history.replaceState({tab: curTab}, '');
 document.addEventListener('click', e => {
   const a = e.target.closest('a[href="#about"], a[href="#references"], a[href="#contact"]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
   e.preventDefault(); const id = a.getAttribute('href').slice(1); if (id === infoOpen) { if (id === 'contact') toForm(); else toTop(); return; }
