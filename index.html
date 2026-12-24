@@ -209,11 +209,17 @@
   .stat .l { order: 1; font-size: .7rem; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .09em; }
   .stat .v { order: 2; font-size: 1.8rem; font-weight: 800; line-height: 1.2; margin: 5px 0 3px; letter-spacing: -.04em; color: var(--accent); }
   .stat { position: relative; }
-  .cmp { position: relative; flex: none; display: block; }
-  .cmpicon { position: absolute; left: 50%; top: 0; transform: translateX(-50%); overflow: visible; fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linejoin: round; opacity: .55; }   /* a faint outline, so the fish and length stand out */
+  .cmp { --aw: 148px; display: flex; align-items: center; justify-content: center; }
+  .cmpicon { flex: none; display: block; overflow: visible; fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linejoin: round; opacity: .75; }
   .cmpicon path { vector-effect: non-scaling-stroke; }
-  .cmpnum { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; line-height: 1.1; padding: 0 3px; border-radius: 6px; background: var(--card); }   /* sits on the box colour, over the faint outline */
-  .cmpfish { position: absolute; left: 50%; transform: translateX(-50%); image-rendering: pixelated; }
+  .cmpnum { white-space: nowrap; line-height: 1.1; }
+  .cmpfish { flex: none; display: block; width: calc(var(--cm) * var(--k)); height: auto; image-rendering: pixelated; }
+  .cmp.man { gap: 9px; --k: min(.66px, calc((var(--aw) - 9px) / (var(--cm) + 65))); } .cmp.man .cmpicon { width: calc(65 * var(--k)); height: calc(170 * var(--k)); }
+  .cmpside { display: flex; flex-direction: column; align-items: center; gap: 9px; }
+  .cmp.hand { gap: 9px; --k: min(5px, calc((var(--aw) - 9px) / (var(--cm) + 14))); } .cmp.palm { --k: min(6.7px, calc(var(--aw) / var(--cm))); }
+  .cmphand { position: relative; display: block; } .cmp.hand .cmpicon, .cmp.palm .cmpicon { width: calc(14 * var(--k)); height: calc(19 * var(--k)); }
+  .cmpin { position: absolute; left: 44%; top: 41%; bottom: 0; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+  .cmp.palm .cmpnum { font-size: 1.05rem; letter-spacing: -.03em; }
   .stat .s { order: 3; font-size: .82rem; color: var(--muted); }
   .picstats .stat { align-items: center; text-align: center; padding-left: 10px; padding-right: 10px; }
   .picstats .v { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 92px; margin: 6px 0 4px; }
@@ -502,6 +508,32 @@
   .callout.warn { background: linear-gradient(135deg, var(--peach2), #ffbd8a); }
   .callout.bad { background: linear-gradient(135deg, #ffd9d0, #ffa995); }
   .callout b { font-size: 1.25rem; line-height: 1.3; margin-bottom: 4px; }
+  /* The giant tank warning: the tank to scale, then what it takes */
+  .callout.mega > b { font-size: 1.4rem; margin-bottom: 0; }
+  .mglead { display: block; font-weight: 600; }
+  .mgscene { position: relative; margin-top: 12px; } .mgscene.tall { margin-top: 32px; }
+  .mgscene > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+  .mgscene > svg * { vector-effect: non-scaling-stroke; } .mgscene > .cmpicon { inset: auto; opacity: 1; }
+  .mgfish { position: absolute; height: auto; image-rendering: pixelated; }
+  .mgdim { position: absolute; display: flex; align-items: center; gap: 8px; margin-bottom: 5px; font-size: .8rem; font-weight: 800; line-height: 1.2; white-space: nowrap; }
+  .mgdim i { flex: 1; height: 9px; background: linear-gradient(currentColor, currentColor) center / 100% 1.8px no-repeat; border-left: 1.8px solid; } .mgdim i + i, .mgdim i:last-child { border-left: 0; border-right: 1.8px solid; }
+  .mgcap { display: block; margin-top: 7px; font-size: .78rem; text-align: center; }
+  .mgnums { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 11px; padding: 9px 2px; border-radius: 18px; background: rgba(255, 255, 255, .42); text-align: center; }
+  .mgnums div { min-width: 0; padding: 0 3px; } .mgnums div + div { border-left: 1px solid rgba(13, 43, 49, .2); }
+  .mgnums small { display: block; font-size: .72rem; } .mgnums strong { font-size: .96rem; white-space: nowrap; }
+  .mgnote { margin: 10px 0 0; font-size: .84rem; line-height: 1.45; }
+  .mgfacts { display: none; }
+  @media (min-width: 700px) {
+    .callout.mega { padding: 24px 28px; }
+    .mgrow { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 34px; }
+    .mgpic { align-self: center; } .mgside { display: none; } .mgfacts { display: grid; grid-auto-rows: 1fr; gap: 10px; }
+    .mgfacts > div { display: flex; align-items: center; gap: 16px; padding: 10px 18px; border-radius: 20px; background: rgba(255, 255, 255, .42); }
+    .mgfacts svg { flex: none; width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .mgfacts span { min-width: 0; font-size: .88rem; line-height: 1.35; } .mgfacts strong { display: block; font-size: 1.3rem; line-height: 1.2; }
+  }
+  @media (min-width: 700px) and (max-width: 899px) { .mgrow { gap: 22px; } .mgfacts > div { gap: 12px; padding: 10px 14px; } .mgfacts strong { font-size: 1.08rem; } .mgfacts svg { width: 28px; height: 28px; } }
+  @media (max-width: 359px) { .cmp { --aw: 112px; } .cmp.man { gap: 6px; } }
+  @media (max-width: 359px) { .mgnums strong { font-size: .78rem; } .mgnums div { padding: 0 1px; } .callout.mega > b { font-size: 1.12rem; } }
   .stats { gap: 10px; background: none; border: 0; overflow: visible; margin-bottom: 16px; }
   .stat, .stat:last-child, .stat:nth-child(n) { background: var(--card); border: 1px solid var(--hair); border-radius: var(--r); }
   .stat .v { color: var(--ink); }
@@ -896,6 +928,7 @@
   :root:not([data-theme="light"]) .upcard .megawarn, :root:not([data-theme="light"]) .callout .megawarn { border-color: rgba(255, 255, 255, .3); }
   /* nothing pure white on the dark page */
   :root:not([data-theme="light"]) .hstats { background: rgba(5, 13, 25, .55); border: 1px solid rgba(171, 205, 239, .2); color: var(--ink); }
+  :root:not([data-theme="light"]) .mgnums, :root:not([data-theme="light"]) .mgfacts > div { background: rgba(255, 255, 255, .09); } :root:not([data-theme="light"]) .mgnums div + div { border-color: rgba(255, 255, 255, .22); }
   :root:not([data-theme="light"]) .hstats small { color: var(--muted); }
   :root:not([data-theme="light"]) .hstats div + div { border-color: rgba(171, 205, 239, .2); }
   :root:not([data-theme="light"]) .pill.white, :root:not([data-theme="light"]) .srow em, :root:not([data-theme="light"]) .ask { background: var(--mint); }
@@ -948,7 +981,16 @@
   .spwater { width: 124px; } .spwater .used { opacity: .18; } .spwater .murk { fill: #6f7a2c; }
   .spwater .num { font-size: 26px; } .spwater .unit { font-size: 12px; }
   .water .row { align-items: end; } .water .bhistory { margin-top: 10px; } .water .bhistory li { grid-template-columns: auto 1fr auto; padding: 4px 0; } .water .bhistory li > span:nth-child(2) { grid-column: 2; grid-row: 1; color: var(--muted); } .water .bhistory li > button { grid-column: 3; grid-row: 1; }
-  #toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 60; max-width: calc(100vw - 32px); padding: 11px 20px; border-radius: 999px; background: var(--strong); color: #fff; font: 800 .88rem var(--font); text-align: center; box-shadow: 0 8px 24px rgba(0,20,40,.4); opacity: 0; transform: translate(-50%, 12px); pointer-events: none; transition: opacity .25s, transform .25s; }
+  .shareov { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 16px; background: var(--scrim); }
+  .shareov[hidden] { display: none; }
+  .sharedlg { box-sizing: border-box; width: min(400px, 100%); max-height: 100%; display: flex; flex-direction: column; padding: 16px; border: 1px solid var(--hair); border-radius: 28px; background: var(--card); outline: none; }
+  .sharedlg img { flex: 0 1 auto; min-height: 0; align-self: center; display: block; max-width: 100%; max-height: 60vh; object-fit: contain; border: 1px solid var(--line-hi); border-radius: 14px; }
+  .sharego { flex: none; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; margin-top: 14px; }
+  .sharego .btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 8px 10px; }
+  .sharego .btn[hidden] { display: none; }
+  .sharego svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  @media (max-width: 429px) { .sharego { grid-auto-flow: row; } }
+  #toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 120; max-width: calc(100vw - 32px); padding: 11px 20px; border-radius: 999px; background: var(--strong); color: #fff; font: 800 .88rem var(--font); text-align: center; box-shadow: 0 8px 24px rgba(0,20,40,.4); opacity: 0; transform: translate(-50%, 12px); pointer-events: none; transition: opacity .25s, transform .25s; }
   #toast.on { opacity: 1; transform: translate(-50%, 0); }
   @media (prefers-reduced-motion: reduce) { .intank > i.tmurk, #toast { transition: none; } }
   @media (max-width: 359px) {
@@ -1309,7 +1351,7 @@ function pickChoose(id) {
   const list = hidden.pickList || SP;
   hidden.value = id; input.value = (list.find(s => s.id === id) || list[0]).name;
   closePicker();
-  if (changed) hidden.dispatchEvent(new Event('change', {bubbles: true}));
+  if (changed && hidden.isConnected) hidden.dispatchEvent(new Event('change', {bubbles: true}));
 }
 function mountCombo(hidden, list) {   // list: offer only these species (Breeding), otherwise all of them
   const input = hidden.parentElement.querySelector('.combo-in');
@@ -2280,14 +2322,19 @@ function paintScaleRef(ctx, ref, x0, y0, w, h) {
 // groups: [{sp, Lcm, n}], so a tank can hold several species. Returns how many fish were drawn.
 // small: a thumbnail without the hand or person. 'thumb' also trims the empty space and drops the width label.
 // ghost: a bigger tank to show as a dashed outline behind this one. fixed: keep the picture the same height whatever is in it.
+// Monster tanks (over 9 ft long) are drawn at least 105 cm tall: the heights we work out for them are only a volume rule and look like a tray.
+// A height somebody typed in is always kept.
+const drawnH = t => t.l >= 108 && !(t.custom && t.est === false) ? Math.max(t.h, 41.4) : t.h;
 function paintTank(canvas, tank, groups, small, ghost, fixed) {
   groups = splitSexes(groups);
+  if (ghost) ghost = {...ghost, h: tank.l >= 108 ? Math.max(drawnH(tank), ghost.h) : Math.max(tank.h, drawnH(ghost))};   // the outline is never lower than the tank
+  tank = {...tank, h: drawnH(tank)};
   const boxL = Math.max(tank.l, ghost ? ghost.l : 0), boxH = Math.max(tank.h, ghost ? ghost.h : 0);
   const narrow = phoneMQ.matches || small, ref = small ? null : SCALE_REF[boxL < 32 ? 'hand' : 'man'], man = ref === SCALE_REF.man;
   const TK_W = narrow ? 240 : 360;   // phones get a smaller canvas, so the same picture is drawn larger
   let TK_H = narrow ? (man ? 170 : 142) : (man ? 215 : 176);
-  // scale: pixels per inch, so a bigger tank is drawn bigger until it fills the picture. Beside a person the stand is a real 28 in.
-  const STAND_IN = 28, gapIn = ref ? (man ? 8 : 3) : 0, wide = boxL + gapIn + (ref ? ref.w : 0);
+  // scale: pixels per inch, so a bigger tank is drawn bigger until it fills the picture. Beside a person the stand is a real 28 in, and a lower 18 in under a tall tank.
+  const STAND_IN = tank.h > 36 ? 18 : 28, gapIn = ref ? (man ? 8 : 3) : 0, wide = boxL + gapIn + (ref ? ref.w : 0);
   const refText = ref ? (unit === 'cm' ? ref.label : ref.labelIn) : '', side = ref ? refText.length * 4 + 8 : 0;   // room for the height label
   const s = man ? Math.min((TK_W - 24 - side) / wide, (TK_H - 30) / Math.max(boxH + STAND_IN, ref.h), 9)
     : Math.min((TK_W - (ref ? 24 + side : 40)) / wide, (TK_H - 42) / Math.max(boxH * 1.16, ref ? ref.h : 0), 9);
@@ -2675,14 +2722,15 @@ function render() {
   const ageNowYrs = mid.a0 + sp.t0;
 
   const mega = {gal: needGal, l: needL, w: needW, h: Math.max(18, Math.min(48, needGal * 231 / (needL * needW))), label: 'custom'};
+  const grow = Math.sqrt(needGal * 231 / (mega.l * mega.w * mega.h)); if (grow > 1) { mega.l *= grow; mega.w *= grow; }   // a big group: the water no longer fits over the smallest footprint
   upCtx = {P, sp, n, mid, mega};
   // callout
   let cls = 'ok', head = '', body = '';
   const firstEnd = firstStep.beyond ? 0 : firstStep.end;
   if (beyond) {
     const water = vunit === 'L' ? `${(needGal * L_PER_GAL / 1000).toFixed(1)} tonnes` : `${(Math.round(needGal * 8.34 / 100) * 100).toLocaleString('en-US')} lb`;
-    cls = 'bad'; head = `No realistic home aquarium for this fish as an adult, unless you're planning a megatank.`;
-    body = `Expect an adult around ${fl(mid.Linf)}, needing roughly ${fp(needL, needW)} of floor space (about ${volTxt(needGal)}). That is only possible with a megatank, a custom-built tank or an indoor pond.<span class="megawarn">&#9888; This takes a lot of space and a lot of money. The tanks alone come to about ${usd(upgradeCost)}+ in this rough estimate, before filtration, heating, power, and a floor that can carry about ${water} of water. Don't buy this fish unless that's your plan.</span>`;
+    cls = 'bad mega'; head = `&#9888;&#xfe0e; Unrealistic for most homes`;
+    body = megaHTML(sp, n, mid.Linf, mega, {gal: needGal, cost: usd(upgradeCost) + '+', weight: water});
   } else if (finalTank && finalTank.gal >= 300) {
     cls = 'warn'; head = `Plan for a ${tn(finalTank)} or bigger.`;
     body = `Adult size around ${fl(mid.Linf)}. Most home setups can't hold this fish long term.`;
@@ -2704,18 +2752,18 @@ function render() {
 
   out.innerHTML = `
     <div class="callout ${cls}"><b>${head}</b>${body}</div>
-    <div class="stats picstats">${[
-      statBox('Typical adult size', cmpHTML(sp, mid.Linf), `Range ${fl(P.slow.Linf)} to ${fl(P.fast.Linf)}`),
-      statBox('To reach 90% of adult size', statDatePic(m90, 'Reaches 90% of adult size around'), `${m90 < 1 ? 'About there now' : 'In ' + countdown(m90)}<br>${dateAt(m90 * 0.75)} to ${dateAt(m90 * 1.4)}`),
-      statBox('Tanks to buy', statTankPic(`${purchases.length}${beyond ? '+' : ''}`), `${usd(upgradeCost)}${beyond ? '+' : ''} in tanks (rough)`),
-      statBox('Est. age at purchase', statBagPic(fmtAge(ageNowYrs)), 'Backed out from its size')].join('')}</div>
-    ${mixBuy(sp, L0, n)}
     <div class="card">
       <h2>Your tanks, in order</h2>
       <div class="tlwrap"><div class="tline" tabindex="0" aria-label="Tank steps from now to adult, left to right">${P.steps.map((s, i) => row(s, i)).join('')}</div></div>
       ${P.steps.length > 1 ? '<p class="hint tlswipe">Swipe sideways to follow the steps &rarr;</p>' : ''}
       <p class="hint"><span class="utag sug">Suggested starter</span> is optional: a smaller tank you could begin with, but you'll outgrow it, so you can skip it and buy the final tank first. <span class="utag req">Required for adult size</span> is what the full-grown fish needs. Fish are drawn at the size they will be when you outgrow that tank.</p>
     </div>
+    <div class="stats picstats">${[
+      statBox('Adult size', cmpHTML(sp, mid.Linf), `Range ${fl(P.slow.Linf).replace(/ (cm|in)$/, '')} to ${fl(P.fast.Linf)}`),
+      statBox('To reach 90% of adult size', statDatePic(m90, 'Reaches 90% of adult size around'), `${m90 < 1 ? 'About there now' : 'In ' + countdown(m90)}<br>${dateAt(m90 * 0.75)} to ${dateAt(m90 * 1.4)}`),
+      statBox('Tanks to buy', statTankPic(`${purchases.length}${beyond ? '+' : ''}`), `${usd(upgradeCost)}${beyond ? '+' : ''} in tanks (rough)`),
+      statBox('Est. age at purchase', statBagPic(fmtAge(ageNowYrs)), 'Backed out from its size')].join('')}</div>
+    ${mixBuy(sp, L0, n)}
     <div class="card">
       <h2>Growth and tank timeline</h2>
       ${chart(P, sp, T)}
@@ -2729,26 +2777,51 @@ function render() {
       ${srcs ? `<div>Sources:<ul class="sources">${srcs}</ul></div>` : ''}
     </div>
     <div class="row fishfoot"><button type="button" class="btn primary" onclick="buyAdd()">Bought it? Add it to My fish</button></div>`;
-  paintUpgradePics(out); paintCompare(out); paintMix(out);
+  paintUpgradePics(out); paintCompare(out); paintMega(out); paintMix(out);
 }
 
 // Adult size next to a person (170 cm), or next to a hand (about 19 cm) for fish under 30 cm, with the fish drawn to the same scale in front.
 const MAN_SVG = `<svg viewBox="158 0 196 512" class="cmpicon" aria-hidden="true"><path d="${MAN_PATH}"/></svg>`;
 const HAND_SVG = `<svg viewBox="88 56 185 251" class="cmpicon" aria-hidden="true"><path d="${HAND_PATH}"/></svg>`;
+// Up to 40 cm the fish is next to a 19 cm hand, lying in it when it is small enough; a bigger one floats beside a 170 cm person. Sizes are in cm times --k (px per cm), set in the styles.
 function cmpHTML(sp, cm) {
-  const hand = cm < 30, ph = phoneMQ.matches, H = hand ? (ph ? 62 : 74) : (ph ? 84 : 96);
-  const fw = Math.max(10, Math.round(cm * H / (hand ? 19 : 170))), iw = Math.round(H * (hand ? 185 / 251 : 196 / 512)), W = Math.max(iw, fw);
-  const what = hand ? 'a hand (about 19 cm long)' : 'a 170 cm person';
-  return `<span class="cmp" style="width:${W}px;height:${H}px" role="img" aria-label="Adult ${esc(sp.name)}, ${fl(cm)} long, next to ${what}" title="Drawn to scale next to ${what}">${hand ? HAND_SVG : MAN_SVG.replace('class="cmpicon"', `class="cmpicon" style="width:${iw}px;height:${H}px"`)}<canvas class="cmpfish" data-sp="${sp.id}" data-w="${fw}" data-h="${H}" data-hand="${hand ? 1 : 0}"></canvas><b class="cmpnum">${fl(cm)}</b></span>`.replace(HAND_SVG, HAND_SVG.replace('class="cmpicon"', `class="cmpicon" style="width:${iw}px;height:${H}px"`));
+  const hand = cm <= 40, palm = cm <= 17, what = hand ? 'a hand (about 19 cm long)' : 'a 170 cm person', num = `<b class="cmpnum">${fl(cm)}</b>`;
+  return `<span class="cmp ${palm ? 'palm' : hand ? 'hand' : 'man'}" style="--cm:${cm.toFixed(1)}" role="img" aria-label="Adult ${esc(sp.name)}, ${fl(cm)} long, next to ${what}" title="Drawn to scale next to ${what}">
+    ${palm ? `<span class="cmphand">${HAND_SVG}<span class="cmpin"><canvas class="cmpfish" data-sp="${sp.id}"></canvas>${num}</span></span>` : `${hand ? HAND_SVG : MAN_SVG}<span class="cmpside"><canvas class="cmpfish" data-sp="${sp.id}"></canvas>${num}</span>`}</span>`;
 }
 function paintCompare(root) {
-  root.querySelectorAll('canvas.cmpfish').forEach(cv => {
-    const bmp = fishBitmap(cv.dataset.sp, +cv.dataset.w); cv.width = bmp.width; cv.height = bmp.height;
-    cv.getContext('2d').drawImage(bmp, 0, 0);
-    const top = Math.round(+cv.dataset.h * (cv.dataset.hand === '1' ? .5 : .44) - cv.height / 2);
-    cv.style.top = top + 'px';
-    cv.nextElementSibling.style.top = top + cv.height + 1 + 'px';   // the length sits right under the fish
+  root.querySelectorAll('canvas.cmpfish').forEach(cv => {   // drawn at the size it is shown, so the pixels stay even
+    const bmp = fishBitmap(cv.dataset.sp, Math.max(10, Math.min(Math.round(cv.clientWidth) || 60, spriteBox(cv.dataset.sp).w))); cv.width = bmp.width; cv.height = bmp.height; cv.getContext('2d').drawImage(bmp, 0, 0);
   });
+}
+// The tank a giant needs, beside a 170 cm person. Wide screens get .mgfacts next to it, phones the shorter .mgside below. Everything is placed in per cent, so it fits any width.
+const MEGA_ICON = {
+  water: '<path d="M12 3.5c3.6 4.4 6 7 6 10.200a6 6 0 0 1-12 0C6 10.500 8.400 7.900 12 3.500z"/>',
+  weight: '<path d="M6 9h12l2 11H4z"/><circle cx="12" cy="6" r="2.700"/>',
+  cost: '<circle cx="12" cy="12" r="8.500"/><path d="M14.800 9.200c-.6-1-1.600-1.400-2.800-1.400-1.600 0-2.800.8-2.800 2s1 1.800 2.800 2.200 2.900 1 2.900 2.200-1.300 2-2.900 2c-1.300 0-2.400-.5-3-1.500M12 6v12"/>'
+};
+function megaHTML(sp, n, cm, m, need) {
+  const litres = need.gal * L_PER_GAL, tubs = Math.round(litres / 150), cars = Math.round(litres / 1400);   // a full bath is about 150 L, a family car about 1,400 kg
+  const nums = [['Water', volTxt(need.gal)], ['Tanks, rough', need.cost], ['Weight', need.weight]];
+  const facts = [['water', `${volTxt(need.gal)} of water`, `About ${tubs.toLocaleString('en-US')} full bathtubs`],
+    ['weight', `${need.weight} on your floor`, `About as heavy as ${cars > 1 ? `${cars} family cars` : 'a family car'}`],
+    ['cost', `${need.cost} in tanks`, 'Rough. Filters, heating and power are extra']];
+  const L = m.l * 2.54, h = Math.max(105, m.h * 2.54), stand = 46,   // length, person and fish are to scale; the height is at least 105 cm, as the volume rule alone gives a shallow tray
+     x0 = 82, W = x0 + L + 2, H = Math.max(172, stand + h + 2), top = H - stand - h, pc = (v, of) => (v / of * 100).toFixed(2) + '%';
+  const look = lookOf(sp, 1e6), b = spriteBox(look), show = Math.min(n, 2), wide = unit === 'cm' ? `${Math.round(L)} cm` : `${ft(m.l)} ft`, deep = unit === 'cm' ? `${Math.round(m.w * 2.54)} cm` : `${ft(m.w)} ft`;
+  const fish = Array.from({length: show}, (_, i) => `<canvas class="mgfish" data-sp="${look}" aria-hidden="true" style="width:${pc(cm, W)};left:${pc(x0 + L * (show > 1 ? [.27, .73][i] : .52) - cm / 2, W)};top:${pc(top + h * .55 - cm * b.h / b.w / 2, H)}"></canvas>`).join('');
+  return `<span class="mglead">${n > 1 ? `${n} adults need` : 'An adult needs'} a tank this big</span>
+    <div class="mgrow"><div class="mgpic"><div class="mgscene${top < 45 ? ' tall' : ''}" style="aspect-ratio:${W.toFixed(1)}/${H.toFixed(1)}" role="img" aria-label="A tank ${wide} long with ${show > 1 ? 'two adults' : 'an adult'} ${fl(cm)} long in it, next to a 170 cm person">
+      <svg viewBox="0 0 ${W.toFixed(1)} ${H.toFixed(1)}" aria-hidden="true"><path d="M0 ${H - .5}H${W}" opacity=".5"/><rect x="${x0}" y="${top}" width="${L}" height="${h}" rx="4"/><path d="M${x0 + 4} ${top + 10}h${L - 8}M${x0 + 8} ${H - stand}v${stand}M${x0 + L - 8} ${H - stand}v${stand}M${x0 + L / 2} ${H - stand}v${stand}" opacity=".55"/></svg>
+      ${MAN_SVG.replace('class="cmpicon"', `class="cmpicon" style="left:0;top:auto;bottom:0;transform:none;width:${pc(170 * 196 / 512, W)};height:${pc(170, H)}"`)}${fish}
+      <span class="mgdim" style="left:${pc(x0, W)};width:${pc(L, W)};bottom:${pc(stand + h, H)}"><i></i>${wide}<i></i></span></div>
+      <small class="mgcap">${n > show ? `${show} of ${n} adults shown` : `Adult, ${fl(cm)} long`}. Tank ${deep} front to back.</small></div>
+    <div class="mgfacts">${facts.map(([k, big, small]) => `<div><svg viewBox="0 0 24 24" aria-hidden="true">${MEGA_ICON[k]}</svg><span><strong>${big}</strong>${small}</span></div>`).join('')}</div>
+    <div class="mgside"><div class="mgnums">${nums.map(([k, v]) => `<div><small>${k}</small><strong>${v}</strong></div>`).join('')}</div>
+      <p class="mgnote">Filters, heating and power cost extra. Don't buy this fish unless a megatank or indoor pond is your plan.</p></div></div>`;
+}
+function paintMega(root) {
+  root.querySelectorAll('canvas.mgfish').forEach(cv => { const id = cv.dataset.sp, bmp = fishBitmap(id, spriteBox(id).w); cv.width = bmp.width; cv.height = bmp.height; cv.getContext('2d').drawImage(bmp, 0, 0); });
 }
 function row(s, i) {
   const fact = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
@@ -3114,7 +3187,7 @@ function drawHero() {
   line.innerHTML = !up ? '<b>No upgrade needed at this size</b>'
     : `<b>${up.custom ? `Upgrade to a custom tank or pond, about ${volTxt(up.gal)}` : `Upgrade to ${volTxt(up.gal)} tank`}</b><small>${fp(up.l, up.w)} base &middot; shown as the dashed outline</small>`;
   const ref = Math.max(A.tank.l, up ? up.l : 0) < 32 ? `an adult hand (${unit === 'cm' ? '19 cm' : '7 in'})` : `a ${unit === 'cm' ? '170 cm' : '67 in'} person`;
-  $('fk_cap').innerHTML = `${esc(tn(A.tank))} &middot; ${esc(tkDims(A.tank))}<small>Drawn to scale beside ${ref}</small>`;
+  $('fk_cap').innerHTML = `${esc(tn(A.tank))} &middot; ${esc(tkDims(A.tank))}<small>${drawnH(A.tank) > A.tank.h ? 'Length and fish' : 'Drawn'} to scale beside ${ref}</small>`;
   $('fk_cv').setAttribute('aria-label', `${f.name} at ${fl(s.cm)} in the ${tn(A.tank)}, next to ${ref}${up ? `. Upgrade to ${volTxt(up.gal)}` : ''}`);
 }
 // The tank to move up to at this moment: the smallest bigger one that still fits a few months on, else a custom one for the adult.
@@ -3743,18 +3816,55 @@ function toast(msg) {
   let el = $('toast'); if (!el) { el = document.createElement('div'); el.id = 'toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
   el.textContent = msg; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 3200);
 }
-// Phones open their own share menu. Where that isn't possible, and on computers, the picture is downloaded instead.
+// The share button makes the picture, then asks what to do with it: save it, or send it with the phone's own share menu.
+let shareNow = null;   // {file, url, btn} while the popup is open
+function shareModal() {
+  let ov = $('shareov'); if (ov) return ov;
+  ov = document.createElement('div'); ov.id = 'shareov'; ov.className = 'shareov'; ov.hidden = true;
+  ov.innerHTML = `<div class="sharedlg" role="dialog" aria-modal="true" aria-labelledby="share_h" tabindex="-1">
+    <div class="pickhead"><h2 id="share_h">Your card is ready</h2><button type="button" class="btn small" id="share_x">Close</button></div>
+    <img id="share_img" alt="Preview of the card">
+    <div class="sharego"><button type="button" class="btn" id="share_dl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Download image</button>
+      <button type="button" class="btn primary" id="share_go">${SHARE_ART}Share to friends</button></div></div>`;
+  document.body.appendChild(ov);
+  ov.addEventListener('click', e => { if (e.target === ov) closeShare(); });
+  $('share_x').addEventListener('click', closeShare);
+  $('share_dl').addEventListener('click', () => { saveCard(); closeShare(); });
+  $('share_go').addEventListener('click', sendCard);
+  ov.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { e.preventDefault(); closeShare(); }
+    else if (e.key === 'Tab') {   // keep keyboard focus inside the popup
+      const f = [...ov.querySelectorAll('button')].filter(x => x.offsetParent), i = f.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+    }
+  });
+  return ov;
+}
+function closeShare() {
+  const ov = $('shareov'); if (!ov || ov.hidden) return;
+  ov.hidden = true; document.body.style.overflow = '';
+  const {url, btn} = shareNow; shareNow = null; setTimeout(() => URL.revokeObjectURL(url), 30000);   // a download may still be reading it
+  if (btn.isConnected) btn.focus({preventScroll: true});
+}
+function saveCard() {
+  const a = document.createElement('a'); a.href = shareNow.url; a.download = shareNow.file.name; document.body.appendChild(a); a.click(); a.remove();
+  toast('Picture saved to your downloads');
+}
+async function sendCard() {
+  const now = shareNow;
+  try { await navigator.share({files: [now.file]}); if (shareNow === now) closeShare(); }
+  catch (e) { if (e.name !== 'AbortError') toast('Sharing did not open. Try Download image instead.'); }   // AbortError: closed the menu, so stay here
+}
 async function shareIt(btn, kind, id) {
-  if (btn.disabled) return; btn.disabled = true;
+  if (btn.disabled || shareNow) return; btn.disabled = true;
   try {
     if (document.fonts) await document.fonts.ready;
     const {cv, name} = cardFor(kind, id), blob = await new Promise(r => cv.toBlob(r, 'image/png')); if (!blob) throw new Error('no picture');
     const file = new File([blob], `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(-60).replace(/^-|-$/g, '')}.png`, {type: 'image/png'});
-    if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({files: [file]})) {
-      try { await navigator.share({files: [file]}); return; } catch (e) { if (e.name === 'AbortError') return; }   // closed the menu: nothing more to do
-    }
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 30000);
-    toast('Picture saved to your downloads');
+    const ov = shareModal(), can = !!(navigator.canShare && navigator.canShare({files: [file]}));
+    shareNow = {file, url: URL.createObjectURL(blob), btn};
+    $('share_img').src = shareNow.url; $('share_go').hidden = !can; $('share_dl').classList.toggle('primary', !can);
+    ov.hidden = false; document.body.style.overflow = 'hidden'; ov.firstElementChild.focus({preventScroll: true});
   } catch (e) { toast('Could not make the picture. Please try again.'); } finally { btn.disabled = false; }
 }
 function restore(v, keep) {

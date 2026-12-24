@@ -151,7 +151,7 @@ function drawHero() {
   line.innerHTML = !up ? '<b>No upgrade needed at this size</b>'
     : `<b>${up.custom ? `Upgrade to a custom tank or pond, about ${volTxt(up.gal)}` : `Upgrade to ${volTxt(up.gal)} tank`}</b><small>${fp(up.l, up.w)} base &middot; shown as the dashed outline</small>`;
   const ref = Math.max(A.tank.l, up ? up.l : 0) < 32 ? `an adult hand (${unit === 'cm' ? '19 cm' : '7 in'})` : `a ${unit === 'cm' ? '170 cm' : '67 in'} person`;
-  $('fk_cap').innerHTML = `${esc(tn(A.tank))} &middot; ${esc(tkDims(A.tank))}<small>Drawn to scale beside ${ref}</small>`;
+  $('fk_cap').innerHTML = `${esc(tn(A.tank))} &middot; ${esc(tkDims(A.tank))}<small>${drawnH(A.tank) > A.tank.h ? 'Length and fish' : 'Drawn'} to scale beside ${ref}</small>`;
   $('fk_cv').setAttribute('aria-label', `${f.name} at ${fl(s.cm)} in the ${tn(A.tank)}, next to ${ref}${up ? `. Upgrade to ${volTxt(up.gal)}` : ''}`);
 }
 // The tank to move up to at this moment: the smallest bigger one that still fits a few months on, else a custom one for the adult.

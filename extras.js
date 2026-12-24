@@ -334,17 +334,54 @@ function toast(msg) {
   let el = $('toast'); if (!el) { el = document.createElement('div'); el.id = 'toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
   el.textContent = msg; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 3200);
 }
-// Phones open their own share menu. Where that isn't possible, and on computers, the picture is downloaded instead.
+// The share button makes the picture, then asks what to do with it: save it, or send it with the phone's own share menu.
+let shareNow = null;   // {file, url, btn} while the popup is open
+function shareModal() {
+  let ov = $('shareov'); if (ov) return ov;
+  ov = document.createElement('div'); ov.id = 'shareov'; ov.className = 'shareov'; ov.hidden = true;
+  ov.innerHTML = `<div class="sharedlg" role="dialog" aria-modal="true" aria-labelledby="share_h" tabindex="-1">
+    <div class="pickhead"><h2 id="share_h">Your card is ready</h2><button type="button" class="btn small" id="share_x">Close</button></div>
+    <img id="share_img" alt="Preview of the card">
+    <div class="sharego"><button type="button" class="btn" id="share_dl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Download image</button>
+      <button type="button" class="btn primary" id="share_go">${SHARE_ART}Share to friends</button></div></div>`;
+  document.body.appendChild(ov);
+  ov.addEventListener('click', e => { if (e.target === ov) closeShare(); });
+  $('share_x').addEventListener('click', closeShare);
+  $('share_dl').addEventListener('click', () => { saveCard(); closeShare(); });
+  $('share_go').addEventListener('click', sendCard);
+  ov.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { e.preventDefault(); closeShare(); }
+    else if (e.key === 'Tab') {   // keep keyboard focus inside the popup
+      const f = [...ov.querySelectorAll('button')].filter(x => x.offsetParent), i = f.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+    }
+  });
+  return ov;
+}
+function closeShare() {
+  const ov = $('shareov'); if (!ov || ov.hidden) return;
+  ov.hidden = true; document.body.style.overflow = '';
+  const {url, btn} = shareNow; shareNow = null; setTimeout(() => URL.revokeObjectURL(url), 30000);   // a download may still be reading it
+  if (btn.isConnected) btn.focus({preventScroll: true});
+}
+function saveCard() {
+  const a = document.createElement('a'); a.href = shareNow.url; a.download = shareNow.file.name; document.body.appendChild(a); a.click(); a.remove();
+  toast('Picture saved to your downloads');
+}
+async function sendCard() {
+  const now = shareNow;
+  try { await navigator.share({files: [now.file]}); if (shareNow === now) closeShare(); }
+  catch (e) { if (e.name !== 'AbortError') toast('Sharing did not open. Try Download image instead.'); }   // AbortError: closed the menu, so stay here
+}
 async function shareIt(btn, kind, id) {
-  if (btn.disabled) return; btn.disabled = true;
+  if (btn.disabled || shareNow) return; btn.disabled = true;
   try {
     if (document.fonts) await document.fonts.ready;
     const {cv, name} = cardFor(kind, id), blob = await new Promise(r => cv.toBlob(r, 'image/png')); if (!blob) throw new Error('no picture');
     const file = new File([blob], `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(-60).replace(/^-|-$/g, '')}.png`, {type: 'image/png'});
-    if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({files: [file]})) {
-      try { await navigator.share({files: [file]}); return; } catch (e) { if (e.name === 'AbortError') return; }   // closed the menu: nothing more to do
-    }
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 30000);
-    toast('Picture saved to your downloads');
+    const ov = shareModal(), can = !!(navigator.canShare && navigator.canShare({files: [file]}));
+    shareNow = {file, url: URL.createObjectURL(blob), btn};
+    $('share_img').src = shareNow.url; $('share_go').hidden = !can; $('share_dl').classList.toggle('primary', !can);
+    ov.hidden = false; document.body.style.overflow = 'hidden'; ov.firstElementChild.focus({preventScroll: true});
   } catch (e) { toast('Could not make the picture. Please try again.'); } finally { btn.disabled = false; }
 }
