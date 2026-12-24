@@ -291,15 +291,9 @@ function shareCard({kind, stage, name, pre = '', num = '', unit: after = '', str
   });
   text(foot, W * G / 2, 1292, 29, K.soft, {a: 'center', b: 700, i: 1, w: 900});
   // ----- the logo, taken from the one at the top of the page, then the number and the address -----
-  c.save(); c.translate(76, 1328); c.scale(1.2, 1.2); c.translate(-4, -11);
-  document.querySelector('.brand .logo svg').querySelectorAll('rect, path, circle, ellipse').forEach(el => {
-    c.save(); const g = el.closest('g'), m = g && g.transform.baseVal.consolidate(); if (m) c.transform(m.matrix.a, m.matrix.b, m.matrix.c, m.matrix.d, m.matrix.e, m.matrix.f);
-    c.fillStyle = getComputedStyle(el).fill; const n = a => +el.getAttribute(a) || 0;
-    if (el.tagName === 'path') c.fill(new Path2D(el.getAttribute('d'))); else if (el.tagName === 'rect') { box(n('x'), n('y'), n('width'), n('height'), n('rx')); c.fill(); }
-    else { c.beginPath(); c.ellipse(n('cx'), n('cy'), n('r') || n('rx'), n('r') || n('ry'), 0, 0, 6.3); c.fill(); }
-    c.restore();
+  document.querySelectorAll('.brand .logo rect').forEach(el => {
+    const n = a => el.getAttribute(a) * 3; c.fillStyle = getComputedStyle(el).fill; c.fillRect(82 + n('x'), 1331 + n('y'), n('width'), n('height'));
   });
-  c.restore();
   text('TankGrowth', 156, 1369, 37, K.ink); text(no, 960, 1368, 30, K.ink, {a: 'right', b: 700, w: 400});
   c.fillStyle = figure; c.beginPath();
   if (rank === 2) for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 6.3 : 16; c.lineTo(990 + Math.cos(a) * r, 1358 + Math.sin(a) * r); }

@@ -128,13 +128,42 @@ const ownPace = A => Math.round((A.map.k * A.pace(A.obs[A.obs.length - 1].e) / A
 function statJarPic(rows) {   // a jar of food with one to three rows of pellets
   return `<svg viewBox="0 0 84 47" aria-hidden="true"><rect x="24" y="10" width="36" height="35" rx="7" fill="var(--sky)"/>${[39, 30, 21].slice(0, rows).map(y => [33, 42, 51].map(x => `<circle cx="${x}" cy="${y}" r="4.4" fill="#e88a4e" stroke="var(--card)" stroke-width="1.3"/>`).join('')).join('')}<g fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linejoin="round"><rect x="24" y="10" width="36" height="35" rx="7"/><path d="M22 4h40v6H22z"/></g></svg>`;
 }
+const feedYear = ({A, now}, years) => Math.max(now, A.map.Linf * (1 - Math.exp(-A.map.k * (A.map.a0 + A.gNow + years))));   // length after so many years at the normal pace
+// The ? beside "How much you feed": what the three amounts mean, how they change the numbers, and how sure that is.
+function feedInfo(btn) {
+  if ($('feedov')) return;   // already open: a quick second tap
+  const f = curFish(), F = fishFacts(f), {A, now} = F, name = esc(f.name), pct = k => Math.round(Math.abs(FEED_PACE[k] - 1) * 100) + '%';
+  const W = 330, H = 150, x = m => 8 + m / 12 * 214, ends = FEED_AMTS.map(([k]) => feedYear(F, FEED_PACE[k])), span = Math.max(ends[2] - now, ends[2] * .02), y = cm => 124 - (cm - now) / span * 104;
+  const tagY = ends.map(cm => y(cm) + 4); tagY[2] = Math.min(tagY[2], tagY[1] - 16); tagY[0] = Math.max(tagY[0], tagY[1] + 16);
+  const lift = Math.max(0, 12 - tagY[2]);
+  const chart = `<svg class="fdchart" viewBox="0 ${-lift} ${W} ${H + lift}" role="img" aria-label="${FEED_AMTS.map(([, n], i) => `${n} ${fl(ends[i])}`).join(', ')} in a year"><path class="lb" d="M8 128H222"/>${FEED_AMTS.map(([k, n], i) => `<path class="f${k}" d="${Array.from({length: 25}, (_, j) => (j ? 'L' : 'M') + x(j / 2).toFixed(1) + ' ' + y(feedYear(F, FEED_PACE[k] * j / 24)).toFixed(1)).join('')}"/><text class="t${k}" x="231" y="${tagY[i].toFixed(1)}">${n} ${fl(ends[i])}</text>`).join('')}<circle cx="8" cy="${y(now).toFixed(1)}" r="5"/><text class="lm" x="2" y="145">Now, ${fl(now)}</text><text class="lm" x="222" y="145" text-anchor="end">In a year</text></svg>`;
+  const row = (i, text, pace) => `<div class="fdwhat">${statJarPic(i + 1)}<div><em>${pace}</em><b>${FEED_AMTS[i][1]}</b><small>${text}</small></div></div>`;
+  const ov = document.createElement('div'); ov.className = 'shareov'; ov.id = 'feedov';
+  ov.innerHTML = `<div class="sharedlg feeddlg" role="dialog" aria-modal="true" aria-labelledby="feed_h" tabindex="-1"><div class="pickhead"><h2 id="feed_h">How much you feed</h2><button type="button" class="btn small">Close</button></div><div class="fdscroll" tabindex="0" role="region" aria-labelledby="feed_h">
+    ${row(0, 'Less than it would eat, or meals skipped now and then.', pct('light') + ' slower')}${row(1, 'What it eats in 2 to 3 minutes, on its feeding days.', 'usual pace')}${row(2, 'As much as it will take, or extra meals.', pct('heavy') + ' faster')}
+    <h3>How it is worked out</h3><p>Fish grow fast when young, then slow down near adult size. The app fits that curve to the lengths you log. Feeding changes how fast ${name} moves along it:</p>${chart}
+    <p>So in a year, Light gives about <b>10 months</b> of growth, and Heavy only about <b>2 weeks</b> extra. The app keeps the adult size the same.</p>
+    <h3>How sure is it?</h3><p><b>The ${pct('light')} and ${pct('heavy')} are our own careful guesses</b>, not measured numbers. In a <a href="https://www.scielo.br/j/rbz/a/Gr3LBJ8GnmxGk78jhkbfzYB/?lang=en" target="_blank" rel="noopener">12-week angelfish study</a>, the least food slowed growth, but the most food did no better than the middle amount. That is why Heavy adds so little here.</p>
+    <p>Your own lengths beat any of this. Log one every month or so.</p>
+    <details><summary>Show the formula</summary><code>length = adult &times; (1 &minus; e<sup>&minus;k &times; age</sup>)</code><p>For ${name}: adult ${fl(A.map.Linf)}, k ${A.map.k.toFixed(2)} a year. Light multiplies k by ${FEED_PACE.light} and Heavy by ${FEED_PACE.heavy}, from the day you choose it.</p></details></div></div>`;
+  const shut = () => { ov.remove(); document.body.style.overflow = ''; const b = btn.isConnected ? btn : $('fishView').querySelector('.askq'); if (b) b.focus({preventScroll: true}); };
+  ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('.pickhead .btn')) shut(); });
+  ov.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { e.preventDefault(); shut(); }
+    else if (e.key === 'Tab') {   // keep keyboard focus inside the popup
+      const all = [...ov.querySelectorAll('button, a, summary, .fdscroll')], i = all.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); all[all.length - 1].focus(); } else if (!e.shiftKey && i === all.length - 1) { e.preventDefault(); all[0].focus(); }
+    }
+  });
+  document.body.appendChild(ov); document.body.style.overflow = 'hidden'; ov.querySelector('.feeddlg').focus({preventScroll: true});
+}
 function feedJars(f, F) {   // a year from now at each amount, all from today's size
   const {A, now} = F, amt = feedAmt(f), shown = v => +fl(v).split(' ')[0];
-  const year = p => Math.max(now, A.map.Linf * (1 - Math.exp(-A.map.k * (A.map.a0 + A.gNow + p))));
+  const year = p => feedYear(F, p);
   const whole = shown(year(FEED_PACE.light)) - shown(now) >= 1 && shown(year(FEED_PACE.heavy)) >= 10;   // all three tiles are rounded alike
   const more = v => { const d = shown(v) - shown(now); return '+' + (d > 0 ? (whole ? Math.round(d) : +d.toFixed(1)) + ' ' + unit : v - now < .05 ? '0 ' + unit : fl(v - now)); };
   const own = A.obs.length > 1 && Math.abs(ownPace(A)) >= 5 ? `<b>${esc(f.name)}</b> is growing about <b>${Math.abs(ownPace(A))}% ${ownPace(A) > 0 ? 'faster' : 'slower'}</b> than the species average. ` : '';
-  return `<h3 class="fdh">How much you feed</h3><div class="fdjars">${FEED_AMTS.map(([k, name], i) => `<button type="button" aria-pressed="${k === amt}" onclick="setFeedAmt('${k}')"><b>${name}</b>${statJarPic(i + 1)}<strong>${more(year(FEED_PACE[k]))}</strong><em>growth<br>in a year</em></button>`).join('')}</div>
+  return `<div class="fdhrow"><h3 class="fdh">How much you feed</h3><button type="button" class="askq" onclick="feedInfo(this)" aria-label="What light, normal and heavy mean" title="What these mean"><i aria-hidden="true">?</i></button></div><div class="fdjars">${FEED_AMTS.map(([k, name], i) => `<button type="button" aria-pressed="${k === amt}" onclick="setFeedAmt('${k}')"><b>${name}</b>${statJarPic(i + 1)}<strong>${more(year(FEED_PACE[k]))}</strong><em>growth<br>in a year</em></button>`).join('')}</div>
       <p class="fdpath"><b>${fl(now)}</b> now &rarr; about <b>${fl(year(FEED_PACE[amt]))}</b> in a year</p>
       ${amt === 'heavy' ? '<p class="fdwarn">Extra food dirties the water and can make fish fat. Take out leftovers and keep up the water changes.</p>' : ''}
       <p class="hint">${own}${A.obs.length ? 'These sizes use the lengths you logged. Keep logging to see what your feeding really does.' : 'Rough estimates. Log a length now and then to fit them to your own fish.'}</p>`;
@@ -461,9 +490,32 @@ function habitBox(pic, title, text) {
   return `<div class="mini habit"><b>${title}</b><span class="hpic" aria-hidden="true">${pixelPic(HABIT_ART[pic] || HABIT_ART.water)}</span><em>${text}</em></div>`;
 }
 
+// The coming year as a line, with the fish itself drawn at now, 6 and 12 months, all to one scale (fry are drawn larger, or they would be specks). A species that has a
+// fry picture shows it for as long as the fish is that small.
+function lengthLine(f, F) {
+  const {A, sp, at, now} = F, W = 340, base = 212, x = m => 20 + m / 12 * 300, pic = [0, 6, 12];
+  // from today's logged or fitted length to the year's end without a step at the start
+  const a0 = at(0), end = Math.max(now, at(12)), L = m => at(12) - a0 > .001 ? now + (at(m) - a0) * (end - now) / (at(12) - a0) : now + (end - now) * m / 12;
+  const span = Math.max(end - now, end * .12), low = now - span * .17, y = cm => base - (cm - low) / (span * 1.17) * 118, steps = Array.from({length: 25}, (_, i) => i / 2);
+  const fish = pic.map(m => { const id = lookOf(sp, L(m), f.sex), b = spriteBox(id); return {m, id, cm: drawnCm(id, L(m)), r: b.h / b.w}; });
+  const scale = Math.min(104 / Math.max(...fish.map(p => p.cm)), 64 / Math.max(...fish.map(p => p.cm * p.r)), 300 / fish.reduce((t, p) => t + p.cm, 0));
+  fish.forEach(p => { p.w = Math.max(/^fry/.test(p.id) ? 38 : 18, p.cm * scale); p.h = p.w * p.r; });
+  const [first, mid, last] = fish;
+  first.x = 6; last.x = W - 6 - last.w; mid.x = Math.max(first.x + first.w + 6, Math.min(last.x - 6 - mid.w, x(6) - mid.w * .75));
+  // each one floats just above the line, and above its own length
+  fish.forEach(p => { p.y = Math.min(...steps.map(m => x(m) > p.x - 4 && x(m) < p.x + p.w + 4 ? y(L(m)) - 9 : base), p.m ? y(L(p.m)) - 25 : base) - p.h; });
+  const top = Math.min(...fish.map(p => p.y)) - 4, tag = (m, tx, ty, a) => `<text class="lv" x="${tx}" y="${ty.toFixed(1)}" text-anchor="${a}">${fl(L(m))}${/^fry/.test(fish[m / 6].id) ? ' fry' : ''}</text>`;
+  const img = p => { const w = Math.round(p.w * 2); return `<image href="${fishBitmap(p.id, w).toDataURL()}" x="${p.x.toFixed(1)}" y="${p.y.toFixed(1)}" width="${p.w.toFixed(1)}" height="${p.h.toFixed(1)}" preserveAspectRatio="none"/>`; };
+  return `<svg class="lenline" viewBox="0 ${top.toFixed(1)} ${W} ${(base + 24 - top).toFixed(1)}" role="img" aria-label="${pic.map(m => `${m ? `In ${m} months` : 'Now'} ${fl(L(m))}`).join('. ')}">
+    ${[0, 3, 6, 9, 12].map(m => `<path class="lg" d="M${x(m)} ${y(L(m)).toFixed(1)}V${base}"/>`).join('')}<path class="lb" d="M8 ${base}H${W - 8}"/>
+    <path class="ll" d="${steps.map((m, i) => (i ? 'L' : 'M') + x(m).toFixed(1) + ' ' + y(L(m)).toFixed(1)).join('')}"/>
+    ${[0, 3, 6, 9, 12].map(m => `<circle class="${m ? '' : 'now'}" cx="${x(m)}" cy="${y(L(m)).toFixed(1)}" r="${m % 12 ? 4 : 5.5}"/><text class="lm" x="${x(m)}" y="${base + 19}" text-anchor="middle">${m ? m + ' mo' : 'Now'}</text>`).join('')}
+    ${fish.map(img).join('')}${tag(0, x(0) + 11, y(L(0)) + 13, 'start')}${tag(6, x(6), y(L(6)) - 10, 'middle')}${tag(12, x(12) + 4, y(L(12)) - 11, 'end')}</svg>`;
+}
+
 function growthView(f, F) {
   const {A, sp, at, now, last, q, inf} = F, logs = f.measurements.slice().sort((a, b) => a.date < b.date ? 1 : -1), few = !allLogs && logs.length > 4;
-  const months = Array.from({length: 12}, (_, i) => Math.max(0, at(i + 1) - at(i))), top = Math.max(...months, .01);
+  const months = Array.from({length: 12}, (_, i) => Math.max(0, at(i + 1) - at(i)));
   const latestL = last ? last.L : A.L0, latestE = last ? last.e : 0, expected = A.priorAt(latestE);
   const vs = latestE > 0 ? (latestL / expected - 1) * 100 : null;
   const notes = [];
@@ -476,8 +528,8 @@ function growthView(f, F) {
   if (A.obs.length >= 1 && since > 56) notes.push(`It has been ${Math.round(since / 7)} weeks since the last log. Time to measure again.`);
   if (F.G) notes.push('The tank limit line on the graph is for this fish alone. Upgrade dates count its tankmates.');
   if (F.need && q.p50 > 0 && !F.G) notes.push(`Upgrade date range: ${dateAt(q.p10)} to ${q.p90 >= inf ? 'later than ' + dateAt(240) : dateAt(q.p90)}.`);
-  return `<div class="card"><h2>Estimated growth, next 12 months</h2><div class="bignum">${fl(now)} &rarr; ${fl(Math.max(now, at(12)))}</div>
-      <div class="bars" aria-hidden="true">${months.map(m => `<i style="height:${Math.round(100 * m / top)}%"></i>`).join('')}</div>
+  return `<div class="card"><h2>Estimated length, next 12 months</h2><div class="bignum">${fl(now)} &rarr; ${fl(Math.max(now, at(12)))}</div>
+      ${lengthLine(f, F)}
       <p class="hint">+${fl(months[0])} this month, slowing to +${fl(months[11])} by month 12.</p></div>
     ${logOpen ? logCard(f) : ''}
     <div class="card"><h2>Measurements</h2><table class="logtbl"><thead><tr><th>Date</th><th>${lenWord(sp)}</th><th></th></tr></thead><tbody>

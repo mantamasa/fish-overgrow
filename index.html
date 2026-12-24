@@ -9,7 +9,7 @@
 // pick the look before anything is drawn: the saved choice, else the device's setting
 (function () { var t; try { t = localStorage.getItem('fishgrow.theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'; document.documentElement.dataset.theme = t; })();
 </script>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='3.5 4 56 56'%3E%3Cstyle%3Erect%7Bfill:%232b8fe0%7D@media(prefers-color-scheme:dark)%7Brect%7Bfill:%2393d2ff%7D%7D%3C/style%3E%3Crect  x='20.5' y='12' width='38.5' height='40' rx='9'/%3E%3Cg transform='translate(2.6 4.2) scale(.87)'%3E%3Cpath fill='%23ff7d2a' d='M20 32C14 27.5 9.5 22.5 6 17.5C3.8 14.6 2.6 16.2 3.3 19C5.5 28 5.5 36 3.3 45C2.6 47.8 3.8 49.4 6 46.5C9.5 41.5 14 36.5 20 32Z'/%3E%3Cpath fill='%23ff7d2a' d='M15 32C22 20.5 31 15.5 41 15.5C52 15.5 60 23 60 32C60 41 52 48.5 41 48.5C31 48.5 22 43.5 15 32Z'/%3E%3Ccircle cx='50' cy='28' r='3.5' fill='%23fff'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -1 16 16' shape-rendering='crispEdges'%3E%3Cstyle%3E.lw1%7Bfill:%238cc8f5%7D.lw2%7Bfill:%233f9be6%7D.lw3%7Bfill:%232277bd%7D@media(prefers-color-scheme:dark)%7B.lw1%7Bfill:%23c9e9ff%7D.lw2%7Bfill:%2393d2ff%7D.lw3%7Bfill:%2362b3ee%7D%7D%3C/style%3E%3Crect x='6' y='0' width='8' height='1' class='lw1'/%3E%3Crect x='5' y='1' width='10' height='1' class='lw2'/%3E%3Crect x='4' y='2' width='3' height='1' class='lw2'/%3E%3Crect x='7' y='2' width='5' height='1' fill='%2316233a'/%3E%3Crect x='12' y='2' width='4' height='1' class='lw2'/%3E%3Crect x='1' y='3' width='1' height='1' fill='%2316233a'/%3E%3Crect x='4' y='3' width='2' height='1' class='lw2'/%3E%3Crect x='6' y='3' width='1' height='1' fill='%2316233a'/%3E%3Crect x='7' y='3' width='5' height='1' fill='%23ffb070'/%3E%3Crect x='12' y='3' width='1' height='1' fill='%2316233a'/%3E%3Crect x='13' y='3' width='3' height='1' class='lw2'/%3E%3Crect x='0' y='4' width='1' height='1' fill='%2316233a'/%3E%3Crect x='1' y='4' width='1' height='1' fill='%23ffb070'/%3E%3Crect x='2' y='4' width='1' height='1' fill='%2316233a'/%3E%3Crect x='4' y='4' width='1' height='1' class='lw2'/%3E%3Crect x='5' y='4' width='1' height='1' fill='%2316233a'/%3E%3Crect x='6' y='4' width='7' height='1' fill='%23ffb070'/%3E%3Crect x='13' y='4' width='1' height='1' fill='%2316233a'/%3E%3Crect x='14' y='4' width='2' height='1' class='lw2'/%3E%3Crect x='0' y='5' width='1' height='1' fill='%2316233a'/%3E%3Crect x='1' y='5' width='1' height='1' fill='%23ffb070'/%3E%3Crect x='2' y='5' width='1' height='1' fill='%23ff7d2a'/%3E%3Crect x='3' y='5' width='2' height='1' fill='%2316233a'/%3E%3Crect x='5' y='5' width='5' height='1' fill='%23ffb070'/%3E%3Crect x='10' y='5' width='2' height='1' fill='%23fff'/%3E%3Crect x='12' y='5' width='2' height='1' fill='%23ffb070'/%3E%3Crect x='14' y='5' width='1' height='1' fill='%2316233a'/%3E%3Crect x='15' y='5' width='1' height='1' class='lw2'/%3E%3Crect x='1' y='6' width='1' height='1' fill='%2316233a'/%3E%3Crect x='2' y='6' width='7' height='1' fill='%23ff7d2a'/%3E%3Crect x='9' y='6' width='1' height='1' fill='%23fff'/%3E%3Crect x='10' y='6' width='2' height='1' fill='%2316233a'/%3E%3Crect x='12' y='6' width='1' height='1' fill='%23fff'/%3E%3Crect x='13' y='6' width='1' height='1' fill='%23ff7d2a'/%3E%3Crect x='14' y='6' width='1' height='1' fill='%2316233a'/%3E%3Crect x='15' y='6' width='1' height='1' class='lw2'/%3E%3Crect x='1' y='7' width='1' height='1' fill='%2316233a'/%3E%3Crect x='2' y='7' width='2' height='1' fill='%23ff7d2a'/%3E%3Crect x='4' y='7' width='1' height='1' fill='%23e05a12'/%3E%3Crect x='5' y='7' width='4' height='1' fill='%23ff7d2a'/%3E%3Crect x='9' y='7' width='1' height='1' fill='%23fff'/%3E%3Crect x='10' y='7' width='2' height='1' fill='%2316233a'/%3E%3Crect x='12' y='7' width='1' height='1' fill='%23fff'/%3E%3Crect x='13' y='7' width='1' height='1' fill='%23ff7d2a'/%3E%3Crect x='14' y='7' width='1' height='1' fill='%2316233a'/%3E%3Crect x='15' y='7' width='1' height='1' class='lw2'/%3E%3Crect x='0' y='8' width='1' height='1' fill='%2316233a'/%3E%3Crect x='1' y='8' width='2' height='1' fill='%23ff7d2a'/%3E%3Crect x='3' y='8' width='2' height='1' fill='%2316233a'/%3E%3Crect x='5' y='8' width='5' height='1' fill='%23ff7d2a'/%3E%3Crect x='10' y='8' width='2' height='1' fill='%23fff'/%3E%3Crect x='12' y='8' width='1' height='1' fill='%23ff7d2a'/%3E%3Crect x='13' y='8' width='1' height='1' fill='%23b8420a'/%3E%3Crect x='14' y='8' width='1' height='1' fill='%2316233a'/%3E%3Crect x='15' y='8' width='1' height='1' class='lw2'/%3E%3Crect x='0' y='9' width='1' height='1' fill='%2316233a'/%3E%3Crect x='1' y='9' width='1' height='1' fill='%23e05a12'/%3E%3Crect x='2' y='9' width='1' height='1' fill='%2316233a'/%3E%3Crect x='4' y='9' width='1' height='1' class='lw2'/%3E%3Crect x='5' y='9' width='1' height='1' fill='%2316233a'/%3E%3Crect x='6' y='9' width='1' height='1' fill='%23e05a12'/%3E%3Crect x='7' y='9' width='5' height='1' fill='%23ff7d2a'/%3E%3Crect x='12' y='9' width='1' height='1' fill='%23e05a12'/%3E%3Crect x='13' y='9' width='1' height='1' fill='%2316233a'/%3E%3Crect x='14' y='9' width='2' height='1' class='lw2'/%3E%3Crect x='1' y='10' width='1' height='1' fill='%2316233a'/%3E%3Crect x='4' y='10' width='2' height='1' class='lw2'/%3E%3Crect x='6' y='10' width='1' height='1' fill='%2316233a'/%3E%3Crect x='7' y='10' width='5' height='1' fill='%23e05a12'/%3E%3Crect x='12' y='10' width='1' height='1' fill='%2316233a'/%3E%3Crect x='13' y='10' width='3' height='1' class='lw2'/%3E%3Crect x='4' y='11' width='3' height='1' class='lw2'/%3E%3Crect x='7' y='11' width='5' height='1' fill='%2316233a'/%3E%3Crect x='12' y='11' width='4' height='1' class='lw2'/%3E%3Crect x='5' y='12' width='10' height='1' class='lw2'/%3E%3Crect x='6' y='13' width='8' height='1' class='lw3'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <title>TankGrowth: Fish Growth &amp; Tank Upgrade Planner</title>
@@ -45,9 +45,9 @@
   /* header */
   .top { display: flex; justify-content: space-between; align-items: center; gap: 12px 16px; flex-wrap: wrap; margin-bottom: 20px; }
   .brand { display: flex; align-items: center; gap: 12px; }
-  .brand .logo { flex: none; width: 56px; height: 42px; }
+  .brand .logo { flex: none; width: 60px; height: 48px; }   /* 20 x 16 pixels: keep whole steps of that so they stay square */
   .brand .logo svg { display: block; width: 100%; height: 100%; }
-  .brand .ltank { fill: var(--logo-tank); }   /* the fish keeps its orange, the tank gets darker in light mode */
+  .brand .lw1 { fill: var(--logo-top); } .brand .lw2 { fill: var(--logo-water); } .brand .lw3 { fill: var(--logo-deep); }   /* the fish keeps its orange, the water gets darker in light mode */
   .brand b { display: block; font-size: 1.1rem; font-weight: 800; line-height: 1.15; letter-spacing: -.02em; }
   .brand small { display: block; color: var(--muted); font-size: .78rem; line-height: 1.2; }
   .row { display: flex; gap: 10px; }
@@ -409,7 +409,7 @@
   }
   /* ===== Theme. Dark mode is blue-black with a night-time tank, light mode is bluish white with bright blue. ===== */
   :root {
-    --logo-tank: #93d2ff;
+    --logo-top: #c9e9ff; --logo-water: #93d2ff; --logo-deep: #62b3ee;
     --bg: #050b17; --bg-top: #0a1629; --card: #0b1524; --card-hi: #15273f; --field: #060d19; --line: #1c3049; --line-hi: #2f4b6c;
     --edge: rgba(0, 0, 0, .3); --ink: #edf4fc; --muted: #97abc4; --accent: #70bcf6; --accent-ink: #04182b; --accent-soft: rgba(112, 188, 246, .14);
     --mint: #d6e8fa; --mint2: #abcdef; --sky: #0f3659; --aqua: #b7dffb; --calm1: #e4f1fd; --chip: #15273f;
@@ -418,7 +418,7 @@
     --deep: linear-gradient(170deg, #0d2f51, #071c34); --deep-muted: #d6e8fa; --hair: rgba(171, 205, 239, .15);
     --lift: 0 10px 26px rgba(0, 0, 0, .3); --sel: var(--mint); --sel-ink: var(--dk); --warm: var(--peach);
     --nav-line: #fff; --nav-shadow: 0 8px 22px rgba(0, 0, 0, .55); --icon-on: #fff; --nav-bg: #060d19; --icon: #dde9f6; --icon-on-bg: rgba(171, 205, 239, .24);
-    --somefood: #46371c; --somefood-ink: #ffd58c; --nofood: #42222a; --nofood-ink: #ffb4a8; --dot: #283f5b; --road3: #2f4b6c; --food: #143c56;
+    --heavy: #f0a068; --somefood: #46371c; --somefood-ink: #ffd58c; --nofood: #42222a; --nofood-ink: #ffb4a8; --dot: #283f5b; --road3: #2f4b6c; --food: #143c56;
     --well: rgba(0, 0, 0, .22); --scrim: rgba(1, 4, 10, .84); --water-lo: #0b1524; --gravel1: #15273f; --gravel2: #0b1524;
     --glass: rgba(150, 196, 240, .5); --cab: linear-gradient(180deg, #15273f, #0b1524); --cabline: rgba(171, 205, 239, .22); --lid: linear-gradient(180deg, #2f4b6c, #15273f);
     --glow: linear-gradient(180deg, rgba(214, 234, 255, 0.22) 0, rgba(214, 234, 255, 0.055) 34%, transparent 60%); --beam: .14;
@@ -433,7 +433,7 @@
   }
   :root[data-theme="light"] {
     color-scheme: only light;
-    --logo-tank: #2b8fe0;
+    --logo-top: #8cc8f5; --logo-water: #3f9be6; --logo-deep: #2277bd;
     --plas: #e6f0f8; --plas2: #94b4cd; --wall: rgba(236, 247, 255, .95); --shine: .22;
     --peach: #ffc99f; --peach2: #ffe2cc;
     --bg: #eef7fd; --bg-top: #cde8fb; --card: #ffffff; --card-hi: #e2f1fc; --field: #f4faff; --line: #d3e6f4; --line-hi: #b5d4eb; --edge: rgba(20,70,110,.14);
@@ -443,7 +443,7 @@
     --deep: linear-gradient(170deg, #1b7fc0, #11609b); --deep-muted: #dcefff; --hair: rgba(20,100,160,.17); --lift: 0 8px 22px rgba(30,100,150,.12);
     --sel: #1275ba; --sel-ink: #fff; --warm: #a84f14; --strong: #11609b; --chip: #d5ecfc;
     --nav-line: #2b8fd0; --nav-bg: #fff; --nav-shadow: 0 8px 22px rgba(20,80,130,.22); --icon: #2c6f9f; --icon-on: #fff; --icon-on-bg: #1275ba;
-    --dot: #c3ddf0; --road3: #b5d4eb; --food: #daf2e8; --somefood: #fdeecb; --somefood-ink: #7a4c00; --nofood: #fde3dc; --nofood-ink: #a5352a;
+    --dot: #c3ddf0; --road3: #b5d4eb; --food: #daf2e8; --heavy: #b4530f; --somefood: #fdeecb; --somefood-ink: #7a4c00; --nofood: #fde3dc; --nofood-ink: #a5352a;
     --water-lo: #c4e6f8; --gravel1: #d8c9a2; --gravel2: #cbbb92; --well: rgba(14,114,178,.06); --scrim: rgba(15,46,69,.5);
     --ok-bg: rgba(16,140,110,.1); --ok-ink: #0c6b52; --ok-line: rgba(16,140,110,.5);
     --warn-bg: rgba(180,120,10,.12); --warn-ink: #805200; --warn-line: rgba(180,120,10,.5);
@@ -871,8 +871,29 @@
 
   /* growth and care */
   .bignum { font-size: 1.6rem; font-weight: 800; line-height: 1.2; color: var(--accent); }
-  .bars { display: flex; align-items: flex-end; gap: 4px; height: 64px; margin-top: 10px; }
-  .bars i { flex: 1; min-height: 3px; border-radius: 5px; background: var(--accent); }
+  .lenline, .fdchart { display: block; width: 100%; max-width: 520px; margin: 4px auto 0; overflow: visible; }
+  .lenline text, .fdchart text { font: 800 13px var(--font); fill: var(--ink); }
+  .lenline .lv { stroke: var(--card); stroke-width: 4; paint-order: stroke; stroke-linejoin: round; }
+  .lenline .lm, .fdchart .lm { font-size: 11.5px; font-weight: 700; fill: var(--muted); }
+  .lenline path, .fdchart path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .lb { stroke: var(--line); } .lenline .lg { stroke: var(--line); stroke-dasharray: 2 3; } .lenline .ll { stroke: var(--accent); stroke-width: 3; }
+  .lenline circle { fill: var(--accent); stroke: var(--card); stroke-width: 2; } .lenline circle.now, .fdchart circle { fill: var(--pt); }
+  .lenline image { image-rendering: pixelated; }
+  .fdchart path:not(.lb) { stroke-width: 3; } .fdchart .flight { stroke: var(--muted); stroke-width: 2.2; stroke-dasharray: 5 5; } .fdchart .fnormal { stroke: var(--accent); } .fdchart .fheavy { stroke: var(--heavy); }
+  .fdchart .tlight { fill: var(--muted); } .fdchart .tnormal { fill: var(--accent); } .fdchart .theavy { fill: var(--heavy); }
+  .fdhrow { display: flex; align-items: center; justify-content: space-between; margin: 14px 0 2px; } .fdhrow .fdh { margin: 0; }
+  .askq { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-right: -7px; padding: 0; border: 0; background: none; cursor: pointer; }
+  .askq i { display: grid; place-items: center; width: 30px; height: 30px; box-sizing: border-box; border: 1.6px solid var(--accent); border-radius: 50%; background: var(--field); color: var(--accent); font: 800 1rem/1 var(--font); }
+  .askq:hover i { background: var(--accent); color: var(--card); }
+  .feeddlg { width: min(440px, 100%); }
+  .fdscroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin-right: -8px; padding-right: 8px; outline-offset: -2px; }
+  .fdscroll h3 { margin: 18px 0 6px; font-size: .76rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+  .fdscroll p { margin: 0 0 8px; font-size: .88rem; line-height: 1.5; overflow-wrap: anywhere; } .fdscroll a { color: var(--accent); font-weight: 700; }
+  .fdwhat { display: grid; grid-template-columns: 52px 1fr; gap: 12px; align-items: center; padding: 10px 0; } .fdwhat + .fdwhat { border-top: 1px solid var(--hair); }
+  .fdwhat svg { width: 84px; height: 47px; margin-left: -16px; } .fdwhat b { font-size: .95rem; } .fdwhat small { display: block; font-size: .82rem; line-height: 1.4; color: var(--muted); }
+  .fdwhat em { float: right; font-style: normal; font-weight: 800; font-size: .8rem; line-height: 1.7; color: var(--accent); }
+  .fdscroll details { margin-top: 12px; padding: 0 14px; border-radius: 16px; background: var(--field); font-size: .84rem; } .fdscroll summary { padding: 12px 0; font-weight: 800; cursor: pointer; }
+  .fdscroll code { display: block; margin: 0 0 6px; font: 800 .92rem var(--font); color: var(--accent); } .fdscroll details p { padding-bottom: 12px; margin: 0; font-size: .84rem; color: var(--muted); }
   .feedhead { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
   .feedhead .hint { margin-top: 0; }
   .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 12px; text-align: center; }
@@ -942,7 +963,7 @@
     /* header on one line: small brand, then the unit switches */
     .top { flex-wrap: nowrap; gap: 8px; }
     .brand { gap: 6px; min-width: 0; }
-    .brand .logo { width: 45px; height: 34px; }
+    .brand .logo { width: 40px; height: 32px; }
     .bname { gap: 0 5px; flex-wrap: wrap; min-width: 0; }   /* the pill drops under the name when the two don't fit side by side */
     .bname .stag { font-size: .56rem; padding: 1px 5px; letter-spacing: .02em; }
     .themebtn { width: 32px; height: 32px; }
@@ -1041,16 +1062,45 @@
   @media (prefers-reduced-motion: reduce) { .intank > i.tmurk, #toast { transition: none; } }
   @media (max-width: 359px) {
     .sharebtn { width: 40px; height: 40px; } .mum .hpills { right: 62px; }
-    .top .brand .bname b { font-size: .84rem; } .top .logo { width: 38px; } .door { padding-left: 11px; padding-right: 9px; } .door b { font-size: 1.15rem; }
+    .top .brand .bname b { font-size: .84rem; } .top .brand .logo { width: 35px; height: 28px; } .door { padding-left: 11px; padding-right: 9px; } .door b { font-size: 1.15rem; }
   }
   .door b { overflow-wrap: anywhere; }
+
+  /* ----- links at the bottom of every page, and the About and References pages ----- */
+  .sitefoot { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; margin-top: 14px; } .sitefoot a:first-child { justify-self: end; } .sitefoot a:last-child { justify-self: start; }   /* About sits exactly in the middle */
+  .sitefoot a { display: flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; font-size: .9rem; font-weight: 700; }
+  @media (max-width: 700px) { .sitefoot { gap: 0; margin-bottom: 40px; } }   /* clear of the back-to-top arrow */
+  .sitefoot a[aria-current] { color: var(--muted); text-decoration: none; }
+  #infoView { max-width: 720px; margin: 0 auto; } #infoView h1:focus { outline: none; }
+  #infoView:not(.hidden) ~ p.foot { display: none; }
+  .infoback { margin-bottom: 14px; }
+  .about p { margin: 0 0 14px; font-size: 1.02rem; line-height: 1.65; } .about .sign { margin: 20px 0 4px; font-size: 1.15rem; font-weight: 800; color: var(--accent); }
+  .aboutfish { display: flex; align-items: center; justify-content: space-between; gap: 10px; max-width: 460px; margin: 4px auto 18px; } .aboutfish canvas { flex: 1; min-width: 0; width: 30%; height: auto; image-rendering: pixelated; }
+  .reflist, .reflist ul, .refown { margin: 0; padding: 0; list-style: none; }
+  .reflist > li { padding: 14px 0; border-top: 1px solid var(--hair); } .reflist > li:first-child { border-top: 0; padding-top: 4px; }
+  .reflist p { margin: 0; padding-left: 1.6em; text-indent: -1.6em; font-size: .92rem; line-height: 1.5; overflow-wrap: anywhere; }
+  .reflist ul li, .refown li { position: relative; margin: 6px 0 0 1.6em; padding-left: 16px; font-size: .88rem; line-height: 1.45; }
+  .reflist ul li { color: var(--muted); } .refown li { margin-left: 0; font-size: .92rem; }
+  .reflist ul li::before, .refown li::before { content: ''; position: absolute; left: 2px; top: .55em; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+  .reflist details { margin: 8px 0 0 1.6em; font-size: .88rem; } .reflist summary { padding: 11px 0; font-weight: 700; cursor: pointer; }
+  .reflist .refpages { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0 12px; } .reflist .refpages li { margin: 0; padding: 0; } .reflist .refpages li::before { display: none; }
+  .refpages a { display: block; padding: 8px 0; }
+  .contact { scroll-margin-top: 14px; } .contact h2:focus { outline: none; }
+  .contact p { margin: 0 0 14px; line-height: 1.5; } .contact a { font-weight: 700; overflow-wrap: anywhere; } .contact .hint { margin-bottom: 0; }
+  .contact textarea, .contact input[type=email] { box-sizing: border-box; display: block; width: 100%; min-height: 48px; margin: 0 0 14px; padding: 11px 14px; border: 1px solid var(--line-hi); border-radius: 16px; background: var(--field); color: var(--ink); font: inherit; font-size: 1rem; }
+  .contact textarea { min-height: 130px; line-height: 1.5; resize: vertical; } .contact input[type=email] { margin-bottom: 6px; }
+  .contact textarea:focus-visible, .contact input[type=email]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .contact #ct_send { width: 100%; min-height: 48px; margin-top: 16px; } .contact #ct_send:disabled { opacity: .6; cursor: default; }
+  .contact .ctsay { margin: 10px 0 14px; font-size: .92rem; } .contact .ctsay:empty { margin: 0 0 14px; } .contact .ctsay.bad { font-weight: 700; color: var(--bad-ink); }
+  .contact .ctdone { padding: 18px; border-radius: 16px; background: var(--field); text-align: center; font-size: 1.05rem; outline: none; }
+  .ctrap { position: absolute; left: -9999px; width: 1px !important; height: 1px; min-height: 0 !important; opacity: 0; }
 </style>
 </head>
 <body>
 <main>
   <header class="top">
     <div class="brand">
-      <div class="logo"><svg viewBox="4 11 56 42" aria-hidden="true"><rect class="ltank" x="20.5" y="12" width="38.5" height="40" rx="9"/><g transform="translate(2.6 4.2) scale(.87)"><path fill="#ff7d2a" d="M20 32C14 27.5 9.5 22.5 6 17.5C3.8 14.6 2.6 16.2 3.3 19C5.5 28 5.5 36 3.3 45C2.6 47.8 3.8 49.4 6 46.5C9.5 41.5 14 36.5 20 32Z"/><path fill="#ff7d2a" d="M15 32C22 20.5 31 15.5 41 15.5C52 15.5 60 23 60 32C60 41 52 48.5 41 48.5C31 48.5 22 43.5 15 32Z"/><circle cx="50" cy="28" r="3.5" fill="#fff"/></g></svg></div>
+      <div class="logo"><svg viewBox="0 0 20 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="8" y="0" width="10" height="1" class="lw1"/><rect x="7" y="1" width="12" height="1" class="lw2"/><rect x="6" y="2" width="3" height="1" class="lw2"/><rect x="9" y="2" width="4" height="1" fill="#16233a"/><rect x="13" y="2" width="4" height="1" class="lw2"/><rect x="17" y="2" width="1" height="1" fill="#fff"/><rect x="18" y="2" width="2" height="1" class="lw2"/><rect x="6" y="3" width="2" height="1" class="lw2"/><rect x="8" y="3" width="1" height="1" fill="#16233a"/><rect x="9" y="3" width="4" height="1" fill="#ffa04d"/><rect x="13" y="3" width="2" height="1" fill="#16233a"/><rect x="15" y="3" width="5" height="1" class="lw2"/><rect x="1" y="4" width="2" height="1" fill="#16233a"/><rect x="6" y="4" width="1" height="1" class="lw2"/><rect x="7" y="4" width="1" height="1" fill="#16233a"/><rect x="8" y="4" width="1" height="1" fill="#ffa04d"/><rect x="9" y="4" width="6" height="1" fill="#ffb070"/><rect x="15" y="4" width="1" height="1" fill="#16233a"/><rect x="16" y="4" width="4" height="1" class="lw2"/><rect x="0" y="5" width="1" height="1" fill="#16233a"/><rect x="1" y="5" width="2" height="1" fill="#ffb070"/><rect x="3" y="5" width="1" height="1" fill="#16233a"/><rect x="6" y="5" width="1" height="1" fill="#16233a"/><rect x="7" y="5" width="9" height="1" fill="#ffb070"/><rect x="16" y="5" width="1" height="1" fill="#16233a"/><rect x="17" y="5" width="3" height="1" class="lw2"/><rect x="0" y="6" width="1" height="1" fill="#16233a"/><rect x="1" y="6" width="1" height="1" fill="#ff7d2a"/><rect x="2" y="6" width="2" height="1" fill="#ffb070"/><rect x="4" y="6" width="2" height="1" fill="#16233a"/><rect x="6" y="6" width="8" height="1" fill="#ffb070"/><rect x="14" y="6" width="2" height="1" fill="#fff"/><rect x="16" y="6" width="1" height="1" fill="#ffb070"/><rect x="17" y="6" width="1" height="1" fill="#16233a"/><rect x="18" y="6" width="2" height="1" class="lw2"/><rect x="1" y="7" width="1" height="1" fill="#16233a"/><rect x="2" y="7" width="2" height="1" fill="#ff7d2a"/><rect x="4" y="7" width="1" height="1" fill="#ffb070"/><rect x="5" y="7" width="8" height="1" fill="#ff7d2a"/><rect x="13" y="7" width="1" height="1" fill="#fff"/><rect x="14" y="7" width="2" height="1" fill="#16233a"/><rect x="16" y="7" width="1" height="1" fill="#fff"/><rect x="17" y="7" width="1" height="1" fill="#ff7d2a"/><rect x="18" y="7" width="1" height="1" fill="#16233a"/><rect x="19" y="7" width="1" height="1" class="lw2"/><rect x="2" y="8" width="1" height="1" fill="#16233a"/><rect x="3" y="8" width="10" height="1" fill="#ff7d2a"/><rect x="13" y="8" width="1" height="1" fill="#fff"/><rect x="14" y="8" width="2" height="1" fill="#16233a"/><rect x="16" y="8" width="1" height="1" fill="#fff"/><rect x="17" y="8" width="1" height="1" fill="#ff7d2a"/><rect x="18" y="8" width="1" height="1" fill="#16233a"/><rect x="19" y="8" width="1" height="1" class="lw2"/><rect x="2" y="9" width="1" height="1" fill="#16233a"/><rect x="3" y="9" width="7" height="1" fill="#ff7d2a"/><rect x="10" y="9" width="1" height="1" fill="#ffa04d"/><rect x="11" y="9" width="3" height="1" fill="#ff7d2a"/><rect x="14" y="9" width="2" height="1" fill="#fff"/><rect x="16" y="9" width="2" height="1" fill="#ff7d2a"/><rect x="18" y="9" width="1" height="1" fill="#16233a"/><rect x="19" y="9" width="1" height="1" class="lw2"/><rect x="1" y="10" width="1" height="1" fill="#16233a"/><rect x="2" y="10" width="2" height="1" fill="#ff7d2a"/><rect x="4" y="10" width="1" height="1" fill="#e05a12"/><rect x="5" y="10" width="4" height="1" fill="#ff7d2a"/><rect x="9" y="10" width="2" height="1" fill="#ffa04d"/><rect x="11" y="10" width="5" height="1" fill="#ff7d2a"/><rect x="16" y="10" width="2" height="1" fill="#b8420a"/><rect x="18" y="10" width="1" height="1" fill="#16233a"/><rect x="19" y="10" width="1" height="1" class="lw2"/><rect x="0" y="11" width="1" height="1" fill="#16233a"/><rect x="1" y="11" width="1" height="1" fill="#ff7d2a"/><rect x="2" y="11" width="2" height="1" fill="#e05a12"/><rect x="4" y="11" width="2" height="1" fill="#16233a"/><rect x="6" y="11" width="11" height="1" fill="#ff7d2a"/><rect x="17" y="11" width="1" height="1" fill="#16233a"/><rect x="18" y="11" width="2" height="1" class="lw2"/><rect x="0" y="12" width="1" height="1" fill="#16233a"/><rect x="1" y="12" width="2" height="1" fill="#e05a12"/><rect x="3" y="12" width="1" height="1" fill="#16233a"/><rect x="6" y="12" width="1" height="1" fill="#16233a"/><rect x="7" y="12" width="9" height="1" fill="#e05a12"/><rect x="16" y="12" width="1" height="1" fill="#16233a"/><rect x="17" y="12" width="3" height="1" class="lw2"/><rect x="1" y="13" width="2" height="1" fill="#16233a"/><rect x="6" y="13" width="1" height="1" class="lw2"/><rect x="7" y="13" width="2" height="1" fill="#16233a"/><rect x="9" y="13" width="6" height="1" fill="#e05a12"/><rect x="15" y="13" width="1" height="1" fill="#16233a"/><rect x="16" y="13" width="4" height="1" class="lw2"/><rect x="7" y="14" width="2" height="1" class="lw2"/><rect x="9" y="14" width="6" height="1" fill="#16233a"/><rect x="15" y="14" width="4" height="1" class="lw2"/><rect x="8" y="15" width="10" height="1" class="lw3"/></svg></div>
       <div><span class="bname"><b>TankGrowth</b><em class="stag">Alpha</em></span><small>Know how big your fish will get, and when to upgrade</small></div>
     </div>
     <button type="button" class="themebtn" id="themeBtn"></button>
@@ -1092,9 +1142,11 @@
   <section id="fishView" class="hidden"></section>
   <section id="tanksView" class="hidden"></section>
   <section id="breedView" class="hidden"></section>
+  <section id="infoView" class="hidden"></section>
   <input type="file" id="importFile" aria-label="Exported data file" onchange="importData(this)" hidden>
 
   <p class="foot"><b>Estimates only, not a guarantee.</b> Growth in real tanks varies with feeding, water quality and temperature, and several species values here have low confidence. Your fish are saved only in this browser on this device (use Export data to keep a copy, and Import data to bring it back or move it). Prototype. Growth uses the von Bertalanffy curve with species values that are mostly estimates (see the confidence tag and sources). Dates are ranges: the shaded band is a slower-to-faster growth scenario (growth rate &plusmn;30%, adult size &plusmn;10%). Tank costs are rough placeholder prices in USD, not quotes. Tank sizing uses footprint rules from the spec plus a rough volume rule of thumb (0.5 &times; length&sup2; gallons for one fish, +30% per extra fish).</p>
+  <footer class="sitefoot"><a href="#references">References</a><a href="#about">About</a><a href="#contact">Contact</a></footer>
 </main>
 
 <script>
@@ -2890,7 +2942,7 @@ function applyTheme(t) {
   b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${THEME_ICONS[t]}</svg>`;
   b.setAttribute('aria-label', label); b.title = label;
 }
-function redrawTheme(t) { applyTheme(t); showTab(document.querySelector('#tabs button.on').dataset.t); }   // redraws the screen that is open
+function redrawTheme(t) { applyTheme(t); if (!infoOpen) showTab(curTab); }   // redraws the screen that is open
 function toggleTheme() {
   const t = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
   try { localStorage.setItem('fishgrow.theme', t); } catch (e) {}
@@ -3174,8 +3226,9 @@ function wquant(vals, ws, q) {
 }
 
 // How much a fish is fed nudges its growth. f.feeds is a list of {date, amt}: each choice counts from the day it was made,
-// so the past, and today's size, stay as they were. The 15% is a cautious guess, not a measured value.
-const FEED_PACE = {light: .85, normal: 1, heavy: 1.15};
+// so the past, and today's size, stay as they were. The numbers are cautious guesses, not measured
+// values. Heavy adds little because in feeding trials growth levels off: more food than a fish can use is wasted.
+const FEED_PACE = {light: .85, normal: 1, heavy: 1.05};
 function feedClock(f, eOf, from) {
   const segs = (f.feeds || []).filter(x => Object.hasOwn(FEED_PACE, x.amt)).map(x => ({e: Math.max(from, eOf(x.date)), p: FEED_PACE[x.amt]}));
   return {
@@ -3401,13 +3454,42 @@ const ownPace = A => Math.round((A.map.k * A.pace(A.obs[A.obs.length - 1].e) / A
 function statJarPic(rows) {   // a jar of food with one to three rows of pellets
   return `<svg viewBox="0 0 84 47" aria-hidden="true"><rect x="24" y="10" width="36" height="35" rx="7" fill="var(--sky)"/>${[39, 30, 21].slice(0, rows).map(y => [33, 42, 51].map(x => `<circle cx="${x}" cy="${y}" r="4.4" fill="#e88a4e" stroke="var(--card)" stroke-width="1.3"/>`).join('')).join('')}<g fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linejoin="round"><rect x="24" y="10" width="36" height="35" rx="7"/><path d="M22 4h40v6H22z"/></g></svg>`;
 }
+const feedYear = ({A, now}, years) => Math.max(now, A.map.Linf * (1 - Math.exp(-A.map.k * (A.map.a0 + A.gNow + years))));   // length after so many years at the normal pace
+// The ? beside "How much you feed": what the three amounts mean, how they change the numbers, and how sure that is.
+function feedInfo(btn) {
+  if ($('feedov')) return;   // already open: a quick second tap
+  const f = curFish(), F = fishFacts(f), {A, now} = F, name = esc(f.name), pct = k => Math.round(Math.abs(FEED_PACE[k] - 1) * 100) + '%';
+  const W = 330, H = 150, x = m => 8 + m / 12 * 214, ends = FEED_AMTS.map(([k]) => feedYear(F, FEED_PACE[k])), span = Math.max(ends[2] - now, ends[2] * .02), y = cm => 124 - (cm - now) / span * 104;
+  const tagY = ends.map(cm => y(cm) + 4); tagY[2] = Math.min(tagY[2], tagY[1] - 16); tagY[0] = Math.max(tagY[0], tagY[1] + 16);
+  const lift = Math.max(0, 12 - tagY[2]);
+  const chart = `<svg class="fdchart" viewBox="0 ${-lift} ${W} ${H + lift}" role="img" aria-label="${FEED_AMTS.map(([, n], i) => `${n} ${fl(ends[i])}`).join(', ')} in a year"><path class="lb" d="M8 128H222"/>${FEED_AMTS.map(([k, n], i) => `<path class="f${k}" d="${Array.from({length: 25}, (_, j) => (j ? 'L' : 'M') + x(j / 2).toFixed(1) + ' ' + y(feedYear(F, FEED_PACE[k] * j / 24)).toFixed(1)).join('')}"/><text class="t${k}" x="231" y="${tagY[i].toFixed(1)}">${n} ${fl(ends[i])}</text>`).join('')}<circle cx="8" cy="${y(now).toFixed(1)}" r="5"/><text class="lm" x="2" y="145">Now, ${fl(now)}</text><text class="lm" x="222" y="145" text-anchor="end">In a year</text></svg>`;
+  const row = (i, text, pace) => `<div class="fdwhat">${statJarPic(i + 1)}<div><em>${pace}</em><b>${FEED_AMTS[i][1]}</b><small>${text}</small></div></div>`;
+  const ov = document.createElement('div'); ov.className = 'shareov'; ov.id = 'feedov';
+  ov.innerHTML = `<div class="sharedlg feeddlg" role="dialog" aria-modal="true" aria-labelledby="feed_h" tabindex="-1"><div class="pickhead"><h2 id="feed_h">How much you feed</h2><button type="button" class="btn small">Close</button></div><div class="fdscroll" tabindex="0" role="region" aria-labelledby="feed_h">
+    ${row(0, 'Less than it would eat, or meals skipped now and then.', pct('light') + ' slower')}${row(1, 'What it eats in 2 to 3 minutes, on its feeding days.', 'usual pace')}${row(2, 'As much as it will take, or extra meals.', pct('heavy') + ' faster')}
+    <h3>How it is worked out</h3><p>Fish grow fast when young, then slow down near adult size. The app fits that curve to the lengths you log. Feeding changes how fast ${name} moves along it:</p>${chart}
+    <p>So in a year, Light gives about <b>10 months</b> of growth, and Heavy only about <b>2 weeks</b> extra. The app keeps the adult size the same.</p>
+    <h3>How sure is it?</h3><p><b>The ${pct('light')} and ${pct('heavy')} are our own careful guesses</b>, not measured numbers. In a <a href="https://www.scielo.br/j/rbz/a/Gr3LBJ8GnmxGk78jhkbfzYB/?lang=en" target="_blank" rel="noopener">12-week angelfish study</a>, the least food slowed growth, but the most food did no better than the middle amount. That is why Heavy adds so little here.</p>
+    <p>Your own lengths beat any of this. Log one every month or so.</p>
+    <details><summary>Show the formula</summary><code>length = adult &times; (1 &minus; e<sup>&minus;k &times; age</sup>)</code><p>For ${name}: adult ${fl(A.map.Linf)}, k ${A.map.k.toFixed(2)} a year. Light multiplies k by ${FEED_PACE.light} and Heavy by ${FEED_PACE.heavy}, from the day you choose it.</p></details></div></div>`;
+  const shut = () => { ov.remove(); document.body.style.overflow = ''; const b = btn.isConnected ? btn : $('fishView').querySelector('.askq'); if (b) b.focus({preventScroll: true}); };
+  ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('.pickhead .btn')) shut(); });
+  ov.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { e.preventDefault(); shut(); }
+    else if (e.key === 'Tab') {   // keep keyboard focus inside the popup
+      const all = [...ov.querySelectorAll('button, a, summary, .fdscroll')], i = all.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); all[all.length - 1].focus(); } else if (!e.shiftKey && i === all.length - 1) { e.preventDefault(); all[0].focus(); }
+    }
+  });
+  document.body.appendChild(ov); document.body.style.overflow = 'hidden'; ov.querySelector('.feeddlg').focus({preventScroll: true});
+}
 function feedJars(f, F) {   // a year from now at each amount, all from today's size
   const {A, now} = F, amt = feedAmt(f), shown = v => +fl(v).split(' ')[0];
-  const year = p => Math.max(now, A.map.Linf * (1 - Math.exp(-A.map.k * (A.map.a0 + A.gNow + p))));
+  const year = p => feedYear(F, p);
   const whole = shown(year(FEED_PACE.light)) - shown(now) >= 1 && shown(year(FEED_PACE.heavy)) >= 10;   // all three tiles are rounded alike
   const more = v => { const d = shown(v) - shown(now); return '+' + (d > 0 ? (whole ? Math.round(d) : +d.toFixed(1)) + ' ' + unit : v - now < .05 ? '0 ' + unit : fl(v - now)); };
   const own = A.obs.length > 1 && Math.abs(ownPace(A)) >= 5 ? `<b>${esc(f.name)}</b> is growing about <b>${Math.abs(ownPace(A))}% ${ownPace(A) > 0 ? 'faster' : 'slower'}</b> than the species average. ` : '';
-  return `<h3 class="fdh">How much you feed</h3><div class="fdjars">${FEED_AMTS.map(([k, name], i) => `<button type="button" aria-pressed="${k === amt}" onclick="setFeedAmt('${k}')"><b>${name}</b>${statJarPic(i + 1)}<strong>${more(year(FEED_PACE[k]))}</strong><em>growth<br>in a year</em></button>`).join('')}</div>
+  return `<div class="fdhrow"><h3 class="fdh">How much you feed</h3><button type="button" class="askq" onclick="feedInfo(this)" aria-label="What light, normal and heavy mean" title="What these mean"><i aria-hidden="true">?</i></button></div><div class="fdjars">${FEED_AMTS.map(([k, name], i) => `<button type="button" aria-pressed="${k === amt}" onclick="setFeedAmt('${k}')"><b>${name}</b>${statJarPic(i + 1)}<strong>${more(year(FEED_PACE[k]))}</strong><em>growth<br>in a year</em></button>`).join('')}</div>
       <p class="fdpath"><b>${fl(now)}</b> now &rarr; about <b>${fl(year(FEED_PACE[amt]))}</b> in a year</p>
       ${amt === 'heavy' ? '<p class="fdwarn">Extra food dirties the water and can make fish fat. Take out leftovers and keep up the water changes.</p>' : ''}
       <p class="hint">${own}${A.obs.length ? 'These sizes use the lengths you logged. Keep logging to see what your feeding really does.' : 'Rough estimates. Log a length now and then to fit them to your own fish.'}</p>`;
@@ -3734,9 +3816,32 @@ function habitBox(pic, title, text) {
   return `<div class="mini habit"><b>${title}</b><span class="hpic" aria-hidden="true">${pixelPic(HABIT_ART[pic] || HABIT_ART.water)}</span><em>${text}</em></div>`;
 }
 
+// The coming year as a line, with the fish itself drawn at now, 6 and 12 months, all to one scale (fry are drawn larger, or they would be specks). A species that has a
+// fry picture shows it for as long as the fish is that small.
+function lengthLine(f, F) {
+  const {A, sp, at, now} = F, W = 340, base = 212, x = m => 20 + m / 12 * 300, pic = [0, 6, 12];
+  // from today's logged or fitted length to the year's end without a step at the start
+  const a0 = at(0), end = Math.max(now, at(12)), L = m => at(12) - a0 > .001 ? now + (at(m) - a0) * (end - now) / (at(12) - a0) : now + (end - now) * m / 12;
+  const span = Math.max(end - now, end * .12), low = now - span * .17, y = cm => base - (cm - low) / (span * 1.17) * 118, steps = Array.from({length: 25}, (_, i) => i / 2);
+  const fish = pic.map(m => { const id = lookOf(sp, L(m), f.sex), b = spriteBox(id); return {m, id, cm: drawnCm(id, L(m)), r: b.h / b.w}; });
+  const scale = Math.min(104 / Math.max(...fish.map(p => p.cm)), 64 / Math.max(...fish.map(p => p.cm * p.r)), 300 / fish.reduce((t, p) => t + p.cm, 0));
+  fish.forEach(p => { p.w = Math.max(/^fry/.test(p.id) ? 38 : 18, p.cm * scale); p.h = p.w * p.r; });
+  const [first, mid, last] = fish;
+  first.x = 6; last.x = W - 6 - last.w; mid.x = Math.max(first.x + first.w + 6, Math.min(last.x - 6 - mid.w, x(6) - mid.w * .75));
+  // each one floats just above the line, and above its own length
+  fish.forEach(p => { p.y = Math.min(...steps.map(m => x(m) > p.x - 4 && x(m) < p.x + p.w + 4 ? y(L(m)) - 9 : base), p.m ? y(L(p.m)) - 25 : base) - p.h; });
+  const top = Math.min(...fish.map(p => p.y)) - 4, tag = (m, tx, ty, a) => `<text class="lv" x="${tx}" y="${ty.toFixed(1)}" text-anchor="${a}">${fl(L(m))}${/^fry/.test(fish[m / 6].id) ? ' fry' : ''}</text>`;
+  const img = p => { const w = Math.round(p.w * 2); return `<image href="${fishBitmap(p.id, w).toDataURL()}" x="${p.x.toFixed(1)}" y="${p.y.toFixed(1)}" width="${p.w.toFixed(1)}" height="${p.h.toFixed(1)}" preserveAspectRatio="none"/>`; };
+  return `<svg class="lenline" viewBox="0 ${top.toFixed(1)} ${W} ${(base + 24 - top).toFixed(1)}" role="img" aria-label="${pic.map(m => `${m ? `In ${m} months` : 'Now'} ${fl(L(m))}`).join('. ')}">
+    ${[0, 3, 6, 9, 12].map(m => `<path class="lg" d="M${x(m)} ${y(L(m)).toFixed(1)}V${base}"/>`).join('')}<path class="lb" d="M8 ${base}H${W - 8}"/>
+    <path class="ll" d="${steps.map((m, i) => (i ? 'L' : 'M') + x(m).toFixed(1) + ' ' + y(L(m)).toFixed(1)).join('')}"/>
+    ${[0, 3, 6, 9, 12].map(m => `<circle class="${m ? '' : 'now'}" cx="${x(m)}" cy="${y(L(m)).toFixed(1)}" r="${m % 12 ? 4 : 5.5}"/><text class="lm" x="${x(m)}" y="${base + 19}" text-anchor="middle">${m ? m + ' mo' : 'Now'}</text>`).join('')}
+    ${fish.map(img).join('')}${tag(0, x(0) + 11, y(L(0)) + 13, 'start')}${tag(6, x(6), y(L(6)) - 10, 'middle')}${tag(12, x(12) + 4, y(L(12)) - 11, 'end')}</svg>`;
+}
+
 function growthView(f, F) {
   const {A, sp, at, now, last, q, inf} = F, logs = f.measurements.slice().sort((a, b) => a.date < b.date ? 1 : -1), few = !allLogs && logs.length > 4;
-  const months = Array.from({length: 12}, (_, i) => Math.max(0, at(i + 1) - at(i))), top = Math.max(...months, .01);
+  const months = Array.from({length: 12}, (_, i) => Math.max(0, at(i + 1) - at(i)));
   const latestL = last ? last.L : A.L0, latestE = last ? last.e : 0, expected = A.priorAt(latestE);
   const vs = latestE > 0 ? (latestL / expected - 1) * 100 : null;
   const notes = [];
@@ -3749,8 +3854,8 @@ function growthView(f, F) {
   if (A.obs.length >= 1 && since > 56) notes.push(`It has been ${Math.round(since / 7)} weeks since the last log. Time to measure again.`);
   if (F.G) notes.push('The tank limit line on the graph is for this fish alone. Upgrade dates count its tankmates.');
   if (F.need && q.p50 > 0 && !F.G) notes.push(`Upgrade date range: ${dateAt(q.p10)} to ${q.p90 >= inf ? 'later than ' + dateAt(240) : dateAt(q.p90)}.`);
-  return `<div class="card"><h2>Estimated growth, next 12 months</h2><div class="bignum">${fl(now)} &rarr; ${fl(Math.max(now, at(12)))}</div>
-      <div class="bars" aria-hidden="true">${months.map(m => `<i style="height:${Math.round(100 * m / top)}%"></i>`).join('')}</div>
+  return `<div class="card"><h2>Estimated length, next 12 months</h2><div class="bignum">${fl(now)} &rarr; ${fl(Math.max(now, at(12)))}</div>
+      ${lengthLine(f, F)}
       <p class="hint">+${fl(months[0])} this month, slowing to +${fl(months[11])} by month 12.</p></div>
     ${logOpen ? logCard(f) : ''}
     <div class="card"><h2>Measurements</h2><table class="logtbl"><thead><tr><th>Date</th><th>${lenWord(sp)}</th><th></th></tr></thead><tbody>
@@ -4135,15 +4240,9 @@ function shareCard({kind, stage, name, pre = '', num = '', unit: after = '', str
   });
   text(foot, W * G / 2, 1292, 29, K.soft, {a: 'center', b: 700, i: 1, w: 900});
   // ----- the logo, taken from the one at the top of the page, then the number and the address -----
-  c.save(); c.translate(76, 1328); c.scale(1.2, 1.2); c.translate(-4, -11);
-  document.querySelector('.brand .logo svg').querySelectorAll('rect, path, circle, ellipse').forEach(el => {
-    c.save(); const g = el.closest('g'), m = g && g.transform.baseVal.consolidate(); if (m) c.transform(m.matrix.a, m.matrix.b, m.matrix.c, m.matrix.d, m.matrix.e, m.matrix.f);
-    c.fillStyle = getComputedStyle(el).fill; const n = a => +el.getAttribute(a) || 0;
-    if (el.tagName === 'path') c.fill(new Path2D(el.getAttribute('d'))); else if (el.tagName === 'rect') { box(n('x'), n('y'), n('width'), n('height'), n('rx')); c.fill(); }
-    else { c.beginPath(); c.ellipse(n('cx'), n('cy'), n('r') || n('rx'), n('r') || n('ry'), 0, 0, 6.3); c.fill(); }
-    c.restore();
+  document.querySelectorAll('.brand .logo rect').forEach(el => {
+    const n = a => el.getAttribute(a) * 3; c.fillStyle = getComputedStyle(el).fill; c.fillRect(82 + n('x'), 1331 + n('y'), n('width'), n('height'));
   });
-  c.restore();
   text('TankGrowth', 156, 1369, 37, K.ink); text(no, 960, 1368, 30, K.ink, {a: 'right', b: 700, w: 400});
   c.fillStyle = figure; c.beginPath();
   if (rank === 2) for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 6.3 : 16; c.lineTo(990 + Math.cos(a) * r, 1358 + Math.sin(a) * r); }
@@ -4561,7 +4660,9 @@ window.addEventListener('scroll', () => {   // the arrow: far from the top, and 
   const y = window.scrollY, far = y > window.innerHeight * 1.2, end = y + window.innerHeight > document.documentElement.scrollHeight - 8;
   if (!far || Math.abs(y - lastY) > 4 || end) { $('toTop').classList.toggle('on', far && (end || y < lastY)); lastY = y; }
 }, {passive: true});
+let curTab = 'home';
 function showTab(t) {
+  curTab = t; closeInfo();
   document.querySelectorAll('#tabs button, #iconbar button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
   ['home', 'buy', 'fish', 'tanks', 'breed'].forEach(k => $(k + 'View').classList.toggle('hidden', k !== t));
   $('unitRow').classList.toggle('hidden', t === 'breed' || t === 'home');   // the switches sit with the lengths and volumes you type
@@ -4570,7 +4671,7 @@ function showTab(t) {
 }
 // Home, My fish and My tanks stay on the same tank when you go from one to another with the tab bar.
 function followTank(to) {
-  const from = document.querySelector('#tabs button.on').dataset.t; if (from === to || adding || addingTank) return;
+  const from = curTab; if (from === to || adding || addingTank) return;
   const fish = ownFish().find(f => f.id === DB.sel), link = fish && fishLink(fish);
   const at = from === 'home' ? homeList[homeSeen()].T.id : from === 'tanks' ? TDB.sel : from === 'fish' && fish ? (link ? link.T.id : 'f:' + fish.id) : null;
   const T = ownTanks().find(t => t.id === at), lone = at && at.startsWith('f:') ? at.slice(2) : null; if (!T && !lone) return;
@@ -5700,6 +5801,98 @@ function homeAdd(tid) {   // My fish's form, with this tank already chosen
   window.scrollTo(0, 0);
 }
 renderHome();
+// ----- The About and References pages, opened from the links at the bottom of every page -----
+// The address ends in #about, #references or #contact (the form on the About page) while one is open, so the phone's Back button works and the page can be shared.
+const REFS = ({"sections":[{"title":"Growth and feeding maths","items":[{"ref":"Aqueon. (n.d.). \u003ci\u003eFeeding fish: How much and how often to feed\u003c/i\u003e. Retrieved December 24, 2026, from ","url":"https://www.aqueon.com/articles/how-to-properly-feed-your-fish","use":"What a normal meal is: what your fish eats in 2 to 3 minutes."},{"ref":"Ribeiro, F. de A. S., Vasquez, L. A., Fernandes, J. B. K., \u0026amp; Sakomura, N. K. (2012). Feeding level and frequency for freshwater angelfish. \u003ci\u003eRevista Brasileira de Zootecnia, 41\u003c/i\u003e(6), 1550\u0026ndash;1554.","url":"https://doi.org/10.1590/S1516-35982012000600033","use":"Why Light feeding slows growth here, and why Heavy adds so little."},{"ref":"von Bertalanffy, L. (1957). Quantitative laws in metabolism and growth. \u003ci\u003eThe Quarterly Review of Biology, 32\u003c/i\u003e(3), 217\u0026ndash;231.","url":"https://doi.org/10.1086/401873","use":"The growth curve behind every estimate: fast when young, slower near adult size."},{"ref":"Vondracek, B., Wurtsbaugh, W. A., \u0026amp; Cech, J. J. (1988). Growth and reproduction of the mosquitofish, \u003ci\u003eGambusia affinis\u003c/i\u003e, in relation to temperature and ration level: Consequences for life history. \u003ci\u003eEnvironmental Biology of Fishes, 21\u003c/i\u003e(1), 45\u0026ndash;57.","url":"https://doi.org/10.1007/BF02984442","use":"How much warmer water shortens a pregnancy."}]},{"title":"Fish sizes and growth","items":[{"ref":"beblondie. (2008, September 15). \u003ci\u003eGrowth rates in polypterids\u003c/i\u003e [Online forum post]. MonsterFishKeepers.","url":"https://www.monsterfishkeepers.com/forums/threads/growth-rates-in-polypterids.173088/","use":"Saddled bichir growth, from keepers."},{"ref":"Charvet, P., Santana, F. M., De Lima, K. L., \u0026amp; Lessa, R. (2018). Age and growth of the endemic Xingu River stingray \u003ci\u003ePotamotrygon leopoldi\u003c/i\u003e validated using fluorescent dyes. \u003ci\u003eJournal of Fish Biology, 92\u003c/i\u003e(6), 1985\u0026ndash;1999.","url":"https://doi.org/10.1111/jfb.13635","use":"Leopoldi stingray growth, from 151 wild rays."},{"ref":"\u003ci\u003eClown loach growth rate\u003c/i\u003e [Online forum thread]. (n.d.). Loaches Online. Retrieved December 24, 2026, from ","url":"https://forums.loaches.com/viewtopic.php?p=148820","use":"How clown loach growth slows down, from keepers."},{"ref":"Dien, T. D., Ha, V. T., Dang, M., Sang, H. M., Hieu, N. T. D., \u0026amp; Stolbunov, I. A. (2023). Phenotypic divergences in growth and reproduction underpin the invasion of suckermouth armored catfish \u003ci\u003ePterygoplichthys disjunctivus\u003c/i\u003e (Loricariidae) into lotic and lentic habitats in Vietnam. \u003ci\u003eWater, 15\u003c/i\u003e(20), Article 3616.","url":"https://doi.org/10.3390/w15203616","use":"Common pleco size and growth."},{"ref":"Esmaeili, N., Hosseini, H., Zare, M., Akhavan, S. R., \u0026amp; Rombenso, A. (2022). Early mild stress along with lipid improves the stress responsiveness of oscar (\u003ci\u003eAstronotus ocellatus\u003c/i\u003e). \u003ci\u003eAquaculture Nutrition, 2022\u003c/i\u003e, Article 8991678.","url":"https://doi.org/10.1155/2022/8991678","use":"A check on how fast young oscars put on weight."},{"ref":"FishStores.org. (2026, April 26). \u003ci\u003eJardini arowana care: Tank size, diet \u0026amp; temperament guide\u003c/i\u003e.","url":"https://www.fishstores.org/species/jardini-arowana","use":"Jardini arowana length at 1 and 2 years."},{"ref":"Froese, R., \u0026amp; Pauly, D. (Eds.). (2026). \u003ci\u003eFishBase\u003c/i\u003e [Database].","url":"https://www.fishbase.se","use":"Biggest recorded sizes, and growth records for wild fish.","pages":"fishbase.se"},{"ref":"Khairul, Machrizal, R., Dimenta, R. H., Rambe, B. H., Hanum, F., \u0026amp; Limbong, C. H. (2021). The population dynamics of \u003ci\u003eHelostoma temminckii\u003c/i\u003e in the swampy waters of Barumun River, South Labuhan Batu Regency, Indonesia. \u003ci\u003eAACL Bioflux, 14\u003c/i\u003e(2), 635\u0026ndash;642.","url":"https://bioflux.com.ro/docs/2021.635-642.pdf","use":"Kissing gourami growth."},{"ref":"Mu, X., Wang, P., Hu, Y., Wang, X., Yang, Y., Song, H., Li, X., \u0026amp; Luo, J. (2010). 亚洲龙鱼形态结构及幼鱼生长特性 [Body structure and juvenile growth of the Asian arowana]. \u003ci\u003eJournal of Fisheries of China, 34\u003c/i\u003e(9), 1379\u0026ndash;1386.","url":"http://china-fishery.cn/cn/article/doi/10.3724/SP.J.1231.2010.06984","use":"Asian arowana growth in the first year. Only the summary was read, not the full paper."},{"ref":"Murie, D. J., Parkyn, D. C., Nico, L. G., Herod, J. J., \u0026amp; Loftus, W. F. (2009). Age, differential growth and mortality rates in unexploited populations of Florida gar, an apex predator in the Florida Everglades. \u003ci\u003eFisheries Management and Ecology, 16\u003c/i\u003e(4), 315\u0026ndash;322.","url":"https://doi.org/10.1111/j.1365-2400.2009.00678.x","use":"Florida gar growth in the wild."},{"ref":"n4red. (2009, February 6). \u003ci\u003eGrowth rate on Datnioides microlepis?\u003c/i\u003e [Online forum post]. MonsterFishKeepers.","url":"https://www.monsterfishkeepers.com/forums/threads/growth-rate-on-datnioides-microlepis.213056/","use":"Datnoid growth, from keepers."},{"ref":"O\u0027Connell, J. (2021, August 5). \u003ci\u003eClown loach size: Growth and adult tank planning\u003c/i\u003e. Fishkeeping Academy.","url":"https://www.fishkeepingacademy.com/clown-loaches-size-how-big-do-they-grow/","use":"Clown loach size at each age."},{"ref":"Ortega-Salas, A. A., Cort\u0026eacute;s G., I., \u0026amp; Reyes-Bustamante, H. (2009). Fecundity, growth, and survival of the angelfish \u003ci\u003ePterophyllum scalare\u003c/i\u003e (Perciformes: Cichlidae) under laboratory conditions. \u003ci\u003eRevista de Biolog\u0026iacute;a Tropical, 57\u003c/i\u003e(3), 741\u0026ndash;747.","url":"https://revistas.ucr.ac.cr/index.php/rbt/article/view/5488","use":"Angelfish growth in the first months."},{"ref":"Ricky. (2019, November 30). \u003ci\u003eBlood parrot fish care: Lifespan, tank mates, diet, \u0026amp; health\u003c/i\u003e. Fish Tank Setups.","url":"https://fishtanksetups.com/blood-parrot-fish-care/","use":"Blood parrot size after a year."},{"ref":"Shark-Baite. (2007, January 17). \u003ci\u003eEndli grow rate!\u003c/i\u003e [Online forum post]. MonsterFishKeepers.","url":"https://www.monsterfishkeepers.com/forums/threads/endli-grow-rate.52025/","use":"Saddled bichir growth, from keepers."},{"ref":"Sousa, R. G. C., Oliveira, C. M., Sant\u0027Anna, I. R. A., Marshall, B. G., \u0026amp; Freitas, C. E. de C. (2019). Growth parameters and yield per recruit analysis for the armoured catfish \u003ci\u003ePterygoplichthys pardalis\u003c/i\u003e sampled in the low reach of the Amazonas River. \u003ci\u003eBoletim do Instituto de Pesca, 45\u003c/i\u003e(2).","url":"https://doi.org/10.20950/1678-2305.2019.45.2.396","use":"Common pleco size and growth."},{"ref":"Speigel, J. (2013). \u003ci\u003ePotamotrygon motoro\u003c/i\u003e. Animal Diversity Web.","url":"https://animaldiversity.org/accounts/Potamotrygon_motoro/","use":"Motoro stingray size at birth."},{"ref":"Stanton, L. (2015, October 24). \u003ci\u003eComet goldfish: Size, lifespan, tank size \u0026amp; care\u003c/i\u003e. Hepper Pet Resources.","url":"https://articles.hepper.com/comet-goldfish/","use":"Comet goldfish adult size."},{"ref":"Yang, A. (n.d.). \u003ci\u003eComet goldfish 101: Care, size, lifespan and tank setup\u003c/i\u003e. Aquarium Source. Retrieved December 24, 2026, from ","url":"https://www.aquariumsource.com/comet-goldfish/","use":"Comet goldfish size and tank."}]},{"title":"Care guides","items":[{"ref":"Asian arowana. (n.d.). In \u003ci\u003eWikipedia\u003c/i\u003e. Retrieved December 24, 2026, from ","url":"https://en.wikipedia.org/wiki/Asian_arowana","use":"Asian arowana behaviour, and the rules on owning one."},{"ref":"Bearly, I. (2020, June 2). \u003ci\u003eCare guide for plecostomus \u0026ndash; The mighty armored catfish\u003c/i\u003e. Aquarium Co-Op.","url":"https://www.aquariumcoop.com/blogs/aquarium/pleco-care-guide","use":"Common pleco care."},{"ref":"Bearly, I. (2022, February 14). \u003ci\u003eCare guide for blood parrot cichlids \u0026ndash; The hybrid with a tiny mouth\u003c/i\u003e. Aquarium Co-Op.","url":"https://www.aquariumcoop.com/blogs/aquarium/blood-parrot-cichlid","use":"Blood parrot care, food and tank size."},{"ref":"Blood parrot cichlid. (n.d.). In \u003ci\u003eWikipedia\u003c/i\u003e. Retrieved December 24, 2026, from ","url":"https://en.wikipedia.org/wiki/Blood_parrot_cichlid","use":"Blood parrot size, age and tank size."},{"ref":"Cichla ocellaris. (n.d.). In \u003ci\u003eWikipedia\u003c/i\u003e. Retrieved December 24, 2026, from ","url":"https://en.wikipedia.org/wiki/Cichla_ocellaris","use":"Peacock bass size."},{"ref":"Maidenhead Aquatics. (n.d.). \u003ci\u003eFlorida garfish\u003c/i\u003e. Fishkeeper. Retrieved December 24, 2026, from ","url":"https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/florida-garfish","use":"Florida gar care and food."},{"ref":"Practical Fishkeeping. (2016a, June 13). \u003ci\u003eThe common plec: A big problem\u003c/i\u003e.","url":"https://www.practicalfishkeeping.co.uk/features/the-common-plec-a-big-problem/","use":"Common pleco care and habits."},{"ref":"Practical Fishkeeping. (2016b, June 13). \u003ci\u003eHow often should I change my water?\u003c/i\u003e","url":"https://www.practicalfishkeeping.co.uk/features/how-often-should-i-change-my-water/","use":"The usual water change: about 25% a week."},{"ref":"Practical Fishkeeping. (2016c, June 13). \u003ci\u003eHow to keep Asian arowana\u003c/i\u003e.","url":"https://www.practicalfishkeeping.co.uk/features/how-to-keep-asian-arowana/","use":"Asian arowana care, adult size and tank size."},{"ref":"Redtail catfish. (n.d.). In \u003ci\u003eWikipedia\u003c/i\u003e. Retrieved December 24, 2026, from ","url":"https://en.wikipedia.org/wiki/Redtail_catfish","use":"Red tail catfish size."},{"ref":"RSPCA Australia. (2024, December 9). \u003ci\u003eHow should I care for my goldfish?\u003c/i\u003e RSPCA Knowledgebase.","url":"https://kb.rspca.org.au/categories/companion-animals/fish/how-should-i-care-for-my-goldfish","use":"Goldfish care."},{"ref":"Seriously Fish. (n.d.). \u003ci\u003eSpecies profiles\u003c/i\u003e. Retrieved December 24, 2026, from ","url":"https://www.seriouslyfish.com","use":"Water, food, habits, tank sizes and tankmates for most of the fish here.","pages":"seriouslyfish.com"},{"ref":"Witherell, M. (2024, September 26). \u003ci\u003eKoi fish care sheet\u003c/i\u003e. PetMD.","url":"https://www.petmd.com/fish/koi-fish-care-sheet","use":"Koi care and adult size."}]},{"title":"Breeding and fry","items":[{"ref":"Arisaka, N., \u0026amp; Hamai, I. (1975). Growth and differentiation of sex in the pre-adult guppy, \u003ci\u003ePoecilia reticulata\u003c/i\u003e (Peters). \u003ci\u003eBulletin of the Faculty of Fisheries, Hokkaido University, 26\u003c/i\u003e(2), 122\u0026ndash;136.","url":"https://hdl.handle.net/2115/23552","use":"When young guppies get their colours."},{"ref":"Betta Care Fish Guide. (2024, October 18). \u003ci\u003eHow long can you keep betta fry together?\u003c/i\u003e","url":"https://www.bettacarefishguide.com/how-long-can-you-keep-betta-fry-together/","use":"When to separate betta fry."},{"ref":"Duarte, S. C., Vasconcellos, B. de F. e, Vidal J\u0026uacute;nior, M. V., Ferreira, A. V., Mattos, D. da C., \u0026amp; Branco, A. T. (2012). Ontogeny and embryonic description of \u003ci\u003eBetta splendens\u003c/i\u003e, Perciformes (Regan, 1910). \u003ci\u003eRevista Brasileira de Sa\u0026uacute;de e Produ\u0026ccedil;\u0026atilde;o Animal, 13\u003c/i\u003e(3), 880\u0026ndash;893.","url":"https://doi.org/10.1590/S1519-99402012000300025","use":"How soon betta eggs hatch."},{"ref":"Fabian. (2019, May 27). \u003ci\u003eSwordtail fish growth stages \u0026ndash; Complete guide (pictures)\u003c/i\u003e. AquariumNexus.","url":"https://www.aquariumnexus.com/swordtail-fish-growth-stages/","use":"When swordtail fry start to look like adults."},{"ref":"G\u0026oacute;mez-M\u0026aacute;rquez, J. L., Pe\u0026ntilde;a-Mendoza, B., \u0026amp; Guzm\u0026aacute;n-Santiago, J. L. (2016). Reproductive biology of \u003ci\u003ePoecilia sphenops\u003c/i\u003e Valenciennes, 1846 (Cyprinidontiformes: Poeciliidae) at the Emiliano Zapata Reservoir in Morelos, Mexico. \u003ci\u003eNeotropical Ichthyology, 14\u003c/i\u003e(2).","url":"https://doi.org/10.1590/1982-0224-20140127","use":"Newborn molly size."},{"ref":"Hern\u0026aacute;ndez-L\u0026oacute;pez, M., \u0026amp; Luna-Vivaldo, I. (2021). Life history traits of Endler\u0027s fish (\u003ci\u003ePoecilia wingei\u003c/i\u003e). \u003ci\u003eAACL Bioflux, 14\u003c/i\u003e(3), 1727\u0026ndash;1733.","url":"https://bioflux.com.ro/docs/2021.1727-1733.pdf","use":"Newborn endler size, and when males mature."},{"ref":"Mousavi-Sabet, H., Azimi, H., Eagderi, S., Bozorgi, S., \u0026amp; Mahallatipour, B. (2014). Growth and morphological development of guppy \u003ci\u003ePoecilia reticulata\u003c/i\u003e (Cyprinodontiformes, Poeciliidae) larvae. \u003ci\u003ePoeciliid Research, 4\u003c/i\u003e(1), 24\u0026ndash;30.","url":"https://www.academia.edu/61712139/Growth_and_morphological_development_of_guppy_Poecilia_reticulata_Cyprinodontiformes_Poeciliidae_larvae","use":"How fast guppy fry grow. Also used for endler fry."},{"ref":"Poungcharean, S., \u0026amp; Limpivadhana, D. (2022). Morphology of developing larvae and a dichotomous key for five bubble-nesting \u003ci\u003eBetta\u003c/i\u003e species (Teleostei: Osphronemidae). \u003ci\u003eZootaxa, 5214\u003c/i\u003e(1), 104\u0026ndash;116.","url":"https://doi.org/10.11646/zootaxa.5214.1.4","use":"When betta fry start to look like adults."},{"ref":"Tamaru, C. S., Cole, B., Bailey, R., Brown, C., \u0026amp; Ako, H. (2001). \u003ci\u003eA manual for commercial production of the swordtail, Xiphophorus helleri\u003c/i\u003e (CTSA Publication No. 128). Center for Tropical and Subtropical Aquaculture.","url":"http://www.ctsa.org/files/publications/CTSA_1286316728616527475841.pdf","use":"Swordtail pregnancy, and fry size, food and growth."}]},{"title":"Pictures","intro":"Every fish in the app is pixel art drawn for TankGrowth. These photos were only looked at for shape and colour. None of them are in the app.","items":[{"ref":"A2zphotography. (2017). \u003ci\u003eScleropages Formosus\u003c/i\u003e [Photograph]. Wikimedia Commons.","url":"https://commons.wikimedia.org/wiki/File:Scleropages_Formosus.jpg","use":"Asian arowana. CC BY 4.0."},{"ref":"Berninger, G., Jr. (2014). \u003ci\u003eNew Guinea Tigerfish (Datnioides campbelli) - GRB\u003c/i\u003e [Photograph]. Wikimedia Commons.","url":"https://commons.wikimedia.org/wiki/File:New_Guinea_Tigerfish_(Datnioides_campbelli)_-_GRB.JPG","use":"Datnoid. CC BY-SA 4.0."},{"ref":"Cheng, C. (2007). \u003ci\u003eScleropages formosus at Taipei Zoo 2007-07-11\u003c/i\u003e [Photograph]. Wikimedia Commons.","url":"https://commons.wikimedia.org/wiki/File:Scleropages_formosus_at_Taipei_Zoo_2007-07-11.jpg","use":"Asian arowana. CC BY-SA 2.0."},{"ref":"Chernilevsky, G. (2008). \u003ci\u003eRed parrot fish 2008 G1\u003c/i\u003e [Photograph]. Wikimedia Commons.","url":"https://commons.wikimedia.org/wiki/File:Red_parrot_fish_2008_G1.jpg","use":"Blood parrot. Public domain."},{"ref":"Drachenschwerttr\u0026auml;ger36. (2007). \u003ci\u003eZügelfransenlipper\u003c/i\u003e [Photograph]. Wikimedia Commons.","url":"https://commons.wikimedia.org/wiki/File:Zügelfransenlipper.jpg","use":"Rainbow shark. CC BY-SA 2.0 DE."},{"ref":"Duyphuong. (n.d.). \u003ci\u003eQuá bối\u003c/i\u003e [Photograph]. Wikimedia Commons.","url":"https://commons.wikimedia.org/wiki/File:Quá_bối.JPG","use":"Asian arowana. CC BY 3.0."},{"ref":"Fanghong. (2006). \u003ci\u003ePair of blood parrot cichlids\u003c/i\u003e [Photograph]. Wikimedia Commons.","url":"https://commons.wikimedia.org/wiki/File:Pair_of_blood_parrot_cichlids.jpg","use":"Blood parrot. CC BY 2.5."},{"ref":"Ginkgo100. (2006). \u003ci\u003eTigerfish037\u003c/i\u003e [Photograph]. Wikimedia Commons.","url":"https://commons.wikimedia.org/wiki/File:Tigerfish037.JPG","use":"Datnoid. CC BY-SA 3.0."},{"ref":"Green Yoshi. (2012). \u003ci\u003eHelostoma temminckii in aquarium\u003c/i\u003e [Photograph]. Wikimedia Commons.","url":"https://commons.wikimedia.org/wiki/File:Helostoma_temminckii_in_aquarium.jpg","use":"Kissing gourami. CC BY-SA 3.0."},{"ref":"Hippocampus-Bildarchiv. (n.d.). [Photograph of \u003ci\u003ePseudoplatystoma fasciatum\u003c/i\u003e]. Seriously Fish.","url":"https://www.seriouslyfish.com/species/pseudoplatystoma-fasciatum","use":"Tiger shovelnose."},{"ref":"JJPhoto. (n.d.). [Photograph of \u003ci\u003ePiaractus brachypomus\u003c/i\u003e]. Seriously Fish.","url":"https://www.seriouslyfish.com/species/piaractus-brachypomus","use":"Red bellied pacu."},{"ref":"Karelj. (2009a). \u003ci\u003ePotamotrygon motoro 1\u003c/i\u003e [Photograph]. Wikimedia Commons.","url":"https://commons.wikimedia.org/wiki/File:Potamotrygon_motoro_1.jpg","use":"Stingray eyes and body. Public domain."},{"ref":"Karelj. (2009b). \u003ci\u003ePotamotrygon motoro 2\u003c/i\u003e [Photograph]. Wikimedia Commons.","url":"https://commons.wikimedia.org/wiki/File:Potamotrygon_motoro_2.jpg","use":"Stingray eyes and body. Public domain."},{"ref":"Karelj. (2010a). \u003ci\u003eCichla ocellaris Dvur zoo 1\u003c/i\u003e [Photograph]. Wikimedia Commons.","url":"https://commons.wikimedia.org/wiki/File:Cichla_ocellaris_Dvur_zoo_1.jpg","use":"Peacock bass. Public domain."},{"ref":"Karelj. (2010b). \u003ci\u003eCichla ocellaris Dvur zoo 2\u003c/i\u003e [Photograph]. Wikimedia Commons.","url":"https://commons.wikimedia.org/wiki/File:Cichla_ocellaris_Dvur_zoo_2.jpg","use":"Peacock bass. Public domain."},{"ref":"Karelj. (2011). \u003ci\u003ePotamotrygon leopoldi Prague 2011 2\u003c/i\u003e [Photograph]. Wikimedia Commons.","url":"https://commons.wikimedia.org/wiki/File:Potamotrygon_leopoldi_Prague_2011_2.jpg","use":"Leopoldi stingray. CC BY-SA 3.0."},{"ref":"Karelj. (2012a). \u003ci\u003eScleropages formosus Prague 2012 1\u003c/i\u003e [Photograph]. Wikimedia Commons.","url":"https://commons.wikimedia.org/wiki/File:Scleropages_formosus_Prague_2012_1.jpg","use":"Asian arowana. CC BY-SA 3.0."},{"ref":"Karelj. (2012b). \u003ci\u003eScleropages Jardinii Prague 2012 1\u003c/i\u003e [Photograph]. Wikimedia Commons.","url":"https://commons.wikimedia.org/wiki/File:Scleropages_Jardinii_Prague_2012_1.jpg","use":"Jardini arowana. CC BY-SA 3.0."},{"ref":"Karelj. (2012c). \u003ci\u003eScleropages Jardinii Prague 2012 3\u003c/i\u003e [Photograph]. Wikimedia Commons.","url":"https://commons.wikimedia.org/wiki/File:Scleropages_Jardinii_Prague_2012_3.jpg","use":"Jardini arowana. CC BY-SA 3.0."},{"ref":"LuisGomez111. (2007). \u003ci\u003eButterflyPeacockBass 01\u003c/i\u003e [Photograph]. Wikimedia Commons.","url":"https://commons.wikimedia.org/wiki/File:ButterflyPeacockBass_01.jpg","use":"Peacock bass. CC BY-SA 3.0."},{"ref":"Lvova, A. (2025). \u003ci\u003eЭкзотариум Ленинградского зоопарка 09\u003c/i\u003e [Photograph]. Wikimedia Commons.","url":"https://commons.wikimedia.org/wiki/File:Экзотариум_Ленинградского_зоопарка_09.jpg","use":"Asian arowana. CC BY-SA 4.0."},{"ref":"Matthew1968. (2006). \u003ci\u003eKissfish\u003c/i\u003e [Photograph]. Wikimedia Commons.","url":"https://commons.wikimedia.org/wiki/File:Kissfish.jpg","use":"Kissing gourami. CC BY-SA 3.0."},{"ref":"mendel. (n.d.). \u003ci\u003eFreshwater angelfish biodome\u003c/i\u003e [Photograph]. Wikimedia Commons.","url":"https://commons.wikimedia.org/wiki/File:Freshwater_angelfish_biodome.jpg","use":"Angelfish. CC BY-SA 1.0."},{"ref":"MerlinSenger. (2006). \u003ci\u003eFransenlipper\u003c/i\u003e [Photograph]. Wikimedia Commons.","url":"https://commons.wikimedia.org/wiki/File:Fransenlipper.JPG","use":"Rainbow shark. CC BY-SA 3.0."},{"ref":"OpenCage. (n.d.). \u003ci\u003eDatnioides pulcher by OpenCage\u003c/i\u003e [Photograph]. Wikimedia Commons.","url":"https://commons.wikimedia.org/wiki/File:Datnioides_pulcher_by_OpenCage.jpg","use":"Datnoid. CC BY-SA 2.5."},{"ref":"Panitvong, N. (n.d.-a). [Photograph of \u003ci\u003eChitala ornata\u003c/i\u003e]. Seriously Fish.","url":"https://www.seriouslyfish.com/species/chitala-ornata","use":"Clown knifefish."},{"ref":"Panitvong, N. (n.d.-b). [Photograph of \u003ci\u003eBarbonymus schwanenfeldii\u003c/i\u003e]. Seriously Fish.","url":"https://www.seriouslyfish.com/species/barbonymus-schwanefeldii","use":"Tinfoil barb."},{"ref":"Panitvong, N. (n.d.-c). [Photograph of \u003ci\u003eGyrinocheilus aymonieri\u003c/i\u003e]. Seriously Fish.","url":"https://www.seriouslyfish.com/species/gyrinocheilus-aymonieri","use":"Chinese algae eater."},{"ref":"Richter, E. (n.d.). [Photograph of \u003ci\u003eOsteoglossum bicirrhosum\u003c/i\u003e]. Seriously Fish.","url":"https://www.seriouslyfish.com/species/osteoglossum-bicirrhosum","use":"Silver arowana."},{"ref":"Robertson, C., \u0026amp; Robertson, C. (2011). \u003ci\u003ePotamotrygonidae Potamotrygon motoro (5806483821)\u003c/i\u003e [Photograph]. Wikimedia Commons.","url":"https://commons.wikimedia.org/wiki/File:Potamotrygonidae_Potamotrygon_motoro_(5806483821).jpg","use":"Where a stingray\u0027s eyes sit. CC BY 2.0."},{"ref":"Shizhao. (2008). \u003ci\u003eHelostoma temminckii\u003c/i\u003e [Photograph]. Wikimedia Commons.","url":"https://commons.wikimedia.org/wiki/File:Helostoma_temminckii.JPG","use":"Kissing gourami. CC BY-SA 3.0."},{"ref":"Siebold, P. F. B. von. (ca. 1833\u0026ndash;1850). \u003ci\u003eCyprinus haematopterus\u003c/i\u003e [Drawing]. Wikimedia Commons.","url":"https://commons.wikimedia.org/wiki/File:Cyprinus_haematopterus.jpg","use":"Koi body shape. Public domain."},{"ref":"Sivahari. (2012). \u003ci\u003eAquarium fish 2\u003c/i\u003e [Photograph]. Wikimedia Commons.","url":"https://commons.wikimedia.org/wiki/File:Aquarium_fish_2.jpg","use":"Asian arowana. CC BY-SA 3.0."},{"ref":"Soulkeeper. (2007). \u003ci\u003ePterophyllum scalare male\u003c/i\u003e [Photograph]. Wikimedia Commons.","url":"https://commons.wikimedia.org/wiki/File:Pterophyllum_scalare_male.jpg","use":"Angelfish. CC BY-SA 3.0."},{"ref":"Spekking, R. (2005). \u003ci\u003ePfauenaugen-Stechrochen - Ocellate river stingray - Potamotrygon motoro\u003c/i\u003e [Photograph]. Wikimedia Commons.","url":"https://commons.wikimedia.org/wiki/File:Pfauenaugen-Stechrochen_-_Ocellate_river_stingray_-_Potamotrygon_motoro.jpg","use":"Motoro stingray. CC BY-SA 4.0."},{"ref":"Stang, D. J. (2006). \u003ci\u003ePotamotrygon leopoldi 5zz\u003c/i\u003e [Photograph]. Wikimedia Commons.","url":"https://commons.wikimedia.org/wiki/File:Potamotrygon_leopoldi_5zz.jpg","use":"Leopoldi stingray. CC BY-SA 4.0."},{"ref":"Stock.xchng. (n.d.). [Photograph of \u003ci\u003eOsphronemus goramy\u003c/i\u003e]. Seriously Fish.","url":"https://www.seriouslyfish.com/species/osphronemus-goramy","use":"Giant gourami."},{"ref":"Trương, M. K. (2022). \u003ci\u003ePangasianodon hypophthalmus in Dong Nai river, Vietnam\u003c/i\u003e [Photograph]. Wikimedia Commons.","url":"https://commons.wikimedia.org/wiki/File:Pangasianodon_hypophthalmus_in_Dong_Nai_river,_Vietnam.png","use":"Iridescent shark. CC0."},{"ref":"Valenzuela, G. (2008). \u003ci\u003eEpalzeorhynchos frenatum\u003c/i\u003e [Photograph]. Wikimedia Commons.","url":"https://commons.wikimedia.org/wiki/File:Epalzeorhynchos_frenatum.jpg","use":"Rainbow shark. CC BY-SA 2.0."},{"ref":"Vardanashvili, P. (2006). \u003ci\u003eTbilisi zoo\u003c/i\u003e [Photograph]. Wikimedia Commons.","url":"https://commons.wikimedia.org/wiki/File:Tbilisi_zoo.jpg","use":"Blood parrot. CC BY 2.0."},{"ref":"Wikimedia Commons. (n.d.). \u003ci\u003ePhotographs of aquarium fish\u003c/i\u003e [Media collection]. Retrieved December 24, 2026, from ","url":"https://commons.wikimedia.org","use":"General credit for the fish photos looked at where no name was noted down."}],"outro":"A few photos came from other places, and the photographer was not written down."},{"title":"Lettering","items":[{"ref":"The Nunito Sans Project Authors. (2016). \u003ci\u003eNunito Sans\u003c/i\u003e [Typeface]. SIL Open Font License 1.1.","url":"https://github.com/Fonthausen/NunitoSans","use":"The letters in the app, on devices that do not have Avenir."}]}]}).sections;
+const INFO = {about: () => aboutPage(), references: () => refsPage(), contact: () => aboutPage()};
+let infoOpen = null, infoFrom = null;   // which page is open, and how far down the last screen was
+const aboutPage = () => `<h1 tabindex="-1">About</h1><div class="card about"><div class="aboutfish" aria-hidden="true">${['florida-gar', 'red-tail-catfish', 'endlicheri-bichir'].map(id => `<canvas data-sp="${id}"></canvas>`).join('')}</div>
+  <p>Hey, I'm Prana. Thanks for checking this out.</p>
+  <p>I've been into fish my whole life, mostly the big predatory ones. Red tail catfish, bichirs, gars. They're the fish I always stopped to look at in the store, and they're still my favourites to keep.</p>
+  <p>The thing about these fish is that they're usually sold tiny. An RTC at the store might be an inch long, but it'll outgrow a normal tank way sooner than most people expect. I've had to scramble to upgrade tanks myself, and it gets expensive fast.</p>
+  <p>I kept seeing other people run into the same problem, not just with monster fish, but also with more common ones like clown loaches, plecos, and black ghost knifefish. A lot of people don't realise how big these fish will eventually get or how quickly they'll get there until it's too late. And unfortunately, the fish are the ones that pay for it.</p>
+  <p>So I made this, with help from my brother and some amazing friends. You pick a fish, and it'll show you how big it's likely to get, how fast it'll grow, and roughly when you'll need a bigger tank. It's meant to be something you check before buying a fish, but you can also use it to keep track of a fish you already have and plan your next tank upgrade.</p>
+  <p>It's just a side project, and I'm not making money off it (for now anyway, until I need more money for more fish). Mostly, I'd just like to see fewer fish stuck in tanks they've outgrown.</p>
+  <p>Thanks for using it! If you have any ideas, spot something that looks off, or just want to share your fish, feel free to reach out.</p>
+  <p class="sign">Prana</p></div>${contactCard()}`;
+// The app has no server, so FormSubmit (formsubmit.co) turns a message into an email. It keeps messages for 30 days.
+const MAIL = 'cardinalpajama@gmail.com';
+let draft = {msg: '', from: ''}, sending = false;   // what was typed stays if you look at another page first
+const contactCard = () => `<div class="card contact"><h2 tabindex="-1">Get in touch</h2><p>Email <a href="mailto:${MAIL}?subject=TankGrowth">${MAIL}</a>, or write to me here.</p>
+  <form id="ct_form" novalidate onsubmit="sendMessage(event)" oninput="draft = {msg: $('ct_msg').value, from: $('ct_from').value}">
+    <label for="ct_msg">Your message</label><textarea id="ct_msg" rows="5" maxlength="4000" aria-describedby="ct_say">${esc(draft.msg)}</textarea>
+    <label for="ct_from">Your email (optional)</label><input type="email" id="ct_from" maxlength="200" autocomplete="email" autocapitalize="off" spellcheck="false" aria-describedby="ct_hint ct_say" value="${esc(draft.from)}">
+    <p class="hint" id="ct_hint">Leave it empty to stay anonymous. I can only write back if you fill it in.</p>
+    <input type="text" id="ct_trap" class="ctrap" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button class="btn primary" id="ct_send">Send message</button><p class="ctsay" id="ct_say" role="status"></p></form>
+  <p class="hint">Messages are passed on by <a href="https://formsubmit.co" target="_blank" rel="noopener">FormSubmit</a>, which keeps them for 30 days. Want to share a photo? Use email.</p></div>`;
+async function sendMessage(e) {
+  e.preventDefault(); if (sending) return;
+  const msg = $('ct_msg').value.trim(), from = $('ct_from').value.trim(), say = (html, bad) => { const el = $('ct_say'); if (el) { el.className = 'ctsay' + (bad ? ' bad' : ''); el.innerHTML = html; } };
+  if (!msg) { say('Write a message first.', true); $('ct_msg').focus(); return; }
+  if (from && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(from)) { say('That email looks wrong. Fix it, or leave it empty.', true); $('ct_from').focus(); return; }
+  if ($('ct_trap').value) return;   // only a spam robot fills in the hidden box
+  sending = true; $('ct_send').disabled = true; $('ct_send').textContent = 'Sending…'; say('');
+  let sent = false; const stop = new AbortController(), t = setTimeout(() => stop.abort(), 20000);
+  try {
+    const res = await fetch('https://formsubmit.co/ajax/' + MAIL, {method: 'POST', signal: stop.signal, headers: {'Content-Type': 'application/json', Accept: 'application/json'},
+      body: JSON.stringify({_subject: 'TankGrowth message', _template: 'box', ...(from ? {email: from} : {from: 'Anonymous'}), message: msg})});
+    sent = res.ok && String((await res.json()).success) === 'true';
+  } catch (err) {}
+  clearTimeout(t); sending = false; if (sent) draft = {msg: '', from: ''};
+  const form = $('ct_form'); if (!form) return;   // they went to another page while it was sending
+  if (sent) { form.innerHTML = '<p class="ctdone" role="status" tabindex="-1"><b>Sent. Thank you!</b></p>'; form.firstChild.focus({preventScroll: true}); return; }
+  $('ct_send').disabled = false; $('ct_send').textContent = 'Send message';
+  say(`Your message was not sent. Try again, or <a href="mailto:${MAIL}?subject=TankGrowth&body=${encodeURIComponent(msg.slice(0, 1500))}">send it as an email</a>.`, true);
+}
+// FishBase and Seriously Fish have a page for each fish: those links come from the same data the app shows under each fish.
+function refPages(host) {
+  const by = new Map();
+  SP.forEach(sp => [...(sp.sources || []), ...((CARE[sp.id] || {}).sources || []).map(([title, url]) => ({title, url}))].forEach(s => {
+    const key = s.url.replace(/^https?:\/\/(www\.)?|\/$/g, ''); if (!key.startsWith(host + '/') || by.has(key)) return;
+    const twin = [...by.values()].some(x => x.name === sp.name), more = /growth/i.test(s.url) ? 'growth' : s.title.split(': ')[1] || '';
+    by.set(key, {name: sp.name, url: s.url, label: sp.name + (/growth/i.test(s.url) || twin && more ? ` (${more})` : '')});
+  }));
+  const all = [...by.values()].sort((a, b) => a.label.localeCompare(b.label));
+  return `<details><summary>${all.length} pages used</summary><ul class="refpages">${all.map(x => `<li><a href="${x.url}" target="_blank" rel="noopener">${esc(x.label)}</a></li>`).join('')}</ul></details>`;
+}
+const refItem = r => `<li><p>${r.ref} <a href="${encodeURI(decodeURI(r.url))}" target="_blank" rel="noopener">${esc(r.url)}</a></p><ul><li>${r.use}</li></ul>${r.pages ? refPages(r.pages) : ''}</li>`;
+const refsPage = () => `<h1 tabindex="-1">References</h1><p class="sub">The science, care guides and pictures behind TankGrowth, and what each one was used for.</p>
+  ${REFS.map(s => `<div class="card refs"><h2>${s.title}</h2>${s.intro ? `<p class="hint">${s.intro}</p>` : ''}<ul class="reflist">${s.items.map(refItem).join('')}</ul>${s.outro ? `<p class="hint">${s.outro}</p>` : ''}</div>`).join('')}
+  <div class="card refs"><h2>Our own estimates</h2><p class="hint">Some numbers have no good source, so we made careful guesses:</p><ul class="refown">
+    <li>Adult size and growth speed for many fish. Each fish says how sure we are.</li>
+    <li>Black ghost knifefish and bala shark growth: no growth source yet.</li>
+    <li>Light feeding at ${Math.round((1 - FEED_PACE.light) * 100)}% slower and Heavy at ${Math.round((FEED_PACE.heavy - 1) * 100)}% faster.</li>
+    <li>How long and wide a tank should be for each fish, and how much water it needs.</li>
+    <li>When a fish is small enough to be eaten by another.</li>
+    <li>Tank prices.</li></ul></div>`;
+function openInfo(id) {
+  if (!infoOpen) infoFrom = window.scrollY;
+  infoOpen = id;
+  document.querySelectorAll('#tabs button, #iconbar button').forEach(b => b.classList.remove('on'));
+  ['home', 'buy', 'fish', 'tanks', 'breed'].forEach(k => $(k + 'View').classList.add('hidden'));
+  $('unitRow').classList.add('hidden');
+  const v = $('infoView'); v.innerHTML = `<button type="button" class="btn small infoback" onclick="history.state && history.state.info ? history.back() : leaveInfo()">&larr; Back</button>${INFO[id]()}`; v.classList.remove('hidden');
+  v.querySelectorAll('canvas').forEach(c => paintFish(c, c.dataset.sp));
+  document.querySelectorAll('.sitefoot a').forEach(a => a.getAttribute('href') === '#' + id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  window.scrollTo(0, 0); if (id === 'contact') toForm(); else v.querySelector('h1').focus({preventScroll: true});
+}
+function toForm() { const c = $('infoView').querySelector('.contact'); c.scrollIntoView(); c.querySelector('h2').focus({preventScroll: true}); }
+function closeInfo() {   // showTab calls this too, so any tab also leaves these pages
+  if (!infoOpen) return;
+  infoOpen = null; $('infoView').classList.add('hidden'); $('infoView').innerHTML = '';
+  document.querySelectorAll('.sitefoot a').forEach(a => a.removeAttribute('aria-current'));
+  if (INFO[location.hash.slice(1)]) history.replaceState(null, '', location.pathname + location.search);
+}
+function leaveInfo() { const y = infoFrom || 0; showTab(curTab); window.scrollTo(0, y); }
+function readHash() { const id = location.hash.slice(1); if (INFO[id]) openInfo(id); else if (infoOpen) leaveInfo(); }
+window.addEventListener('popstate', readHash);
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href="#about"], a[href="#references"], a[href="#contact"]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault(); const id = a.getAttribute('href').slice(1); if (id === infoOpen) { if (id === 'contact') toForm(); else toTop(); return; }
+  history.pushState({info: true}, '', '#' + id); openInfo(id);
+});
+readHash();
 </script>
 </body>
 </html>

@@ -1,0 +1,92 @@
+// ----- The About and References pages, opened from the links at the bottom of every page -----
+// The address ends in #about, #references or #contact (the form on the About page) while one is open, so the phone's Back button works and the page can be shared.
+const REFS = (/*REFERENCES*/{sections: []}).sections;
+const INFO = {about: () => aboutPage(), references: () => refsPage(), contact: () => aboutPage()};
+let infoOpen = null, infoFrom = null;   // which page is open, and how far down the last screen was
+const aboutPage = () => `<h1 tabindex="-1">About</h1><div class="card about"><div class="aboutfish" aria-hidden="true">${['florida-gar', 'red-tail-catfish', 'endlicheri-bichir'].map(id => `<canvas data-sp="${id}"></canvas>`).join('')}</div>
+  <p>Hey, I'm Prana. Thanks for checking this out.</p>
+  <p>I've been into fish my whole life, mostly the big predatory ones. Red tail catfish, bichirs, gars. They're the fish I always stopped to look at in the store, and they're still my favourites to keep.</p>
+  <p>The thing about these fish is that they're usually sold tiny. An RTC at the store might be an inch long, but it'll outgrow a normal tank way sooner than most people expect. I've had to scramble to upgrade tanks myself, and it gets expensive fast.</p>
+  <p>I kept seeing other people run into the same problem, not just with monster fish, but also with more common ones like clown loaches, plecos, and black ghost knifefish. A lot of people don't realise how big these fish will eventually get or how quickly they'll get there until it's too late. And unfortunately, the fish are the ones that pay for it.</p>
+  <p>So I made this, with help from my brother and some amazing friends. You pick a fish, and it'll show you how big it's likely to get, how fast it'll grow, and roughly when you'll need a bigger tank. It's meant to be something you check before buying a fish, but you can also use it to keep track of a fish you already have and plan your next tank upgrade.</p>
+  <p>It's just a side project, and I'm not making money off it (for now anyway, until I need more money for more fish). Mostly, I'd just like to see fewer fish stuck in tanks they've outgrown.</p>
+  <p>Thanks for using it! If you have any ideas, spot something that looks off, or just want to share your fish, feel free to reach out.</p>
+  <p class="sign">Prana</p></div>${contactCard()}`;
+// The app has no server, so FormSubmit (formsubmit.co) turns a message into an email. It keeps messages for 30 days.
+const MAIL = 'cardinalpajama@gmail.com';
+let draft = {msg: '', from: ''}, sending = false;   // what was typed stays if you look at another page first
+const contactCard = () => `<div class="card contact"><h2 tabindex="-1">Get in touch</h2><p>Email <a href="mailto:${MAIL}?subject=TankGrowth">${MAIL}</a>, or write to me here.</p>
+  <form id="ct_form" novalidate onsubmit="sendMessage(event)" oninput="draft = {msg: $('ct_msg').value, from: $('ct_from').value}">
+    <label for="ct_msg">Your message</label><textarea id="ct_msg" rows="5" maxlength="4000" aria-describedby="ct_say">${esc(draft.msg)}</textarea>
+    <label for="ct_from">Your email (optional)</label><input type="email" id="ct_from" maxlength="200" autocomplete="email" autocapitalize="off" spellcheck="false" aria-describedby="ct_hint ct_say" value="${esc(draft.from)}">
+    <p class="hint" id="ct_hint">Leave it empty to stay anonymous. I can only write back if you fill it in.</p>
+    <input type="text" id="ct_trap" class="ctrap" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button class="btn primary" id="ct_send">Send message</button><p class="ctsay" id="ct_say" role="status"></p></form>
+  <p class="hint">Messages are passed on by <a href="https://formsubmit.co" target="_blank" rel="noopener">FormSubmit</a>, which keeps them for 30 days. Want to share a photo? Use email.</p></div>`;
+async function sendMessage(e) {
+  e.preventDefault(); if (sending) return;
+  const msg = $('ct_msg').value.trim(), from = $('ct_from').value.trim(), say = (html, bad) => { const el = $('ct_say'); if (el) { el.className = 'ctsay' + (bad ? ' bad' : ''); el.innerHTML = html; } };
+  if (!msg) { say('Write a message first.', true); $('ct_msg').focus(); return; }
+  if (from && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(from)) { say('That email looks wrong. Fix it, or leave it empty.', true); $('ct_from').focus(); return; }
+  if ($('ct_trap').value) return;   // only a spam robot fills in the hidden box
+  sending = true; $('ct_send').disabled = true; $('ct_send').textContent = 'Sending…'; say('');
+  let sent = false; const stop = new AbortController(), t = setTimeout(() => stop.abort(), 20000);
+  try {
+    const res = await fetch('https://formsubmit.co/ajax/' + MAIL, {method: 'POST', signal: stop.signal, headers: {'Content-Type': 'application/json', Accept: 'application/json'},
+      body: JSON.stringify({_subject: 'TankGrowth message', _template: 'box', ...(from ? {email: from} : {from: 'Anonymous'}), message: msg})});
+    sent = res.ok && String((await res.json()).success) === 'true';
+  } catch (err) {}
+  clearTimeout(t); sending = false; if (sent) draft = {msg: '', from: ''};
+  const form = $('ct_form'); if (!form) return;   // they went to another page while it was sending
+  if (sent) { form.innerHTML = '<p class="ctdone" role="status" tabindex="-1"><b>Sent. Thank you!</b></p>'; form.firstChild.focus({preventScroll: true}); return; }
+  $('ct_send').disabled = false; $('ct_send').textContent = 'Send message';
+  say(`Your message was not sent. Try again, or <a href="mailto:${MAIL}?subject=TankGrowth&body=${encodeURIComponent(msg.slice(0, 1500))}">send it as an email</a>.`, true);
+}
+// FishBase and Seriously Fish have a page for each fish: those links come from the same data the app shows under each fish.
+function refPages(host) {
+  const by = new Map();
+  SP.forEach(sp => [...(sp.sources || []), ...((CARE[sp.id] || {}).sources || []).map(([title, url]) => ({title, url}))].forEach(s => {
+    const key = s.url.replace(/^https?:\/\/(www\.)?|\/$/g, ''); if (!key.startsWith(host + '/') || by.has(key)) return;
+    const twin = [...by.values()].some(x => x.name === sp.name), more = /growth/i.test(s.url) ? 'growth' : s.title.split(': ')[1] || '';
+    by.set(key, {name: sp.name, url: s.url, label: sp.name + (/growth/i.test(s.url) || twin && more ? ` (${more})` : '')});
+  }));
+  const all = [...by.values()].sort((a, b) => a.label.localeCompare(b.label));
+  return `<details><summary>${all.length} pages used</summary><ul class="refpages">${all.map(x => `<li><a href="${x.url}" target="_blank" rel="noopener">${esc(x.label)}</a></li>`).join('')}</ul></details>`;
+}
+const refItem = r => `<li><p>${r.ref} <a href="${encodeURI(decodeURI(r.url))}" target="_blank" rel="noopener">${esc(r.url)}</a></p><ul><li>${r.use}</li></ul>${r.pages ? refPages(r.pages) : ''}</li>`;
+const refsPage = () => `<h1 tabindex="-1">References</h1><p class="sub">The science, care guides and pictures behind TankGrowth, and what each one was used for.</p>
+  ${REFS.map(s => `<div class="card refs"><h2>${s.title}</h2>${s.intro ? `<p class="hint">${s.intro}</p>` : ''}<ul class="reflist">${s.items.map(refItem).join('')}</ul>${s.outro ? `<p class="hint">${s.outro}</p>` : ''}</div>`).join('')}
+  <div class="card refs"><h2>Our own estimates</h2><p class="hint">Some numbers have no good source, so we made careful guesses:</p><ul class="refown">
+    <li>Adult size and growth speed for many fish. Each fish says how sure we are.</li>
+    <li>Black ghost knifefish and bala shark growth: no growth source yet.</li>
+    <li>Light feeding at ${Math.round((1 - FEED_PACE.light) * 100)}% slower and Heavy at ${Math.round((FEED_PACE.heavy - 1) * 100)}% faster.</li>
+    <li>How long and wide a tank should be for each fish, and how much water it needs.</li>
+    <li>When a fish is small enough to be eaten by another.</li>
+    <li>Tank prices.</li></ul></div>`;
+function openInfo(id) {
+  if (!infoOpen) infoFrom = window.scrollY;
+  infoOpen = id;
+  document.querySelectorAll('#tabs button, #iconbar button').forEach(b => b.classList.remove('on'));
+  ['home', 'buy', 'fish', 'tanks', 'breed'].forEach(k => $(k + 'View').classList.add('hidden'));
+  $('unitRow').classList.add('hidden');
+  const v = $('infoView'); v.innerHTML = `<button type="button" class="btn small infoback" onclick="history.state && history.state.info ? history.back() : leaveInfo()">&larr; Back</button>${INFO[id]()}`; v.classList.remove('hidden');
+  v.querySelectorAll('canvas').forEach(c => paintFish(c, c.dataset.sp));
+  document.querySelectorAll('.sitefoot a').forEach(a => a.getAttribute('href') === '#' + id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  window.scrollTo(0, 0); if (id === 'contact') toForm(); else v.querySelector('h1').focus({preventScroll: true});
+}
+function toForm() { const c = $('infoView').querySelector('.contact'); c.scrollIntoView(); c.querySelector('h2').focus({preventScroll: true}); }
+function closeInfo() {   // showTab calls this too, so any tab also leaves these pages
+  if (!infoOpen) return;
+  infoOpen = null; $('infoView').classList.add('hidden'); $('infoView').innerHTML = '';
+  document.querySelectorAll('.sitefoot a').forEach(a => a.removeAttribute('aria-current'));
+  if (INFO[location.hash.slice(1)]) history.replaceState(null, '', location.pathname + location.search);
+}
+function leaveInfo() { const y = infoFrom || 0; showTab(curTab); window.scrollTo(0, y); }
+function readHash() { const id = location.hash.slice(1); if (INFO[id]) openInfo(id); else if (infoOpen) leaveInfo(); }
+window.addEventListener('popstate', readHash);
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href="#about"], a[href="#references"], a[href="#contact"]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault(); const id = a.getAttribute('href').slice(1); if (id === infoOpen) { if (id === 'contact') toForm(); else toTop(); return; }
+  history.pushState({info: true}, '', '#' + id); openInfo(id);
+});
+readHash();

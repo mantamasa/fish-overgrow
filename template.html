@@ -9,7 +9,7 @@
 // pick the look before anything is drawn: the saved choice, else the device's setting
 (function () { var t; try { t = localStorage.getItem('fishgrow.theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'; document.documentElement.dataset.theme = t; })();
 </script>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='3.5 4 56 56'%3E%3Cstyle%3Erect%7Bfill:%232b8fe0%7D@media(prefers-color-scheme:dark)%7Brect%7Bfill:%2393d2ff%7D%7D%3C/style%3E%3Crect  x='20.5' y='12' width='38.5' height='40' rx='9'/%3E%3Cg transform='translate(2.6 4.2) scale(.87)'%3E%3Cpath fill='%23ff7d2a' d='M20 32C14 27.5 9.5 22.5 6 17.5C3.8 14.6 2.6 16.2 3.3 19C5.5 28 5.5 36 3.3 45C2.6 47.8 3.8 49.4 6 46.5C9.5 41.5 14 36.5 20 32Z'/%3E%3Cpath fill='%23ff7d2a' d='M15 32C22 20.5 31 15.5 41 15.5C52 15.5 60 23 60 32C60 41 52 48.5 41 48.5C31 48.5 22 43.5 15 32Z'/%3E%3Ccircle cx='50' cy='28' r='3.5' fill='%23fff'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -1 16 16' shape-rendering='crispEdges'%3E%3Cstyle%3E.lw1%7Bfill:%238cc8f5%7D.lw2%7Bfill:%233f9be6%7D.lw3%7Bfill:%232277bd%7D@media(prefers-color-scheme:dark)%7B.lw1%7Bfill:%23c9e9ff%7D.lw2%7Bfill:%2393d2ff%7D.lw3%7Bfill:%2362b3ee%7D%7D%3C/style%3E%3Crect x='6' y='0' width='8' height='1' class='lw1'/%3E%3Crect x='5' y='1' width='10' height='1' class='lw2'/%3E%3Crect x='4' y='2' width='3' height='1' class='lw2'/%3E%3Crect x='7' y='2' width='5' height='1' fill='%2316233a'/%3E%3Crect x='12' y='2' width='4' height='1' class='lw2'/%3E%3Crect x='1' y='3' width='1' height='1' fill='%2316233a'/%3E%3Crect x='4' y='3' width='2' height='1' class='lw2'/%3E%3Crect x='6' y='3' width='1' height='1' fill='%2316233a'/%3E%3Crect x='7' y='3' width='5' height='1' fill='%23ffb070'/%3E%3Crect x='12' y='3' width='1' height='1' fill='%2316233a'/%3E%3Crect x='13' y='3' width='3' height='1' class='lw2'/%3E%3Crect x='0' y='4' width='1' height='1' fill='%2316233a'/%3E%3Crect x='1' y='4' width='1' height='1' fill='%23ffb070'/%3E%3Crect x='2' y='4' width='1' height='1' fill='%2316233a'/%3E%3Crect x='4' y='4' width='1' height='1' class='lw2'/%3E%3Crect x='5' y='4' width='1' height='1' fill='%2316233a'/%3E%3Crect x='6' y='4' width='7' height='1' fill='%23ffb070'/%3E%3Crect x='13' y='4' width='1' height='1' fill='%2316233a'/%3E%3Crect x='14' y='4' width='2' height='1' class='lw2'/%3E%3Crect x='0' y='5' width='1' height='1' fill='%2316233a'/%3E%3Crect x='1' y='5' width='1' height='1' fill='%23ffb070'/%3E%3Crect x='2' y='5' width='1' height='1' fill='%23ff7d2a'/%3E%3Crect x='3' y='5' width='2' height='1' fill='%2316233a'/%3E%3Crect x='5' y='5' width='5' height='1' fill='%23ffb070'/%3E%3Crect x='10' y='5' width='2' height='1' fill='%23fff'/%3E%3Crect x='12' y='5' width='2' height='1' fill='%23ffb070'/%3E%3Crect x='14' y='5' width='1' height='1' fill='%2316233a'/%3E%3Crect x='15' y='5' width='1' height='1' class='lw2'/%3E%3Crect x='1' y='6' width='1' height='1' fill='%2316233a'/%3E%3Crect x='2' y='6' width='7' height='1' fill='%23ff7d2a'/%3E%3Crect x='9' y='6' width='1' height='1' fill='%23fff'/%3E%3Crect x='10' y='6' width='2' height='1' fill='%2316233a'/%3E%3Crect x='12' y='6' width='1' height='1' fill='%23fff'/%3E%3Crect x='13' y='6' width='1' height='1' fill='%23ff7d2a'/%3E%3Crect x='14' y='6' width='1' height='1' fill='%2316233a'/%3E%3Crect x='15' y='6' width='1' height='1' class='lw2'/%3E%3Crect x='1' y='7' width='1' height='1' fill='%2316233a'/%3E%3Crect x='2' y='7' width='2' height='1' fill='%23ff7d2a'/%3E%3Crect x='4' y='7' width='1' height='1' fill='%23e05a12'/%3E%3Crect x='5' y='7' width='4' height='1' fill='%23ff7d2a'/%3E%3Crect x='9' y='7' width='1' height='1' fill='%23fff'/%3E%3Crect x='10' y='7' width='2' height='1' fill='%2316233a'/%3E%3Crect x='12' y='7' width='1' height='1' fill='%23fff'/%3E%3Crect x='13' y='7' width='1' height='1' fill='%23ff7d2a'/%3E%3Crect x='14' y='7' width='1' height='1' fill='%2316233a'/%3E%3Crect x='15' y='7' width='1' height='1' class='lw2'/%3E%3Crect x='0' y='8' width='1' height='1' fill='%2316233a'/%3E%3Crect x='1' y='8' width='2' height='1' fill='%23ff7d2a'/%3E%3Crect x='3' y='8' width='2' height='1' fill='%2316233a'/%3E%3Crect x='5' y='8' width='5' height='1' fill='%23ff7d2a'/%3E%3Crect x='10' y='8' width='2' height='1' fill='%23fff'/%3E%3Crect x='12' y='8' width='1' height='1' fill='%23ff7d2a'/%3E%3Crect x='13' y='8' width='1' height='1' fill='%23b8420a'/%3E%3Crect x='14' y='8' width='1' height='1' fill='%2316233a'/%3E%3Crect x='15' y='8' width='1' height='1' class='lw2'/%3E%3Crect x='0' y='9' width='1' height='1' fill='%2316233a'/%3E%3Crect x='1' y='9' width='1' height='1' fill='%23e05a12'/%3E%3Crect x='2' y='9' width='1' height='1' fill='%2316233a'/%3E%3Crect x='4' y='9' width='1' height='1' class='lw2'/%3E%3Crect x='5' y='9' width='1' height='1' fill='%2316233a'/%3E%3Crect x='6' y='9' width='1' height='1' fill='%23e05a12'/%3E%3Crect x='7' y='9' width='5' height='1' fill='%23ff7d2a'/%3E%3Crect x='12' y='9' width='1' height='1' fill='%23e05a12'/%3E%3Crect x='13' y='9' width='1' height='1' fill='%2316233a'/%3E%3Crect x='14' y='9' width='2' height='1' class='lw2'/%3E%3Crect x='1' y='10' width='1' height='1' fill='%2316233a'/%3E%3Crect x='4' y='10' width='2' height='1' class='lw2'/%3E%3Crect x='6' y='10' width='1' height='1' fill='%2316233a'/%3E%3Crect x='7' y='10' width='5' height='1' fill='%23e05a12'/%3E%3Crect x='12' y='10' width='1' height='1' fill='%2316233a'/%3E%3Crect x='13' y='10' width='3' height='1' class='lw2'/%3E%3Crect x='4' y='11' width='3' height='1' class='lw2'/%3E%3Crect x='7' y='11' width='5' height='1' fill='%2316233a'/%3E%3Crect x='12' y='11' width='4' height='1' class='lw2'/%3E%3Crect x='5' y='12' width='10' height='1' class='lw2'/%3E%3Crect x='6' y='13' width='8' height='1' class='lw3'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <title>TankGrowth: Fish Growth &amp; Tank Upgrade Planner</title>
@@ -45,9 +45,9 @@
   /* header */
   .top { display: flex; justify-content: space-between; align-items: center; gap: 12px 16px; flex-wrap: wrap; margin-bottom: 20px; }
   .brand { display: flex; align-items: center; gap: 12px; }
-  .brand .logo { flex: none; width: 56px; height: 42px; }
+  .brand .logo { flex: none; width: 60px; height: 48px; }   /* 20 x 16 pixels: keep whole steps of that so they stay square */
   .brand .logo svg { display: block; width: 100%; height: 100%; }
-  .brand .ltank { fill: var(--logo-tank); }   /* the fish keeps its orange, the tank gets darker in light mode */
+  .brand .lw1 { fill: var(--logo-top); } .brand .lw2 { fill: var(--logo-water); } .brand .lw3 { fill: var(--logo-deep); }   /* the fish keeps its orange, the water gets darker in light mode */
   .brand b { display: block; font-size: 1.1rem; font-weight: 800; line-height: 1.15; letter-spacing: -.02em; }
   .brand small { display: block; color: var(--muted); font-size: .78rem; line-height: 1.2; }
   .row { display: flex; gap: 10px; }
@@ -388,7 +388,7 @@
 <main>
   <header class="top">
     <div class="brand">
-      <div class="logo"><svg viewBox="4 11 56 42" aria-hidden="true"><rect class="ltank" x="20.5" y="12" width="38.5" height="40" rx="9"/><g transform="translate(2.6 4.2) scale(.87)"><path fill="#ff7d2a" d="M20 32C14 27.5 9.5 22.5 6 17.5C3.8 14.6 2.6 16.2 3.3 19C5.5 28 5.5 36 3.3 45C2.6 47.8 3.8 49.4 6 46.5C9.5 41.5 14 36.5 20 32Z"/><path fill="#ff7d2a" d="M15 32C22 20.5 31 15.5 41 15.5C52 15.5 60 23 60 32C60 41 52 48.5 41 48.5C31 48.5 22 43.5 15 32Z"/><circle cx="50" cy="28" r="3.5" fill="#fff"/></g></svg></div>
+      <div class="logo"><svg viewBox="0 0 20 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="8" y="0" width="10" height="1" class="lw1"/><rect x="7" y="1" width="12" height="1" class="lw2"/><rect x="6" y="2" width="3" height="1" class="lw2"/><rect x="9" y="2" width="4" height="1" fill="#16233a"/><rect x="13" y="2" width="4" height="1" class="lw2"/><rect x="17" y="2" width="1" height="1" fill="#fff"/><rect x="18" y="2" width="2" height="1" class="lw2"/><rect x="6" y="3" width="2" height="1" class="lw2"/><rect x="8" y="3" width="1" height="1" fill="#16233a"/><rect x="9" y="3" width="4" height="1" fill="#ffa04d"/><rect x="13" y="3" width="2" height="1" fill="#16233a"/><rect x="15" y="3" width="5" height="1" class="lw2"/><rect x="1" y="4" width="2" height="1" fill="#16233a"/><rect x="6" y="4" width="1" height="1" class="lw2"/><rect x="7" y="4" width="1" height="1" fill="#16233a"/><rect x="8" y="4" width="1" height="1" fill="#ffa04d"/><rect x="9" y="4" width="6" height="1" fill="#ffb070"/><rect x="15" y="4" width="1" height="1" fill="#16233a"/><rect x="16" y="4" width="4" height="1" class="lw2"/><rect x="0" y="5" width="1" height="1" fill="#16233a"/><rect x="1" y="5" width="2" height="1" fill="#ffb070"/><rect x="3" y="5" width="1" height="1" fill="#16233a"/><rect x="6" y="5" width="1" height="1" fill="#16233a"/><rect x="7" y="5" width="9" height="1" fill="#ffb070"/><rect x="16" y="5" width="1" height="1" fill="#16233a"/><rect x="17" y="5" width="3" height="1" class="lw2"/><rect x="0" y="6" width="1" height="1" fill="#16233a"/><rect x="1" y="6" width="1" height="1" fill="#ff7d2a"/><rect x="2" y="6" width="2" height="1" fill="#ffb070"/><rect x="4" y="6" width="2" height="1" fill="#16233a"/><rect x="6" y="6" width="8" height="1" fill="#ffb070"/><rect x="14" y="6" width="2" height="1" fill="#fff"/><rect x="16" y="6" width="1" height="1" fill="#ffb070"/><rect x="17" y="6" width="1" height="1" fill="#16233a"/><rect x="18" y="6" width="2" height="1" class="lw2"/><rect x="1" y="7" width="1" height="1" fill="#16233a"/><rect x="2" y="7" width="2" height="1" fill="#ff7d2a"/><rect x="4" y="7" width="1" height="1" fill="#ffb070"/><rect x="5" y="7" width="8" height="1" fill="#ff7d2a"/><rect x="13" y="7" width="1" height="1" fill="#fff"/><rect x="14" y="7" width="2" height="1" fill="#16233a"/><rect x="16" y="7" width="1" height="1" fill="#fff"/><rect x="17" y="7" width="1" height="1" fill="#ff7d2a"/><rect x="18" y="7" width="1" height="1" fill="#16233a"/><rect x="19" y="7" width="1" height="1" class="lw2"/><rect x="2" y="8" width="1" height="1" fill="#16233a"/><rect x="3" y="8" width="10" height="1" fill="#ff7d2a"/><rect x="13" y="8" width="1" height="1" fill="#fff"/><rect x="14" y="8" width="2" height="1" fill="#16233a"/><rect x="16" y="8" width="1" height="1" fill="#fff"/><rect x="17" y="8" width="1" height="1" fill="#ff7d2a"/><rect x="18" y="8" width="1" height="1" fill="#16233a"/><rect x="19" y="8" width="1" height="1" class="lw2"/><rect x="2" y="9" width="1" height="1" fill="#16233a"/><rect x="3" y="9" width="7" height="1" fill="#ff7d2a"/><rect x="10" y="9" width="1" height="1" fill="#ffa04d"/><rect x="11" y="9" width="3" height="1" fill="#ff7d2a"/><rect x="14" y="9" width="2" height="1" fill="#fff"/><rect x="16" y="9" width="2" height="1" fill="#ff7d2a"/><rect x="18" y="9" width="1" height="1" fill="#16233a"/><rect x="19" y="9" width="1" height="1" class="lw2"/><rect x="1" y="10" width="1" height="1" fill="#16233a"/><rect x="2" y="10" width="2" height="1" fill="#ff7d2a"/><rect x="4" y="10" width="1" height="1" fill="#e05a12"/><rect x="5" y="10" width="4" height="1" fill="#ff7d2a"/><rect x="9" y="10" width="2" height="1" fill="#ffa04d"/><rect x="11" y="10" width="5" height="1" fill="#ff7d2a"/><rect x="16" y="10" width="2" height="1" fill="#b8420a"/><rect x="18" y="10" width="1" height="1" fill="#16233a"/><rect x="19" y="10" width="1" height="1" class="lw2"/><rect x="0" y="11" width="1" height="1" fill="#16233a"/><rect x="1" y="11" width="1" height="1" fill="#ff7d2a"/><rect x="2" y="11" width="2" height="1" fill="#e05a12"/><rect x="4" y="11" width="2" height="1" fill="#16233a"/><rect x="6" y="11" width="11" height="1" fill="#ff7d2a"/><rect x="17" y="11" width="1" height="1" fill="#16233a"/><rect x="18" y="11" width="2" height="1" class="lw2"/><rect x="0" y="12" width="1" height="1" fill="#16233a"/><rect x="1" y="12" width="2" height="1" fill="#e05a12"/><rect x="3" y="12" width="1" height="1" fill="#16233a"/><rect x="6" y="12" width="1" height="1" fill="#16233a"/><rect x="7" y="12" width="9" height="1" fill="#e05a12"/><rect x="16" y="12" width="1" height="1" fill="#16233a"/><rect x="17" y="12" width="3" height="1" class="lw2"/><rect x="1" y="13" width="2" height="1" fill="#16233a"/><rect x="6" y="13" width="1" height="1" class="lw2"/><rect x="7" y="13" width="2" height="1" fill="#16233a"/><rect x="9" y="13" width="6" height="1" fill="#e05a12"/><rect x="15" y="13" width="1" height="1" fill="#16233a"/><rect x="16" y="13" width="4" height="1" class="lw2"/><rect x="7" y="14" width="2" height="1" class="lw2"/><rect x="9" y="14" width="6" height="1" fill="#16233a"/><rect x="15" y="14" width="4" height="1" class="lw2"/><rect x="8" y="15" width="10" height="1" class="lw3"/></svg></div>
       <div><span class="bname"><b>TankGrowth</b><em class="stag">Alpha</em></span><small>Know how big your fish will get, and when to upgrade</small></div>
     </div>
     <button type="button" class="themebtn" id="themeBtn"></button>
@@ -430,9 +430,11 @@
   <section id="fishView" class="hidden"></section>
   <section id="tanksView" class="hidden"></section>
   <section id="breedView" class="hidden"></section>
+  <section id="infoView" class="hidden"></section>
   <input type="file" id="importFile" aria-label="Exported data file" onchange="importData(this)" hidden>
 
   <p class="foot"><b>Estimates only, not a guarantee.</b> Growth in real tanks varies with feeding, water quality and temperature, and several species values here have low confidence. Your fish are saved only in this browser on this device (use Export data to keep a copy, and Import data to bring it back or move it). Prototype. Growth uses the von Bertalanffy curve with species values that are mostly estimates (see the confidence tag and sources). Dates are ranges: the shaded band is a slower-to-faster growth scenario (growth rate &plusmn;30%, adult size &plusmn;10%). Tank costs are rough placeholder prices in USD, not quotes. Tank sizing uses footprint rules from the spec plus a rough volume rule of thumb (0.5 &times; length&sup2; gallons for one fish, +30% per extra fish).</p>
+  <footer class="sitefoot"><a href="#references">References</a><a href="#about">About</a><a href="#contact">Contact</a></footer>
 </main>
 
 <script>
@@ -2228,7 +2230,7 @@ function applyTheme(t) {
   b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${THEME_ICONS[t]}</svg>`;
   b.setAttribute('aria-label', label); b.title = label;
 }
-function redrawTheme(t) { applyTheme(t); showTab(document.querySelector('#tabs button.on').dataset.t); }   // redraws the screen that is open
+function redrawTheme(t) { applyTheme(t); if (!infoOpen) showTab(curTab); }   // redraws the screen that is open
 function toggleTheme() {
   const t = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
   try { localStorage.setItem('fishgrow.theme', t); } catch (e) {}
@@ -2512,8 +2514,9 @@ function wquant(vals, ws, q) {
 }
 
 // How much a fish is fed nudges its growth. f.feeds is a list of {date, amt}: each choice counts from the day it was made,
-// so the past, and today's size, stay as they were. The 15% is a cautious guess, not a measured value.
-const FEED_PACE = {light: .85, normal: 1, heavy: 1.15};
+// so the past, and today's size, stay as they were. The numbers are cautious guesses, not measured
+// values. Heavy adds little because in feeding trials growth levels off: more food than a fish can use is wasted.
+const FEED_PACE = {light: .85, normal: 1, heavy: 1.05};
 function feedClock(f, eOf, from) {
   const segs = (f.feeds || []).filter(x => Object.hasOwn(FEED_PACE, x.amt)).map(x => ({e: Math.max(from, eOf(x.date)), p: FEED_PACE[x.amt]}));
   return {
@@ -2840,7 +2843,9 @@ window.addEventListener('scroll', () => {   // the arrow: far from the top, and 
   const y = window.scrollY, far = y > window.innerHeight * 1.2, end = y + window.innerHeight > document.documentElement.scrollHeight - 8;
   if (!far || Math.abs(y - lastY) > 4 || end) { $('toTop').classList.toggle('on', far && (end || y < lastY)); lastY = y; }
 }, {passive: true});
+let curTab = 'home';
 function showTab(t) {
+  curTab = t; closeInfo();
   document.querySelectorAll('#tabs button, #iconbar button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
   ['home', 'buy', 'fish', 'tanks', 'breed'].forEach(k => $(k + 'View').classList.toggle('hidden', k !== t));
   $('unitRow').classList.toggle('hidden', t === 'breed' || t === 'home');   // the switches sit with the lengths and volumes you type
@@ -2849,7 +2854,7 @@ function showTab(t) {
 }
 // Home, My fish and My tanks stay on the same tank when you go from one to another with the tab bar.
 function followTank(to) {
-  const from = document.querySelector('#tabs button.on').dataset.t; if (from === to || adding || addingTank) return;
+  const from = curTab; if (from === to || adding || addingTank) return;
   const fish = ownFish().find(f => f.id === DB.sel), link = fish && fishLink(fish);
   const at = from === 'home' ? homeList[homeSeen()].T.id : from === 'tanks' ? TDB.sel : from === 'fish' && fish ? (link ? link.T.id : 'f:' + fish.id) : null;
   const T = ownTanks().find(t => t.id === at), lone = at && at.startsWith('f:') ? at.slice(2) : null; if (!T && !lone) return;
@@ -3219,6 +3224,6 @@ phoneMQ.addEventListener('change', () => { render(); renderFish(); renderTanks()
 init();
 </script>
 <script>
-/*BREEDING_JS*//*HOME_JS*/</script>
+/*BREEDING_JS*//*HOME_JS*//*ABOUT_JS*/</script>
 </body>
 </html>

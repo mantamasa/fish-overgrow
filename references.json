@@ -1,0 +1,473 @@
+{
+ "sections": [
+  {
+   "title": "Growth and feeding maths",
+   "items": [
+    {
+     "ref": "Aqueon. (n.d.). <i>Feeding fish: How much and how often to feed</i>. Retrieved December 24, 2026, from ",
+     "url": "https://www.aqueon.com/articles/how-to-properly-feed-your-fish",
+     "use": "What a normal meal is: what your fish eats in 2 to 3 minutes."
+    },
+    {
+     "ref": "Ribeiro, F. de A. S., Vasquez, L. A., Fernandes, J. B. K., &amp; Sakomura, N. K. (2012). Feeding level and frequency for freshwater angelfish. <i>Revista Brasileira de Zootecnia, 41</i>(6), 1550&ndash;1554.",
+     "url": "https://doi.org/10.1590/S1516-35982012000600033",
+     "use": "Why Light feeding slows growth here, and why Heavy adds so little."
+    },
+    {
+     "ref": "von Bertalanffy, L. (1957). Quantitative laws in metabolism and growth. <i>The Quarterly Review of Biology, 32</i>(3), 217&ndash;231.",
+     "url": "https://doi.org/10.1086/401873",
+     "use": "The growth curve behind every estimate: fast when young, slower near adult size."
+    },
+    {
+     "ref": "Vondracek, B., Wurtsbaugh, W. A., &amp; Cech, J. J. (1988). Growth and reproduction of the mosquitofish, <i>Gambusia affinis</i>, in relation to temperature and ration level: Consequences for life history. <i>Environmental Biology of Fishes, 21</i>(1), 45&ndash;57.",
+     "url": "https://doi.org/10.1007/BF02984442",
+     "use": "How much warmer water shortens a pregnancy."
+    }
+   ]
+  },
+  {
+   "title": "Fish sizes and growth",
+   "items": [
+    {
+     "ref": "beblondie. (2008, September 15). <i>Growth rates in polypterids</i> [Online forum post]. MonsterFishKeepers.",
+     "url": "https://www.monsterfishkeepers.com/forums/threads/growth-rates-in-polypterids.173088/",
+     "use": "Saddled bichir growth, from keepers."
+    },
+    {
+     "ref": "Charvet, P., Santana, F. M., De Lima, K. L., &amp; Lessa, R. (2018). Age and growth of the endemic Xingu River stingray <i>Potamotrygon leopoldi</i> validated using fluorescent dyes. <i>Journal of Fish Biology, 92</i>(6), 1985&ndash;1999.",
+     "url": "https://doi.org/10.1111/jfb.13635",
+     "use": "Leopoldi stingray growth, from 151 wild rays."
+    },
+    {
+     "ref": "<i>Clown loach growth rate</i> [Online forum thread]. (n.d.). Loaches Online. Retrieved December 24, 2026, from ",
+     "url": "https://forums.loaches.com/viewtopic.php?p=148820",
+     "use": "How clown loach growth slows down, from keepers."
+    },
+    {
+     "ref": "Dien, T. D., Ha, V. T., Dang, M., Sang, H. M., Hieu, N. T. D., &amp; Stolbunov, I. A. (2023). Phenotypic divergences in growth and reproduction underpin the invasion of suckermouth armored catfish <i>Pterygoplichthys disjunctivus</i> (Loricariidae) into lotic and lentic habitats in Vietnam. <i>Water, 15</i>(20), Article 3616.",
+     "url": "https://doi.org/10.3390/w15203616",
+     "use": "Common pleco size and growth."
+    },
+    {
+     "ref": "Esmaeili, N., Hosseini, H., Zare, M., Akhavan, S. R., &amp; Rombenso, A. (2022). Early mild stress along with lipid improves the stress responsiveness of oscar (<i>Astronotus ocellatus</i>). <i>Aquaculture Nutrition, 2022</i>, Article 8991678.",
+     "url": "https://doi.org/10.1155/2022/8991678",
+     "use": "A check on how fast young oscars put on weight."
+    },
+    {
+     "ref": "FishStores.org. (2026, April 26). <i>Jardini arowana care: Tank size, diet &amp; temperament guide</i>.",
+     "url": "https://www.fishstores.org/species/jardini-arowana",
+     "use": "Jardini arowana length at 1 and 2 years."
+    },
+    {
+     "ref": "Froese, R., &amp; Pauly, D. (Eds.). (2026). <i>FishBase</i> [Database].",
+     "url": "https://www.fishbase.se",
+     "use": "Biggest recorded sizes, and growth records for wild fish.",
+     "pages": "fishbase.se"
+    },
+    {
+     "ref": "Khairul, Machrizal, R., Dimenta, R. H., Rambe, B. H., Hanum, F., &amp; Limbong, C. H. (2021). The population dynamics of <i>Helostoma temminckii</i> in the swampy waters of Barumun River, South Labuhan Batu Regency, Indonesia. <i>AACL Bioflux, 14</i>(2), 635&ndash;642.",
+     "url": "https://bioflux.com.ro/docs/2021.635-642.pdf",
+     "use": "Kissing gourami growth."
+    },
+    {
+     "ref": "Mu, X., Wang, P., Hu, Y., Wang, X., Yang, Y., Song, H., Li, X., &amp; Luo, J. (2010). 亚洲龙鱼形态结构及幼鱼生长特性 [Body structure and juvenile growth of the Asian arowana]. <i>Journal of Fisheries of China, 34</i>(9), 1379&ndash;1386.",
+     "url": "http://china-fishery.cn/cn/article/doi/10.3724/SP.J.1231.2010.06984",
+     "use": "Asian arowana growth in the first year. Only the summary was read, not the full paper."
+    },
+    {
+     "ref": "Murie, D. J., Parkyn, D. C., Nico, L. G., Herod, J. J., &amp; Loftus, W. F. (2009). Age, differential growth and mortality rates in unexploited populations of Florida gar, an apex predator in the Florida Everglades. <i>Fisheries Management and Ecology, 16</i>(4), 315&ndash;322.",
+     "url": "https://doi.org/10.1111/j.1365-2400.2009.00678.x",
+     "use": "Florida gar growth in the wild."
+    },
+    {
+     "ref": "n4red. (2009, February 6). <i>Growth rate on Datnioides microlepis?</i> [Online forum post]. MonsterFishKeepers.",
+     "url": "https://www.monsterfishkeepers.com/forums/threads/growth-rate-on-datnioides-microlepis.213056/",
+     "use": "Datnoid growth, from keepers."
+    },
+    {
+     "ref": "O'Connell, J. (2021, August 5). <i>Clown loach size: Growth and adult tank planning</i>. Fishkeeping Academy.",
+     "url": "https://www.fishkeepingacademy.com/clown-loaches-size-how-big-do-they-grow/",
+     "use": "Clown loach size at each age."
+    },
+    {
+     "ref": "Ortega-Salas, A. A., Cort&eacute;s G., I., &amp; Reyes-Bustamante, H. (2009). Fecundity, growth, and survival of the angelfish <i>Pterophyllum scalare</i> (Perciformes: Cichlidae) under laboratory conditions. <i>Revista de Biolog&iacute;a Tropical, 57</i>(3), 741&ndash;747.",
+     "url": "https://revistas.ucr.ac.cr/index.php/rbt/article/view/5488",
+     "use": "Angelfish growth in the first months."
+    },
+    {
+     "ref": "Ricky. (2019, November 30). <i>Blood parrot fish care: Lifespan, tank mates, diet, &amp; health</i>. Fish Tank Setups.",
+     "url": "https://fishtanksetups.com/blood-parrot-fish-care/",
+     "use": "Blood parrot size after a year."
+    },
+    {
+     "ref": "Shark-Baite. (2007, January 17). <i>Endli grow rate!</i> [Online forum post]. MonsterFishKeepers.",
+     "url": "https://www.monsterfishkeepers.com/forums/threads/endli-grow-rate.52025/",
+     "use": "Saddled bichir growth, from keepers."
+    },
+    {
+     "ref": "Sousa, R. G. C., Oliveira, C. M., Sant'Anna, I. R. A., Marshall, B. G., &amp; Freitas, C. E. de C. (2019). Growth parameters and yield per recruit analysis for the armoured catfish <i>Pterygoplichthys pardalis</i> sampled in the low reach of the Amazonas River. <i>Boletim do Instituto de Pesca, 45</i>(2).",
+     "url": "https://doi.org/10.20950/1678-2305.2019.45.2.396",
+     "use": "Common pleco size and growth."
+    },
+    {
+     "ref": "Speigel, J. (2013). <i>Potamotrygon motoro</i>. Animal Diversity Web.",
+     "url": "https://animaldiversity.org/accounts/Potamotrygon_motoro/",
+     "use": "Motoro stingray size at birth."
+    },
+    {
+     "ref": "Stanton, L. (2015, October 24). <i>Comet goldfish: Size, lifespan, tank size &amp; care</i>. Hepper Pet Resources.",
+     "url": "https://articles.hepper.com/comet-goldfish/",
+     "use": "Comet goldfish adult size."
+    },
+    {
+     "ref": "Yang, A. (n.d.). <i>Comet goldfish 101: Care, size, lifespan and tank setup</i>. Aquarium Source. Retrieved December 24, 2026, from ",
+     "url": "https://www.aquariumsource.com/comet-goldfish/",
+     "use": "Comet goldfish size and tank."
+    }
+   ]
+  },
+  {
+   "title": "Care guides",
+   "items": [
+    {
+     "ref": "Asian arowana. (n.d.). In <i>Wikipedia</i>. Retrieved December 24, 2026, from ",
+     "url": "https://en.wikipedia.org/wiki/Asian_arowana",
+     "use": "Asian arowana behaviour, and the rules on owning one."
+    },
+    {
+     "ref": "Bearly, I. (2020, June 2). <i>Care guide for plecostomus &ndash; The mighty armored catfish</i>. Aquarium Co-Op.",
+     "url": "https://www.aquariumcoop.com/blogs/aquarium/pleco-care-guide",
+     "use": "Common pleco care."
+    },
+    {
+     "ref": "Bearly, I. (2022, February 14). <i>Care guide for blood parrot cichlids &ndash; The hybrid with a tiny mouth</i>. Aquarium Co-Op.",
+     "url": "https://www.aquariumcoop.com/blogs/aquarium/blood-parrot-cichlid",
+     "use": "Blood parrot care, food and tank size."
+    },
+    {
+     "ref": "Blood parrot cichlid. (n.d.). In <i>Wikipedia</i>. Retrieved December 24, 2026, from ",
+     "url": "https://en.wikipedia.org/wiki/Blood_parrot_cichlid",
+     "use": "Blood parrot size, age and tank size."
+    },
+    {
+     "ref": "Cichla ocellaris. (n.d.). In <i>Wikipedia</i>. Retrieved December 24, 2026, from ",
+     "url": "https://en.wikipedia.org/wiki/Cichla_ocellaris",
+     "use": "Peacock bass size."
+    },
+    {
+     "ref": "Maidenhead Aquatics. (n.d.). <i>Florida garfish</i>. Fishkeeper. Retrieved December 24, 2026, from ",
+     "url": "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/florida-garfish",
+     "use": "Florida gar care and food."
+    },
+    {
+     "ref": "Practical Fishkeeping. (2016a, June 13). <i>The common plec: A big problem</i>.",
+     "url": "https://www.practicalfishkeeping.co.uk/features/the-common-plec-a-big-problem/",
+     "use": "Common pleco care and habits."
+    },
+    {
+     "ref": "Practical Fishkeeping. (2016b, June 13). <i>How often should I change my water?</i>",
+     "url": "https://www.practicalfishkeeping.co.uk/features/how-often-should-i-change-my-water/",
+     "use": "The usual water change: about 25% a week."
+    },
+    {
+     "ref": "Practical Fishkeeping. (2016c, June 13). <i>How to keep Asian arowana</i>.",
+     "url": "https://www.practicalfishkeeping.co.uk/features/how-to-keep-asian-arowana/",
+     "use": "Asian arowana care, adult size and tank size."
+    },
+    {
+     "ref": "Redtail catfish. (n.d.). In <i>Wikipedia</i>. Retrieved December 24, 2026, from ",
+     "url": "https://en.wikipedia.org/wiki/Redtail_catfish",
+     "use": "Red tail catfish size."
+    },
+    {
+     "ref": "RSPCA Australia. (2024, December 9). <i>How should I care for my goldfish?</i> RSPCA Knowledgebase.",
+     "url": "https://kb.rspca.org.au/categories/companion-animals/fish/how-should-i-care-for-my-goldfish",
+     "use": "Goldfish care."
+    },
+    {
+     "ref": "Seriously Fish. (n.d.). <i>Species profiles</i>. Retrieved December 24, 2026, from ",
+     "url": "https://www.seriouslyfish.com",
+     "use": "Water, food, habits, tank sizes and tankmates for most of the fish here.",
+     "pages": "seriouslyfish.com"
+    },
+    {
+     "ref": "Witherell, M. (2024, September 26). <i>Koi fish care sheet</i>. PetMD.",
+     "url": "https://www.petmd.com/fish/koi-fish-care-sheet",
+     "use": "Koi care and adult size."
+    }
+   ]
+  },
+  {
+   "title": "Breeding and fry",
+   "items": [
+    {
+     "ref": "Arisaka, N., &amp; Hamai, I. (1975). Growth and differentiation of sex in the pre-adult guppy, <i>Poecilia reticulata</i> (Peters). <i>Bulletin of the Faculty of Fisheries, Hokkaido University, 26</i>(2), 122&ndash;136.",
+     "url": "https://hdl.handle.net/2115/23552",
+     "use": "When young guppies get their colours."
+    },
+    {
+     "ref": "Betta Care Fish Guide. (2024, October 18). <i>How long can you keep betta fry together?</i>",
+     "url": "https://www.bettacarefishguide.com/how-long-can-you-keep-betta-fry-together/",
+     "use": "When to separate betta fry."
+    },
+    {
+     "ref": "Duarte, S. C., Vasconcellos, B. de F. e, Vidal J&uacute;nior, M. V., Ferreira, A. V., Mattos, D. da C., &amp; Branco, A. T. (2012). Ontogeny and embryonic description of <i>Betta splendens</i>, Perciformes (Regan, 1910). <i>Revista Brasileira de Sa&uacute;de e Produ&ccedil;&atilde;o Animal, 13</i>(3), 880&ndash;893.",
+     "url": "https://doi.org/10.1590/S1519-99402012000300025",
+     "use": "How soon betta eggs hatch."
+    },
+    {
+     "ref": "Fabian. (2019, May 27). <i>Swordtail fish growth stages &ndash; Complete guide (pictures)</i>. AquariumNexus.",
+     "url": "https://www.aquariumnexus.com/swordtail-fish-growth-stages/",
+     "use": "When swordtail fry start to look like adults."
+    },
+    {
+     "ref": "G&oacute;mez-M&aacute;rquez, J. L., Pe&ntilde;a-Mendoza, B., &amp; Guzm&aacute;n-Santiago, J. L. (2016). Reproductive biology of <i>Poecilia sphenops</i> Valenciennes, 1846 (Cyprinidontiformes: Poeciliidae) at the Emiliano Zapata Reservoir in Morelos, Mexico. <i>Neotropical Ichthyology, 14</i>(2).",
+     "url": "https://doi.org/10.1590/1982-0224-20140127",
+     "use": "Newborn molly size."
+    },
+    {
+     "ref": "Hern&aacute;ndez-L&oacute;pez, M., &amp; Luna-Vivaldo, I. (2021). Life history traits of Endler's fish (<i>Poecilia wingei</i>). <i>AACL Bioflux, 14</i>(3), 1727&ndash;1733.",
+     "url": "https://bioflux.com.ro/docs/2021.1727-1733.pdf",
+     "use": "Newborn endler size, and when males mature."
+    },
+    {
+     "ref": "Mousavi-Sabet, H., Azimi, H., Eagderi, S., Bozorgi, S., &amp; Mahallatipour, B. (2014). Growth and morphological development of guppy <i>Poecilia reticulata</i> (Cyprinodontiformes, Poeciliidae) larvae. <i>Poeciliid Research, 4</i>(1), 24&ndash;30.",
+     "url": "https://www.academia.edu/61712139/Growth_and_morphological_development_of_guppy_Poecilia_reticulata_Cyprinodontiformes_Poeciliidae_larvae",
+     "use": "How fast guppy fry grow. Also used for endler fry."
+    },
+    {
+     "ref": "Poungcharean, S., &amp; Limpivadhana, D. (2022). Morphology of developing larvae and a dichotomous key for five bubble-nesting <i>Betta</i> species (Teleostei: Osphronemidae). <i>Zootaxa, 5214</i>(1), 104&ndash;116.",
+     "url": "https://doi.org/10.11646/zootaxa.5214.1.4",
+     "use": "When betta fry start to look like adults."
+    },
+    {
+     "ref": "Tamaru, C. S., Cole, B., Bailey, R., Brown, C., &amp; Ako, H. (2001). <i>A manual for commercial production of the swordtail, Xiphophorus helleri</i> (CTSA Publication No. 128). Center for Tropical and Subtropical Aquaculture.",
+     "url": "http://www.ctsa.org/files/publications/CTSA_1286316728616527475841.pdf",
+     "use": "Swordtail pregnancy, and fry size, food and growth."
+    }
+   ]
+  },
+  {
+   "title": "Pictures",
+   "intro": "Every fish in the app is pixel art drawn for TankGrowth. These photos were only looked at for shape and colour. None of them are in the app.",
+   "items": [
+    {
+     "ref": "A2zphotography. (2017). <i>Scleropages Formosus</i> [Photograph]. Wikimedia Commons.",
+     "url": "https://commons.wikimedia.org/wiki/File:Scleropages_Formosus.jpg",
+     "use": "Asian arowana. CC BY 4.0."
+    },
+    {
+     "ref": "Berninger, G., Jr. (2014). <i>New Guinea Tigerfish (Datnioides campbelli) - GRB</i> [Photograph]. Wikimedia Commons.",
+     "url": "https://commons.wikimedia.org/wiki/File:New_Guinea_Tigerfish_(Datnioides_campbelli)_-_GRB.JPG",
+     "use": "Datnoid. CC BY-SA 4.0."
+    },
+    {
+     "ref": "Cheng, C. (2007). <i>Scleropages formosus at Taipei Zoo 2007-07-11</i> [Photograph]. Wikimedia Commons.",
+     "url": "https://commons.wikimedia.org/wiki/File:Scleropages_formosus_at_Taipei_Zoo_2007-07-11.jpg",
+     "use": "Asian arowana. CC BY-SA 2.0."
+    },
+    {
+     "ref": "Chernilevsky, G. (2008). <i>Red parrot fish 2008 G1</i> [Photograph]. Wikimedia Commons.",
+     "url": "https://commons.wikimedia.org/wiki/File:Red_parrot_fish_2008_G1.jpg",
+     "use": "Blood parrot. Public domain."
+    },
+    {
+     "ref": "Drachenschwerttr&auml;ger36. (2007). <i>Zügelfransenlipper</i> [Photograph]. Wikimedia Commons.",
+     "url": "https://commons.wikimedia.org/wiki/File:Zügelfransenlipper.jpg",
+     "use": "Rainbow shark. CC BY-SA 2.0 DE."
+    },
+    {
+     "ref": "Duyphuong. (n.d.). <i>Quá bối</i> [Photograph]. Wikimedia Commons.",
+     "url": "https://commons.wikimedia.org/wiki/File:Quá_bối.JPG",
+     "use": "Asian arowana. CC BY 3.0."
+    },
+    {
+     "ref": "Fanghong. (2006). <i>Pair of blood parrot cichlids</i> [Photograph]. Wikimedia Commons.",
+     "url": "https://commons.wikimedia.org/wiki/File:Pair_of_blood_parrot_cichlids.jpg",
+     "use": "Blood parrot. CC BY 2.5."
+    },
+    {
+     "ref": "Ginkgo100. (2006). <i>Tigerfish037</i> [Photograph]. Wikimedia Commons.",
+     "url": "https://commons.wikimedia.org/wiki/File:Tigerfish037.JPG",
+     "use": "Datnoid. CC BY-SA 3.0."
+    },
+    {
+     "ref": "Green Yoshi. (2012). <i>Helostoma temminckii in aquarium</i> [Photograph]. Wikimedia Commons.",
+     "url": "https://commons.wikimedia.org/wiki/File:Helostoma_temminckii_in_aquarium.jpg",
+     "use": "Kissing gourami. CC BY-SA 3.0."
+    },
+    {
+     "ref": "Hippocampus-Bildarchiv. (n.d.). [Photograph of <i>Pseudoplatystoma fasciatum</i>]. Seriously Fish.",
+     "url": "https://www.seriouslyfish.com/species/pseudoplatystoma-fasciatum",
+     "use": "Tiger shovelnose."
+    },
+    {
+     "ref": "JJPhoto. (n.d.). [Photograph of <i>Piaractus brachypomus</i>]. Seriously Fish.",
+     "url": "https://www.seriouslyfish.com/species/piaractus-brachypomus",
+     "use": "Red bellied pacu."
+    },
+    {
+     "ref": "Karelj. (2009a). <i>Potamotrygon motoro 1</i> [Photograph]. Wikimedia Commons.",
+     "url": "https://commons.wikimedia.org/wiki/File:Potamotrygon_motoro_1.jpg",
+     "use": "Stingray eyes and body. Public domain."
+    },
+    {
+     "ref": "Karelj. (2009b). <i>Potamotrygon motoro 2</i> [Photograph]. Wikimedia Commons.",
+     "url": "https://commons.wikimedia.org/wiki/File:Potamotrygon_motoro_2.jpg",
+     "use": "Stingray eyes and body. Public domain."
+    },
+    {
+     "ref": "Karelj. (2010a). <i>Cichla ocellaris Dvur zoo 1</i> [Photograph]. Wikimedia Commons.",
+     "url": "https://commons.wikimedia.org/wiki/File:Cichla_ocellaris_Dvur_zoo_1.jpg",
+     "use": "Peacock bass. Public domain."
+    },
+    {
+     "ref": "Karelj. (2010b). <i>Cichla ocellaris Dvur zoo 2</i> [Photograph]. Wikimedia Commons.",
+     "url": "https://commons.wikimedia.org/wiki/File:Cichla_ocellaris_Dvur_zoo_2.jpg",
+     "use": "Peacock bass. Public domain."
+    },
+    {
+     "ref": "Karelj. (2011). <i>Potamotrygon leopoldi Prague 2011 2</i> [Photograph]. Wikimedia Commons.",
+     "url": "https://commons.wikimedia.org/wiki/File:Potamotrygon_leopoldi_Prague_2011_2.jpg",
+     "use": "Leopoldi stingray. CC BY-SA 3.0."
+    },
+    {
+     "ref": "Karelj. (2012a). <i>Scleropages formosus Prague 2012 1</i> [Photograph]. Wikimedia Commons.",
+     "url": "https://commons.wikimedia.org/wiki/File:Scleropages_formosus_Prague_2012_1.jpg",
+     "use": "Asian arowana. CC BY-SA 3.0."
+    },
+    {
+     "ref": "Karelj. (2012b). <i>Scleropages Jardinii Prague 2012 1</i> [Photograph]. Wikimedia Commons.",
+     "url": "https://commons.wikimedia.org/wiki/File:Scleropages_Jardinii_Prague_2012_1.jpg",
+     "use": "Jardini arowana. CC BY-SA 3.0."
+    },
+    {
+     "ref": "Karelj. (2012c). <i>Scleropages Jardinii Prague 2012 3</i> [Photograph]. Wikimedia Commons.",
+     "url": "https://commons.wikimedia.org/wiki/File:Scleropages_Jardinii_Prague_2012_3.jpg",
+     "use": "Jardini arowana. CC BY-SA 3.0."
+    },
+    {
+     "ref": "LuisGomez111. (2007). <i>ButterflyPeacockBass 01</i> [Photograph]. Wikimedia Commons.",
+     "url": "https://commons.wikimedia.org/wiki/File:ButterflyPeacockBass_01.jpg",
+     "use": "Peacock bass. CC BY-SA 3.0."
+    },
+    {
+     "ref": "Lvova, A. (2025). <i>Экзотариум Ленинградского зоопарка 09</i> [Photograph]. Wikimedia Commons.",
+     "url": "https://commons.wikimedia.org/wiki/File:Экзотариум_Ленинградского_зоопарка_09.jpg",
+     "use": "Asian arowana. CC BY-SA 4.0."
+    },
+    {
+     "ref": "Matthew1968. (2006). <i>Kissfish</i> [Photograph]. Wikimedia Commons.",
+     "url": "https://commons.wikimedia.org/wiki/File:Kissfish.jpg",
+     "use": "Kissing gourami. CC BY-SA 3.0."
+    },
+    {
+     "ref": "mendel. (n.d.). <i>Freshwater angelfish biodome</i> [Photograph]. Wikimedia Commons.",
+     "url": "https://commons.wikimedia.org/wiki/File:Freshwater_angelfish_biodome.jpg",
+     "use": "Angelfish. CC BY-SA 1.0."
+    },
+    {
+     "ref": "MerlinSenger. (2006). <i>Fransenlipper</i> [Photograph]. Wikimedia Commons.",
+     "url": "https://commons.wikimedia.org/wiki/File:Fransenlipper.JPG",
+     "use": "Rainbow shark. CC BY-SA 3.0."
+    },
+    {
+     "ref": "OpenCage. (n.d.). <i>Datnioides pulcher by OpenCage</i> [Photograph]. Wikimedia Commons.",
+     "url": "https://commons.wikimedia.org/wiki/File:Datnioides_pulcher_by_OpenCage.jpg",
+     "use": "Datnoid. CC BY-SA 2.5."
+    },
+    {
+     "ref": "Panitvong, N. (n.d.-a). [Photograph of <i>Chitala ornata</i>]. Seriously Fish.",
+     "url": "https://www.seriouslyfish.com/species/chitala-ornata",
+     "use": "Clown knifefish."
+    },
+    {
+     "ref": "Panitvong, N. (n.d.-b). [Photograph of <i>Barbonymus schwanenfeldii</i>]. Seriously Fish.",
+     "url": "https://www.seriouslyfish.com/species/barbonymus-schwanefeldii",
+     "use": "Tinfoil barb."
+    },
+    {
+     "ref": "Panitvong, N. (n.d.-c). [Photograph of <i>Gyrinocheilus aymonieri</i>]. Seriously Fish.",
+     "url": "https://www.seriouslyfish.com/species/gyrinocheilus-aymonieri",
+     "use": "Chinese algae eater."
+    },
+    {
+     "ref": "Richter, E. (n.d.). [Photograph of <i>Osteoglossum bicirrhosum</i>]. Seriously Fish.",
+     "url": "https://www.seriouslyfish.com/species/osteoglossum-bicirrhosum",
+     "use": "Silver arowana."
+    },
+    {
+     "ref": "Robertson, C., &amp; Robertson, C. (2011). <i>Potamotrygonidae Potamotrygon motoro (5806483821)</i> [Photograph]. Wikimedia Commons.",
+     "url": "https://commons.wikimedia.org/wiki/File:Potamotrygonidae_Potamotrygon_motoro_(5806483821).jpg",
+     "use": "Where a stingray's eyes sit. CC BY 2.0."
+    },
+    {
+     "ref": "Shizhao. (2008). <i>Helostoma temminckii</i> [Photograph]. Wikimedia Commons.",
+     "url": "https://commons.wikimedia.org/wiki/File:Helostoma_temminckii.JPG",
+     "use": "Kissing gourami. CC BY-SA 3.0."
+    },
+    {
+     "ref": "Siebold, P. F. B. von. (ca. 1833&ndash;1850). <i>Cyprinus haematopterus</i> [Drawing]. Wikimedia Commons.",
+     "url": "https://commons.wikimedia.org/wiki/File:Cyprinus_haematopterus.jpg",
+     "use": "Koi body shape. Public domain."
+    },
+    {
+     "ref": "Sivahari. (2012). <i>Aquarium fish 2</i> [Photograph]. Wikimedia Commons.",
+     "url": "https://commons.wikimedia.org/wiki/File:Aquarium_fish_2.jpg",
+     "use": "Asian arowana. CC BY-SA 3.0."
+    },
+    {
+     "ref": "Soulkeeper. (2007). <i>Pterophyllum scalare male</i> [Photograph]. Wikimedia Commons.",
+     "url": "https://commons.wikimedia.org/wiki/File:Pterophyllum_scalare_male.jpg",
+     "use": "Angelfish. CC BY-SA 3.0."
+    },
+    {
+     "ref": "Spekking, R. (2005). <i>Pfauenaugen-Stechrochen - Ocellate river stingray - Potamotrygon motoro</i> [Photograph]. Wikimedia Commons.",
+     "url": "https://commons.wikimedia.org/wiki/File:Pfauenaugen-Stechrochen_-_Ocellate_river_stingray_-_Potamotrygon_motoro.jpg",
+     "use": "Motoro stingray. CC BY-SA 4.0."
+    },
+    {
+     "ref": "Stang, D. J. (2006). <i>Potamotrygon leopoldi 5zz</i> [Photograph]. Wikimedia Commons.",
+     "url": "https://commons.wikimedia.org/wiki/File:Potamotrygon_leopoldi_5zz.jpg",
+     "use": "Leopoldi stingray. CC BY-SA 4.0."
+    },
+    {
+     "ref": "Stock.xchng. (n.d.). [Photograph of <i>Osphronemus goramy</i>]. Seriously Fish.",
+     "url": "https://www.seriouslyfish.com/species/osphronemus-goramy",
+     "use": "Giant gourami."
+    },
+    {
+     "ref": "Trương, M. K. (2022). <i>Pangasianodon hypophthalmus in Dong Nai river, Vietnam</i> [Photograph]. Wikimedia Commons.",
+     "url": "https://commons.wikimedia.org/wiki/File:Pangasianodon_hypophthalmus_in_Dong_Nai_river,_Vietnam.png",
+     "use": "Iridescent shark. CC0."
+    },
+    {
+     "ref": "Valenzuela, G. (2008). <i>Epalzeorhynchos frenatum</i> [Photograph]. Wikimedia Commons.",
+     "url": "https://commons.wikimedia.org/wiki/File:Epalzeorhynchos_frenatum.jpg",
+     "use": "Rainbow shark. CC BY-SA 2.0."
+    },
+    {
+     "ref": "Vardanashvili, P. (2006). <i>Tbilisi zoo</i> [Photograph]. Wikimedia Commons.",
+     "url": "https://commons.wikimedia.org/wiki/File:Tbilisi_zoo.jpg",
+     "use": "Blood parrot. CC BY 2.0."
+    },
+    {
+     "ref": "Wikimedia Commons. (n.d.). <i>Photographs of aquarium fish</i> [Media collection]. Retrieved December 24, 2026, from ",
+     "url": "https://commons.wikimedia.org",
+     "use": "General credit for the fish photos looked at where no name was noted down."
+    }
+   ],
+   "outro": "A few photos came from other places, and the photographer was not written down."
+  },
+  {
+   "title": "Lettering",
+   "items": [
+    {
+     "ref": "The Nunito Sans Project Authors. (2016). <i>Nunito Sans</i> [Typeface]. SIL Open Font License 1.1.",
+     "url": "https://github.com/Fonthausen/NunitoSans",
+     "use": "The letters in the app, on devices that do not have Avenir."
+    }
+   ]
+  }
+ ]
+}
