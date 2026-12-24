@@ -5815,8 +5815,8 @@ const aboutPage = () => `<h1 tabindex="-1">About</h1><div class="card about"><di
   <p>It's just a side project, and I'm not making money off it (for now anyway, until I need more money for more fish). Mostly, I'd just like to see fewer fish stuck in tanks they've outgrown.</p>
   <p>Thanks for using it! If you have any ideas, spot something that looks off, or just want to share your fish, feel free to reach out.</p>
   <p class="sign">Prana</p></div>${contactCard()}`;
-// The app has no server, so FormSubmit (formsubmit.co) turns a message into an email. It keeps messages for 30 days.
-const MAIL = 'cardinalpajama@gmail.com';
+// The app has no server, so Web3Forms (web3forms.com) turns a message into an email. It keeps a copy for as long as the form settings there say (3 years unless changed).
+const MAIL = 'cardinalpajama@gmail.com', MAIL_KEY = '5aa0dbfb-84b0-4ab4-a0c7-8863c6ceb524';   // the Web3Forms key is meant to be public: all it can do is send a message to MAIL
 let draft = {msg: '', from: ''}, sending = false, sendNo = 0;   // what was typed stays if you look at another page first
 const contactCard = () => `<div class="card contact"><h2 tabindex="-1">Get in touch</h2><p>Email <a href="mailto:${MAIL}?subject=TankGrowth">${MAIL}</a>, or write to me here.</p>
   <form id="ct_form" novalidate onsubmit="sendMessage(event)" oninput="draft = {msg: $('ct_msg').value, from: $('ct_from').value}">
@@ -5825,7 +5825,7 @@ const contactCard = () => `<div class="card contact"><h2 tabindex="-1">Get in to
     <p class="hint" id="ct_hint">Leave it empty to stay anonymous. I can only write back if you fill it in.</p>
     <input type="text" id="ct_trap" class="ctrap" tabindex="-1" autocomplete="off" aria-hidden="true">
     <button class="btn primary" id="ct_send"${sending ? ' disabled' : ''}>${sending ? 'Sending…' : 'Send message'}</button><p class="ctsay" id="ct_say" role="status"></p></form>
-  <p class="hint">Messages are passed on by <a href="https://formsubmit.co" target="_blank" rel="noopener">FormSubmit</a>, which keeps them for 30 days. Want to share a photo? Use email.</p></div>`;
+  <p class="hint">Messages are passed on by <a href="https://web3forms.com" target="_blank" rel="noopener">Web3Forms</a>, which keeps a copy and may log your IP address. Want to share a photo? Use email.</p></div>`;
 async function sendMessage(e) {
   e.preventDefault(); if (sending) return;
   const msg = $('ct_msg').value.trim(), from = $('ct_from').value.trim(), say = (html, bad) => { const el = $('ct_say'); if (el) { el.className = 'ctsay' + (bad ? ' bad' : ''); el.innerHTML = html; } };
@@ -5835,8 +5835,8 @@ async function sendMessage(e) {
   sending = true; $('ct_send').disabled = true; $('ct_send').textContent = 'Sending…'; say('');
   // The mail service often answers long after it has passed the message on. So a late answer is not a failure: only say "not sent" when that is certain.
   const mine = ++sendNo, began = Date.now(), slow = setTimeout(() => say('Still sending. The mail service can be slow, and you can look around the app meanwhile.'), 3000);
-  const answer = fetch('https://formsubmit.co/ajax/' + MAIL, {method: 'POST', headers: {'Content-Type': 'application/json', Accept: 'application/json'},
-    body: JSON.stringify({_subject: 'TankGrowth message', _template: 'box', ...(from ? {email: from} : {from: 'Anonymous'}), message: msg})}).then(async res => {
+  const answer = fetch('https://api.web3forms.com/submit', {method: 'POST', headers: {'Content-Type': 'application/json', Accept: 'application/json'},
+    body: JSON.stringify({access_key: MAIL_KEY, subject: 'TankGrowth message', from_name: 'TankGrowth', ...(from ? {email: from} : {name: 'Anonymous'}), message: msg})}).then(async res => {
     const said = String(((await res.json().catch(() => null)) || {}).success);
     return res.ok && said === 'true' ? 'sent' : said === 'false' || res.status >= 400 ? 'no' : 'unsure';
   }).catch(() => navigator.onLine === false || Date.now() - began < 5000 ? 'no' : 'unsure');
