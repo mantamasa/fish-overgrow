@@ -462,10 +462,10 @@ function renderBreeding(keepTyped = true) {
   syncFryForm();
 }
 
-// The species Breeding tracks, as cards for the picture popup: same drawing and adult size as on the other tabs.
+// The species Breeding tracks, as cards for the picture popup: the females, with the same adult size as on the other tabs.
 const breedChoices = () => LB.species.map(s => {
   const sp = SP.find(x => x.id === s.id);
-  return {...sp, id: s.id, name: s.name, scientific_name: s.scientific_name, L_inf_cm: sp ? sp.L_inf_cm : s.adult_cm};
+  return {...sp, id: s.id, name: s.name, scientific_name: s.scientific_name, pic: herPic({speciesId: s.id}), L_inf_cm: sp ? sp.L_inf_cm : s.adult_cm};
 }).sort((a, b) => a.name.localeCompare(b.name));
 const curFemale = () => BDB.females.find(x => x.id === BDB.sel);
 function selectFemale(id) { BDB.sel = id; saveB(); renderBreeding(false); }

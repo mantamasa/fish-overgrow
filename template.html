@@ -695,7 +695,7 @@ function pickModal() {
 function renderPick(q) {
   const r = searchSpecies(q, pickState.hidden.pickList), cur = pickState.hidden.value;
   $('pick_grid').innerHTML = r.hits.length
-    ? r.hits.map(s => `<button type="button" class="pickcard" data-id="${s.id}" aria-pressed="${s.id === cur}"><span class="pickpic"><canvas data-sp="${s.id}"></canvas></span><span class="pn">${hilite(s.name, r.toks)}</span><span class="ps">${hilite(sciShort(s), r.toks)}</span><span class="pa">Grows to about ${fl(s.L_inf_cm)}</span></button>`).join('')
+    ? r.hits.map(s => `<button type="button" class="pickcard" data-id="${s.id}" aria-pressed="${s.id === cur}"><span class="pickpic"><canvas data-sp="${s.pic || s.id}"></canvas></span><span class="pn">${hilite(s.name, r.toks)}</span><span class="ps">${hilite(sciShort(s), r.toks)}</span><span class="pa">Grows to about ${fl(s.L_inf_cm)}</span></button>`).join('')
     : `<p class="hint pnone">No species match &ldquo;${esc(q.trim())}&rdquo;.</p>`;
   $('pick_grid').querySelectorAll('canvas[data-sp]').forEach(cv => {   // each sprite cropped to its own pixels
     const id = cv.dataset.sp, b = spriteBox(id), src = document.createElement('canvas'); paintFish(src, id);
