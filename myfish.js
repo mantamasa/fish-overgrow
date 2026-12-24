@@ -402,12 +402,12 @@ function renderFish() {
   const showForm = adding;
   if (heroFish !== f.id) { heroFish = f.id; heroM = 0; }
   const F = showForm ? null : fishFacts(f);
-  const head = (title, sub, pic) => `<div class="vhead"><div><h1>${title}</h1><p class="sub">${sub}</p></div>${pic ? `<div class="ava">${smallFish(pic, 50)}</div>` : ''}</div>`;
+  const head = (ask, sub, pic) => `<div class="vhead"><div><h1>My fish</h1>${ask ? `<p class="ask-h">${ask}</p>` : ''}<p class="sub">${sub}</p></div>${pic ? `<div class="ava">${smallFish(pic, 50)}</div>` : ''}</div>`;
   const chips = () => `<div class="chips">${DB.fish.map(x => { const on = x.id === f.id;
     return `<button type="button" class="chip${on ? ' on' : ''}" aria-pressed="${on}" aria-label="${esc(x.name)}" onclick="selectFish('${x.id}')">${smallFish(x.speciesId, 34)}${on ? `<span>${esc(x.name)}</span>` : ''}${isSample(x) ? SAMPLE_TAG : ''}</button>`; }).join('')}<button type="button" class="chip add" onclick="toggleAdd()" aria-label="Add a fish">+</button>${only ? addHint('fish', 'toggleAdd') : ''}</div>`;
 
   if (showForm) {
-    let h = head('Add a fish', 'It gets its own growth curve, tank plan and care notes.');
+    let h = head('', 'Each fish gets its own growth curve, tank plan and care notes.');
     h += `<div class="card"><h2>Add ${only ? 'your' : 'a'} fish</h2><div class="addhead"><div><label for="nf_name">Name</label><input type="text" id="nf_name" placeholder="e.g. Rex"></div>
       <div class="fishpic" id="nf_pic" aria-hidden="true"><canvas></canvas><div class="cap"></div></div></div>
     <div class="grid">

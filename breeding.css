@@ -16,9 +16,7 @@
   .bsrc { margin: 0 0 8px; font-size: .9rem; color: var(--muted); overflow-wrap: anywhere; }
   .bsrc b { color: var(--ink); }
   @media (max-width: 640px) {
-    .tabs { gap: 6px; }
     .bpick { grid-column: 1 / -1; }
-    .tabs button { padding: 8px 2px; font-size: .8rem; }
     .bworking div { grid-template-columns: 1fr; gap: 0; }
     .bhistory li { grid-template-columns: 1fr auto; }
     .bhistory .bdate { grid-column: 1; }

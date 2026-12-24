@@ -84,6 +84,12 @@
   .tabs button { border: 0; border-radius: 999px; background: transparent; white-space: nowrap; }
   .tabs button.on { background: var(--sel); color: var(--sel-ink); }
   .iconbar { display: none; }
+  .totop { position: fixed; z-index: 39; right: 24px; bottom: 24px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line-hi); border-radius: 50%; background: var(--nav-bg); color: var(--icon); box-shadow: var(--nav-shadow); cursor: pointer;
+    opacity: 0; visibility: hidden; transform: translateY(8px); transition: opacity .2s, transform .2s, visibility .2s; }
+  .totop.on { opacity: .94; visibility: visible; transform: none; }
+  .totop svg { width: 22px; height: 22px; }
+  @media (max-width: 640px) { .totop { right: 16px; bottom: calc(74px + env(safe-area-inset-bottom)); } }
+  @media (prefers-reduced-motion: reduce) { .totop { transition: none; } }
   @media (min-width: 641px) { .tabs { margin-left: auto; margin-right: auto; } }
 
   /* headlines and stat tiles on Before you buy and My tanks */
@@ -113,8 +119,9 @@
   /* page header, switchers */
   #fishView, #breedView { max-width: 640px; margin: 0 auto; }
   .vhead { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 14px; }
-  .vhead h1 { display: flex; gap: .27em; font-size: clamp(1.25rem, 6.2vw, 1.75rem); font-weight: 500; line-height: 1.25; margin: 0; white-space: nowrap; }
-  .vhead h1 span { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 800; }   /* a very long name is cut short so the title stays on one line */
+  .vhead h1 { margin: 0; }
+  .ask-h { display: flex; gap: .27em; margin: 5px 0 0; font-size: 1.12rem; font-weight: 500; line-height: 1.3; white-space: nowrap; }
+  .ask-h span { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 800; }   /* a very long name is cut short so the title stays on one line */
   .vhead .sub { margin: 2px 0 0; font-size: .9rem; }
   .vhead > div:first-child { min-width: 0; }
   .ava { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--sky); }
@@ -257,9 +264,6 @@
     #homeView { max-width: 1000px; }
     #homeView .dgrid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 0 24px; align-items: start; }
     #homeMain .sechead { margin-top: 0; }
-  }
-  @media (max-width: 640px) {   /* on a phone the bottom bar has Home, so the pill keeps its four words and steps aside on Home itself */
-    .tabs [data-t="home"], body:has(#homeView:not(.hidden)) .tabs { display: none; }
   }
 
   /* the same window on Breeding: no tank around it, nothing to drag, and three figures along the bottom */
@@ -439,17 +443,18 @@
   .linkbar select { flex: 1 1 140px; width: auto; min-width: 0; max-width: 100%; }   /* a long tank name must not widen the page */
 
   @media (max-width: 640px) {
-    main { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+    main { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
     .card { box-shadow: none; }
-    .tabs { max-width: none; margin-bottom: 18px; gap: 2px; padding: 4px; }
-    .tabs button { flex: 1 1 auto; padding: 8px 4px; font-size: .8rem; }
-    /* icons to reach the same tabs with a thumb, near-white so they stand out */
+    /* one menu on a phone: the bar at the bottom, in reach of a thumb. The words at the top are for wider screens. */
+    .tabs { display: none; }
     .iconbar { display: flex; gap: 2px; position: fixed; z-index: 40; left: 16px; right: 16px; bottom: calc(8px + env(safe-area-inset-bottom)); padding: 4px; background: var(--nav-bg); border: 1px solid var(--line-hi); border-radius: 999px; box-shadow: var(--nav-shadow); }
-    .iconbar button { flex: 1; display: flex; justify-content: center; align-items: center; height: 40px; padding: 0; border: 0; border-radius: 999px; background: transparent; color: var(--icon); cursor: pointer; }
+    .iconbar button { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 1px; height: 46px; padding: 0; border: 0; border-radius: 999px; background: transparent; color: var(--icon); cursor: pointer; }
     .iconbar button.on { background: var(--icon-on-bg); color: var(--icon-on); }
-    .iconbar svg { width: 32px; height: 24px; }
-    .iconbar [data-t="buy"] svg { width: 30px; height: 28px; }
-    .iconbar [data-t="breed"] svg { width: 38px; height: 30px; }   /* finer drawing, so a bit bigger */
+    .iconbar button { font-family: inherit; }
+    .iconbar span { font-size: .66rem; font-weight: 700; line-height: 1.2; }
+    .iconbar svg { width: 30px; height: 25px; padding: 2px 0; }
+    .iconbar [data-t="buy"] svg { width: 28px; padding: 0; }
+    .iconbar [data-t="breed"] svg { width: 34px; padding: 0; }   /* finer drawing, so a bit bigger */
     .stats, .callout { box-shadow: none; }
     .stats { gap: 8px; }
     /* header on one line: small brand, then the unit switches */
@@ -465,7 +470,7 @@
     .top .row { width: auto; margin-left: auto; gap: 5px; }
     .top .seg { flex: none; }
     .top .seg button { flex: none; padding: 3px 6px; min-width: 26px; font-size: .76rem; }
-    .vhead h1 { font-size: 1.6rem; }
+    h1 { font-size: 1.6rem; }
     .pill { font-size: .72rem; padding: 4px 11px; }
   }
   @media (max-width: 374px) {

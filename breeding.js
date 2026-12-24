@@ -410,7 +410,7 @@ function renderBreeding(keepTyped = true) {
   const showForm = addingFemale || addingFry;
   const sp = lbSpecies(f.speciesId);
   const known = LB.species.some(s => s.id === f.speciesId);   // species can be dropped when its data is too thin
-  let h = `<div class="vhead"><div><h1>${showForm ? 'Breeding' : f.fryOnly ? 'How are the <span>fry</span> doing?' : `How's <span>${esc(f.name)}</span> doing?`}</h1><p class="sub">${showForm
+  let h = `<div class="vhead"><div><h1>Breeding</h1>${showForm ? '' : `<p class="ask-h">${f.fryOnly ? 'How are the <span>fry</span> doing?' : `How's <span>${esc(f.name)}</span> doing?`}</p>`}<p class="sub">${showForm
       ? 'Track breeding fish: when fry are due or hatching, and what to do next.'
       : f.fryOnly ? `${known ? esc(sp.name) + ' &middot; ' : ''}${bTankLink(f.tankId)} &middot; no mother logged` : `${known ? esc(sp.name) + ' &middot; ' : ''}${bTankLink(f.tankId)} &middot; ${f.births.length} ${known && layers(sp) ? 'spawn' : 'birth'}${f.births.length === 1 ? '' : 's'} logged`}</p></div>
     ${showForm ? '' : `<div class="ava">${smallFish(f.speciesId, 50)}</div>`}</div>`;

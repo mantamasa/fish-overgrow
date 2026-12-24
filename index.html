@@ -324,8 +324,6 @@
     .top .row { width: 100%; }
     .top .seg { flex: 1; }
     .top .seg button { flex: 1; }
-    .tabs { max-width: none; margin-bottom: 20px; gap: 8px; }
-    .tabs button { padding: 10px 4px; font-size: .9rem; }
     .card { padding: 16px 14px; box-shadow: 3px 3px 0 var(--edge); }
     .controls { grid-template-columns: 1fr 1fr; gap: 14px; }
     .controls > :first-child, .controls > .unitslot { grid-column: 1 / -1; }
@@ -395,9 +393,7 @@
   .bsrc { margin: 0 0 8px; font-size: .9rem; color: var(--muted); overflow-wrap: anywhere; }
   .bsrc b { color: var(--ink); }
   @media (max-width: 640px) {
-    .tabs { gap: 6px; }
     .bpick { grid-column: 1 / -1; }
-    .tabs button { padding: 8px 2px; font-size: .8rem; }
     .bworking div { grid-template-columns: 1fr; gap: 0; }
     .bhistory li { grid-template-columns: 1fr auto; }
     .bhistory .bdate { grid-column: 1; }
@@ -490,6 +486,12 @@
   .tabs button { border: 0; border-radius: 999px; background: transparent; white-space: nowrap; }
   .tabs button.on { background: var(--sel); color: var(--sel-ink); }
   .iconbar { display: none; }
+  .totop { position: fixed; z-index: 39; right: 24px; bottom: 24px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line-hi); border-radius: 50%; background: var(--nav-bg); color: var(--icon); box-shadow: var(--nav-shadow); cursor: pointer;
+    opacity: 0; visibility: hidden; transform: translateY(8px); transition: opacity .2s, transform .2s, visibility .2s; }
+  .totop.on { opacity: .94; visibility: visible; transform: none; }
+  .totop svg { width: 22px; height: 22px; }
+  @media (max-width: 640px) { .totop { right: 16px; bottom: calc(74px + env(safe-area-inset-bottom)); } }
+  @media (prefers-reduced-motion: reduce) { .totop { transition: none; } }
   @media (min-width: 641px) { .tabs { margin-left: auto; margin-right: auto; } }
 
   /* headlines and stat tiles on Before you buy and My tanks */
@@ -519,8 +521,9 @@
   /* page header, switchers */
   #fishView, #breedView { max-width: 640px; margin: 0 auto; }
   .vhead { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 14px; }
-  .vhead h1 { display: flex; gap: .27em; font-size: clamp(1.25rem, 6.2vw, 1.75rem); font-weight: 500; line-height: 1.25; margin: 0; white-space: nowrap; }
-  .vhead h1 span { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 800; }   /* a very long name is cut short so the title stays on one line */
+  .vhead h1 { margin: 0; }
+  .ask-h { display: flex; gap: .27em; margin: 5px 0 0; font-size: 1.12rem; font-weight: 500; line-height: 1.3; white-space: nowrap; }
+  .ask-h span { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 800; }   /* a very long name is cut short so the title stays on one line */
   .vhead .sub { margin: 2px 0 0; font-size: .9rem; }
   .vhead > div:first-child { min-width: 0; }
   .ava { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--sky); }
@@ -663,9 +666,6 @@
     #homeView { max-width: 1000px; }
     #homeView .dgrid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 0 24px; align-items: start; }
     #homeMain .sechead { margin-top: 0; }
-  }
-  @media (max-width: 640px) {   /* on a phone the bottom bar has Home, so the pill keeps its four words and steps aside on Home itself */
-    .tabs [data-t="home"], body:has(#homeView:not(.hidden)) .tabs { display: none; }
   }
 
   /* the same window on Breeding: no tank around it, nothing to drag, and three figures along the bottom */
@@ -845,17 +845,18 @@
   .linkbar select { flex: 1 1 140px; width: auto; min-width: 0; max-width: 100%; }   /* a long tank name must not widen the page */
 
   @media (max-width: 640px) {
-    main { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+    main { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
     .card { box-shadow: none; }
-    .tabs { max-width: none; margin-bottom: 18px; gap: 2px; padding: 4px; }
-    .tabs button { flex: 1 1 auto; padding: 8px 4px; font-size: .8rem; }
-    /* icons to reach the same tabs with a thumb, near-white so they stand out */
+    /* one menu on a phone: the bar at the bottom, in reach of a thumb. The words at the top are for wider screens. */
+    .tabs { display: none; }
     .iconbar { display: flex; gap: 2px; position: fixed; z-index: 40; left: 16px; right: 16px; bottom: calc(8px + env(safe-area-inset-bottom)); padding: 4px; background: var(--nav-bg); border: 1px solid var(--line-hi); border-radius: 999px; box-shadow: var(--nav-shadow); }
-    .iconbar button { flex: 1; display: flex; justify-content: center; align-items: center; height: 40px; padding: 0; border: 0; border-radius: 999px; background: transparent; color: var(--icon); cursor: pointer; }
+    .iconbar button { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 1px; height: 46px; padding: 0; border: 0; border-radius: 999px; background: transparent; color: var(--icon); cursor: pointer; }
     .iconbar button.on { background: var(--icon-on-bg); color: var(--icon-on); }
-    .iconbar svg { width: 32px; height: 24px; }
-    .iconbar [data-t="buy"] svg { width: 30px; height: 28px; }
-    .iconbar [data-t="breed"] svg { width: 38px; height: 30px; }   /* finer drawing, so a bit bigger */
+    .iconbar button { font-family: inherit; }
+    .iconbar span { font-size: .66rem; font-weight: 700; line-height: 1.2; }
+    .iconbar svg { width: 30px; height: 25px; padding: 2px 0; }
+    .iconbar [data-t="buy"] svg { width: 28px; padding: 0; }
+    .iconbar [data-t="breed"] svg { width: 34px; padding: 0; }   /* finer drawing, so a bit bigger */
     .stats, .callout { box-shadow: none; }
     .stats { gap: 8px; }
     /* header on one line: small brand, then the unit switches */
@@ -871,7 +872,7 @@
     .top .row { width: auto; margin-left: auto; gap: 5px; }
     .top .seg { flex: none; }
     .top .seg button { flex: none; padding: 3px 6px; min-width: 26px; font-size: .76rem; }
-    .vhead h1 { font-size: 1.6rem; }
+    h1 { font-size: 1.6rem; }
     .pill { font-size: .72rem; padding: 4px 11px; }
   }
   @media (max-width: 374px) {
@@ -917,11 +918,12 @@
     </div>
   </header>
   <nav class="tabs" id="tabs"><button data-t="fish">My fish</button><button data-t="buy">Before you buy</button><button data-t="home" class="on">Home</button><button data-t="tanks">My tanks</button><button data-t="breed">Breeding</button></nav>
-  <nav class="iconbar" id="iconbar" aria-label="Tabs (icons)"></nav>
+  <nav class="iconbar" id="iconbar" aria-label="Pages"></nav>
+  <button type="button" class="totop" id="toTop" aria-label="Back to top" onclick="toTop()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6M6 11.5 12 5.5l6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 
   <section id="buyView" class="hidden">
-  <h1>Before you buy: how big, how fast, what tank?</h1>
-  <p class="sub">Pick a fish and the size you'd buy it at. See its predicted growth and when each tank stops being enough.</p>
+  <h1>Before you buy</h1>
+  <p class="sub">How big, how fast, what tank? Pick a fish and the size you'd buy it at to see its predicted growth and when each tank stops being enough.</p>
 
   <div class="card controls">
     <div>
@@ -2292,6 +2294,7 @@ function showTank() {
 // ---------- tab icons (pixel art, in the bar at the bottom on phones) ----------
 // One blue for all of them: each pixel colour is just a lighter or stronger shade of the button's colour.
 const ICON_SHADE = {f: 1, h: .6, k: 1, c: 1, r: 1, o: .9, d: .7, q: .7, n: .65, t: .5, y: .35, b: .18, p: .14, g: .4, w: .08};
+const TAB_WORDS = {fish: 'Fish', buy: 'Buy', home: 'Home', tanks: 'Tanks', breed: 'Breed'};   // short, to fit under the icons
 const TAB_ICONS = {
   home: ['.......kk.......', '......kook......', '.....kooook.....', '....kooooook....', '...kooooooook...', '..kooooooooook..', '.kkkooooooookkk.', '...koookkoook...', '...kook..kook...', '...kook..kook...', '...kkkk..kkkk...'],
   buy: [   // a tied bag of water with bubbles and a fish, as you carry one home from the shop
@@ -2364,8 +2367,10 @@ function init() {
     render(); renderFish(); renderTanks();
     typed.forEach(([p, g]) => { if (g > 0 && $(p + '_cvol')) { $(p + '_cvol').value = fromGal(g); custVol(p); } });
   });
-  $('iconbar').innerHTML = [...document.querySelectorAll('#tabs button')].map(b => `<button type="button" data-t="${b.dataset.t}" class="${b.className}" aria-label="${b.textContent}">${pixIcon(TAB_ICONS[b.dataset.t])}</button>`).join('');
-  const pickTab = e => { const tab = e.target.closest('button[data-t]'); if (tab) { followTank(tab.dataset.t); showTab(tab.dataset.t); } };
+  $('iconbar').innerHTML = [...document.querySelectorAll('#tabs button')].map(b => `<button type="button" data-t="${b.dataset.t}" class="${b.className}" aria-label="${b.textContent}">${pixIcon(TAB_ICONS[b.dataset.t])}<span aria-hidden="true">${TAB_WORDS[b.dataset.t]}</span></button>`).join('');
+  const pickTab = e => { const tab = e.target.closest('button[data-t]'); if (!tab) return;
+    if (tab.classList.contains('on')) { toTop(); return; }   // tapping the page you are on takes you up
+    followTank(tab.dataset.t); showTab(tab.dataset.t); window.scrollTo(0, 0); };
   $('tabs').addEventListener('click', pickTab);
   $('iconbar').addEventListener('click', pickTab);
   $('tanksView').addEventListener('click', e => { const sp = e.target.closest('.ed'); if (sp) startEdit(sp); });
@@ -2387,7 +2392,7 @@ function applyTheme(t) {
   b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${THEME_ICONS[t]}</svg>`;
   b.setAttribute('aria-label', label); b.title = label;
 }
-function redrawTheme(t) { applyTheme(t); document.querySelector('#tabs button.on').click(); }   // redraws the screen that is open
+function redrawTheme(t) { applyTheme(t); showTab(document.querySelector('#tabs button.on').dataset.t); }   // redraws the screen that is open
 function toggleTheme() {
   const t = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
   try { localStorage.setItem('fishgrow.theme', t); } catch (e) {}
@@ -3128,12 +3133,12 @@ function renderFish() {
   const showForm = adding;
   if (heroFish !== f.id) { heroFish = f.id; heroM = 0; }
   const F = showForm ? null : fishFacts(f);
-  const head = (title, sub, pic) => `<div class="vhead"><div><h1>${title}</h1><p class="sub">${sub}</p></div>${pic ? `<div class="ava">${smallFish(pic, 50)}</div>` : ''}</div>`;
+  const head = (ask, sub, pic) => `<div class="vhead"><div><h1>My fish</h1>${ask ? `<p class="ask-h">${ask}</p>` : ''}<p class="sub">${sub}</p></div>${pic ? `<div class="ava">${smallFish(pic, 50)}</div>` : ''}</div>`;
   const chips = () => `<div class="chips">${DB.fish.map(x => { const on = x.id === f.id;
     return `<button type="button" class="chip${on ? ' on' : ''}" aria-pressed="${on}" aria-label="${esc(x.name)}" onclick="selectFish('${x.id}')">${smallFish(x.speciesId, 34)}${on ? `<span>${esc(x.name)}</span>` : ''}${isSample(x) ? SAMPLE_TAG : ''}</button>`; }).join('')}<button type="button" class="chip add" onclick="toggleAdd()" aria-label="Add a fish">+</button>${only ? addHint('fish', 'toggleAdd') : ''}</div>`;
 
   if (showForm) {
-    let h = head('Add a fish', 'It gets its own growth curve, tank plan and care notes.');
+    let h = head('', 'Each fish gets its own growth curve, tank plan and care notes.');
     h += `<div class="card"><h2>Add ${only ? 'your' : 'a'} fish</h2><div class="addhead"><div><label for="nf_name">Name</label><input type="text" id="nf_name" placeholder="e.g. Rex"></div>
       <div class="fishpic" id="nf_pic" aria-hidden="true"><canvas></canvas><div class="cap"></div></div></div>
     <div class="grid">
@@ -3378,6 +3383,8 @@ function openTank(id, plan) {   // plan: go straight to what it says about upgra
   const says = plan && $('tanksView').querySelector('.callout'); if (says) says.scrollIntoView({block: 'center'});
 }
 function openFish(id) { DB.sel = id; adding = false; fishTab = 'home'; logOpen = false; tkMem.fk = null; save(); showTab('fish'); window.scrollTo(0, 0); }
+const toTop = () => window.scrollTo({top: 0, behavior: calmMQ.matches ? 'auto' : 'smooth'});
+window.addEventListener('scroll', () => $('toTop').classList.toggle('on', window.scrollY > window.innerHeight * 1.2), {passive: true});   // only once the top is well out of reach
 function showTab(t) {
   document.querySelectorAll('#tabs button, #iconbar button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
   ['home', 'buy', 'fish', 'tanks', 'breed'].forEach(k => $(k + 'View').classList.toggle('hidden', k !== t));
@@ -4163,7 +4170,7 @@ function renderBreeding(keepTyped = true) {
   const showForm = addingFemale || addingFry;
   const sp = lbSpecies(f.speciesId);
   const known = LB.species.some(s => s.id === f.speciesId);   // species can be dropped when its data is too thin
-  let h = `<div class="vhead"><div><h1>${showForm ? 'Breeding' : f.fryOnly ? 'How are the <span>fry</span> doing?' : `How's <span>${esc(f.name)}</span> doing?`}</h1><p class="sub">${showForm
+  let h = `<div class="vhead"><div><h1>Breeding</h1>${showForm ? '' : `<p class="ask-h">${f.fryOnly ? 'How are the <span>fry</span> doing?' : `How's <span>${esc(f.name)}</span> doing?`}</p>`}<p class="sub">${showForm
       ? 'Track breeding fish: when fry are due or hatching, and what to do next.'
       : f.fryOnly ? `${known ? esc(sp.name) + ' &middot; ' : ''}${bTankLink(f.tankId)} &middot; no mother logged` : `${known ? esc(sp.name) + ' &middot; ' : ''}${bTankLink(f.tankId)} &middot; ${f.births.length} ${known && layers(sp) ? 'spawn' : 'birth'}${f.births.length === 1 ? '' : 's'} logged`}</p></div>
     ${showForm ? '' : `<div class="ava">${smallFish(f.speciesId, 50)}</div>`}</div>`;

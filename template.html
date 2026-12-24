@@ -324,8 +324,6 @@
     .top .row { width: 100%; }
     .top .seg { flex: 1; }
     .top .seg button { flex: 1; }
-    .tabs { max-width: none; margin-bottom: 20px; gap: 8px; }
-    .tabs button { padding: 10px 4px; font-size: .9rem; }
     .card { padding: 16px 14px; box-shadow: 3px 3px 0 var(--edge); }
     .controls { grid-template-columns: 1fr 1fr; gap: 14px; }
     .controls > :first-child, .controls > .unitslot { grid-column: 1 / -1; }
@@ -393,11 +391,12 @@
     </div>
   </header>
   <nav class="tabs" id="tabs"><button data-t="fish">My fish</button><button data-t="buy">Before you buy</button><button data-t="home" class="on">Home</button><button data-t="tanks">My tanks</button><button data-t="breed">Breeding</button></nav>
-  <nav class="iconbar" id="iconbar" aria-label="Tabs (icons)"></nav>
+  <nav class="iconbar" id="iconbar" aria-label="Pages"></nav>
+  <button type="button" class="totop" id="toTop" aria-label="Back to top" onclick="toTop()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6M6 11.5 12 5.5l6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 
   <section id="buyView" class="hidden">
-  <h1>Before you buy: how big, how fast, what tank?</h1>
-  <p class="sub">Pick a fish and the size you'd buy it at. See its predicted growth and when each tank stops being enough.</p>
+  <h1>Before you buy</h1>
+  <p class="sub">How big, how fast, what tank? Pick a fish and the size you'd buy it at to see its predicted growth and when each tank stops being enough.</p>
 
   <div class="card controls">
     <div>
@@ -1768,6 +1767,7 @@ function showTank() {
 // ---------- tab icons (pixel art, in the bar at the bottom on phones) ----------
 // One blue for all of them: each pixel colour is just a lighter or stronger shade of the button's colour.
 const ICON_SHADE = {f: 1, h: .6, k: 1, c: 1, r: 1, o: .9, d: .7, q: .7, n: .65, t: .5, y: .35, b: .18, p: .14, g: .4, w: .08};
+const TAB_WORDS = {fish: 'Fish', buy: 'Buy', home: 'Home', tanks: 'Tanks', breed: 'Breed'};   // short, to fit under the icons
 const TAB_ICONS = {
   home: ['.......kk.......', '......kook......', '.....kooook.....', '....kooooook....', '...kooooooook...', '..kooooooooook..', '.kkkooooooookkk.', '...koookkoook...', '...kook..kook...', '...kook..kook...', '...kkkk..kkkk...'],
   buy: [   // a tied bag of water with bubbles and a fish, as you carry one home from the shop
@@ -1840,8 +1840,10 @@ function init() {
     render(); renderFish(); renderTanks();
     typed.forEach(([p, g]) => { if (g > 0 && $(p + '_cvol')) { $(p + '_cvol').value = fromGal(g); custVol(p); } });
   });
-  $('iconbar').innerHTML = [...document.querySelectorAll('#tabs button')].map(b => `<button type="button" data-t="${b.dataset.t}" class="${b.className}" aria-label="${b.textContent}">${pixIcon(TAB_ICONS[b.dataset.t])}</button>`).join('');
-  const pickTab = e => { const tab = e.target.closest('button[data-t]'); if (tab) { followTank(tab.dataset.t); showTab(tab.dataset.t); } };
+  $('iconbar').innerHTML = [...document.querySelectorAll('#tabs button')].map(b => `<button type="button" data-t="${b.dataset.t}" class="${b.className}" aria-label="${b.textContent}">${pixIcon(TAB_ICONS[b.dataset.t])}<span aria-hidden="true">${TAB_WORDS[b.dataset.t]}</span></button>`).join('');
+  const pickTab = e => { const tab = e.target.closest('button[data-t]'); if (!tab) return;
+    if (tab.classList.contains('on')) { toTop(); return; }   // tapping the page you are on takes you up
+    followTank(tab.dataset.t); showTab(tab.dataset.t); window.scrollTo(0, 0); };
   $('tabs').addEventListener('click', pickTab);
   $('iconbar').addEventListener('click', pickTab);
   $('tanksView').addEventListener('click', e => { const sp = e.target.closest('.ed'); if (sp) startEdit(sp); });
@@ -1863,7 +1865,7 @@ function applyTheme(t) {
   b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${THEME_ICONS[t]}</svg>`;
   b.setAttribute('aria-label', label); b.title = label;
 }
-function redrawTheme(t) { applyTheme(t); document.querySelector('#tabs button.on').click(); }   // redraws the screen that is open
+function redrawTheme(t) { applyTheme(t); showTab(document.querySelector('#tabs button.on').dataset.t); }   // redraws the screen that is open
 function toggleTheme() {
   const t = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
   try { localStorage.setItem('fishgrow.theme', t); } catch (e) {}
@@ -2413,6 +2415,8 @@ function openTank(id, plan) {   // plan: go straight to what it says about upgra
   const says = plan && $('tanksView').querySelector('.callout'); if (says) says.scrollIntoView({block: 'center'});
 }
 function openFish(id) { DB.sel = id; adding = false; fishTab = 'home'; logOpen = false; tkMem.fk = null; save(); showTab('fish'); window.scrollTo(0, 0); }
+const toTop = () => window.scrollTo({top: 0, behavior: calmMQ.matches ? 'auto' : 'smooth'});
+window.addEventListener('scroll', () => $('toTop').classList.toggle('on', window.scrollY > window.innerHeight * 1.2), {passive: true});   // only once the top is well out of reach
 function showTab(t) {
   document.querySelectorAll('#tabs button, #iconbar button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
   ['home', 'buy', 'fish', 'tanks', 'breed'].forEach(k => $(k + 'View').classList.toggle('hidden', k !== t));
