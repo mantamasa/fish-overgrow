@@ -160,19 +160,21 @@ function waterPic(w) {   // the tank with the days since the last change written
     `<rect class="empty" x="2" y="5" width="96" height="60" rx="5"/><path class="used" d="M3 18q11.75-4 23.5 0t23.5 0t23.5 0t23.5 0v42a4 4 0 0 1-4 4h-86a4 4 0 0 1-4-4Z"/><path class="murk" style="opacity:${(w.murk * .75).toFixed(2)}" d="M3 18q11.75-4 23.5 0t23.5 0t23.5 0t23.5 0v42a4 4 0 0 1-4 4h-86a4 4 0 0 1-4-4Z"/>` +
     `<rect class="rim" x="2" y="5" width="96" height="60" rx="5"/><text class="num" x="50" y="${w.last && w.since ? 43 : 48}">${big}</text>${w.last && w.since ? `<text class="unit" x="50" y="57">${w.since === 1 ? 'day' : 'days'}</text>` : ''}`);
 }
-function waterCard(T) {
+const waterSay = w => !w.last ? 'Not tracked yet' : w.left > 0 ? `Next in ${daysTxt(w.left)}` : w.left === 0 ? 'Due today' : `${daysTxt(-w.left)} late`;
+function waterLine(T) { const w = waterState(T); return `<span class="${w.last && w.left <= 0 ? 'late' : ''}">${waterSay(w)}</span>${w.last ? ` &middot; last on ${showDate(w.last.date)}` : ''}`; }   // under the closed row
+function waterBody(T) {
   const w = waterState(T), pct = waterPct(T), opt = (v, t, on) => `<option value="${v}" ${on ? 'selected' : ''}>${t}</option>`;
   const every = WATER_EVERY.some(x => x[0] === w.every) ? WATER_EVERY : [...WATER_EVERY, [w.every, `Every ${daysTxt(w.every)}`]];
   const pcts = WATER_PCT.includes(pct) ? WATER_PCT : [...WATER_PCT, pct].sort((a, b) => a - b);
-  const say = !w.last ? ['Not tracked yet', 'Log a change to start. The water in your tank then slowly turns cloudy until the next one.']
-    : [w.left > 0 ? `Next in ${daysTxt(w.left)}` : w.left === 0 ? 'Due today' : `${daysTxt(-w.left)} late`, `Last changed ${showDate(w.last.date)}, about ${w.last.pct}%. ${w.left > 0 ? `Next around ${showDate(localISO(w.due))}.` : ''}`];
-  return `<div class="card water" id="watercard"><h2>Water changes</h2><div class="wtop">${waterPic(w)}<div><b class="${w.last && w.left <= 0 ? 'late' : ''}">${say[0]}</b><p class="hint">${say[1]}</p></div></div>
+  const say = !w.last ? [waterSay(w), 'Log a change to start. The water in your tank then slowly turns cloudy until the next one.']
+    : [waterSay(w), `Last changed ${showDate(w.last.date)}, about ${w.last.pct}%. ${w.left > 0 ? `Next around ${showDate(localISO(w.due))}.` : ''}`];
+  return `<div class="wtop">${waterPic(w)}<div><b class="${w.last && w.left <= 0 ? 'late' : ''}">${say[0]}</b><p class="hint">${say[1]}</p></div></div>
     <div class="grid"><div><label for="wt_date">Date</label><input type="date" id="wt_date" max="${todayISO()}" value="${todayISO()}"></div>
       <div><label for="wt_pct">How much</label><select id="wt_pct">${pcts.map(p => opt(p, `About ${p}%`, p === pct)).join('')}</select></div>
       <div class="wide-m"><label for="wt_every">Remind me</label><select id="wt_every" onchange="setWaterEvery(this.value)">${every.map(([v, t]) => opt(v, t, v === w.every)).join('')}</select></div>
       <div class="row"><button class="btn primary" onclick="addWater()">Log water change</button></div></div><div class="hint" id="wt_msg"></div>
     ${w.log.length ? `<ul class="bhistory">${w.log.slice(0, 4).map(x => `<li><span class="bdate">${showDate(x.date)}</span><span>about ${x.pct}%</span><button class="btn small danger" aria-label="Delete the water change on ${showDate(x.date)}" onclick="delWater('${x.id}')">&times;</button></li>`).join('')}</ul>` : ''}
-    <p class="hint">${waterTips(T).map(t => `${esc(t.name)}: ${t.text.charAt(0).toLowerCase() + t.text.slice(1)}. `).join('')}${waterTips(T).length ? 'Otherwise about' : 'About'} 25% a week suits most tanks (<a href="${WATER_SRC}" target="_blank" rel="noopener">Practical Fishkeeping</a>). The cloudy picture is only a reminder, not a water test.</p></div>`;
+    <p class="hint">${waterTips(T).map(t => `${esc(t.name)}: ${t.text.charAt(0).toLowerCase() + t.text.slice(1)}. `).join('')}${waterTips(T).length ? 'Otherwise about' : 'About'} 25% a week suits most tanks (<a href="${WATER_SRC}" target="_blank" rel="noopener">Practical Fishkeeping</a>). The cloudy picture is only a reminder, not a water test.</p>`;
 }
 const curTank = () => TDB.tanks.find(t => t.id === TDB.sel);
 function addWater() {
@@ -185,6 +187,95 @@ function homeWater(id) {   // the button on Home: today's change, the usual amou
   const T = TDB.tanks.find(t => t.id === id); if (!T) return;
   logWater(T, todayISO(), waterPct(T)); homeDetails();
   const layer = document.querySelectorAll('#homeTanks > .hero')[homeIndex()].querySelector('.tmurk'); if (layer) layer.style.opacity = 0;
+}
+
+// ----- The round + button: log something from any page. First what, then which fish or tank. -----
+const PLUS_X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+const PLUS_JOBS = [['add', 'Add a fish'], ['water', 'Water change'], ['length', 'Log a length'], ['fed', 'Mark as fed']];
+const plusPic = k => `<span class="qpic" aria-hidden="true">${k === 'add' ? pixIcon(TAB_ICONS.fish) : pixelPic(HABIT_ART[{water: 'water', length: 'space', fed: 'meal'}[k]])}</span>`;
+function plusMenu() {
+  if ($('plusov')) return;
+  const ov = document.createElement('div'); ov.className = 'shareov plusov'; ov.id = 'plusov';
+  ov.innerHTML = `<div class="plusfan" role="dialog" aria-modal="true" aria-label="Add or log" tabindex="-1">${PLUS_JOBS.map(([k, t]) => `<button type="button" onclick="plusAsk('${k}')">${t}${plusPic(k)}</button>`).join('')}<button type="button" class="fab" onclick="plusShut()" aria-label="Close">${PLUS_X}</button></div>`;
+  ov.addEventListener('click', e => { if (e.target === ov) plusShut(); });
+  ov.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { e.preventDefault(); plusShut(); }
+    else if (e.key === 'Tab') {   // keep keyboard focus inside
+      const all = [...ov.querySelectorAll('button, input, select')].filter(x => !x.disabled), i = all.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); all[all.length - 1].focus(); } else if (!e.shiftKey && i === all.length - 1) { e.preventDefault(); all[0].focus(); }
+    }
+  });
+  document.body.appendChild(ov); document.body.style.overflow = 'hidden'; popOpened(plusShut); ov.firstElementChild.focus({preventScroll: true});
+}
+function plusShut() {
+  const ov = $('plusov'); if (!ov) return;
+  ov.remove(); document.body.style.overflow = ''; popDone(); $('plusBtn').focus({preventScroll: true});
+}
+// The fish you are looking at, if any: it is already ticked when the question comes up.
+function plusHere() {
+  const T = curTab === 'home' ? ownTanks().find(t => t.id === homeSel) : curTab === 'tanks' ? ownTanks().find(t => t.id === TDB.sel) : null;
+  const f = curTab === 'fish' ? ownFish().find(x => x.id === DB.sel) : T && T.fish.length === 1 ? ownFish().find(x => x.id === T.fish[0].fishId) : null, l = !T && f && fishLink(f);
+  return {f: f ? f.id : '', T: T ? T.id : l ? l.T.id : ''};
+}
+const lastLength = f => f.measurements.slice().sort((a, b) => a.date < b.date ? 1 : -1)[0] || {date: f.acquired, cm: f.startCm};
+const plusSp = id => { const f = DB.fish.find(x => x.id === id); return f && SP.find(s => s.id === f.speciesId); };
+function plusAsk(job) {
+  const here = plusHere(), fish = ownFish(), tanks = ownTanks();
+  if (job === 'add') {
+    const same = curTab === 'fish', was = adding; plusShut();
+    if (!same || !was) homeAdd(here.T); if (same && !was) formStep();
+    window.scrollTo(0, 0); return;
+  }
+  let title, rows, extra = '', go;
+  if (job === 'fed') {
+    title = 'Which fish did you feed?'; go = 'Mark as fed';
+    rows = fish.map(f => {
+      const d = feeding(f), done = !d.auto && d.since === 0, ago = f.lastFed && d.since ? `last fed ${d.since === 1 ? 'yesterday' : daysTxt(d.since) + ' ago'}` : '';
+      return {id: f.id, name: f.name, pic: lookNow(f), off: d.auto || done, on: !d.auto && !done && (curTab === 'fish' ? f.id === here.f : d.next === 'Today'),
+        sub: d.auto ? 'Logged for you' : done ? 'Already fed today' : d.next === 'Today' ? 'Due today' + (ago && `, ${ago}`) : [d.every ? `Next feed ${d.next.toLowerCase()}` : 'No schedule', ago].filter(Boolean).join(', ')};
+    });
+  } else if (job === 'length') {
+    title = 'Which fish did you measure?'; go = 'Save';
+    rows = fish.map(f => { const l = lastLength(f); return {id: f.id, name: f.name, pic: lookNow(f), on: f.id === here.f, sub: `${fl(l.cm)} on ${showDate(l.date)}`}; });
+    extra = `<div class="plusmore"><label for="pl_size" id="pl_len">Length today (${unit})</label><input type="number" id="pl_size" min="0.5" step="0.1" inputmode="decimal"></div>`;
+  } else {
+    title = 'Which tank got new water?'; go = 'Save';
+    rows = tanks.map(T => ({id: T.id, name: T.name, on: T.id === here.T, sub: waterLine(T)}));
+    extra = `<div class="plusmore"><label for="pl_pct">How much, today</label><select id="pl_pct">${WATER_PCT.map(p => `<option value="${p}">About ${p}%</option>`).join('')}</select></div>`;
+  }
+  const can = rows.filter(r => !r.off); if (can.length === 1) can[0].on = true;
+  const none = rows.length ? '' : fish.length ? 'None of your fish is in a tank yet. Choose one on My tanks first.' : 'Add your first fish, then you can log things for it here.';
+  $('plusov').innerHTML = `<form class="sharedlg plusdlg" role="dialog" aria-modal="true" aria-labelledby="pl_h" tabindex="-1" data-job="${job}" novalidate onsubmit="plusSave(event)"><h2 id="pl_h">${rows.length ? title : 'Nothing to log yet'}</h2>${none ? `<p class="hint">${none}</p>` :
+    `<div class="pluslist">${rows.map(r => `<label class="plusrow${r.off ? ' off' : ''}"><input type="${job === 'fed' ? 'checkbox' : 'radio'}" name="pl_pick" value="${r.id}"${r.on ? ' checked' : ''}${r.off ? ' disabled' : ''}>${r.pic ? smallFish(r.pic, 44) : plusPic('water')}<span><b>${esc(r.name)}</b><small>${r.sub}</small></span><i aria-hidden="true"></i></label>`).join('')}</div>${extra}<div class="hint" id="pl_msg" role="status"></div>`}
+    <div class="plusgo"><button type="button" class="btn" onclick="plusShut()">${none ? 'Close' : 'Cancel'}</button>${none ? `<button type="button" class="btn primary" onclick="${fish.length ? "plusShut(); showTab('tanks'); window.scrollTo(0, 0)" : "plusAsk('add')"}">${fish.length ? 'Go to My tanks' : 'Add a fish'}</button>` : `<button type="submit" class="btn primary" id="pl_go">${go}</button>`}</div></form>`;
+  const dlg = $('plusov').firstElementChild; paintChipFish(dlg); dlg.focus({preventScroll: true}); if (none) return;
+  dlg.querySelectorAll('[name="pl_pick"]').forEach(x => x.addEventListener('change', () => { plusPicked(); if (job === 'length' && phoneMQ.matches) $('pl_size').focus(); }));
+  plusPicked(); const on = dlg.querySelector('input:checked'); if (on) on.closest('.plusrow').scrollIntoView({block: 'nearest'});
+}
+const plusPicks = () => [...document.querySelectorAll('#plusov input:checked')].map(x => x.value);
+function plusPicked() {   // the button and the box below the list follow what is ticked
+  const job = $('plusov').firstElementChild.dataset.job, ids = plusPicks(); $('pl_go').disabled = !ids.length; $('pl_msg').textContent = '';
+  if (job === 'fed') $('pl_go').textContent = ids.length > 1 ? `Mark ${ids.length} as fed` : 'Mark as fed';
+  if (job === 'length' && ids.length) $('pl_len').textContent = `${lenWord(plusSp(ids[0]))} today (${unit})`;
+  if (job === 'water' && ids.length) {
+    const p = waterPct(TDB.tanks.find(t => t.id === ids[0])), s = $('pl_pct');
+    if (![...s.options].some(o => +o.value === p)) s.add(new Option(`About ${p}%`, p)); s.value = p;
+  }
+}
+function plusSave(e) {
+  e.preventDefault(); const job = $('plusov').firstElementChild.dataset.job, ids = plusPicks(); if (!ids.length) return; let said;
+  if (job === 'fed') {
+    const fed = DB.fish.filter(f => ids.includes(f.id)); fed.forEach(f => { f.lastFed = todayISO(); }); save();
+    said = fed.length > 1 ? `${fed.length} fish marked as fed` : `${fed[0].name} marked as fed`;
+  } else if (job === 'length') {
+    const f = DB.fish.find(x => x.id === ids[0]), size = parseFloat($('pl_size').value);
+    if (!okLen(size)) { $('pl_msg').textContent = tooLong(size) ? LONG_MSG : 'Enter a length.'; $('pl_size').focus(); return; }
+    setFishLength(f, toCm(size)); tkMem.fk = null; heroM = 0; save(); said = `Saved: ${f.name} is ${fl(toCm(size))}`;
+  } else {
+    const T = TDB.tanks.find(t => t.id === ids[0]); logWater(T, todayISO(), +$('pl_pct').value); said = `Water change saved for ${T.name}`;
+  }
+  plusShut(); toast(said);
+  if (curTab === 'home') renderHome(); else if (curTab === 'fish') renderFish(); else if (curTab === 'tanks') renderTanks();
 }
 
 // ----- Share cards: a picture of a fish, a tank or a brood to send to friends -----

@@ -4,9 +4,23 @@ let fishTab = 'home', heroM = 0, heroFish = null, logOpen = false;   // which vi
 const FISH_TABS = [['home', 'Overview'], ['tank', 'Tank'], ['growth', 'Growth'], ['care', 'Care']];
 let allLogs = false, feedOpen = null;   // Growth: is every length listed; Care: are the feeding settings open (null = only while there is no schedule)
 function setFishTab(t) {
+  const top = tabsTop(), far = top !== null && top < TABS_AT;
   fishTab = t; logOpen = allLogs = false; feedOpen = null; renderFish();
-  const bar = $('fishView').querySelector('.subtabs'); if (bar && bar.getBoundingClientRect().top < 0) window.scrollTo(0, 0);
+  if (far) window.scrollTo(0, window.scrollY + tabsTop() - TABS_AT);   // scrolled down: the new tab starts at its top, right under the tabs
+  tabsUp = false; tabsY = window.scrollY; placeTabs();
 }
+// The tabs stay at the top of the screen, but slide away while you scroll down and come back when you scroll up.
+const TABS_AT = 8; let tabsUp = false, tabsY = 0;
+const tabsBar = () => document.querySelector('#fishView:not(.hidden) > .subtabs');
+function tabsTop() { const bar = tabsBar(); return bar ? bar.nextElementSibling.getBoundingClientRect().top - bar.offsetHeight - 14 : null; }   // where the tabs would be if they did not stick
+function placeTabs() {
+  const bar = tabsBar(), stuck = bar && tabsTop() < TABS_AT - 1; if (!bar) return;
+  bar.classList.toggle('stuck', stuck); bar.classList.toggle('tuck', stuck && tabsUp);
+}
+window.addEventListener('scroll', () => {
+  const y = window.scrollY; if (Math.abs(y - tabsY) > 5) { tabsUp = y > tabsY; tabsY = y; }
+  placeTabs();
+}, {passive: true});
 // Swiping sideways goes to the next tab, and round again from the last to the first. Things that slide themselves
 // (the time slider, the fish row, the row of tanks) keep their own drag, and a half-typed length is never swiped away.
 function wireSwipe() {
@@ -613,7 +627,7 @@ function renderFish() {
   v.innerHTML = h;
   restore(v, keep);
   paintChipFish(v);
-  showChip(v);
+  showChip(v); placeTabs();
   if (fishTab === 'home') { wireHero(); drawHero(); }
   if (fishTab === 'tank') {
     const {A, sp, now, step, longest} = F;
