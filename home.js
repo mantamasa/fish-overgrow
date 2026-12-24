@@ -70,7 +70,7 @@ function homeSlide({T, M}, i) {
   const right = n ? upgradeDoor(solo ? fishFacts(one) : {need: M.outgrown !== null, q: {p50: M.outgrown}}, homeUpgradeGo(T, M))
     : `<button type="button" class="door up calm" onclick="homeAdd('${T.id}')"><small>Empty tank</small><b>Add a fish</b><em>to get started</em>${icon('up')}</button>`;
   return `<div class="hero intank" role="group" aria-label="${esc(T.name)}, tank ${i + 1} of ${homeList.length}"><i class="twater"></i><i class="tbeam"></i><canvas class="weeds" aria-hidden="true"></canvas>${bubbles()}<i class="tlid"></i><i class="tlamp"></i><i class="tfeet"></i>
-    <div class="hwhen"><small>${note}</small><b>${esc(T.name.replace(' (sample data)', ''))}${isSample(T) ? SAMPLE_TAG : ''}</b></div><div class="hstage"></div>${murkLayer(T)}
+    <div class="hwhen"><small>${note}</small><b>${esc(T.name.replace(' (sample data)', ''))}${isSample(T) ? SAMPLE_TAG : ''}</b></div><div class="hstage"></div>${murkLayer(T)}${shareBtn('tank', 'Share this tank', T.id)}
     <div class="cab"><button type="button" class="door" onclick="${T.loose ? `homePlan('${one.id}', true)` : `openTank('${T.id}')`}"><small>Living here</small><b>${n} fish</b><em>${T.loose ? 'Choose its tank' : 'Tap here to edit tank'}</em>${icon('up')}</button>${right}</div></div>`;
 }
 // The fish in rows, drawn to scale with each other and never overlapping.
@@ -86,7 +86,8 @@ function homeSwim(stage, M) {
   const free = (H - tall * s) / rows.length; let y = 92;   // starts below the tank's name
   rows.forEach((r, ri) => {
     const spare = W - r.w * s, gap = spare / (r.fish.length + 1), nudge = r.fish.length === 1 && rows.length > 1 ? (ri % 2 ? -.5 : .75) * gap : (ri % 2 ? -.3 : .3) * gap;
-    let x = 4 + gap + nudge; const mid = y + (r.h * s + free) / 2;
+    let x = 4 + gap + nudge; const mid = y + (r.h * s + free) / 2, right = x + r.w * s + gap * (r.fish.length - 1);
+    if (ri === rows.length - 1) x = Math.max(4, x - Math.max(0, right - (W - 52)));   // the lowest row leaves the corner to the share button
     r.fish.forEach((f, i) => {
       const w = Math.max(12, Math.round(f.cm * s)), b = fishBitmap(f.id, Math.min(w, f.box.w)), c = document.createElement('canvas');
       c.width = b.width; c.height = b.height; c.getContext('2d').drawImage(b, 0, 0);

@@ -539,8 +539,9 @@
 },
 {
   "id": "betta",
-  "name": "Betta (Siamese fighting fish)",
+  "name": "Betta",
   "scientific_name": "Betta splendens",
+  "scientific_aliases": ["Siamese fighting fish", "Cupang"],
   "L_inf_cm": 6,
   "k": 3.0,
   "t0": -0.014,

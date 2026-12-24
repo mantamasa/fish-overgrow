@@ -315,7 +315,7 @@
   .backbox { position: absolute; z-index: 1; right: 28px; top: 41px; width: 300px; height: 206px; transform: scale(.52); transform-origin: 100% 0; opacity: .62; pointer-events: none; }
   .backbox .bbox { position: absolute; inset: 0; height: auto; border-width: 3px; }
   .backbox .bside { top: 60px; } .backbox .bhook { top: -14px; height: 30px; } .backbox .fry { filter: none; }
-  @media (max-width: 359px) { .backbox { right: 20px; transform: scale(.43); } .mum .hpills { left: 20px; right: 18px; gap: 4px; } .mum .pill { padding: 6px 9px; font-size: .68rem; } }
+  @media (max-width: 359px) { .backbox { right: 20px; transform: scale(.43); } .mum .hpills { left: 20px; right: 18px; gap: 4px; } .mum .pill { padding: 6px 7px; font-size: .64rem; } }
 
   /* tank picture with a hand or person for scale */
   .tankcard { padding: 14px 14px 12px; }
@@ -505,10 +505,14 @@
   .shead > *, .spname { min-width: 0; }
 
   /* ----- Extras: male or female, living together, water changes, growth card ----- */
-  .headact { flex: none; display: flex; align-items: center; gap: 8px; }
-  .sharebtn { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line-hi); border-radius: 50%; background: var(--card); color: var(--accent); cursor: pointer; }
+  .sharebtn { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid rgba(255, 255, 255, .45); border-radius: 50%; background: rgba(6, 28, 52, .5); color: #fff; cursor: pointer; }
   .sharebtn .ic { width: 21px; height: 21px; }
-  .sharebtn:hover { background: var(--card-hi); } .sharebtn:disabled { opacity: .5; }
+  .sharebtn:hover { background: rgba(6, 28, 52, .75); }
+  .hero .sharebtn { position: absolute; z-index: 4; right: 22px; bottom: 112px; }
+  .hero.mum .sharebtn { right: 20px; bottom: 95px; } .mum .hpills { right: 70px; }
+  .breeder .bbox .sharebtn { right: 9px; top: 17px; bottom: auto; width: 40px; height: 40px; }
+  .hero.still:not(.mum):not(.breeder) > .sharebtn { right: 16px; bottom: 86px; }
+  .fishhead { position: relative; } .fishhead .sharebtn { position: absolute; right: 14px; bottom: 12px; } .fishhead .fhtank { align-self: flex-start; margin-bottom: 36px; } .sharebtn:disabled { opacity: .5; }
   .sexrow { display: flex; gap: 4px; padding: 4px; margin-bottom: 14px; background: var(--card); border: 1px solid var(--hair); border-radius: 999px; }
   .sexrow button { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 6px 4px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: 800 .85rem var(--font); cursor: pointer; }
   .sexrow button.on { background: var(--sel); color: var(--sel-ink); }
@@ -544,7 +548,7 @@
   #toast.on { opacity: 1; transform: translate(-50%, 0); }
   @media (prefers-reduced-motion: reduce) { .intank > i.tmurk, #toast { transition: none; } }
   @media (max-width: 359px) {
-    .headact { gap: 5px; } .sharebtn { width: 40px; height: 40px; } .headact .ava { width: 40px; height: 40px; } .headact .ava canvas { width: 32px; }
+    .sharebtn { width: 40px; height: 40px; } .mum .hpills { right: 62px; }
     .top .brand .bname b { font-size: .84rem; } .top .logo { width: 38px; } .door { padding-left: 11px; padding-right: 9px; } .door b { font-size: 1.15rem; }
   }
   .door b { overflow-wrap: anywhere; }

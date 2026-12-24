@@ -217,7 +217,7 @@ function breedHero({unit, big, note, pill, status, extra, pic, rel, stats, label
     ${bubbles()}
     <div class="hwhen"><small>${unit}</small><b>${big}</b><em>${note}</em></div>
     <div class="hpills"><span class="pill white">${pill}</span><span class="pill deep">${status}</span>${extra ? `<span class="pill deep">${extra}</span>` : ''}</div>
-    <div class="hstage${rel.length > 1 ? ' school' : ''}">${rel.map(r => `<canvas class="herofish" data-sp="${pic}" data-rel="${r}" aria-hidden="true"></canvas>`).join('')}</div>
+    <div class="hstage${rel.length > 1 ? ' school' : ''}">${rel.map(r => `<canvas class="herofish" data-sp="${pic}" data-rel="${r}" aria-hidden="true"></canvas>`).join('')}</div>${shareBtn('breed', 'Share a breeding card')}
     <div class="hstats">${stats.map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('')}</div></div>`;
 }
 function paintHeroFish(root) {
@@ -239,7 +239,7 @@ function motherHero(f, p) {
   return `<div class="hero still intank mum" role="group" aria-label="${esc(`${f.name}: ${status}`)}">
     <i class="twater"></i><i class="tbeam"></i>${backBox(f, last)}<canvas class="weeds" aria-hidden="true"></canvas>${bubbles()}<i class="tlid"></i><i class="tlamp"></i><i class="tfeet"></i>
     <div class="hwhen"><small>${when.unit}</small><b>${when.big}</b><em>${when.note}</em></div>
-    <div class="hpills"><span class="pill white">${esc(p.sp.name)}</span><span class="pill deep">${status}</span></div>
+    <div class="hpills"><span class="pill white">${esc(kindOf(p.sp, 'f').replace(/'s livebearer| \(.*/, ''))}</span><span class="pill deep">${status}</span></div>${shareBtn('breed', 'Share a breeding card')}
     <div class="hstage"><canvas class="herofish" data-sp="${herPic(f)}" data-rel=".78" aria-hidden="true"></canvas></div>
     ${breedCab([['Belly', now ? now.belly + ' of 5' : '&ndash;'], ['Average brood', avg === null ? '&ndash;' : avg + ' fry'], ['Water', p.tempLogged ? p.temp + ' &deg;C' : '&ndash;']])}</div>`;
 }
@@ -256,7 +256,7 @@ function breederBox(f, b, m, {unit, big, born, status, meals, third}) {
   for (let i = 0; i < n; i++) {   // each one takes the emptiest of many spots, clear of the age in the top left corner
     let best = null, far = -1;
     for (let k = 0; k < 70; k++) {
-      const x = rnd(seed++) * (W - size), y0 = x < 84 ? 120 : 42, y = y0 + rnd(seed++) * (186 - size * .45 - y0);
+      const x = rnd(seed++) * (W - size), y0 = x < 84 ? 120 : x + size > W - 52 ? 66 : 42, y = y0 + rnd(seed++) * (186 - size * .45 - y0);
       const d = Math.min(1e9, ...spots.map(p => Math.hypot((p.x - x) / 1.7, p.y - y)));
       if (d > far) { far = d; best = {x, y}; }
     }
@@ -266,7 +266,7 @@ function breederBox(f, b, m, {unit, big, born, status, meals, third}) {
   return `<div class="hero still breeder" role="group" aria-label="${esc(`${f.name}'s fry: ${status}`)}">
     <i class="bwater"></i><canvas class="weeds" aria-hidden="true"></canvas><i class="mate" aria-hidden="true"><canvas data-sp="${m.mate.id && m.mate.id !== f.speciesId ? m.mate.id : herPic(f)}" data-w="76"></canvas></i><i class="bglass"></i>
     <div class="bbox">${BOX_PARTS}<span aria-hidden="true">${fry}</span>
-      <div class="hwhen"><small>${unit}</small><b>${big}</b><em>old</em></div></div>
+      <div class="hwhen"><small>${unit}</small><b>${big}</b><em>old</em></div>${shareBtn('breed', 'Share a fry card')}</div>
     <div class="hpills"><span class="pill white">${born}</span><span class="pill deep">${status}</span><span class="pill deep">${meals}</span></div>
     ${breedCab([['Fry', b.count != null ? b.count : '&ndash;'], ['Length', '&asymp; ' + fl(m.now)], third])}</div>`;
 }
@@ -334,7 +334,7 @@ function spawnCard(sp, b, alone) {
 
 function spawnView(f) {
   const sp = lbSpecies(f.speciesId), spawns = byDate(f.births).reverse();
-  let h = spawns.length ? broodHero(f, spawns[0]) + spawnCard(sp, spawns[0], f.fryOnly) : breedHero({unit: 'Day', big: '&ndash;', note: 'no spawn yet', pill: esc(sp.name), status: 'No spawn yet', pic: herPic(f), rel: [.78], label: f.name,
+  let h = spawns.length ? broodHero(f, spawns[0]) + spawnCard(sp, spawns[0], f.fryOnly) : breedHero({unit: 'Day', big: '&ndash;', note: 'no spawn yet', pill: esc(kindOf(sp, 'f')), status: 'No spawn yet', pic: herPic(f), rel: [.78], label: f.name,
     stats: [['Spawns', 0], ['Water', `${sp.temp_c[0]}&ndash;${sp.temp_c[1]} &deg;C`], ['pH', `${sp.ph[0].toFixed(1)}&ndash;${sp.ph[1].toFixed(1)}`]]})
     + `<div class="card empty">No spawns yet. Log one when you see eggs in the bubble nest.</div>`;
   if (!f.fryOnly) h += `<div class="card"><h2>Log a spawn</h2><div class="grid">
@@ -426,7 +426,7 @@ function renderBreeding(keepTyped = true) {
   const known = LB.species.some(s => s.id === f.speciesId);   // species can be dropped when its data is too thin
   let h = `<div class="vhead"><div><h1>Breeding</h1>${showForm ? '' : `<p class="ask-h">${f.fryOnly ? 'How are the <span>fry</span> doing?' : `How's <span>${esc(f.name)}</span> doing?`}</p>`}<p class="sub">${showForm
       ? 'Track breeding fish: when fry are due or hatching, and what to do next.'
-      : f.fryOnly ? `${known ? esc(sp.name) + ' &middot; ' : ''}${bTankLink(f.tankId)} &middot; no mother logged` : `${known ? esc(sp.name) + ' &middot; ' : ''}${bTankLink(f.tankId)} &middot; ${f.births.length} ${known && layers(sp) ? 'spawn' : 'birth'}${f.births.length === 1 ? '' : 's'} logged`}</p></div>
+      : f.fryOnly ? `${known ? esc(sp.name) + ' &middot; ' : ''}${bTankLink(f.tankId)} &middot; no mother logged` : `${known ? esc(kindOf(sp, 'f')) + ' &middot; ' : ''}${bTankLink(f.tankId)} &middot; ${f.births.length} ${known && layers(sp) ? 'spawn' : 'birth'}${f.births.length === 1 ? '' : 's'} logged`}</p></div>
     ${showForm ? '' : `<div class="ava">${smallFish(ownPic(f), 50)}</div>`}</div>`;
 
   if (addingFry) {
@@ -476,7 +476,7 @@ const fryMothers = () => BDB.females.filter(x => !x.fryOnly && !isSample(x) && L
 function addFryForm(f, known) {
   const mums = fryMothers(), cur = mums.some(x => x.id === f.id) ? f.id : '', opt = (v, t) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${t}</option>`;
   return `<div class="card"><h2>Add fry</h2><div class="grid">
-      <div class="wide"><label for="nb_mother">Mother</label><select id="nb_mother" onchange="syncFryForm()">${mums.map(x => opt(x.id, `${esc(x.name)} (${esc(lbSpecies(x.speciesId).name.toLowerCase())})`)).join('')}${opt('', 'No mother, or not sure')}${opt('new', 'A mother not listed yet')}</select></div>
+      <div class="wide"><label for="nb_mother">Mother</label><select id="nb_mother" onchange="syncFryForm()">${mums.map(x => opt(x.id, `${esc(x.name)} (${esc(kindOf(lbSpecies(x.speciesId), 'f').toLowerCase())})`)).join('')}${opt('', 'No mother, or not sure')}${opt('new', 'A mother not listed yet')}</select></div>
       <div class="wide-m" data-for="new"><label for="nb_mname">Her name</label><input type="text" id="nb_mname" maxlength="60" placeholder="e.g. Bella"></div>
       <div class="wide-m" data-for="none"><label for="nb_name">Name for the fry (optional)</label><input type="text" id="nb_name" maxlength="60" placeholder="e.g. Balcony tub"></div>
       <div class="wide" data-for="none new"><label for="nb_species_q">Species</label>${comboHTML('nb_species', known ? f.speciesId : LB.species[0].id)}</div>

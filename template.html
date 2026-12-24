@@ -2449,7 +2449,7 @@ function readExport(raw, saved) {   // saved: this browser's own data, so specie
   const id = v => typeof v === 'string' && /^[\w-]{1,40}$/.test(v) ? v : (ids[v] = ids[v] || uid());   // ids end up inside buttons, so only plain ones are kept
   const num = (v, lo, hi) => typeof v === 'number' && v >= lo && v <= hi ? v : null;
   const date = v => typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v) && v >= '1950' && v <= latest && !isNaN(isoDate(v)) ? v : null;
-  const text = (v, max, or) => typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : or;
+  const text = (v, max, or) => typeof v === 'string' && v.trim() ? v.trim().replace(/^Betta \(Siamese fighting fish\)/, 'Betta').slice(0, max) : or;   // the species' older, longer name, which unnamed fish were given
   const size = x => {   // a standard tank, or a custom one with sensible sizes
     const c = x.custom, ok = c && ['l', 'w', 'h'].every(k => num(c[k], .5, 2000)) && (!c.est || num(c.gal, .5, 50000));   // sizes typed earlier are kept beside a standard tank too
     return {tank: x.tank === CUSTOM && ok || LADDER.some(t => t.label === x.tank) ? x.tank : LADDER[0].label, ...(ok ? {custom: {l: c.l, w: c.w, h: c.h, ...(c.est ? {gal: c.gal, est: true} : {})}} : {})};
@@ -2691,7 +2691,7 @@ function tmRefresh() {
   paintTank($('tm_cv'), M.tank, M.gs.map(g => ({sp: g.sp, Lcm: g.at(m), n: g.n, sex: g.sex})));
   $('tm_rl').style.setProperty('--pct', m / M.horizon);
   const nd = M.need(m), ok = M.fits(m);
-  const sizes = M.gs.map(g => `${g.n} &times; ${esc(g.sp.name)} ${fl(g.at(m))}`).join(' &middot; ');
+  const sizes = M.gs.map(g => `${g.n} &times; ${esc(kindOf(g.sp, g.sex))} ${fl(g.at(m))}`).join(' &middot; ');
   $('tm_lab').innerHTML = `<b>${m === 0 ? 'Today' : fmtMonths(m) + ' from now'}</b><span>${sizes}.</span><span>Space needed: ${volTxt(roundVol(nd.vol))} of ${volTxt(M.tank.gal)}. ${m > 0 ? 'Around ' + dateAt(m) + '.' : ''}</span>` +
     (ok ? '' : `<span class="sbwarn">&#9888; Too crowded at this point.</span>`);
 }
@@ -2820,11 +2820,11 @@ function renderTanks() {
 
   h += `<div class="card fishhead"><div class="fhinfo"><div class="fhname">${esc(T.name)}</div><div class="fhsp">${esc(tn(tank))}</div>
     <div class="fhmeta">${dims}<br>${total} fish &middot; ${spCount} species</div>${mixFlag(M)}</div>
-    <canvas id="th_cv" class="fhtank" role="img" aria-label="Picture of the ${esc(tn(tank))} with its ${total} fish"></canvas></div>`;
+    <canvas id="th_cv" class="fhtank" role="img" aria-label="Picture of the ${esc(tn(tank))} with its ${total} fish"></canvas>${shareBtn('tank', 'Share this tank', T.id)}</div>`;
   const here = new Set(T.fish.map(e => e.fishId)), others = ownFish().filter(f => !here.has(f.id));
   const moveList = !others.length ? '' : `<div class="movelist">${others.map(f => {
     const l = fishLink(f), sp = SP.find(s => s.id === f.speciesId);
-    return `<div class="moverow"><canvas class="rowfish" data-sp="${lookNow(f)}" aria-hidden="true"></canvas><div class="spname"><b>${esc(f.name)}</b><span class="foot">${esc(sp.name)} &middot; ${l ? 'in ' + esc(l.T.name) : 'not in a tank yet'}</span></div>` +
+    return `<div class="moverow"><canvas class="rowfish" data-sp="${lookNow(f)}" aria-hidden="true"></canvas><div class="spname"><b>${esc(f.name)}</b><span class="foot">${esc(kindOf(sp, f.sex))} &middot; ${l ? 'in ' + esc(l.T.name) : 'not in a tank yet'}</span></div>` +
       `<button type="button" class="btn small primary" onclick="moveHere('${f.id}')">${isSample(T) ? 'Make its tank' : l ? 'Move here' : 'Add here'}</button></div>`;
   }).join('')}</div><h3 class="orhead">Or add a new fish</h3>`;
   h += `<div class="card"><h2>Add fish to this tank</h2>${moveList}<div class="grid">
@@ -2859,7 +2859,7 @@ function renderTanks() {
   h += mixCard(M);
   h += `<div class="card"><h2>Fish in this tank</h2>`;
   if (gs.length) h += `<table class="resp"><thead><tr><th>Species</th><th>How many</th><th>Size now</th><th>Adult size</th><th>Est. age</th><th></th></tr></thead><tbody>${gs.map(g =>
-    `<tr><td class="ttl"><div class="spcell"><canvas class="rowfish" data-sp="${lookOf(g.sp, g.at(0), g.sex)}" aria-hidden="true"></canvas><div class="spname"><b>${esc(g.linked ? g.linked.name : g.sp.name)}</b><span class="foot">${g.linked ? `${esc(g.sp.name)} &middot; ${hasSexes(g.sp.id) ? ed(g, 'sex', SEXES[g.sex] || 'Male or female?') + ' &middot; ' : ''}<button class="linkbtn" onclick="openFish('${g.linked.id}')">Open in My fish</button>` : `added ${showDate(g.e.added)}`}</span></div></div></td><td class="n" data-label="How many"><span>${ed(g, 'count', g.n)}</span></td><td class="n" data-label="Size now"><span>${ed(g, 'size', fl(g.at(0)))}</span></td><td class="n" data-label="Adult size"><span>${ed(g, 'adult', fl(g.cur.Linf))}</span></td><td class="n" data-label="Est. age"><span>${ed(g, 'age', fmtAge(g.cur.a0 + g.sp.t0 + g.m0 / 12))}</span></td><td data-label=""><span><button class="btn small danger" onclick="delTankFish('${g.e.id}')">${g.linked ? 'Take out' : 'Remove'}</button></span></td></tr>`).join('')}</tbody></table>`;
+    `<tr><td class="ttl"><div class="spcell"><canvas class="rowfish" data-sp="${lookOf(g.sp, g.at(0), g.sex)}" aria-hidden="true"></canvas><div class="spname"><b>${esc(g.linked ? g.linked.name : g.sp.name)}</b><span class="foot">${g.linked ? `${SEXES[g.sex] ? ed(g, 'sex', esc(kindOf(g.sp, g.sex))) : esc(g.sp.name) + (hasSexes(g.sp.id) ? ' &middot; ' + ed(g, 'sex', 'Male or female?') : '')} &middot; <button class="linkbtn" onclick="openFish('${g.linked.id}')">Open in My fish</button>` : `added ${showDate(g.e.added)}`}</span></div></div></td><td class="n" data-label="How many"><span>${ed(g, 'count', g.n)}</span></td><td class="n" data-label="Size now"><span>${ed(g, 'size', fl(g.at(0)))}</span></td><td class="n" data-label="Adult size"><span>${ed(g, 'adult', fl(g.cur.Linf))}</span></td><td class="n" data-label="Est. age"><span>${ed(g, 'age', fmtAge(g.cur.a0 + g.sp.t0 + g.m0 / 12))}</span></td><td data-label=""><span><button class="btn small danger" onclick="delTankFish('${g.e.id}')">${g.linked ? 'Take out' : 'Remove'}</button></span></td></tr>`).join('')}</tbody></table>`;
   else h += `<p class="hint" style="margin-top:0">No fish in this tank yet. Use the form above to add some.</p>`;
   if (gs.length) notes.unshift('Tap or click any number to change it. Setting the size or age re-anchors that fish to today.');
   if (gs.some(g => g.linked)) notes.unshift('These are the same fish as on My fish, so a change in either place shows in both. Taking a fish out keeps it in My fish.');

@@ -6,6 +6,9 @@
 // ----- Male or female -----
 // Only for species whose females have a drawing of their own. Kept on the fish itself, so My fish, My tanks and Home all show the same.
 const SEXES = {m: 'Male', f: 'Female', mix: 'Both'};
+// The species name of one particular fish, with its sign: "Guppy \u2640". \u00a0 keeps the sign on the same line, \ufe0e stops phones turning it into an emoji.
+const SEX_SIGN = {m: '\u2642\ufe0e', f: '\u2640\ufe0e', mix: '\u2642\ufe0e\u2640\ufe0e'};
+const kindOf = (sp, sex) => SEX_SIGN[sex] ? sp.name.replace(/ \(|$/, end => '\u00a0' + SEX_SIGN[sex] + end) : sp.name;   // before any brackets: Molly \u2640 (short-finned)
 const hasSexes = id => !!FISH_SPRITES[id + '-f'];
 const sexField = id => `<div id="${id}_wrap" hidden><label for="${id}">Male or female</label><select id="${id}">${sexOptions('')}</select></div>`;
 const sexOptions = now => [['', 'Not sure'], ['m', 'Male'], ['f', 'Female'], ['mix', 'Some of each']].map(([v, t]) => `<option value="${v}" ${v === (now || '') ? 'selected' : ''}>${t}</option>`).join('');
@@ -97,7 +100,7 @@ function mixPreview(p) {   // p: 'mt' on My tanks, 'nf' on My fish
   if (!mixTouched && pick.value === SP[0].id) { box.innerHTML = ''; return; }   // nothing picked yet: no warnings about the species the form starts with
   const v = p === 'nf' ? $('nf_tank').value : '', T = p === 'mt' ? TDB.tanks.find(t => t.id === TDB.sel) : v.startsWith('t:') ? TDB.tanks.find(t => t.id === v.slice(2)) : null;
   const size = parseFloat($(p + '_size').value), cm = okLen(size) ? toCm(size) : sp.sold_size_cm, curve = makeCurve(sp, cm, SCEN.mid), n = fishCount($(p + '_count').value);
-  const me = {sp, n, name: `the new ${sp.name}`, at: m => curve.at(m), ...readSex(p + '_sex', sp.id)};
+  const sex = readSex(p + '_sex', sp.id), me = {sp, n, name: `the new ${kindOf(sp, sex.sex)}`, at: m => curve.at(m), ...sex};
   const mates = T && !isSample(T) ? mixGroups(tankModel(T)) : [], r = mixCheck([...mates, me], me);
   const list = r.list.filter(x => mixAbout(x, me));
   box.innerHTML = list.length ? `<div class="mix">${list.map(mixRow).join('')}</div>` : '';
@@ -172,10 +175,13 @@ function homeWater(id) {   // the button on Home: today's change, the usual amou
   const layer = document.querySelectorAll('#homeTanks > .hero')[homeIndex()].querySelector('.tmurk'); if (layer) layer.style.opacity = 0;
 }
 
-// ----- Growth card: a picture to send to friends -----
+// ----- Share cards: a picture of a fish, a tank or a brood to send to friends -----
 const SHARE_ART = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.700"/><circle cx="6" cy="12" r="2.700"/><circle cx="18" cy="19" r="2.700"/><path d="m8.400 10.600 7.200-4.200M8.400 13.400l7.200 4.200"/></svg>';
-function growthCard(f) {
-  const F = fishFacts(f), {A, sp, now, last} = F, W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+const SITE = 'mantamasa.github.io/fish-overgrow';   // the public address, printed on the card
+const plain = html => { const el = document.createElement('textarea'); el.innerHTML = html; return el.value; };   // the page's text carries codes such as &ndash;
+// The frame every card shares: a title, a tank for paint() to fill, two lines on the cabinet, the logo and the address.
+function shareCard({title, sub, big, small, paint}) {
+  const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const c = cv.getContext('2d'), font = getComputedStyle(document.body).fontFamily, light = document.documentElement.dataset.theme === 'light';
   const K = light ? {bg: ['#d9eefc', '#eef7fd'], water: ['#8fd8f7', '#3a9fd8', '#1b74b0'], glass: '#ffffff', lid: '#ffffff', ink: '#0f2e45', soft: '#4a6880', box: '#ffffff', line: '#1272b8'}
     : {bg: ['#0a1629', '#050b17'], water: ['#1f5a93', '#0e3359', '#06182c'], glass: '#4a83b3', lid: '#293a50', ink: '#f1f8ff', soft: '#a9c6e2', box: '#0f2036', line: '#74bcf6'};
@@ -189,10 +195,10 @@ function growthCard(f) {
     c.fillStyle = col; c.textAlign = o.a || 'left'; c.fillText(s, x, y); return c.measureText(s).width;
   };
   c.fillStyle = fill(K.bg, 0, H); c.fillRect(0, 0, W, H);
-  text(f.name.replace(/ \(sample\)$/, '') + (f.count > 1 ? ` \u00d7 ${f.count}` : ''), 70, 132, 92, K.ink, {w: 940});
-  text(sp.name + (SEXES[f.sex] && f.sex !== 'mix' ? ` \u00b7 ${SEXES[f.sex].toLowerCase()}` : ''), 70, 190, 40, K.soft, {b: 700, w: 940});
+  text(title, 70, 132, 92, K.ink, {w: 940});
+  text(sub, 70, 190, 40, K.soft, {b: 700, w: 940});
   // the tank
-  const tx = 60, ty = 262, tw = W - 120, th = 720;
+  const tx = 60, ty = 262, tw = W - 120, th = 696;
   c.fillStyle = fill(K.water, ty, ty + th); c.fillRect(tx, ty, tw, th);
   c.save(); c.globalAlpha = light ? .4 : .16; c.fillStyle = fill(['#fff6dc', 'rgba(255,246,220,0)'], ty, ty + th * .8); c.beginPath(); c.moveTo(tx + tw * .2, ty); c.lineTo(tx + tw * .8, ty); c.lineTo(tx + tw, ty + th); c.lineTo(tx, ty + th); c.fill(); c.restore();
   for (let i = 0; i < 16; i++) { c.strokeStyle = `rgba(255,255,255,${(.12 + sprHash(i, 3, 8) * .25).toFixed(2)})`; c.lineWidth = 3; c.beginPath(); c.arc(tx + 40 + sprHash(i, 1, 8) * (tw - 80), ty + 60 + sprHash(i, 2, 8) * (th - 120), 6 + sprHash(i, 4, 8) * 14, 0, 6.3); c.stroke(); }
@@ -200,32 +206,17 @@ function growthCard(f) {
   c.strokeStyle = K.glass; c.lineWidth = 8; c.strokeRect(tx, ty, tw, th);
   c.fillStyle = K.lid; box(tx - 18, ty - 34, tw + 36, 52, 18); c.fill();
   c.fillStyle = '#fff3dc'; c.fillRect(tx + 90, ty + 18, tw - 180, 9);
-  // the fish then and now, to the same scale; one that hasn't grown yet is shown beside its adult size
-  const sure = m => m ? '' : '\u2248 ', grown = now - A.L0 > .05 && A.eNow * 365 >= 1;
-  const small = grown ? {cm: A.L0, l: `${fl(A.L0)}`, s: showDate(f.acquired)} : {cm: now, l: `${sure(!last && A.eNow * 365 < 1)}${fl(now)}`, s: 'today'};
-  const big = grown ? {cm: now, l: `${sure(last && now === last.L)}${fl(now)}`, s: 'today'} : {cm: Math.max(now, A.map.Linf), l: `\u2248 ${fl(A.map.Linf)}`, s: 'fully grown'};
-  [small, big].forEach(x => { x.look = lookOf(sp, x.cm, f.sex === 'mix' ? '' : f.sex); x.b = spriteBox(x.look); });
-  // both fish, each with its ruler and label under it (LAB), share the height between the lamp and the gravel
-  const LAB = 86, room = th - 60 - 58, tall = x => x.cm * x.b.h / x.b.w, k = Math.min(860 / big.cm, (room - 2 * LAB - 30) / (tall(small) + tall(big)));
-  const hs = Math.max(22 * small.b.h / small.b.w, tall(small) * k), hb = tall(big) * k, gap = Math.max(10, (room - 2 * LAB - hs - hb) / 3), top = ty + 46 + gap;
-  const draw = (x, left, cy) => {
-    const w = Math.max(22, x.cm * k), h = w * x.b.h / x.b.w, bmp = fishBitmap(x.look, Math.min(Math.round(w), x.b.w));
-    c.imageSmoothingEnabled = false; c.drawImage(bmp, left, cy - h / 2, w, h);
-    const y = cy + h / 2 + 26; c.fillStyle = '#ffffff'; c.fillRect(left, y, w, 5); c.fillRect(left, y - 10, 5, 25); c.fillRect(left + w - 5, y - 10, 5, 25);
-    c.save(); c.shadowColor = 'rgba(0,30,60,.55)'; c.shadowBlur = 10;
-    const wide = w > 330, x0 = wide ? left + w / 2 : left; c.font = `800 44px ${font}`;
-    const lw = c.measureText(x.l).width; c.font = `700 30px ${font}`; const sw = c.measureText(x.s).width, start = wide ? x0 - (lw + 16 + sw) / 2 : x0;
-    text(x.l, start, y + 58, 44, '#ffffff'); text(x.s, start + lw + 16, y + 58, 30, '#e6f4ff', {b: 700}); c.restore();
+  const fish = (id, x, y, w, flip) => {   // x, y: its top left corner; w: width in px
+    const b = spriteBox(id), h = w * b.h / b.w, bmp = fishBitmap(id, Math.min(Math.round(w), b.w));
+    c.save(); c.imageSmoothingEnabled = false; if (flip) { c.translate(2 * x + w, 0); c.scale(-1, 1); } c.drawImage(bmp, x, y, w, h); c.restore();
   };
-  const bw = big.cm * k; draw(small, 110, top + hs / 2); draw(big, tx + (tw - bw) / 2, top + hs + LAB + gap + hb / 2);
+  paint({c, font, text, box, fish, tx, ty, tw, th});
   // the cabinet
-  c.fillStyle = K.box; box(60, 1010, W - 120, 190, 34); c.fill(); c.strokeStyle = K.line; c.globalAlpha = .45; c.lineWidth = 3; c.stroke(); c.globalAlpha = 1;
-  const months = A.eNow * 12, time = months < 2 ? daysTxt(Math.max(1, Math.round(A.eNow * 365.25))).replace(/^(\d+) days$/, (s, d) => d >= 14 ? `${Math.round(d / 7)} weeks` : s) : monthWords(months);
-  text(grown ? `Grew ${fl(now - A.L0)}` : `Could reach ${fl(A.map.Linf)}`, W / 2, 1100, 68, K.ink, {a: 'center', w: 880});
-  text(grown ? `in ${time}${now / A.L0 >= 1.5 ? ` \u00b7 ${(now / A.L0).toFixed(1).replace(/\.0$/, '')} times as long` : ''}` : 'when fully grown', W / 2, 1160, 38, K.soft, {a: 'center', b: 700, w: 880});
+  c.fillStyle = K.box; box(60, 984, W - 120, 190, 34); c.fill(); c.strokeStyle = K.line; c.globalAlpha = .45; c.lineWidth = 3; c.stroke(); c.globalAlpha = 1;
+  text(big, W / 2, 1074, 68, K.ink, {a: 'center', w: 880}); text(small, W / 2, 1134, 38, K.soft, {a: 'center', b: 700, w: 880});
   // the logo, taken from the one at the top of the page
   const mark = document.querySelector('.brand .logo svg'), name = 'TankGrowth';
-  c.save(); c.translate(70, 1232); c.scale(1.35, 1.35); c.translate(-4, -11);
+  c.save(); c.translate(70, 1202); c.scale(1.35, 1.35); c.translate(-4, -11);
   mark.querySelectorAll('rect, path, circle, ellipse').forEach(el => {
     c.save(); const g = el.closest('g'), m = g && g.transform.baseVal.consolidate(); if (m) c.transform(m.matrix.a, m.matrix.b, m.matrix.c, m.matrix.d, m.matrix.e, m.matrix.f);
     c.fillStyle = getComputedStyle(el).fill; const n = a => +el.getAttribute(a) || 0;
@@ -234,8 +225,109 @@ function growthCard(f) {
     c.restore();
   });
   c.restore();
-  text(name, 160, 1277, 44, K.ink); text(showDate(todayISO()), W - 70, 1277, 32, K.soft, {a: 'right', b: 700});
+  text(name, 160, 1247, 44, K.ink); text(showDate(todayISO()), W - 70, 1247, 32, K.soft, {a: 'right', b: 700});
+  text(SITE, 70, 1301, 30, K.soft, {b: 700, w: 940});
   return cv;
+}
+function growthCard(f) {   // the fish when you got it and now
+  const F = fishFacts(f), {A, sp, now, last} = F;
+  // the fish then and now, to the same scale; one that hasn't grown yet is shown beside its adult size
+  const sure = m => m ? '' : '\u2248 ', grown = now - A.L0 > .05 && A.eNow * 365 >= 1;
+  const small = grown ? {cm: A.L0, l: `${fl(A.L0)}`, s: showDate(f.acquired)} : {cm: now, l: `${sure(!last && A.eNow * 365 < 1)}${fl(now)}`, s: 'today'};
+  const big = grown ? {cm: now, l: `${sure(last && now === last.L)}${fl(now)}`, s: 'today'} : {cm: Math.max(now, A.map.Linf), l: `\u2248 ${fl(A.map.Linf)}`, s: 'fully grown'};
+  [small, big].forEach(x => { x.look = lookOf(sp, x.cm, f.sex === 'mix' ? '' : f.sex); x.b = spriteBox(x.look); });
+  const months = A.eNow * 12, time = months < 2 ? daysTxt(Math.max(1, Math.round(A.eNow * 365.25))).replace(/^(\d+) days$/, (s, d) => d >= 14 ? `${Math.round(d / 7)} weeks` : s) : monthWords(months);
+  return shareCard({title: f.name.replace(/ \(sample\)$/, '') + (f.count > 1 ? ` \u00d7 ${f.count}` : ''), sub: kindOf(sp, f.sex),
+    big: grown ? `Grew ${fl(now - A.L0)}` : `Could reach ${fl(A.map.Linf)}`,
+    small: grown ? `in ${time}${now / A.L0 >= 1.5 ? ` \u00b7 ${(now / A.L0).toFixed(1).replace(/\.0$/, '')} times as long` : ''}` : 'when fully grown',
+    paint: ({c, font, text, fish, tx, ty, tw, th}) => {
+      // both fish, each with its ruler and label under it (LAB), share the height between the lamp and the gravel
+      const LAB = 86, room = th - 60 - 58, tall = x => x.cm * x.b.h / x.b.w, k = Math.min(860 / big.cm, (room - 2 * LAB - 30) / (tall(small) + tall(big)));
+      const hs = Math.max(22 * small.b.h / small.b.w, tall(small) * k), hb = tall(big) * k, gap = Math.max(10, (room - 2 * LAB - hs - hb) / 3), top = ty + 46 + gap;
+      const draw = (x, left, cy) => {
+        const w = Math.max(22, x.cm * k), h = w * x.b.h / x.b.w; fish(x.look, left, cy - h / 2, w);
+        const y = cy + h / 2 + 26; c.fillStyle = '#ffffff'; c.fillRect(left, y, w, 5); c.fillRect(left, y - 10, 5, 25); c.fillRect(left + w - 5, y - 10, 5, 25);
+        c.save(); c.shadowColor = 'rgba(0,30,60,.55)'; c.shadowBlur = 10;
+        const wide = w > 330, x0 = wide ? left + w / 2 : left; c.font = `800 44px ${font}`;
+        const lw = c.measureText(x.l).width; c.font = `700 30px ${font}`; const sw = c.measureText(x.s).width, start = wide ? x0 - (lw + 16 + sw) / 2 : x0;
+        text(x.l, start, y + 58, 44, '#ffffff'); text(x.s, start + lw + 16, y + 58, 30, '#e6f4ff', {b: 700}); c.restore();
+      };
+      const bw = big.cm * k; draw(small, 110, top + hs / 2); draw(big, tx + (tw - bw) / 2, top + hs + LAB + gap + hb / 2);
+    }});
+}
+// Everyone in the tank, drawn to scale with each other in one to four rows, whichever shows them biggest.
+function tankCard(T, M) {
+  const all = []; M.gs.forEach(g => { for (let k = 0; k < g.n && k < 30; k++) { const id = lookOf(g.sp, g.at(0), g.sex === 'mix' ? (k % 2 ? 'm' : 'f') : g.sex), b = spriteBox(id); all.push({id, k, cm: g.at(0), r: b.h / b.w}); } });
+  const show = all.sort((a, b) => a.k - b.k || b.cm - a.cm).slice(0, 14).sort((a, b) => b.cm - a.cm), n = M.gs.reduce((a, g) => a + g.n, 0), used = Math.round(100 * M.need(0).vol / M.tank.gal);
+  const names = M.gs.map(g => `${g.linked ? g.linked.name : g.sp.name}${g.n > 1 ? ` \u00d7 ${g.n}` : ''}`), kinds = new Set(M.gs.map(g => g.sp.id)).size;
+  return shareCard({title: T.name.replace(/ \(sample data\)$/, ''), sub: `${tn(M.tank)} \u00b7 ${tkDims(M.tank)}`,
+    big: !n ? 'Ready for fish' : n === 1 ? `${names[0]}, ${fl(M.gs[0].at(0))}` : `${n} fish${kinds > 1 ? ` \u00b7 ${kinds} species` : ''}`,
+    small: !n ? 'An empty tank, for now' : n === 1 ? `using ${used > 100 ? 'more than all' : used + '%'} of the room` : joinNames(names.length > 4 ? [...names.slice(0, 3), `${names.length - 3} more`] : names),
+    paint: ({fish, tx, ty, tw, th}) => {
+      if (!show.length) return;
+      const W = tw - 70, H = th - 120, px = (x, s) => Math.max(30, x.cm * s); let best = null;
+      for (let R = 1; R <= Math.min(4, show.length); R++) {
+        const rows = Array.from({length: R}, () => ({fish: [], w: 0, h: 0}));
+        show.forEach(x => { const r = rows.slice().sort((a, b) => a.w - b.w)[0]; r.fish.push(x); r.w += x.cm; r.h = Math.max(r.h, x.cm * x.r); });
+        const s = Math.min(W * .86 / Math.max(...rows.map(r => r.w)), H * .84 / rows.reduce((a, r) => a + r.h, 0)); if (!best || s > best.s) best = {rows, s};
+      }
+      const {rows, s} = best; rows.sort((a, b) => a.h - b.h);   // small ones higher up
+      const free = (H - rows.reduce((a, r) => a + r.h * s, 0)) / rows.length; let y = ty + 52;
+      rows.forEach((r, ri) => {
+        const gap = Math.max(0, W - r.fish.reduce((a, x) => a + px(x, s), 0)) / (r.fish.length + 1), nudge = rows.length < 2 ? 0 : (ri % 2 ? -.35 : .35) * gap, mid = y + (r.h * s + free) / 2; let x = tx + 35 + gap + nudge;
+        r.fish.forEach((f, i) => { const w = px(f, s); fish(f.id, x, mid - w * f.r / 2 + (r.fish.length > 1 ? (i % 2 ? 1 : -1) * free * .16 : 0), w); x += w + gap; });
+        y += r.h * s + free;
+      });
+    }});
+}
+// Breeding: the brood when that is what's on screen, or else the mother and when she is due.
+const showsFry = f => f.births.length > 0 && (!!f.fryOnly || layers(lbSpecies(f.speciesId)) || breedTab === 'fry');
+function breedCard(f) {
+  const sp = lbSpecies(f.speciesId), last = byDate(f.births).pop(), name = f.name.replace(/ \(sample\)$/, ''), eggs = layers(sp);
+  const rnd = i => { const x = Math.sin(i * 127.1 + 3) * 43758.5; return x - Math.floor(x); };
+  const boxOf = ({c, box}, x, y, w, h, k) => {   // the clear breeder box, hung from the rim; k: how big its parts are drawn
+    c.save(); c.fillStyle = 'rgba(255,255,255,.1)'; box(x, y, w, h, 22 * k); c.fill(); c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 5 * k; c.stroke();
+    c.fillStyle = 'rgba(255,255,255,.08)'; c.beginPath(); c.moveTo(x + w * .62, y + 6); c.lineTo(x + w * .78, y + 6); c.lineTo(x + w * .66, y + h - 6); c.lineTo(x + w * .5, y + h - 6); c.fill();
+    c.fillStyle = 'rgba(4,18,38,.38)'; for (let i = x + 26 * k; i < x + w - 30 * k; i += 26 * k) c.fillRect(i, y + h - 34 * k, 10 * k, 20 * k);
+    c.fillStyle = '#c3dcf1'; box(x - 14 * k, y - 10 * k, w + 28 * k, 22 * k, 8 * k); c.fill(); [x + 40 * k, x + w - 100 * k].forEach(a => { box(a, y - 30 * k, 60 * k, 52 * k, 10 * k); c.fill(); }); c.restore();
+  };
+  // each one takes the emptiest of many spots, so none hide each other
+  const school = ({fish}, id, n, size, x, y, w, h) => {
+    const b = spriteBox(id), spots = []; let seed = 1;
+    for (let i = 0; i < n; i++) { let best = null, far = -1;
+      for (let j = 0; j < 80; j++) { const q = {x: rnd(seed++) * (w - size), y: rnd(seed++) * (h - size * b.h / b.w)}, d = Math.min(1e9, ...spots.map(p => Math.hypot((p.x - q.x) / 1.8, p.y - q.y))); if (d > far) { far = d; best = q; } }
+      spots.push(best); }
+    spots.forEach((p, i) => fish(id, x + p.x, y + p.y, size * (.86 + rnd(i + 30) * .14), rnd(i + 70) > .6));
+  };
+  if (showsFry(f)) {
+    const m = fryModel(f, last), id = fryPic(f, m), n = Math.min(14, drawnCount(last)), inNest = eggs && m.age < sp.hatch_days[0];
+    return shareCard({title: f.fryOnly ? name : `${name}'s fry`, sub: sp.name,
+      big: inNest ? 'Eggs in the nest' : last.count != null ? `${last.count} fry` : 'New fry',
+      small: inNest ? `laid ${plain(dateRange(m.born, m.born))}` : `${ageWords(m.age)} old \u00b7 about ${fl(m.now)} long`,
+      paint: k => {
+        const {tx, ty, tw, th} = k, size = 84 + 74 * Math.min(1, m.now / (m.safe || sp.adult_cm));
+        if (eggs) { school(k, id, n, size, tx + 70, ty + 80, tw - 140, th - 190); return; }
+        boxOf(k, tx + 90, ty + 44, tw - 180, 390, 1); school(k, id, n, size, tx + 130, ty + 80, tw - 260, 290);
+        const b = spriteBox(herPic(f)), w = Math.min(330, 160 * b.w / b.h); if (!f.fryOnly) k.fish(herPic(f), tx + tw - w - 90, ty + th - 132 - w * b.h / b.w / 2, w, true);
+      }});
+  }
+  const p = eggs ? {why: true} : predictDrop(f), today = isoDate(todayISO()), a = p.why ? 0 : daysBetween(today, p.start), z = p.why ? 0 : daysBetween(today, p.end), n = f.births.length;
+  const seen = `${n} ${eggs ? 'spawn' : 'birth'}${n === 1 ? '' : 's'} logged so far`;
+  return shareCard({title: name, sub: kindOf(sp, 'f'),
+    big: eggs ? 'Getting ready to spawn' : p.why ? 'No due date yet' : z < 0 ? 'Fry are overdue' : a <= 0 ? 'Fry any day now' : a === z ? `Fry due in ${daysTxt(a)}` : `Fry due in ${a}\u2013${z} days`,
+    small: p.why ? seen : `${z < 0 ? 'expected ' : ''}${plain(between(p.start, p.end))}`,
+    paint: k => {
+      const {tx, ty, tw, th} = k, m = last && !eggs && fryModel(f, last), home = m && m.age < 365 && (m.never || m.p50 > m.age), b = spriteBox(herPic(f));
+      if (home) { boxOf(k, tx + tw - 420, ty + 40, 350, 190, .6); school(k, fryPic(f, m), Math.min(8, drawnCount(last)), 58, tx + tw - 396, ty + 62, 302, 130); }
+      const w = Math.min(700, (home ? 330 : 430) * b.w / b.h), h = w * b.h / b.w; k.fish(herPic(f), tx + (tw - w) / 2, ty + (home ? 250 + (th - 310 - h) / 2 : 46 + (th - 106 - h) / 2), w);
+    }});
+}
+// The round button in the corner of a tank. kind: fish, tank (with its id) or breed.
+const shareBtn = (kind, what, id = '') => `<button type="button" class="sharebtn" onclick="shareIt(this, '${kind}', '${id}')" aria-label="${what}" title="${what}">${SHARE_ART}</button>`;
+function cardFor(kind, id) {
+  if (kind === 'fish') { const f = curFish(); return {cv: growthCard(f), name: f.name + ' growth'}; }
+  if (kind === 'breed') { const f = curFemale(); return {cv: breedCard(f), name: f.name + (showsFry(f) ? ' fry' : ' breeding')}; }
+  const x = homeList.find(h => h.T.id === id), T = TDB.tanks.find(t => t.id === id) || x.T; return {cv: tankCard(T, tankModel(T)), name: T.name.replace(/( tank)?( \(sample data\))?$/, '') + ' tank'};
 }
 let toastT = 0;
 function toast(msg) {
@@ -243,16 +335,16 @@ function toast(msg) {
   el.textContent = msg; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 3200);
 }
 // Phones open their own share menu. Where that isn't possible, and on computers, the picture is downloaded instead.
-async function shareGrowth(btn) {
-  const f = curFish(); if (!f || btn.disabled) return; btn.disabled = true;
+async function shareIt(btn, kind, id) {
+  if (btn.disabled) return; btn.disabled = true;
   try {
     if (document.fonts) await document.fonts.ready;
-    const blob = await new Promise(r => growthCard(f).toBlob(r, 'image/png')); if (!blob) throw new Error('no picture');
-    const file = new File([blob], `${f.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'my-fish'}-growth.png`, {type: 'image/png'});
+    const {cv, name} = cardFor(kind, id), blob = await new Promise(r => cv.toBlob(r, 'image/png')); if (!blob) throw new Error('no picture');
+    const file = new File([blob], `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(-60).replace(/^-|-$/g, '')}.png`, {type: 'image/png'});
     if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({files: [file]})) {
       try { await navigator.share({files: [file]}); return; } catch (e) { if (e.name === 'AbortError') return; }   // closed the menu: nothing more to do
     }
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 30000);
-    toast('Growth card saved to your downloads');
+    toast('Picture saved to your downloads');
   } catch (e) { toast('Could not make the picture. Please try again.'); } finally { btn.disabled = false; }
 }
