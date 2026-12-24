@@ -438,9 +438,9 @@ function renderBreeding(keepTyped = true) {
     h += addFryForm(f, known);
   } else if (showForm) {
     h += `<div class="card"><h2>Add a female or pair</h2><div class="grid">
-      <div class="wide-m"><label for="bn_name">Nickname</label><input type="text" id="bn_name" maxlength="60" placeholder="e.g. Bella"></div>
-      <div class="wide"><label for="bn_species_q">Species</label>${comboHTML('bn_species', LB.species[0].id)}</div>
-      <div class="wide"><label for="bn_tank">Tank</label><select id="bn_tank">${bTankOptions('')}</select></div>
+      <div class="addhead"><div><label for="bn_name">Nickname</label><input type="text" id="bn_name" maxlength="60" placeholder="e.g. Bella"></div>${fishPicHTML('bn_species')}</div>
+      <div style="grid-column: 1 / -1"><label for="bn_species_q">Species</label>${comboHTML('bn_species', LB.species[0].id)}</div>
+      <div style="grid-column: 1 / -1"><label for="bn_tank">Tank</label><select id="bn_tank">${bTankOptions('')}</select></div>
       <div><label for="bn_birth">Last birth or spawn (if you know it)</label><input type="date" id="bn_birth" max="${todayISO()}"></div>
       <div><label for="bn_mated">Mating date, livebearers (if you know it)</label><input type="date" id="bn_mated" max="${todayISO()}"></div>
       <div class="row" style="grid-column: 1 / -1"><button class="btn primary" onclick="addFemale()">Save</button><button class="btn" onclick="toggleAddFemale()">Cancel</button></div></div>
@@ -482,9 +482,9 @@ function addFryForm(f, known) {
   const mums = fryMothers(), cur = mums.some(x => x.id === f.id) ? f.id : '', opt = (v, t) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${t}</option>`;
   return `<div class="card"><h2>Add fry</h2><div class="grid">
       <div class="wide"><label for="nb_mother">Mother</label><select id="nb_mother" onchange="syncFryForm()">${mums.map(x => opt(x.id, `${esc(x.name)} (${esc(kindOf(lbSpecies(x.speciesId), 'f').toLowerCase())})`)).join('')}${opt('', 'No mother, or not sure')}${opt('new', 'A mother not listed yet')}</select></div>
-      <div class="wide-m" data-for="new"><label for="nb_mname">Her name</label><input type="text" id="nb_mname" maxlength="60" placeholder="e.g. Bella"></div>
-      <div class="wide-m" data-for="none"><label for="nb_name">Name for the fry (optional)</label><input type="text" id="nb_name" maxlength="60" placeholder="e.g. Balcony tub"></div>
-      <div class="wide" data-for="none new"><label for="nb_species_q">Species</label>${comboHTML('nb_species', known ? f.speciesId : LB.species[0].id)}</div>
+      <div class="addhead" data-for="none new"><div><div data-for="new"><label for="nb_mname">Her name</label><input type="text" id="nb_mname" maxlength="60" placeholder="e.g. Bella"></div>
+        <div data-for="none"><label for="nb_name">Name for the fry (optional)</label><input type="text" id="nb_name" maxlength="60" placeholder="e.g. Balcony tub"></div></div>${fishPicHTML('nb_species')}</div>
+      <div style="grid-column: 1 / -1" data-for="none new"><label for="nb_species_q">Species</label>${comboHTML('nb_species', known ? f.speciesId : LB.species[0].id)}</div>
       <div class="newrow"><label for="nb_age">Rough age now</label><div class="agein"><input type="number" id="nb_age" min="0" step="1" value="0" oninput="setFryAge()"><select id="nb_ageu" aria-label="Unit of age" onchange="setFryAge()"><option value="1">days</option><option value="7">weeks</option><option value="30.44">months</option></select></div></div>
       <div><label for="nb_date" id="nb_datel"></label><input type="date" id="nb_date" max="${todayISO()}" value="${todayISO()}" onchange="setFryDate()"></div>
       <div><label for="nb_count">How many (optional)</label><input type="number" id="nb_count" min="1" step="1"></div>

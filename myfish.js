@@ -590,7 +590,7 @@ function renderFish() {
   if (showForm) {
     let h = head('', 'Each fish gets its own growth curve, tank plan and care notes.');
     h += `<div class="card"><h2>Add ${only ? 'your' : 'a'} fish</h2><div class="addhead"><div><label for="nf_name">Name</label><input type="text" id="nf_name" maxlength="60" placeholder="e.g. Rex"></div>
-      <div class="fishpic" id="nf_pic" aria-hidden="true"><canvas></canvas><div class="cap"></div></div></div>
+      ${fishPicHTML('nf_species')}</div>
     <div class="grid">
       <div style="grid-column: 1 / -1"><label for="nf_species_q">Species</label>${comboHTML('nf_species', SP[0].id)}</div>
       ${sexField('nf_sex')}

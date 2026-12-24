@@ -947,9 +947,11 @@
 {
   "id": "datnoid",
   "name": "Datnoid",
-  "scientific_name": "Datnioides pulcher",
+  "scientific_name": "Datnioides spp.",
   "scientific_aliases": [
+    "Datnioides pulcher",
     "Datnioides microlepis",
+    "Siamese datnoid",
     "Siamese tiger perch",
     "Siamese tigerfish",
     "Siamese tiger fish",
@@ -1005,8 +1007,9 @@
 {
   "id": "peacock-bass",
   "name": "Peacock bass",
-  "scientific_name": "Cichla ocellaris",
+  "scientific_name": "Cichla spp.",
   "scientific_aliases": [
+    "Cichla ocellaris",
     "Cichla monoculus",
     "Pbass",
     "P bass",
@@ -1026,13 +1029,13 @@
   "behavior_type": "active",
   "growth_speed": "very fast",
   "confidence": "medium",
-  "notes": "Often sold as cute 5 cm babies. Wild ones can reach 74 cm, but over 61 cm is rare in a tank. Keepers report 3 to 4 cm a month at first. Shops mix it up with Cichla monoculus, and other Cichla species can grow larger.",
+  "notes": "Covers the smaller kinds usually sold as babies of about 5 cm: Cichla ocellaris and its lookalike Cichla monoculus. Sizes here are for ocellaris: wild ones can reach 74 cm, but over 61 cm is rare in a tank. Keepers report 3 to 4 cm a month at first. Bigger kinds need more room than shown here: the speckled peacock bass (Cichla temensis) can reach 99 cm.",
   "fishbase": {
     "vb_growth": "Cichla monoculus only: L_inf 53.6 cm, K 0.38 (Lago Grande, Brazil)",
     "max_length_cm": 74,
     "length_type": "TL",
     "common_length_cm": null,
-    "note": "No growth parameters for C. ocellaris itself."
+    "note": "Values are for Cichla ocellaris. No growth parameters for C. ocellaris itself."
   },
   "sources": [
     {
@@ -1049,6 +1052,11 @@
       "title": "FishBase: Cichla monoculus growth",
       "url": "https://www.fishbase.se/popdyn/PopGrowthList.php?ID=13270",
       "quality": "wild growth of its close relative"
+    },
+    {
+      "title": "FishBase: Cichla temensis",
+      "url": "https://www.fishbase.se/summary/Cichla-temensis.html",
+      "quality": "a bigger kind, max 99 cm TL"
     },
     {
       "title": "Wikipedia: Cichla ocellaris",

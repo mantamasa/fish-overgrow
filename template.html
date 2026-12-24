@@ -69,7 +69,9 @@
 
   /* cards */
   .card { background: var(--card); border: 2px solid var(--line-hi); border-radius: var(--r); padding: 18px 20px; margin-bottom: 24px; box-shadow: 4px 4px 0 var(--edge); }
-  .controls { display: grid; grid-template-columns: 1.7fr auto 1.1fr .9fr; gap: 16px; align-items: end; }
+  .controls { display: grid; grid-template: "sp un pic" "size n pic" "hint hint hint" / 1fr 1fr minmax(220px, 280px); gap: 16px 20px; align-items: end; }
+  .controls > .fishpic { grid-area: pic; align-self: stretch; }
+  @media (max-width: 900px) { .controls { grid-template: "sp pic" "un pic" "size n" "hint hint" / 1fr minmax(220px, 280px); } }
   .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); align-items: end; }
   .empty { text-align: center; color: var(--muted); padding: 22px 20px; }
 
@@ -93,12 +95,18 @@
   button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .samplebar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; padding: 10px 14px;
     border: 2px dashed var(--line-hi); border-radius: var(--r); color: var(--muted); font-size: .92rem; }
-  .addhead { display: grid; grid-template-columns: minmax(150px, 240px) 1fr; gap: 16px; align-items: start; margin-bottom: 14px; }
+  .addhead { display: grid; grid-template-columns: 1fr minmax(220px, 280px); gap: 16px; align-items: start; margin-bottom: 14px; }
+  .grid > .addhead { grid-column: 1 / -1; margin-bottom: 0; }
+  .addhead[hidden] { display: none; }
   .fishpic { position: relative; overflow: hidden; display: grid; place-items: center; align-content: center; gap: 6px; min-height: 124px; padding: 10px 8px 18px;
     background: linear-gradient(180deg, var(--field), var(--water-lo)); border: 2px solid var(--line-hi); border-radius: 8px; }
   .fishpic::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: repeating-linear-gradient(90deg, var(--gravel1) 0 6px, var(--gravel2) 6px 12px); }
   .fishpic canvas { image-rendering: pixelated; display: block; height: auto; animation: bob 2.6s step-end infinite; }
   .fishpic .cap { position: relative; z-index: 1; font-size: .78rem; font-style: italic; color: var(--muted); text-align: center; line-height: 1.2; margin-bottom: -6px; }
+  button.fishpic { width: 100%; padding-left: 0; padding-right: 0; font: inherit; color: inherit; cursor: pointer; }
+  button.fishpic .cap { padding: 0 8px; }
+  button.fishpic .combo-chev { top: 8px; right: 8px; }
+  button.fishpic:hover { border-color: var(--accent); }
   @keyframes bob { 50% { transform: translateY(calc(var(--s, 3) * -1px)); } }
   @media (prefers-reduced-motion: reduce) { .fishpic canvas { animation: none; } }
   .tankbox { max-width: 720px; margin: 0 auto 22px; }
@@ -332,8 +340,7 @@
     .top .seg { flex: 1; }
     .top .seg button { flex: 1; }
     .card { padding: 16px 14px; box-shadow: 3px 3px 0 var(--edge); }
-    .controls { grid-template-columns: 1fr 1fr; gap: 14px; }
-    .controls > :first-child, .controls > .unitslot { grid-column: 1 / -1; }
+    .controls { grid-template: "sp sp" "un un" "size pic" "n pic" "hint hint" / 1fr 1fr; gap: 14px 12px; }
     .unitslot .seg { flex: 1; }
     .unitslot .seg button { flex: 1; }
     .stats { box-shadow: 3px 3px 0 var(--edge); }
@@ -380,7 +387,6 @@
   }
   @media (max-width: 380px) {
     .brand small { display: none; }
-    .controls { grid-template-columns: 1fr; }
   }
 /*BREEDING_CSS*//*THEME_CSS*/</style>
 </head>
@@ -406,20 +412,20 @@
   <p class="sub">How big, how fast, what tank? Pick a fish and the size you'd buy it at to see its predicted growth and when each tank stops being enough.</p>
 
   <div class="card controls">
-    <div>
+    <div style="grid-area: sp">
       <label for="species_q">Species</label>
       <div id="speciesCombo"></div>
     </div>
-    <div class="unitslot" id="unitSlot"><label>Units</label></div>
-    <div>
+    <div class="unitslot" id="unitSlot" style="grid-area: un"><label>Units</label></div>
+    <div style="grid-area: size">
       <label for="size" id="sizeLabel">Size when you'd buy it</label>
       <input type="number" id="size" min="0.5" step="0.5">
     </div>
-    <div>
+    <div style="grid-area: n">
       <label for="group">How many fish</label>
       <input type="number" id="group" min="1" max="30" step="1">
     </div>
-    <div class="hint" id="inputHint" style="grid-column: 1 / -1; margin-top:-6px"></div>
+    <div class="hint" id="inputHint" style="grid-area: hint; margin-top:-6px"></div>
   </div>
 
   <div id="tkBuy"></div>
@@ -670,10 +676,13 @@ function hilite(text, toks) {
   }
   return out + esc(text.slice(last));
 }
+const GRID_ICON = `<svg class="combo-chev" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>`;
+// The picture of the chosen fish, beside its species field: tapping it opens the same list.
+const fishPicHTML = forId => `<button type="button" class="fishpic" data-pick="${forId}" aria-haspopup="dialog" aria-label="Pick a species"><canvas></canvas><span class="cap"></span>${GRID_ICON}</button>`;
 function comboHTML(id, value) {
   return `<div class="combo"><input type="hidden" id="${id}" value="${value}">
     <input type="text" class="combo-in" id="${id}_q" readonly aria-haspopup="dialog" autocomplete="off" placeholder="Tap to pick a fish">
-    <svg class="combo-chev" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg></div>`;
+    ${GRID_ICON}</div>`;
 }
 // The species field opens a gallery of fish pictures with their names underneath, so a beginner can pick a fish by how it looks.
 let pickState = null;
@@ -719,8 +728,8 @@ function sizePickPics() {
   });
 }
 window.addEventListener('resize', sizePickPics);
-function openPicker(hidden, input) {
-  const ov = pickModal(); pickState = {hidden, input};
+function openPicker(hidden, input, from) {   // from: what was tapped, if not the field itself
+  const ov = pickModal(); pickState = {hidden, input, from: from || input};
   ov.hidden = false; document.body.style.overflow = 'hidden';
   $('pick_q').value = ''; renderPick('');
   const sel = ov.querySelector('.pickcard[aria-pressed="true"]'); if (sel) sel.scrollIntoView({block: 'center'});
@@ -729,7 +738,7 @@ function openPicker(hidden, input) {
 function closePicker() {
   const ov = document.getElementById('pickov'); if (!ov || ov.hidden) return;
   ov.hidden = true; document.body.style.overflow = '';
-  if (pickState) pickState.input.focus({preventScroll: true});
+  if (pickState) pickState.from.focus({preventScroll: true});
   pickState = null;
 }
 function pickChoose(id) {
@@ -744,6 +753,11 @@ function mountCombo(hidden, list) {   // list: offer only these species (Breedin
   hidden.pickList = list;
   input.value = ((list || SP).find(s => s.id === hidden.value) || (list || SP)[0]).name;
   const open = () => openPicker(hidden, input);
+  const pic = document.querySelector(`[data-pick="${hidden.id}"]`), sex = $(hidden.id.replace('species', 'sex'));
+  if (pic) {
+    const show = () => { const s = (list || SP).find(x => x.id === hidden.value) || (list || SP)[0]; paintPic(pic, s.pic || lookOf(s, 1e6, sex ? sex.value : '')); pic.querySelector('.cap').textContent = sciShort(s); };
+    pic.addEventListener('click', () => openPicker(hidden, input, pic)); hidden.addEventListener('change', show); if (sex) sex.addEventListener('change', show); show();
+  }
   input.addEventListener('click', open);
   input.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') { e.preventDefault(); open(); } });
 }
@@ -1822,18 +1836,13 @@ function paintFish(canvas, id) {
   g.forEach((row, y) => row.forEach((c, x) => { if (c) { ctx.fillStyle = c; ctx.fillRect(x, y, 1, 1); } }));
 }
 
-// Picture beside the Name field in the add form: redrawn whenever the species changes.
 function paintPic(pic, id) {   // draw a species sprite into a .fishpic box at a whole-number scale
   const cv = pic.querySelector('canvas'), s = phoneMQ.matches ? 2 : 3;
   paintFish(cv, id);
   cv.style.width = SPR_W * s + 'px'; cv.style.setProperty('--s', s);
 }
-function showNfFish() {
-  const h = $('nf_species'), pic = $('nf_pic'); if (!h || !pic) return;
-  const sex = $('nf_sex'), sp = SP.find(x => x.id === h.value) || SP[0];
-  paintPic(pic, lookOf(sp, 1e6, sex ? sex.value : ''));
-  document.querySelector('label[for="nf_size"]').textContent = `${lenWord(sp)} then (${unit})`;
-  pic.querySelector('.cap').textContent = sciShort(SP.find(x => x.id === h.value) || SP[0]);
+function nfLabel() {   // rays are measured by width, so the label follows the species
+  const h = $('nf_species'); if (h) document.querySelector('label[for="nf_size"]').textContent = `${lenWord(SP.find(x => x.id === h.value) || SP[0])} then (${unit})`;
 }
 
 // ---------- tank scene (Before you buy) ----------
@@ -2194,7 +2203,7 @@ function init() {
     tankStep = +b.dataset.i; tkMem.tk = null; showTank();
     const nb = $('tk_chips').querySelector(`[data-i="${tankStep}"]`); if (nb) nb.focus();   // chips are rebuilt, so keep keyboard focus on the same one
   });
-  $('speciesCombo').innerHTML = comboHTML('species', SP[0].id);
+  $('speciesCombo').innerHTML = comboHTML('species', SP[0].id); $('inputHint').insertAdjacentHTML('beforebegin', fishPicHTML('species'));
   mountCombo($('species'));
   $('species').addEventListener('change', resetInputs);
   const fresh = () => { tkMem.tk = null; render(); };   // a new size or count starts the preview over
@@ -2641,7 +2650,7 @@ function fishChart(A) {
 /*MYFISH_JS*/function restore(v, keep) {
   // the search box text (*_q) is rebuilt from the hidden species value, so it is not restored directly
   Object.keys(keep).forEach(id => { const el = v.querySelector('#' + id); if (el && keep[id] !== '' && !/^(fishSel|st_)|_q$/.test(id)) el.value = keep[id]; });
-  const nf = v.querySelector('#nf_species'); if (nf) { mountCombo(nf); nf.addEventListener('change', showNfFish); v.querySelector('#nf_sex').addEventListener('change', showNfFish); showNfFish(); }
+  const nf = v.querySelector('#nf_species'); if (nf) { mountCombo(nf); nf.addEventListener('change', nfLabel); nfLabel(); }
   tankPick('nf');
   if (nf) wireMix('nf');
 }
@@ -3080,8 +3089,8 @@ function renderTanks() {
   }).join('')}</div><h3 class="orhead">Or add a new fish</h3>`;
   h += `<div class="card"><h2>Add fish to this tank</h2>${moveList}<div class="grid">
       ${unitSlot}
+      <div class="addhead"><div><label for="mt_name">Name (optional)</label><input type="text" id="mt_name" maxlength="60" placeholder="e.g. Rex"></div>${fishPicHTML('mt_species')}</div>
       <div style="grid-column: 1 / -1"><label for="mt_species_q">Species</label>${comboHTML('mt_species', SP[0].id)}</div>
-      <div style="grid-column: 1 / -1"><label for="mt_name">Name (optional)</label><input type="text" id="mt_name" maxlength="60" placeholder="e.g. Rex"></div>
       ${sexField('mt_sex')}
       <div><label for="mt_count">How many</label><input type="number" id="mt_count" min="1" max="999" value="1"></div>
       <div><label for="mt_size">Length now (${unit})</label><input type="number" id="mt_size" min="0.5" step="0.1"></div>
