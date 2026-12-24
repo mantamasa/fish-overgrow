@@ -368,6 +368,9 @@
   .upcard.calm .um i { background: var(--strong); }
   .upcard > .ue { display: flex; justify-content: space-between; gap: 8px; margin-top: 5px; font-size: .76rem; font-weight: 800; }
   .upcard .megawarn { margin-top: 10px; padding-top: 8px; border-top: 1px dashed rgba(13,43,49,.35); font-size: .84rem; font-weight: 700; }
+  .upcard.mv { display: flex; align-items: center; gap: 14px; padding: 14px 18px; }   /* moving the mother: a calendar page beside the words */
+  .mv > div { flex: 1; min-width: 0; } .mv span { display: block; } .mv .ub { font-size: 1.7rem; } .mv .ut { margin-bottom: 0; }
+  .mv .spic { flex: none; width: 70px; height: auto; }
   .brood { margin: -6px 0 12px; color: var(--muted); font-size: .92rem; }
   .brood b { color: var(--ink); }
   .grid > div:first-child:nth-last-child(2) { grid-column: 1 / -1; }

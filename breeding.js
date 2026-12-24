@@ -78,21 +78,26 @@ function predictDrop(f, today = isoDate(todayISO())) {
   return {...base, start, end, missed: 0, ready, fromBelly: after, confidence: 'Very low'};
 }
 
+// Two boxes: moving her comes first because it is the next thing to do, then when the fry are due.
 function dropCallout(f, p) {
   const name = esc(f.name);
   if (p.why) return `<div class="callout warn"><b>No prediction yet</b>${p.why}</div>`;
   const today = isoDate(todayISO()), toStart = daysBetween(today, p.start), toEnd = daysBetween(today, p.end);
   const move = addDays(p.start, -3), toMove = daysBetween(today, move);
-  const big = toEnd < 0 ? 'Overdue' : toStart <= 0 ? 'Any day now' : toStart === toEnd ? `${toStart} days` : `${toStart}&ndash;${toEnd} days`;
-  const action = toEnd < 0 ? `The window passed ${-toEnd} day${toEnd === -1 ? '' : 's'} ago. Log the birth if it happened.`
-    : toMove <= 0 ? `Move ${name} to ${p.sp.separate_to} now.` : `Move ${name} to ${p.sp.separate_to} around ${dateRange(move, move)}.`;
+  const big = toEnd < 0 ? 'Overdue' : toStart <= 0 ? 'Any day now' : toStart === toEnd ? `${toStart} day${toStart === 1 ? '' : 's'}` : `${toStart}&ndash;${toEnd} days`;
+  const noYear = s => s.replace(/, \d{4}/g, '');   // these dates are weeks away at most, so the year only takes up room
+  // Looking ready at a check in the last two weeks beats the dates. An older one may belong to a brood that was missed.
+  const early = toMove > 0 && p.ready && daysBetween(isoDate(p.ready.date), today) <= 14, soon = toMove <= 0 || early, page = soon ? today : move;
+  const moveBox = toEnd < 0 ? '' : `<div class="upcard mv${toMove > 4 && !early ? ' calm' : ''}"><div><span class="ul">Move ${name}${soon ? '' : ' in'}</span><span class="ub">${soon ? 'Now' : `${toMove} day${toMove === 1 ? '' : 's'}`}</span>
+    <span class="ut">${early ? `To ${p.sp.separate_to}. She looked ready on ${noYear(dateRange(isoDate(p.ready.date), isoDate(p.ready.date)))}.` : soon ? `To ${p.sp.separate_to}, if she is not in one yet.` : `Around ${noYear(dateRange(move, move))}, to ${p.sp.separate_to}.`}</span></div>
+    ${statCalPic(page.toLocaleDateString('en-US', {month: 'short'}).toUpperCase(), page.getDate(), noYear(dateRange(page, page)))}</div>`;
   const extra = [];
   if (p.ready) extra.push(`Belly score 5 logged ${showDate(p.ready.date)}: watch her closely, it could be sooner.`);
   if (p.missed) extra.push(`No birth has been logged since ${showDate(p.last.date)}, so this assumes ${p.missed === 1 ? 'one brood' : p.missed + ' broods'} went unnoticed.`);
   const from = isoDate(p.fromMating || (p.last ? p.last.date : p.fromBelly.date));
   const pct = Math.max(4, Math.min(100, Math.round(100 * (today - from) / Math.max(1, p.start - from))));
-  return `<div class="upcard${toMove > 4 ? ' calm' : ''}"><span class="ul">${toStart > 0 ? 'Fry due in' : 'Fry due'}</span><span class="ub">${big}</span>
-    <span class="ut">Likely to drop ${between(p.start, p.end)}. ${action}</span>
+  return moveBox + `<div class="upcard${toStart > 0 ? ' calm' : ''}"><span class="ul">${toStart > 0 ? 'Fry due in' : 'Fry due'}</span><span class="ub">${big}</span>
+    <span class="ut">Likely to drop ${noYear(between(p.start, p.end))}.${toEnd < 0 ? ` The window passed ${-toEnd} day${toEnd === -1 ? '' : 's'} ago. Log the birth if it happened.` : ''}</span>
     <span class="um"><i style="width:${pct}%"></i></span><span class="ue"><span>${p.fromMating ? 'mated ' : p.last ? 'last birth ' : 'checked '}${dateRange(from, from)}</span><span>${p.confidence} confidence</span></span>
     ${extra.length ? `<span class="megawarn">${extra.join('<br>')}</span>` : ''}</div>`;
 }

@@ -778,6 +778,9 @@
   .upcard.calm .um i { background: var(--strong); }
   .upcard > .ue { display: flex; justify-content: space-between; gap: 8px; margin-top: 5px; font-size: .76rem; font-weight: 800; }
   .upcard .megawarn { margin-top: 10px; padding-top: 8px; border-top: 1px dashed rgba(13,43,49,.35); font-size: .84rem; font-weight: 700; }
+  .upcard.mv { display: flex; align-items: center; gap: 14px; padding: 14px 18px; }   /* moving the mother: a calendar page beside the words */
+  .mv > div { flex: 1; min-width: 0; } .mv span { display: block; } .mv .ub { font-size: 1.7rem; } .mv .ut { margin-bottom: 0; }
+  .mv .spic { flex: none; width: 70px; height: auto; }
   .brood { margin: -6px 0 12px; color: var(--muted); font-size: .92rem; }
   .brood b { color: var(--ink); }
   .grid > div:first-child:nth-last-child(2) { grid-column: 1 / -1; }
@@ -3856,45 +3859,108 @@ function homeWater(id) {   // the button on Home: today's change, the usual amou
 const SHARE_ART = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.700"/><circle cx="6" cy="12" r="2.700"/><circle cx="18" cy="19" r="2.700"/><path d="m8.400 10.600 7.200-4.200M8.400 13.400l7.200 4.200"/></svg>';
 const SITE = 'mantamasa.github.io/fish-overgrow';   // the public address, printed on the card
 const plain = html => { const el = document.createElement('textarea'); el.innerHTML = html; return el.value; };   // the page's text carries codes such as &ndash;
-// The frame every card shares: a title, a tank for paint() to fill, two lines on the cabinet, the logo and the address.
-function shareCard({title, sub, big, small, paint}) {
-  const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-  const c = cv.getContext('2d'), font = getComputedStyle(document.body).fontFamily, light = document.documentElement.dataset.theme === 'light';
-  const K = light ? {bg: ['#d9eefc', '#eef7fd'], water: ['#8fd8f7', '#3a9fd8', '#1b74b0'], glass: '#ffffff', lid: '#ffffff', ink: '#0f2e45', soft: '#4a6880', box: '#ffffff', line: '#1272b8'}
-    : {bg: ['#0a1629', '#050b17'], water: ['#1f5a93', '#0e3359', '#06182c'], glass: '#4a83b3', lid: '#293a50', ink: '#f1f8ff', soft: '#a9c6e2', box: '#0f2036', line: '#74bcf6'};
-  const fill = (cols, y0, y1) => { const g = c.createLinearGradient(0, y0, 0, y1); cols.forEach((x, i) => g.addColorStop(i / (cols.length - 1), x)); return g; };
+// Every card shares one look: a pixel trading card on a grid of 12 px squares, dark blue inside in dark mode and light blue in light mode.
+// kind picks the accent colour; num and moves[].val are the big figures; rank: 0 dot, 1 diamond, 2 star.
+const CARD = {w: 1152, h: 1584, pad: 36, cell: 12};
+const CARD_ACCENT = {fish: ['#ff9d73', '#ea7340', '#a8401a'], tank: ['#74bcf6', '#2b8fe0', '#0e62a3'], breed: ['#ff9fbe', '#e8709a', '#ad2f60']};   // dark mode, light mode, light mode figures
+const DITHER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
+const blendHex = (a, b, t) => '#' + [1, 3, 5].map(i => { const x = parseInt(a.slice(i, i + 2), 16), y = parseInt(b.slice(i, i + 2), 16); return Math.round(x + (y - x) * t).toString(16).padStart(2, '0'); }).join('');
+const steps = (cols, n) => cols.slice(1).flatMap((x, i) => Array.from({length: n}, (_, k) => blendHex(cols[i], x, k / n))).concat(cols[cols.length - 1]);
+// The type in the top right corner of a card: a fish, a tank, or a fish egg for breeding. 24 x 24 squares, on water.
+const TYPE_INK = {a: '#1c2730', b: '#ff9a3d', c: '#e8701c', d: '#ffb45c', e: '#ff8a2a', f: '#d65f12', g: '#fff', h: '#8b98a3', i: '#fff3dc', j: '#c9f0ff', k: '#7dd2f7', l: '#4fb2e6', m: '#3f9f55', n: '#57bf6c', o: '#2f8fce', p: '#6f5a3e', q: '#8d7350', r: '#a88a62', s: '#5e0b10', t: '#ff3a26', u: '#ec2a1e', v: '#ffc2a8', w: '#ffd9d2', x: '#bb1a18', y: '#f2602f', z: '#4a070c', A: '#8d0f14', B: '#ff5a2e'};
+const TYPE_ART = {
+  fish: ['........................', '........................', '........................', '........................', '............aaa.........', '...........abcba........', '..aa......abcbbca.......', '.acba.....acdddddaa.....', '.abbca..aadddddddddaa...', '.abcbbaaeeeeeeeeeeeeea..', '.acbbcbbeeeeeefeegaeea..', '..aacbbeeeeeefeeeaaeeea.', '...abbceeeeeefeeeeeeeea.', '..aabcbceeeeefeeeeeeeca.', '.abbcbbcceeeeefeeeeeca..', '.abcbbaaccccccccccccca..', '.acbba..aacccccccccaa...', '.abba.....abcccccaa.....', '..aa......abcaaaa.......', '..........aca...........', '...........a............', '........................', '........................', '........................'],
+  tank: ['........................', '........................', '........................', '..aaaaaaaaaaaaaaaaaaaa..', '.ahhhhhhhhhhhhhhhhhhhha.', '.ahhhhhhhhhhhhhhhhhhhha.', '.aiiiiiiiiiiiiiiiiiiiia.', '.ajjjjjjjjjjjjjjjjjjjja.', '.akkkkkkkkkkkkkkkkkkkka.', '.akkkkkkkkkkkkkkkkkkkka.', '.akkkkkkkekkkeeekkkkkka.', '.alllmllleeleeeeellllla.', '.allnllllleeeeeaeelllla.', '.allmlllleelcccccllllla.', '.alllnlnlelllccclllllla.', '.aooommoooooooooooooooa.', '.aoonoonooooooooooooooa.', '.aoomoomooooooooooooooa.', '.apqrpqrpqrpqrpqrpqrpqa.', '.arpqrpqrpqrpqrpqrpqrpa.', '.aqrpqrpqrpqrpqrpqrpqra.', '..aaaaaaaaaaaaaaaaaaaa..', '........................', '........................'],
+  breed: ['........................', '........ssssssss........', '......ssttttttttss......', '.....sttttuuuutttts.....', '....stvvuuuuuuuuutts....', '...stvvuuuuuuuuuuutts...', '..sttvuuuuuuuuwwuuutts..', '..stuuuuxxxxxwwwwuuuts..', '.sttuyuxxxxxwwzzwwuutts.', '.sttuuyxxAAAwwzzwwuutts.', '.stuuxyxAAAAAwwwwxuuuts.', '.stuuxxyAAAAAAwwxxuuuts.', '.sBuuxxAyyAAAAAAxxuuuBs.', '.sBuuxxAyAyAAAAAxxuuuBs.', '.sBBuxxyAAAyyAAxxxuuBBs.', '.sBBuuxxxAAAAyxxxuuuBBs.', '..sBuuuxxxxxxxxxuuuuBs..', '..sBBuuuxxxxxxxuuuuBBs..', '...sBBuuuuuuuuuuuuBBs...', '....sBBuuuuuuuuuuBBs....', '.....sBBBBuuuuBBBBs.....', '......ssBBBBBBBBss......', '........ssssssss........', '........................'],
+};
+const TYPE_SEA = ['#8fdcfb', '#6cc6f0', '#48abe0', '#2f8fce'];
+function shareCard({kind, stage, name, pre = '', num = '', unit: after = '', strip, paint, moves, stats, foot, no, rank}) {
+  const cv = document.createElement('canvas'); cv.width = CARD.w; cv.height = CARD.h;
+  const c = cv.getContext('2d'), font = getComputedStyle(document.body).fontFamily, light = document.documentElement.dataset.theme === 'light', G = CARD.cell, W = 90, H = 126;
+  const line = '#1c2730', accent = CARD_ACCENT[kind][light ? 1 : 0], figure = CARD_ACCENT[kind][light ? 2 : 0];
+  const K = light ? {page: '#eef7fd', body: ['#e9f6fe', '#d3ecfb', '#bbe0f6'], ink: '#0f2e45', soft: '#36566f', panel: '#f7fcff', tile: '#ffffff', water: ['#9be2fb', '#63c1ee', '#3a9cd6', '#2279b4'], beam: .24}
+    : {page: '#0a1524', body: ['#0a1628', '#0f2138', '#16304e'], ink: '#f1f8ff', soft: '#bcd5ec', panel: '#1c3b5c', tile: '#dcebf8', water: ['#3f97d4', '#2673ae', '#185585', '#0f3b63'], beam: .19};
+  // ----- drawing helpers, in squares of the grid -----
+  const sq = (x, y, col) => { c.fillStyle = col; c.fillRect(x * G, y * G, G, G); };
+  const plate = (x, y, w, h, n, col) => {   // a rectangle with n steps cut from each corner; col is a colour, or a function of the square
+    for (let j = 0; j < h; j++) {
+      const k = Math.max(0, n - j, n - (h - 1 - j));
+      if (typeof col === 'string') { c.fillStyle = col; c.fillRect((x + k) * G, (y + j) * G, (w - 2 * k) * G, G); }
+      else for (let i = k; i < w - k; i++) sq(x + i, y + j, col(x + i, y + j));
+    }
+  };
+  const dith = (cols, t, x, y) => { const q = Math.max(0, Math.min(.9999, t)) * (cols.length - 1), i = Math.floor(q); return cols[q - i > (DITHER[y & 3][x & 3] + .5) / 16 ? i + 1 : i]; };
+  const SILVER = ['#87929c', '#a1abb4', '#bac3ca', '#d2d9de', '#eef1f3'], BRIGHT = ['#ffffff', '#eef1f4', '#dbe1e6', '#c3ccd4'];
+  const metal = (x, y) => SILVER[Math.min(4, Math.floor(((Math.sin((x + y * .5) / 7) + Math.sin((x * .5 + y) / 17 + 1.3)) / 4 + .5) * 5))];
   const box = (x, y, w, h, r) => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); };
+  const set = (z, o = {}) => { c.font = `${o.i ? 'italic ' : ''}${o.b || 800} ${z}px ${font}`; };
+  const cut = (s, w) => { if (c.measureText(s).width <= w) return s; let t = s; while (t && c.measureText(t + '\u2026').width > w) t = t.slice(0, -1); return t.trimEnd() + '\u2026'; };
   // text that shrinks, then ends in dots, rather than running off the card
   const text = (s, x, y, size, col, o = {}) => {
-    const w = o.w || 900, set = z => { c.font = `${o.b || 800} ${z}px ${font}`; }; let z = size; set(z);
-    while (c.measureText(s).width > w && z > size * .55) set(--z);
-    if (c.measureText(s).width > w) { let t = s; while (t && c.measureText(t + '\u2026').width > w) t = t.slice(0, -1); s = t + '\u2026'; }
-    c.fillStyle = col; c.textAlign = o.a || 'left'; c.fillText(s, x, y); return c.measureText(s).width;
+    const w = o.w || 900; let z = size; set(z, o); while (c.measureText(s).width > w && z > size * .6) set(--z, o);
+    s = cut(s, w); c.fillStyle = col; c.textAlign = o.a || 'left'; c.fillText(s, x, y); return c.measureText(s).width;
   };
-  c.fillStyle = fill(K.bg, 0, H); c.fillRect(0, 0, W, H);
-  text(title, 70, 132, 92, K.ink, {w: 940});
-  text(sub, 70, 190, 40, K.soft, {b: 700, w: 940});
-  // the tank
-  const tx = 60, ty = 262, tw = W - 120, th = 696;
-  c.fillStyle = fill(K.water, ty, ty + th); c.fillRect(tx, ty, tw, th);
-  c.save(); c.globalAlpha = light ? .4 : .16; c.fillStyle = fill(['#fff6dc', 'rgba(255,246,220,0)'], ty, ty + th * .8); c.beginPath(); c.moveTo(tx + tw * .2, ty); c.lineTo(tx + tw * .8, ty); c.lineTo(tx + tw, ty + th); c.lineTo(tx, ty + th); c.fill(); c.restore();
-  for (let i = 0; i < 16; i++) { c.strokeStyle = `rgba(255,255,255,${(.12 + sprHash(i, 3, 8) * .25).toFixed(2)})`; c.lineWidth = 3; c.beginPath(); c.arc(tx + 40 + sprHash(i, 1, 8) * (tw - 80), ty + 60 + sprHash(i, 2, 8) * (th - 120), 6 + sprHash(i, 4, 8) * 14, 0, 6.3); c.stroke(); }
-  for (let x = 0; x < tw; x += 12) for (let y = 0; y < 4; y++) { c.fillStyle = TK_C.gravel[Math.floor(sprHash(x, y, 5) * 4)]; c.fillRect(tx + x, ty + th - 48 + y * 12, 12, 12); }
-  c.strokeStyle = K.glass; c.lineWidth = 8; c.strokeRect(tx, ty, tw, th);
-  c.fillStyle = K.lid; box(tx - 18, ty - 34, tw + 36, 52, 18); c.fill();
-  c.fillStyle = '#fff3dc'; c.fillRect(tx + 90, ty + 18, tw - 180, 9);
-  const fish = (id, x, y, w, flip) => {   // x, y: its top left corner; w: width in px
+  const lines = (s, w, size, max) => {   // the words split into lines; whatever does not fit ends in dots
+    set(size, {b: 700}); const out = ['']; s.split(' ').forEach(t => { const l = out[out.length - 1]; if (l && c.measureText(l + ' ' + t).width > w) out.push(t); else out[out.length - 1] = l ? l + ' ' + t : t; });
+    if (out.length > max) out.splice(max - 1, out.length, out.slice(max - 1).join(' ')); return out.map(l => cut(l, w));
+  };
+  const icon = (pic, x, y, k) => (HABIT_ART[pic] || HABIT_ART.water).forEach((row, j) => [...row].forEach((q, i) => { if (q !== '.') { c.fillStyle = HABIT_INK[q]; c.fillRect(x + i * k, y + j * k, k, k); } }));
+  const fish = (id, x, y, w, flip) => {   // x, y: its top left corner; w: width
     const b = spriteBox(id), h = w * b.h / b.w, bmp = fishBitmap(id, Math.min(Math.round(w), b.w));
     c.save(); c.imageSmoothingEnabled = false; if (flip) { c.translate(2 * x + w, 0); c.scale(-1, 1); } c.drawImage(bmp, x, y, w, h); c.restore();
   };
-  paint({c, font, text, box, fish, tx, ty, tw, th});
-  // the cabinet
-  c.fillStyle = K.box; box(60, 984, W - 120, 190, 34); c.fill(); c.strokeStyle = K.line; c.globalAlpha = .45; c.lineWidth = 3; c.stroke(); c.globalAlpha = 1;
-  text(big, W / 2, 1074, 68, K.ink, {a: 'center', w: 880}); text(small, W / 2, 1134, 38, K.soft, {a: 'center', b: 700, w: 880});
-  // the logo, taken from the one at the top of the page
-  const mark = document.querySelector('.brand .logo svg'), name = 'TankGrowth';
-  c.save(); c.translate(70, 1202); c.scale(1.35, 1.35); c.translate(-4, -11);
-  mark.querySelectorAll('rect, path, circle, ellipse').forEach(el => {
+  c.fillStyle = K.page; c.fillRect(0, 0, CARD.w, CARD.h); c.translate(CARD.pad, CARD.pad);
+  // ----- the border, the body and the tab on its corner -----
+  const body = steps(K.body, 2);
+  plate(0, 0, W, H, 5, line); plate(1, 1, W - 2, H - 2, 4, metal); plate(3, 3, W - 6, H - 10, 3, accent);
+  plate(4, 4, W - 8, H - 12, 2, (x, y) => dith(body, .25 + .75 * Math.abs(Math.sin((x * .5 + y) / 36)), x, y));
+  for (let j = 0; j < 6; j++) { c.fillStyle = line; c.fillRect(2 * G, (2 + j) * G, (20 - Math.max(0, j - 2)) * G, G); }
+  for (let j = 0; j < 4; j++) { c.fillStyle = BRIGHT[j]; c.fillRect(3 * G, (3 + j) * G, (18 - Math.max(0, j - 1)) * G, G); }
+  text(stage, 138, 70, 30, line, {a: 'center', w: 176});
+  // ----- name and size -----
+  let right = 894;
+  if (num !== '') {
+    if (after) right -= text(after, right, 164, 36, K.ink, {a: 'right', w: 120}) + 10;
+    right -= text(num, right, 164, 86, K.ink, {a: 'right', w: 330}) + 10;
+    if (pre) right -= text(pre, right, 164, 43, K.ink, {a: 'right', w: 160}) + 10;
+  }
+  text(name, 78, 162, 72, K.ink, {w: right - 78 - 24});
+  plate(76, 6, 8, 8, 1, accent);
+  TYPE_ART[kind].forEach((row, j) => [...row].forEach((q, i) => { c.fillStyle = TYPE_INK[q] || TYPE_SEA[Math.floor(j / 6)]; c.fillRect(77 * G + i * 3, 7 * G + j * 3, 3, 3); }));
+  // ----- the tank -----
+  const px = 7, py = 18, pw = 76, ph = 42, water = steps(K.water, 3), x0 = px * G, y0 = py * G, y1 = (py + ph) * G;
+  plate(px - 1, py - 1, pw + 2, ph + 2, 0, line); plate(px - 2, py - 3, pw + 4, 3, 1, line); for (let i = 0; i < pw + 2; i++) sq(px - 1 + i, py - 2, metal(i + 4, 3));
+  for (let j = 0; j < ph; j++) for (let i = 0; i < pw; i++) {
+    const e = j * .16, lit = [[6, 15], [27, 40], [52, 60]].some(([a, b]) => i >= Math.round(a + e * .4) && i < Math.round(b + e)), col = dith(water, j / ph, i, j);
+    sq(px + i, py + j, lit ? blendHex(col, '#ffffff', K.beam * (1 - j / ph)) : col);
+  }
+  c.fillStyle = '#fff3dc'; c.fillRect((px + 7) * G, y0, (pw - 14) * G, 9);
+  c.fillStyle = 'rgba(255,255,255,.55)';
+  for (let i = 0; i < 15; i++) { const g = i % 3 ? 6 : 9, x = x0 + Math.round((20 + sprHash(i, 1, 9) * (pw * G - 70)) / 6) * 6, y = y0 + Math.round((30 + sprHash(i, 2, 9) * (ph * G - 150)) / 6) * 6; [[1, 0], [2, 0], [0, 1], [0, 2], [3, 1], [3, 2], [1, 3], [2, 3]].forEach(([a, b]) => c.fillRect(x + a * g, y + b * g, g, g)); }
+  [[4, 15, 0], [8, 9, 1.6], [pw - 8, 18, .7], [pw - 13, 10, 2.4]].forEach(([x, n, sway]) => {
+    for (let j = 0; j < n; j++) { c.fillStyle = TK_C.weed[j % 2]; c.fillRect((px + x + Math.round(Math.sin(j / 3.2 + sway) * 1.4)) * G, y1 - (j + 4) * G, G * (j > n * .7 ? 1 : 2), G); }
+  });
+  for (let i = 0; i < pw; i++) for (let j = 0; j < 5; j++) if (j || sprHash(i, 7, 2) > .35) sq(px + i, py + ph - 5 + j, TK_C.gravel[Math.floor(sprHash(i, j, 5) * 4)]);
+  // paint() works in a tank 696 high, with the gravel starting at 613
+  const s = ph * G / 696; c.save(); c.beginPath(); c.rect(x0, y0, pw * G, ph * G); c.clip(); c.translate(x0, y0); c.scale(s, s);
+  paint({c, box, fish, s, light, tw: pw * G / s, floor: 613}); c.restore();
+  plate(px - 2, py + ph - 1, pw + 4, 6, 1, line); for (let j = 0; j < 4; j++) { c.fillStyle = BRIGHT[j]; c.fillRect((px - 1) * G, (py + ph + j) * G, (pw + 2) * G, G); }
+  text(strip, W * G / 2, y1 + 35, 31, line, {a: 'center', b: 700, w: 880});
+  // ----- two moves, three facts, a line of small print -----
+  moves.forEach((m, i) => {
+    const y = 67 + i * 14, w = lines(m.text, 770, 34, 2), top = y * G + (w.length < 2 ? 14 : 0);
+    plate(6, y, 78, 12, 1, K.panel); plate(7, y + 1.5, 9, 9, 1, K.tile); icon(m.pic, 7 * G + 6, (y + 1.5) * G + 6, 6);
+    const v = m.val ? text(m.val, 992, top + 53, 54, figure, {a: 'right', w: 300}) + 24 : 0; text(m.title, 212, top + 52, 51, K.ink, {w: 780 - v});
+    w.forEach((l, k) => text(l, 212, top + 94 + k * 38, 34, K.soft, {b: 700, w: 780}));
+  });
+  stats.forEach(([k, v], i) => {
+    const x = [6, 32, 58][i], w = i < 2 ? 25 : 26; plate(x, 95, w, 9, 1, K.panel);
+    text(k, (x + w / 2) * G, 1175, 28, K.soft, {a: 'center', b: 700, w: 280}); text(v, (x + w / 2) * G, 1223, 41, K.ink, {a: 'center', w: 280});
+  });
+  text(foot, W * G / 2, 1292, 29, K.soft, {a: 'center', b: 700, i: 1, w: 900});
+  // ----- the logo, taken from the one at the top of the page, then the number and the address -----
+  c.save(); c.translate(76, 1328); c.scale(1.2, 1.2); c.translate(-4, -11);
+  document.querySelector('.brand .logo svg').querySelectorAll('rect, path, circle, ellipse').forEach(el => {
     c.save(); const g = el.closest('g'), m = g && g.transform.baseVal.consolidate(); if (m) c.transform(m.matrix.a, m.matrix.b, m.matrix.c, m.matrix.d, m.matrix.e, m.matrix.f);
     c.fillStyle = getComputedStyle(el).fill; const n = a => +el.getAttribute(a) || 0;
     if (el.tagName === 'path') c.fill(new Path2D(el.getAttribute('d'))); else if (el.tagName === 'rect') { box(n('x'), n('y'), n('width'), n('height'), n('rx')); c.fill(); }
@@ -3902,71 +3968,81 @@ function shareCard({title, sub, big, small, paint}) {
     c.restore();
   });
   c.restore();
-  text(name, 160, 1247, 44, K.ink); text(showDate(todayISO()), W - 70, 1247, 32, K.soft, {a: 'right', b: 700});
-  text(SITE, 70, 1301, 30, K.soft, {b: 700, w: 940});
+  text('TankGrowth', 156, 1369, 37, K.ink); text(no, 960, 1368, 30, K.ink, {a: 'right', b: 700, w: 400});
+  c.fillStyle = figure; c.beginPath();
+  if (rank === 2) for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 6.3 : 16; c.lineTo(990 + Math.cos(a) * r, 1358 + Math.sin(a) * r); }
+  else if (rank === 1) [[0, -14], [14, 0], [0, 14], [-14, 0]].forEach(([x, y]) => c.lineTo(990 + x, 1358 + y)); else c.arc(990, 1358, 10.5, 0, 6.3);
+  c.fill();
+  text(SITE, W * G / 2, 1472, 29, line, {a: 'center', b: 700});
   return cv;
 }
-function growthCard(f) {   // the fish when you got it and now
-  const F = fishFacts(f), {A, sp, now, last} = F;
-  // the fish then and now, to the same scale; one that hasn't grown yet is shown beside its adult size
-  const sure = m => m ? '' : '\u2248 ', grown = now - A.L0 > .05 && A.eNow * 365 >= 1;
-  const small = grown ? {cm: A.L0, l: `${fl(A.L0)}`, s: showDate(f.acquired)} : {cm: now, l: `${sure(!last && A.eNow * 365 < 1)}${fl(now)}`, s: 'today'};
-  const big = grown ? {cm: now, l: `${sure(last && now === last.L)}${fl(now)}`, s: 'today'} : {cm: Math.max(now, A.map.Linf), l: `\u2248 ${fl(A.map.Linf)}`, s: 'fully grown'};
-  [small, big].forEach(x => { x.look = lookOf(sp, x.cm, f.sex === 'mix' ? '' : f.sex); x.b = spriteBox(x.look); x.w = drawnCm(x.look, x.cm); });
-  const months = A.eNow * 12, time = months < 2 ? daysTxt(Math.max(1, Math.round(A.eNow * 365.25))).replace(/^(\d+) days$/, (s, d) => d >= 14 ? `${Math.round(d / 7)} weeks` : s) : monthWords(months);
-  return shareCard({title: f.name.replace(/ \(sample\)$/, '') + (f.count > 1 ? ` \u00d7 ${f.count}` : ''), sub: kindOf(sp, f.sex),
-    big: grown ? `Grew ${fl(now - A.L0)}` : `Could reach ${fl(A.map.Linf)}`,
-    small: grown ? `in ${time}${now / A.L0 >= 1.5 ? ` \u00b7 ${(now / A.L0).toFixed(1).replace(/\.0$/, '')} times as ${isDisc(sp) ? 'wide' : 'long'}` : ''}` : 'when fully grown',
-    paint: ({c, font, text, fish, tx, ty, tw, th}) => {
-      // both fish, each with its ruler and label under it (LAB), share the height between the lamp and the gravel
-      const LAB = 86, room = th - 60 - 58, tall = x => x.w * x.b.h / x.b.w, k = Math.min(860 / big.w, (room - 2 * LAB - 30) / (tall(small) + tall(big)));
-      const hs = Math.max(22 * small.b.h / small.b.w, tall(small) * k), hb = tall(big) * k, gap = Math.max(10, (room - 2 * LAB - hs - hb) / 3), top = ty + 46 + gap;
-      const draw = (x, left, cy) => {
-        const all = Math.max(22, x.w * k), h = all * x.b.h / x.b.w, w = all * x.cm / x.w; fish(x.look, left, cy - h / 2, all); left += all - w;   // a ray's ruler is under its disc, not its tail
-        const y = cy + h / 2 + 26; c.fillStyle = '#ffffff'; c.fillRect(left, y, w, 5); c.fillRect(left, y - 10, 5, 25); c.fillRect(left + w - 5, y - 10, 5, 25);
-        c.save(); c.shadowColor = 'rgba(0,30,60,.55)'; c.shadowBlur = 10;
-        const wide = w > 330, x0 = wide ? left + w / 2 : left; c.font = `800 44px ${font}`;
-        const lw = c.measureText(x.l).width; c.font = `700 30px ${font}`; const sw = c.measureText(x.s).width, start = wide ? x0 - (lw + 16 + sw) / 2 : x0;
-        text(x.l, start, y + 58, 44, '#ffffff'); text(x.s, start + lw + 16, y + 58, 30, '#e6f4ff', {b: 700}); c.restore();
-      };
-      const bw = big.w * k; draw(small, 110, top + hs / 2); draw(big, tx + (tw - bw) / 2, top + hs + LAB + gap + hb / 2);
-    }});
+const cardNo = id => `${String(SP.findIndex(s => s.id === id) + 1).padStart(3, '0')}/${String(SP.length).padStart(3, '0')}`;
+const span = (a, b, end = '') => (a === b ? `${a}` : `${a}\u2013${b}`) + end;
+const cardRank = cm => cm >= 60 ? 2 : cm >= 20 ? 1 : 0;
+const lower = t => t.charAt(0).toLowerCase() + t.slice(1), titled = t => t.replace(/ (?!with )([a-z])/g, (m, q) => ' ' + q.toUpperCase());
+// The habit that says most about a fish. Without one of these, the first that has no measurements in it.
+const SIGNATURE = ['Venomous tail', 'Digs', 'Escape artist', 'Night feeder', 'Never just two', 'Keep one', 'Small mouth', 'Bubble nests', 'Eats snails', 'Eats small fish', 'Eats tiny fish', 'Greedy'];
+function habitMove(id) {
+  const all = CARE[id].habits, h = SIGNATURE.map(t => all.find(x => x[0] === t)).find(Boolean) || all.find(x => !/\d/.test(x[1])) || all[0];
+  return {pic: HABIT_PIC[h[0]], title: titled(h[0]), text: h[1].replace(/\.?$/, '.')};
+}
+function growthCard(f) {   // a fish: its size now, how much it has grown, and what it is like
+  const F = fishFacts(f), {A, sp, now, last} = F, care = CARE[sp.id], many = f.count > 1, adult = Math.max(now, A.map.Linf);
+  const grown = now - A.L0 > .05 && A.eNow * 365 >= 1, sure = last ? now === last.L : A.eNow * 365 < 1, look = lookOf(sp, now, f.sex === 'mix' ? '' : f.sex), b = spriteBox(look), [num, u] = fl(now).split(' ');
+  const months = A.eNow * 12, time = months < 2 ? daysTxt(Math.max(1, Math.round(A.eNow * 365.25))).replace(/^(\d+) days$/, (t, d) => d >= 14 ? `${Math.round(d / 7)} weeks` : t) : monthWords(months), done = now >= adult * .85;
+  const long = adult * sp.length_multiplier, tank = unit === 'cm' ? (long < 100 ? `${Math.round(long / 5) * 5} cm` : `${(long / 100).toFixed(1).replace(/\.0$/, '')} m`) : `${ft(long / 2.54)} ft`;
+  return shareCard({kind: 'fish', stage: /^fry/.test(look) ? 'FRY' : done ? 'ADULT' : now < adult * .25 ? 'BABY' : 'GROWING', name: f.name.replace(/ \(sample\)$/, '') + (many ? ` \u00d7 ${f.count}` : ''),
+    pre: sure ? '' : '\u2248', num, unit: u, strip: `${kindOf(sp, f.sex)}  \u00b7  ${sp.scientific_name}`,
+    paint: ({fish, s, tw, floor}) => {   // whole screen pixels for each pixel of the drawing, so its squares stay even
+      const w = Math.max(6, Math.floor(Math.min(tw * .84, 500 * b.w / b.h) * s / b.w / 3) * 3) * b.w / s, h = w * b.h / b.w; fish(look, (tw - w) / 2, (floor - h) / 2 + 6, w);
+    },
+    moves: [grown ? {pic: 'space', title: 'Growth Spurt', val: '+' + fl(now - A.L0), text: `Grew from ${fl(A.L0)} to ${fl(now)} in ${time}.`}
+      : done ? {pic: 'space', title: 'All Grown Up', text: 'About as big as it is likely to get.'} : {pic: 'space', title: 'Just Getting Started', text: `Could grow another ${fl(adult - now)} from here.`}, habitMove(sp.id)],
+    stats: [['water', span(...care.temp, ' \u00b0C')], ['pH', span(...care.ph)], [isDisc(sp) ? 'adult width' : 'adult', `\u2248 ${fl(adult)}`]],
+    foot: adult >= 30 ? `Fully grown ${many ? 'they need' : 'it needs'} a tank about ${tank} long.` : `${many ? 'They eat' : 'It eats'} ${joinNames(care.foods.slice(0, 3).map(lower))}.`, no: cardNo(sp.id), rank: cardRank(sp.L_inf_cm)});
 }
 // Everyone in the tank, drawn to scale with each other in one to four rows, whichever shows them biggest.
 function tankCard(T, M) {
   const all = []; M.gs.forEach(g => { for (let k = 0; k < g.n && k < 30; k++) { const id = lookOf(g.sp, g.at(0), g.sex === 'mix' ? (k % 2 ? 'm' : 'f') : g.sex), b = spriteBox(id); all.push({id, k, cm: drawnCm(id, g.at(0)), r: b.h / b.w}); } });
-  const show = all.sort((a, b) => a.k - b.k || b.cm - a.cm).slice(0, 14).sort((a, b) => b.cm - a.cm), n = M.gs.reduce((a, g) => a + g.n, 0), used = Math.round(100 * M.need(0).vol / M.tank.gal);
-  const names = M.gs.map(g => `${g.linked ? g.linked.name : g.sp.name}${g.n > 1 ? ` \u00d7 ${g.n}` : ''}`), kinds = new Set(M.gs.map(g => g.sp.id)).size;
-  return shareCard({title: T.name.replace(/ \(sample data\)$/, ''), sub: `${tn(M.tank)} \u00b7 ${tkDims(M.tank)}`,
-    big: !n ? 'Ready for fish' : n === 1 ? `${names[0]}, ${fl(M.gs[0].at(0))}` : `${n} fish${kinds > 1 ? ` \u00b7 ${kinds} species` : ''}`,
-    small: !n ? 'An empty tank, for now' : n === 1 ? `using ${used > 100 ? 'more than all' : used + '%'} of the room` : joinNames(names.length > 4 ? [...names.slice(0, 3), `${names.length - 3} more`] : names),
-    paint: ({fish, tx, ty, tw, th}) => {
+  const show = all.sort((a, b) => a.k - b.k || b.cm - a.cm).slice(0, 14).sort((a, b) => b.cm - a.cm), n = M.gs.reduce((a, g) => a + g.n, 0), used = Math.round(100 * M.need(0).vol / M.tank.gal), kinds = new Set(M.gs.map(g => g.sp.id)).size;
+  const called = g => g.linked ? g.linked.name.replace(/ \(sample\)$/, '') : g.sp.name, names = M.gs.map(g => `${called(g)}${g.n > 1 ? `\u00a0\u00d7\u00a0${g.n}` : ''}`), big = M.gs.slice().sort((a, b) => b.at(0) - a.at(0))[0], [num, u] = volTxt(M.tank.gal).split(' '), w = waterState(T), o = M.outgrown;
+  // the water that suits all of them, if there is any
+  const lo = Math.max(...M.gs.map(g => CARE[g.sp.id].temp[0])), hi = Math.min(...M.gs.map(g => CARE[g.sp.id].temp[1]));
+  const water = w.last ? {pic: 'water', title: 'Water Change', val: w.last.pct + '%', text: `Last done ${w.since ? daysTxt(w.since) + ' ago' : 'today'}. Repeats every ${w.every === 1 ? 'day' : daysTxt(w.every)}.`}
+    : !n ? {pic: 'water', title: 'Fresh Start', text: 'Clean water and all the room in the world.'}
+    : o === null ? {pic: 'space', title: 'Room to Grow', text: 'Should be big enough for years to come.'} : o <= 0 ? {pic: 'space', title: 'Tight Fit', text: 'Time for a bigger tank.'} : {pic: 'space', title: 'Room to Grow', val: monthWords(Math.max(1, o)), text: `Big enough until around ${dateAt(o)}.`};
+  return shareCard({kind: 'tank', stage: 'TANK', name: T.name.replace(/ \(sample data\)$/, ''), num, unit: u, strip: `${n ? `${n} fish  \u00b7  ${kinds > 1 ? `${kinds} species` : big.sp.name}` : 'No fish yet'}  \u00b7  ${tkDims(M.tank)}`,
+    moves: [n === 1 ? {pic: 'fry', title: 'Home Alone', text: `Just ${called(big)}${big.linked ? ', a fish with its own place' : ''}.`} : n ? {pic: 'fry', title: 'Residents', val: `\u00d7 ${n}`, text: joinNames(names.length > 4 ? [...names.slice(0, 3), `${names.length - 3} more`] : names) + '.'} : {pic: 'fry', title: 'Room for Rent', text: 'Waiting for its first fish.'}, water],
+    stats: [['room used', !n ? '0%' : used > 100 ? 'over 100%' : used + '%'], ['water', n && lo <= hi ? span(lo, hi, ' \u00b0C') : '\u2013'], ['biggest', n ? fl(big.at(0)) : '\u2013']],
+    foot: !n ? 'Which fish should move in first?' : n === 1 ? `${called(big)} has the whole tank to itself.` : M.gs.length < 2 ? (o !== null && o <= 0 ? 'They would love some more space.' : 'One happy group.') : `Biggest fish in here: ${called(big)}.`, no: 'TANK', rank: M.tank.gal >= 150 ? 2 : M.tank.gal >= 40 ? 1 : 0,
+    paint: ({fish, tw, floor}) => {
       if (!show.length) return;
-      const W = tw - 70, H = th - 120, px = (x, s) => Math.max(30, x.cm * s); let best = null;
+      const W = tw - 70, H = floor - 50, px = (x, s) => Math.max(30, x.cm * s); let best = null;
       for (let R = 1; R <= Math.min(4, show.length); R++) {
         const rows = Array.from({length: R}, () => ({fish: [], w: 0, h: 0}));
         show.forEach(x => { const r = rows.slice().sort((a, b) => a.w - b.w)[0]; r.fish.push(x); r.w += x.cm; r.h = Math.max(r.h, x.cm * x.r); });
         const s = Math.min(W * .86 / Math.max(...rows.map(r => r.w)), H * .84 / rows.reduce((a, r) => a + r.h, 0)); if (!best || s > best.s) best = {rows, s};
       }
       const {rows, s} = best; rows.sort((a, b) => a.h - b.h);   // small ones higher up
-      const free = (H - rows.reduce((a, r) => a + r.h * s, 0)) / rows.length; let y = ty + 52;
+      const free = (H - rows.reduce((a, r) => a + r.h * s, 0)) / rows.length; let y = 34;
       rows.forEach((r, ri) => {
-        const gap = Math.max(0, W - r.fish.reduce((a, x) => a + px(x, s), 0)) / (r.fish.length + 1), nudge = rows.length < 2 ? 0 : (ri % 2 ? -.35 : .35) * gap, mid = y + (r.h * s + free) / 2; let x = tx + 35 + gap + nudge;
+        const gap = Math.max(0, W - r.fish.reduce((a, x) => a + px(x, s), 0)) / (r.fish.length + 1), nudge = rows.length < 2 ? 0 : (ri % 2 ? -.35 : .35) * gap, mid = y + (r.h * s + free) / 2; let x = 35 + gap + nudge;
         r.fish.forEach((f, i) => { const w = px(f, s); fish(f.id, x, mid - w * f.r / 2 + (r.fish.length > 1 ? (i % 2 ? 1 : -1) * free * .16 : 0), w); x += w + gap; });
         y += r.h * s + free;
       });
     }});
 }
+HABIT_ART.eggs = ['................', '................', '...kkk....kkk...', '..kwyyk..kwyyk..', '..kyyok..kyyok..', '..kyook..kyook..', '...kkk....kkk...', '......kkk.......', '.....kwyyk......', '.....kyyok......', '.....kyook......', '......kkk.......', '................', '.b..b...b...b..b', 'bBbbBb.bBb.bBbbB', '................'];
 // Breeding: the brood when that is what's on screen, or else the mother and when she is due.
 const showsFry = f => f.births.length > 0 && (!!f.fryOnly || layers(lbSpecies(f.speciesId)) || breedTab === 'fry');
 function breedCard(f) {
-  const sp = lbSpecies(f.speciesId), last = byDate(f.births).pop(), name = f.name.replace(/ \(sample\)$/, ''), eggs = layers(sp);
-  const rnd = i => { const x = Math.sin(i * 127.1 + 3) * 43758.5; return x - Math.floor(x); };
-  const boxOf = ({c, box}, x, y, w, h, k) => {   // the clear breeder box, hung from the rim; k: how big its parts are drawn
-    c.save(); c.fillStyle = 'rgba(255,255,255,.1)'; box(x, y, w, h, 22 * k); c.fill(); c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 5 * k; c.stroke();
+  const sp = lbSpecies(f.speciesId), full = SP.find(s => s.id === sp.id), last = byDate(f.births).pop(), name = f.name.replace(/ \(sample\)$/, ''), eggs = layers(sp), day = d => plain(dateRange(d, d)).replace(/, \d{4}$/, '');
+  const rnd = i => { const x = Math.sin(i * 127.1 + 3) * 43758.5; return x - Math.floor(x); }, temp = ['water', span(...sp.temp_c, ' \u00b0C')], base = {kind: 'breed', no: cardNo(sp.id), rank: cardRank(full.L_inf_cm)};
+  const boxOf = ({c, box, light}, x, y, w, h, k) => {   // the clear breeder box, hung from the rim; k: how big its parts are drawn
+    c.save(); c.fillStyle = light ? 'rgba(255,255,255,.2)' : 'rgba(255,255,255,.1)'; box(x, y, w, h, 22 * k); c.fill(); c.strokeStyle = light ? 'rgba(255,255,255,.95)' : 'rgba(255,255,255,.55)'; c.lineWidth = (light ? 7 : 5) * k; c.stroke();
     c.fillStyle = 'rgba(255,255,255,.08)'; c.beginPath(); c.moveTo(x + w * .62, y + 6); c.lineTo(x + w * .78, y + 6); c.lineTo(x + w * .66, y + h - 6); c.lineTo(x + w * .5, y + h - 6); c.fill();
     c.fillStyle = 'rgba(4,18,38,.38)'; for (let i = x + 26 * k; i < x + w - 30 * k; i += 26 * k) c.fillRect(i, y + h - 34 * k, 10 * k, 20 * k);
-    c.fillStyle = '#c3dcf1'; box(x - 14 * k, y - 10 * k, w + 28 * k, 22 * k, 8 * k); c.fill(); [x + 40 * k, x + w - 100 * k].forEach(a => { box(a, y - 30 * k, 60 * k, 52 * k, 10 * k); c.fill(); }); c.restore();
+    c.fillStyle = light ? '#ffffff' : '#c3dcf1'; box(x - 14 * k, y - 10 * k, w + 28 * k, 22 * k, 8 * k); c.fill(); [x + 40 * k, x + w - 100 * k].forEach(a => { box(a, y - 30 * k, 60 * k, 52 * k, 10 * k); c.fill(); }); c.restore();
   };
   // each one takes the emptiest of many spots, so none hide each other
   const school = ({fish}, id, n, size, x, y, w, h) => {
@@ -3977,26 +4053,42 @@ function breedCard(f) {
     spots.forEach((p, i) => fish(id, x + p.x, y + p.y, size * (.86 + rnd(i + 30) * .14), rnd(i + 70) > .6));
   };
   if (showsFry(f)) {
-    const m = fryModel(f, last), id = fryPic(f, m), n = Math.min(14, drawnCount(last)), inNest = eggs && m.age < sp.hatch_days[0];
-    return shareCard({title: f.fryOnly ? name : `${name}'s fry`, sub: sp.name,
-      big: inNest ? 'Eggs in the nest' : last.count != null ? `${last.count} fry` : 'New fry',
-      small: inNest ? `laid ${plain(dateRange(m.born, m.born))}` : `${ageWords(m.age)} old \u00b7 about ${fl(m.now)} long`,
+    const m = fryModel(f, last), id = fryPic(f, m), n = Math.min(14, drawnCount(last)), inNest = eggs && m.age < sp.hatch_days[0], born = day(m.born), safe = !m.never && m.p50 <= m.age, males = eggs && m.age >= sp.separate_weeks[0] * 7;
+    const [num, pre] = m.age < 14 ? [m.age, 'day'] : m.age < 112 ? [Math.round(m.age / 7), 'week'] : [Math.round(m.age / 30.44), 'month'];
+    return shareCard({...base, stage: inNest ? 'EGGS' : 'FRY', name: f.fryOnly ? name : `${name}'s ${inNest ? 'eggs' : 'fry'}`, pre, num: String(num), strip: `${sp.name}  \u00b7  ${full.scientific_name}`,
+      moves: [{pic: inNest ? 'eggs' : 'fry', title: inNest ? 'Eggs in the Nest' : 'New Brood', val: last.count ? `\u00d7 ${last.count}` : '', text: inNest ? `Laid ${born}. They hatch in a day or two.` : `${eggs ? 'Spawned' : 'Born'} ${born}, ${m.age ? ageWords(m.age) + ' ago' : 'today'}.`},
+        inNest ? {pic: 'bubbles', title: 'Bubble Nest', text: 'The father looks after the eggs.'} : {pic: 'space', title: 'Growing Up', val: `\u2248 ${fl(m.now)}`, text: eggs ? (males ? 'Young males need their own space now.' : `Young males need their own space around ${day(addDays(m.born, sp.separate_weeks[0] * 7))}.`)
+          : safe ? 'Big enough to swim with the adults.' : `Safe with the bigger fish at about ${fl(m.safe)}.`}],
+      stats: [[inNest ? 'eggs' : 'fry', last.count != null ? String(last.count) : '\u2013'], temp, ['adult', `\u2248 ${fl(sp.adult_cm)}`]], foot: inNest ? 'Do not disturb.' : `Fed ${sp.fry_feeding}.`,
       paint: k => {
-        const {tx, ty, tw, th} = k, size = 84 + 74 * Math.min(1, m.now / (m.safe || sp.adult_cm));
-        if (eggs) { school(k, id, n, size, tx + 70, ty + 80, tw - 140, th - 190); return; }
-        boxOf(k, tx + 90, ty + 44, tw - 180, 390, 1); school(k, id, n, size, tx + 130, ty + 80, tw - 260, 290);
-        const b = spriteBox(herPic(f)), w = Math.min(330, 160 * b.w / b.h); if (!f.fryOnly) k.fish(herPic(f), tx + tw - w - 90, ty + th - 132 - w * b.h / b.w / 2, w, true);
+        const {tw, floor} = k, size = 84 + 74 * Math.min(1, m.now / (m.safe || sp.adult_cm));
+        if (inNest) {   // eggs in a raft of bubbles at the surface, and the father under it
+          const {c, fish, s} = k, g = 6 / s, x0 = Math.round(tw / 2 / g) * g;
+          const ball = (x, y, r, rim, fill, shine) => {   // a round pixel bubble (or egg) with a dark rim and a highlight
+            for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const d = i * i + j * j; if (d > r * r + r * .6) continue; c.fillStyle = d > (r - 1) * r ? rim : i < 0 && j < 0 && d <= 2 ? shine : fill; c.fillRect(x0 + (x + i) * g, (y + j) * g, g + .3, g + .3); }
+          };
+          [[-36, 36, 5, 7], [-29, 29, 9, 6], [-20, 20, 13, 6]].forEach(([from, to, y, gap], row) => { for (let x = from, i = 0; x <= to; x += gap, i++) ball(x + Math.round(rnd(i + row * 20) * 2), y + Math.round(rnd(i + row * 31 + 7) * 2) - 1, rnd(i * 3 + row) > .45 ? 4 : 3, '#4c9fd2', '#d8f1fd', '#ffffff'); });
+          for (let i = 0, n = Math.min(11, Math.max(5, drawnCount(last))); i < n; i++) ball(Math.round((i - (n - 1) / 2) * 4.6 + rnd(i + 21) * 2), (i % 2 ? 11 : 17) - Math.round(Math.abs(i - (n - 1) / 2) * .7) + Math.round(rnd(i + 3) * 3), 2, '#c98a2b', '#ffd36b', '#fff3cf');
+          const b = spriteBox(sp.id), w = Math.min(600, 365 * b.w / b.h); fish(sp.id, (tw - w) / 2, 192, w); return;
+        }
+        if (eggs) { school(k, id, n, size, 110, 60, tw - 220, floor - 90); return; }
+        boxOf(k, 110, 50, tw - 220, 330, 1); school(k, id, n, size, 150, 80, tw - 300, 240);
+        const pic = herPic(f), b = spriteBox(pic), w = Math.min(330, 170 * b.w / b.h); if (!f.fryOnly) k.fish(pic, tw - w - 230, floor - 14 - w * b.h / b.w, w, true);
       }});
   }
-  const p = eggs ? {why: true} : predictDrop(f), today = isoDate(todayISO()), a = p.why ? 0 : daysBetween(today, p.start), z = p.why ? 0 : daysBetween(today, p.end), n = f.births.length;
-  const seen = `${n} ${eggs ? 'spawn' : 'birth'}${n === 1 ? '' : 's'} logged so far`;
-  return shareCard({title: name, sub: kindOf(sp, 'f'),
-    big: eggs ? 'Getting ready to spawn' : p.why ? 'No due date yet' : z < 0 ? 'Fry are overdue' : a <= 0 ? 'Fry any day now' : a === z ? `Fry due in ${daysTxt(a)}` : `Fry due in ${a}\u2013${z} days`,
-    small: p.why ? seen : `${z < 0 ? 'expected ' : ''}${plain(between(p.start, p.end))}`,
+  const p = eggs ? {why: true} : predictDrop(f), today = isoDate(todayISO()), a = p.why ? 0 : daysBetween(today, p.start), z = p.why ? 0 : daysBetween(today, p.end), n = f.births.length, checks = byDate(f.obs), chk = checks[checks.length - 1], now = checks.filter(o => !last || o.date > last.date).pop();
+  const counted = f.births.filter(b => b.count != null), avg = counted.length ? Math.round(counted.reduce((t, b) => t + b.count, 0) / counted.length) : null, from = p.fromMating || (last && last.date), when = p.why ? '' : plain(between(p.start, p.end)).replace(/, \d{4}/g, '');
+  return shareCard({...base, stage: eggs || p.why ? (now && now.belly < 2 ? 'RESTING' : eggs ? 'FEMALE' : 'MOTHER') : z < 0 ? 'OVERDUE' : a <= 0 ? 'ANY DAY' : a <= 4 ? 'DUE SOON' : 'EXPECTING', name,
+    ...(from ? {pre: 'day', num: String(Math.max(0, daysBetween(isoDate(from), today)))} : chk ? {pre: 'belly', num: `${chk.belly}/5`} : {}), strip: `${kindOf(sp, 'f')}  \u00b7  ${full.scientific_name}`,
+    moves: eggs ? [{pic: 'fry', title: 'First Spawn', text: 'Getting ready. No eggs yet.'}, habitMove(sp.id)]
+      : [p.why ? {pic: 'fry', title: 'Fry Due', val: '?', text: 'Too early to tell.'} : z < 0 ? {pic: 'fry', title: 'Fry Overdue', text: `Expected ${when}.`} : {pic: 'fry', title: 'Fry Due', val: a <= 0 ? 'any day' : span(a, z, z === 1 ? ' day' : ' days'), text: `Likely ${when}.`},
+        last ? {pic: 'peace', title: 'Last Brood', val: last.count != null ? `\u00d7 ${last.count}` : '', text: `Born ${day(isoDate(last.date))}. ${n} brood${n === 1 ? '' : 's'} logged so far.`} : {pic: 'peace', title: 'First Brood', text: 'No births logged yet.'}],
+    stats: eggs ? [['spawns', '0'], temp, ['pH', span(...sp.ph)]] : [['belly', now ? `${now.belly} of 5` : '\u2013'], ['avg brood', avg === null ? '\u2013' : String(avg)], p.tempLogged ? ['water', `${p.temp} \u00b0C`] : temp],
+    foot: eggs ? 'The father will build a nest of bubbles.' : p.why || z < 0 ? 'One mating can lead to several broods.' : a <= 0 ? 'The fry could arrive any time now.' : `Move her to ${sp.separate_to} a few days before.`,
     paint: k => {
-      const {tx, ty, tw, th} = k, m = last && !eggs && fryModel(f, last), home = m && m.age < 365 && (m.never || m.p50 > m.age), b = spriteBox(herPic(f));
-      if (home) { boxOf(k, tx + tw - 420, ty + 40, 350, 190, .6); school(k, fryPic(f, m), Math.min(8, drawnCount(last)), 58, tx + tw - 396, ty + 62, 302, 130); }
-      const w = Math.min(700, (home ? 330 : 430) * b.w / b.h), h = w * b.h / b.w; k.fish(herPic(f), tx + (tw - w) / 2, ty + (home ? 250 + (th - 310 - h) / 2 : 46 + (th - 106 - h) / 2), w);
+      const {tw, floor} = k, m = last && !eggs && fryModel(f, last), home = m && m.age < 365 && (m.never || m.p50 > m.age), pic = herPic(f), b = spriteBox(pic);
+      if (home) { boxOf(k, tw - 430, 46, 360, 190, .7); school(k, fryPic(f, m), Math.min(8, drawnCount(last)), 60, tw - 404, 66, 308, 128); }
+      const w = Math.min(760, (home ? 330 : 430) * b.w / b.h), h = w * b.h / b.w; k.fish(pic, home ? Math.min((tw - w) / 2, tw - w - 230) : (tw - w) / 2, home ? floor - 26 - h : (floor - h) / 2 + 6, w);
     }});
 }
 // The round button in the corner of a tank. kind: fish, tank (with its id) or breed.
@@ -4759,21 +4851,26 @@ function predictDrop(f, today = isoDate(todayISO())) {
   return {...base, start, end, missed: 0, ready, fromBelly: after, confidence: 'Very low'};
 }
 
+// Two boxes: moving her comes first because it is the next thing to do, then when the fry are due.
 function dropCallout(f, p) {
   const name = esc(f.name);
   if (p.why) return `<div class="callout warn"><b>No prediction yet</b>${p.why}</div>`;
   const today = isoDate(todayISO()), toStart = daysBetween(today, p.start), toEnd = daysBetween(today, p.end);
   const move = addDays(p.start, -3), toMove = daysBetween(today, move);
-  const big = toEnd < 0 ? 'Overdue' : toStart <= 0 ? 'Any day now' : toStart === toEnd ? `${toStart} days` : `${toStart}&ndash;${toEnd} days`;
-  const action = toEnd < 0 ? `The window passed ${-toEnd} day${toEnd === -1 ? '' : 's'} ago. Log the birth if it happened.`
-    : toMove <= 0 ? `Move ${name} to ${p.sp.separate_to} now.` : `Move ${name} to ${p.sp.separate_to} around ${dateRange(move, move)}.`;
+  const big = toEnd < 0 ? 'Overdue' : toStart <= 0 ? 'Any day now' : toStart === toEnd ? `${toStart} day${toStart === 1 ? '' : 's'}` : `${toStart}&ndash;${toEnd} days`;
+  const noYear = s => s.replace(/, \d{4}/g, '');   // these dates are weeks away at most, so the year only takes up room
+  // Looking ready at a check in the last two weeks beats the dates. An older one may belong to a brood that was missed.
+  const early = toMove > 0 && p.ready && daysBetween(isoDate(p.ready.date), today) <= 14, soon = toMove <= 0 || early, page = soon ? today : move;
+  const moveBox = toEnd < 0 ? '' : `<div class="upcard mv${toMove > 4 && !early ? ' calm' : ''}"><div><span class="ul">Move ${name}${soon ? '' : ' in'}</span><span class="ub">${soon ? 'Now' : `${toMove} day${toMove === 1 ? '' : 's'}`}</span>
+    <span class="ut">${early ? `To ${p.sp.separate_to}. She looked ready on ${noYear(dateRange(isoDate(p.ready.date), isoDate(p.ready.date)))}.` : soon ? `To ${p.sp.separate_to}, if she is not in one yet.` : `Around ${noYear(dateRange(move, move))}, to ${p.sp.separate_to}.`}</span></div>
+    ${statCalPic(page.toLocaleDateString('en-US', {month: 'short'}).toUpperCase(), page.getDate(), noYear(dateRange(page, page)))}</div>`;
   const extra = [];
   if (p.ready) extra.push(`Belly score 5 logged ${showDate(p.ready.date)}: watch her closely, it could be sooner.`);
   if (p.missed) extra.push(`No birth has been logged since ${showDate(p.last.date)}, so this assumes ${p.missed === 1 ? 'one brood' : p.missed + ' broods'} went unnoticed.`);
   const from = isoDate(p.fromMating || (p.last ? p.last.date : p.fromBelly.date));
   const pct = Math.max(4, Math.min(100, Math.round(100 * (today - from) / Math.max(1, p.start - from))));
-  return `<div class="upcard${toMove > 4 ? ' calm' : ''}"><span class="ul">${toStart > 0 ? 'Fry due in' : 'Fry due'}</span><span class="ub">${big}</span>
-    <span class="ut">Likely to drop ${between(p.start, p.end)}. ${action}</span>
+  return moveBox + `<div class="upcard${toStart > 0 ? ' calm' : ''}"><span class="ul">${toStart > 0 ? 'Fry due in' : 'Fry due'}</span><span class="ub">${big}</span>
+    <span class="ut">Likely to drop ${noYear(between(p.start, p.end))}.${toEnd < 0 ? ` The window passed ${-toEnd} day${toEnd === -1 ? '' : 's'} ago. Log the birth if it happened.` : ''}</span>
     <span class="um"><i style="width:${pct}%"></i></span><span class="ue"><span>${p.fromMating ? 'mated ' : p.last ? 'last birth ' : 'checked '}${dateRange(from, from)}</span><span>${p.confidence} confidence</span></span>
     ${extra.length ? `<span class="megawarn">${extra.join('<br>')}</span>` : ''}</div>`;
 }
