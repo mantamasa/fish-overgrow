@@ -362,6 +362,10 @@
     .pickov { padding: 0; align-items: stretch; }
     .pickdlg { max-height: none; height: 100%; border-width: 0; border-radius: 0; box-shadow: none; padding: 14px 14px 10px; }
     .pickgrid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    /* on a phone the title, Close and search sit at the bottom, within reach of a thumb */
+    #pickov .pickdlg { padding: 0 14px calc(12px + env(safe-area-inset-bottom)); overflow: hidden; }
+    #pickov .pickgrid { order: -1; flex: 1; min-height: 0; margin: 0; padding: 14px 2px; }
+    #pickov .pickhead { margin: 0 -14px 10px; padding: 10px 14px 0; border-top: 1px solid var(--line); }
     .pickpic { height: 112px; }
     .grid > .row { grid-column: 1 / -1; }
     .grid > .row .btn { flex: 1; }
@@ -1409,7 +1413,7 @@ function pickModal() {
   document.body.appendChild(ov);
   ov.addEventListener('click', e => { if (e.target === ov) closePicker(); });
   $('pick_x').addEventListener('click', closePicker);
-  $('pick_q').addEventListener('input', e => renderPick(e.target.value));
+  $('pick_q').addEventListener('input', e => { renderPick(e.target.value); $('pick_grid').scrollTop = 0; });
   $('pick_grid').addEventListener('click', e => { const b = e.target.closest('.pickcard'); if (b) pickChoose(b.dataset.id); });
   ov.addEventListener('keydown', e => {
     if (e.key === 'Escape') { e.preventDefault(); closePicker(); }
@@ -1443,14 +1447,22 @@ function sizePickPics() {
 window.addEventListener('resize', sizePickPics);
 function openPicker(hidden, input, from) {   // from: what was tapped, if not the field itself
   const ov = pickModal(); pickState = {hidden, input, from: from || input};
-  ov.hidden = false; document.body.style.overflow = 'hidden';
+  ov.hidden = false; document.body.style.overflow = 'hidden'; fitPicker();
   $('pick_q').value = ''; renderPick('');
   const sel = ov.querySelector('.pickcard[aria-pressed="true"]'); if (sel) sel.scrollIntoView({block: 'center'});
   if (matchMedia('(pointer: fine)').matches) $('pick_q').focus(); else ov.firstElementChild.focus();   // no keyboard popping up on a phone
 }
+// The search box is at the bottom on a phone, where the keyboard opens: keep the whole window in the part of the screen that is left.
+function fitPicker() {
+  const ov = document.getElementById('pickov'), vv = window.visualViewport; if (!ov || !vv) return;
+  if (vv.scale > 1.01) return;   // zoomed in with two fingers: leave it alone
+  const on = !ov.hidden && phoneMQ.matches;
+  ov.style.top = on ? vv.offsetTop + 'px' : ''; ov.style.bottom = on ? 'auto' : ''; ov.style.height = on ? vv.height + 'px' : '';
+}
+if (window.visualViewport) ['resize', 'scroll'].forEach(e => visualViewport.addEventListener(e, fitPicker));
 function closePicker() {
   const ov = document.getElementById('pickov'); if (!ov || ov.hidden) return;
-  ov.hidden = true; document.body.style.overflow = '';
+  ov.hidden = true; document.body.style.overflow = ''; fitPicker();
   if (pickState) pickState.from.focus({preventScroll: true});
   pickState = null;
 }
