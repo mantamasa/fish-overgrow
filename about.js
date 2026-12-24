@@ -4,7 +4,7 @@ const REFS = (/*REFERENCES*/{sections: []}).sections;
 const INFO = {about: () => aboutPage(), references: () => refsPage(), contact: () => aboutPage()};
 let infoOpen = null, infoFrom = null;   // which page is open, and how far down the last screen was
 const aboutPage = () => `<h1 tabindex="-1">About</h1><div class="card about"><div class="aboutfish" aria-hidden="true">${['florida-gar', 'red-tail-catfish', 'endlicheri-bichir'].map(id => `<canvas data-sp="${id}"></canvas>`).join('')}</div>
-  <p>Hey, I'm Prana. Thanks for checking this out.</p>
+  <p>Hi, I'm Prana. Thanks for checking this out.</p>
   <p>I've been into fish my whole life, mostly the big predatory ones. Red tail catfish, bichirs, gars. They're the fish I always stopped to look at in the store, and they're still my favourites to keep.</p>
   <p>The thing about these fish is that they're usually sold tiny. An RTC at the store might be an inch long, but it'll outgrow a normal tank way sooner than most people expect. I've had to scramble to upgrade tanks myself, and it gets expensive fast.</p>
   <p>I kept seeing other people run into the same problem, not just with monster fish, but also with more common ones like clown loaches, plecos, and black ghost knifefish. A lot of people don't realise how big these fish will eventually get or how quickly they'll get there until it's too late. And unfortunately, the fish are the ones that pay for it.</p>
@@ -14,14 +14,14 @@ const aboutPage = () => `<h1 tabindex="-1">About</h1><div class="card about"><di
   <p class="sign">Prana</p></div>${contactCard()}`;
 // The app has no server, so FormSubmit (formsubmit.co) turns a message into an email. It keeps messages for 30 days.
 const MAIL = 'cardinalpajama@gmail.com';
-let draft = {msg: '', from: ''}, sending = false;   // what was typed stays if you look at another page first
+let draft = {msg: '', from: ''}, sending = false, sendNo = 0;   // what was typed stays if you look at another page first
 const contactCard = () => `<div class="card contact"><h2 tabindex="-1">Get in touch</h2><p>Email <a href="mailto:${MAIL}?subject=TankGrowth">${MAIL}</a>, or write to me here.</p>
   <form id="ct_form" novalidate onsubmit="sendMessage(event)" oninput="draft = {msg: $('ct_msg').value, from: $('ct_from').value}">
     <label for="ct_msg">Your message</label><textarea id="ct_msg" rows="5" maxlength="4000" aria-describedby="ct_say">${esc(draft.msg)}</textarea>
     <label for="ct_from">Your email (optional)</label><input type="email" id="ct_from" maxlength="200" autocomplete="email" autocapitalize="off" spellcheck="false" aria-describedby="ct_hint ct_say" value="${esc(draft.from)}">
     <p class="hint" id="ct_hint">Leave it empty to stay anonymous. I can only write back if you fill it in.</p>
     <input type="text" id="ct_trap" class="ctrap" tabindex="-1" autocomplete="off" aria-hidden="true">
-    <button class="btn primary" id="ct_send">Send message</button><p class="ctsay" id="ct_say" role="status"></p></form>
+    <button class="btn primary" id="ct_send"${sending ? ' disabled' : ''}>${sending ? 'Sending…' : 'Send message'}</button><p class="ctsay" id="ct_say" role="status"></p></form>
   <p class="hint">Messages are passed on by <a href="https://formsubmit.co" target="_blank" rel="noopener">FormSubmit</a>, which keeps them for 30 days. Want to share a photo? Use email.</p></div>`;
 async function sendMessage(e) {
   e.preventDefault(); if (sending) return;
@@ -30,17 +30,27 @@ async function sendMessage(e) {
   if (from && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(from)) { say('That email looks wrong. Fix it, or leave it empty.', true); $('ct_from').focus(); return; }
   if ($('ct_trap').value) return;   // only a spam robot fills in the hidden box
   sending = true; $('ct_send').disabled = true; $('ct_send').textContent = 'Sending…'; say('');
-  let sent = false; const stop = new AbortController(), t = setTimeout(() => stop.abort(), 20000);
-  try {
-    const res = await fetch('https://formsubmit.co/ajax/' + MAIL, {method: 'POST', signal: stop.signal, headers: {'Content-Type': 'application/json', Accept: 'application/json'},
-      body: JSON.stringify({_subject: 'TankGrowth message', _template: 'box', ...(from ? {email: from} : {from: 'Anonymous'}), message: msg})});
-    sent = res.ok && String((await res.json()).success) === 'true';
-  } catch (err) {}
-  clearTimeout(t); sending = false; if (sent) draft = {msg: '', from: ''};
-  const form = $('ct_form'); if (!form) return;   // they went to another page while it was sending
-  if (sent) { form.innerHTML = '<p class="ctdone" role="status" tabindex="-1"><b>Sent. Thank you!</b></p>'; form.firstChild.focus({preventScroll: true}); return; }
-  $('ct_send').disabled = false; $('ct_send').textContent = 'Send message';
-  say(`Your message was not sent. Try again, or <a href="mailto:${MAIL}?subject=TankGrowth&body=${encodeURIComponent(msg.slice(0, 1500))}">send it as an email</a>.`, true);
+  // The mail service often answers long after it has passed the message on. So a late answer is not a failure: only say "not sent" when that is certain.
+  const mine = ++sendNo, began = Date.now(), slow = setTimeout(() => say('Still sending. The mail service can be slow, and you can look around the app meanwhile.'), 3000);
+  const answer = fetch('https://formsubmit.co/ajax/' + MAIL, {method: 'POST', headers: {'Content-Type': 'application/json', Accept: 'application/json'},
+    body: JSON.stringify({_subject: 'TankGrowth message', _template: 'box', ...(from ? {email: from} : {from: 'Anonymous'}), message: msg})}).then(async res => {
+    const said = String(((await res.json().catch(() => null)) || {}).success);
+    return res.ok && said === 'true' ? 'sent' : said === 'false' || res.status >= 400 ? 'no' : 'unsure';
+  }).catch(() => navigator.onLine === false || Date.now() - began < 5000 ? 'no' : 'unsure');
+  const show = end => {
+    if (mine !== sendNo) return;   // a newer message is on its way
+    clearTimeout(slow); sending = false; if (end === 'sent' && draft.msg.trim() === msg) draft = {msg: '', from: ''};
+    const form = $('ct_form'); if (!form) { toast(end === 'sent' ? 'Message sent. Thank you!' : end === 'no' ? 'Your message was not sent' : 'Your message has probably arrived'); return; }   // they are on another page
+    if (end === 'sent' && $('ct_msg').value.trim() !== msg) { $('ct_send').disabled = false; $('ct_send').textContent = 'Send message'; say('Your message was sent. Thank you!'); return; }   // already writing the next one: keep it
+    if (end === 'sent') { form.innerHTML = '<p class="ctdone" role="status" tabindex="-1"><b>Sent. Thank you!</b></p>'; form.firstChild.focus({preventScroll: true}); return; }
+    const mail = `<a href="mailto:${MAIL}?subject=TankGrowth&body=${encodeURIComponent(msg.slice(0, 1500))}">`;
+    $('ct_send').disabled = false; $('ct_send').textContent = end === 'no' ? 'Send message' : 'Send again';
+    if (end === 'no') say(`Your message was not sent. Try again, or ${mail}send it as an email</a>.`, true);
+    else say(`Your message has probably arrived, but the mail service did not confirm it. If you want to be sure, ${mail}send it as an email</a>.`);
+  };
+  const end = await Promise.race([answer, new Promise(r => setTimeout(r, 30000, 'late'))]);
+  show(end === 'late' ? 'unsure' : end);
+  if (end === 'late') { const last = await answer; if (last !== 'unsure') show(last); }   // the answer came after all
 }
 // FishBase and Seriously Fish have a page for each fish: those links come from the same data the app shows under each fish.
 function refPages(host) {
