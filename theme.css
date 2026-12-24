@@ -683,5 +683,6 @@
   .contact textarea:focus-visible, .contact input[type=email]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .contact #ct_send { width: 100%; min-height: 48px; margin-top: 16px; } .contact #ct_send:disabled { opacity: .6; cursor: default; }
   .contact .ctsay { margin: 10px 0 14px; font-size: .92rem; } .contact .ctsay:empty { margin: 0 0 14px; } .contact .ctsay.bad { font-weight: 700; color: var(--bad-ink); }
+  .contact .ctdone + .btn { display: block; margin: 0 auto 16px; }
   .contact .ctdone { padding: 18px; border-radius: 16px; background: var(--field); text-align: center; font-size: 1.05rem; outline: none; }
   .ctrap { position: absolute; left: -9999px; width: 1px !important; height: 1px; min-height: 0 !important; opacity: 0; }

@@ -23,6 +23,7 @@ const contactCard = () => `<div class="card contact"><h2 tabindex="-1">Get in to
     <input type="text" id="ct_trap" class="ctrap" tabindex="-1" autocomplete="off" aria-hidden="true">
     <button class="btn primary" id="ct_send"${sending ? ' disabled' : ''}>${sending ? 'Sending…' : 'Send message'}</button><p class="ctsay" id="ct_say" role="status"></p></form>
   <p class="hint">Messages are passed on by <a href="https://web3forms.com" target="_blank" rel="noopener">Web3Forms</a>, which keeps a copy and may log your IP address. Want to share a photo? Use email.</p></div>`;
+function writeAgain() { $('infoView').querySelector('.contact').outerHTML = contactCard(); $('ct_msg').focus(); }
 async function sendMessage(e) {
   e.preventDefault(); if (sending) return;
   const msg = $('ct_msg').value.trim(), from = $('ct_from').value.trim(), say = (html, bad) => { const el = $('ct_say'); if (el) { el.className = 'ctsay' + (bad ? ' bad' : ''); el.innerHTML = html; } };
@@ -42,7 +43,7 @@ async function sendMessage(e) {
     clearTimeout(slow); sending = false; if (end === 'sent' && draft.msg.trim() === msg) draft = {msg: '', from: ''};
     const form = $('ct_form'); if (!form) { toast(end === 'sent' ? 'Message sent. Thank you!' : end === 'no' ? 'Your message was not sent' : 'Your message has probably arrived'); return; }   // they are on another page
     if (end === 'sent' && $('ct_msg').value.trim() !== msg) { $('ct_send').disabled = false; $('ct_send').textContent = 'Send message'; say('Your message was sent. Thank you!'); return; }   // already writing the next one: keep it
-    if (end === 'sent') { form.innerHTML = '<p class="ctdone" role="status" tabindex="-1"><b>Sent. Thank you!</b></p>'; form.firstChild.focus({preventScroll: true}); return; }
+    if (end === 'sent') { form.innerHTML = '<p class="ctdone" role="status" tabindex="-1"><b>Sent. Thank you!</b></p><button type="button" class="btn" onclick="writeAgain()">Write another message</button>'; form.firstChild.focus({preventScroll: true}); return; }
     const mail = `<a href="mailto:${MAIL}?subject=TankGrowth&body=${encodeURIComponent(msg.slice(0, 1500))}">`;
     $('ct_send').disabled = false; $('ct_send').textContent = end === 'no' ? 'Send message' : 'Send again';
     if (end === 'no') say(`Your message was not sent. Try again, or ${mail}send it as an email</a>.`, true);
