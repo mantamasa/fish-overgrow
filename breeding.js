@@ -113,6 +113,7 @@ function dropWorking(p) {
 
 const layers = sp => sp.kind === 'eggs';   // bettas lay eggs in a nest; the others give birth
 const bTankName = id => (TDB.tanks.find(t => t.id === id) || {}).name || 'No tank chosen';
+const bTankLink = id => TDB.tanks.some(t => t.id === id) ? `<button type="button" class="linkbtn" onclick="openTank('${id}')">${esc(bTankName(id))}</button>` : bTankName(id);
 const bTankOptions = cur => `<option value="">No tank chosen</option>` + ownTanks().map(t => `<option value="${t.id}" ${t.id === cur ? 'selected' : ''}>${esc(t.name)}</option>`).join('');
 
 // ----- Fry: growth from birth, and when they are too big to be eaten -----
@@ -362,7 +363,7 @@ function renderBreeding(keepTyped = true) {
   const known = LB.species.some(s => s.id === f.speciesId);   // species can be dropped when its data is too thin
   let h = `<div class="vhead"><div><h1>${showForm ? 'Breeding' : f.fryOnly ? 'How are the <span>fry</span> doing?' : `How's <span>${esc(f.name)}</span> doing?`}</h1><p class="sub">${showForm
       ? 'Track breeding fish: when fry are due or hatching, and what to do next.'
-      : f.fryOnly ? `${known ? esc(sp.name) + ' &middot; ' : ''}${esc(bTankName(f.tankId))} &middot; no mother logged` : `${known ? esc(sp.name) + ' &middot; ' : ''}${esc(bTankName(f.tankId))} &middot; ${f.births.length} ${known && layers(sp) ? 'spawn' : 'birth'}${f.births.length === 1 ? '' : 's'} logged`}</p></div>
+      : f.fryOnly ? `${known ? esc(sp.name) + ' &middot; ' : ''}${bTankLink(f.tankId)} &middot; no mother logged` : `${known ? esc(sp.name) + ' &middot; ' : ''}${bTankLink(f.tankId)} &middot; ${f.births.length} ${known && layers(sp) ? 'spawn' : 'birth'}${f.births.length === 1 ? '' : 's'} logged`}</p></div>
     ${showForm ? '' : `<div class="ava">${smallFish(f.speciesId, 50)}</div>`}</div>`;
 
   if (addingFry) {

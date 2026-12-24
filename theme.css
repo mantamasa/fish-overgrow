@@ -9,6 +9,8 @@
     --nav-line: #fff; --nav-bg: #122c33; --nav-shadow: 0 8px 22px rgba(0,0,0,.45); --icon: #d9eef4; --icon-on: #fff; --icon-on-bg: rgba(160,215,232,.26);
     --dot: #2b535c; --road3: #3d6d77; --food: #1d4d45; --nofood: #4a2c25; --nofood-ink: #ffb4a0;
     --water-lo: #12343c; --gravel1: #1c434a; --gravel2: #183b42; --well: rgba(0,0,0,.16); --scrim: rgba(3,10,12,.82);
+    --glass: rgba(205,244,237,.6); --cab: linear-gradient(180deg, #24505a, #1b414a); --cabline: rgba(180,235,224,.22); --lid: linear-gradient(180deg, #35616b, #234a53);
+    --glow: linear-gradient(180deg, rgba(255,250,232,.42) 0, rgba(255,250,232,.1) 34%, transparent 60%); --beam: .3;
     --r: 24px;
   }
   :root[data-theme="light"] {
@@ -25,6 +27,8 @@
     --ok-bg: rgba(16,140,110,.1); --ok-ink: #0c6b52; --ok-line: rgba(16,140,110,.5);
     --warn-bg: rgba(180,120,10,.12); --warn-ink: #805200; --warn-line: rgba(180,120,10,.5);
     --bad-bg: rgba(190,60,45,.1); --bad-ink: #a5352a; --bad-line: rgba(190,60,45,.5);
+    --glass: #7fbde0; --cab: linear-gradient(180deg, #ffffff, #e2f1fc); --cabline: #b5d4eb; --lid: linear-gradient(180deg, #ffffff, #d3e8f6);
+    --glow: linear-gradient(180deg, rgba(10,80,135,.5) 0, rgba(10,80,135,.28) 34%, transparent 62%); --beam: .14;
     --band: rgba(14,114,178,.18); --shade: rgba(14,114,178,.06); --pt: #c2660f;
   }
   body { background: linear-gradient(180deg, var(--bg-top) 0, transparent 440px) no-repeat, var(--bg); }
@@ -139,10 +143,6 @@
   .bubble.b7 { left: 44%; top: 24px; width: 12px; height: 12px; } .bubble.b8 { left: 37%; top: 54px; width: 6px; height: 6px; } .bubble.b9 { right: 36%; top: 76px; width: 17px; height: 17px; }
   .bubble.b10 { left: 92px; top: 112px; width: 9px; height: 9px; } .bubble.b11 { right: 84px; top: 214px; width: 8px; height: 8px; } .bubble.b12 { left: 22%; top: 226px; width: 11px; height: 11px; }
   .bubble.b13 { right: 27%; top: 232px; width: 6px; height: 6px; }
-  .hline { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; padding: 8px 8px 8px 20px; border: 0; border-radius: 999px; background: #fff; color: var(--dk); font: inherit; text-align: left; cursor: pointer; }
-  .hline small { display: block; font-size: .72rem; color: var(--dkmuted); line-height: 1.3; }
-  .hline b { display: block; font-size: 1.12rem; font-weight: 800; line-height: 1.3; }
-  .hline .go { flex: none; display: grid; place-items: center; width: 64px; height: 40px; border-radius: 999px; background: var(--strong); color: #fff; }
   .timebar { display: flex; align-items: center; gap: 10px; margin: 10px 0 14px; padding: 8px; border-radius: 999px; background: var(--deep); color: #fff; }
   .timebar > button { flex: none; width: 48px; height: 48px; border: 0; border-radius: 50%; background: var(--mint); color: var(--dk); font: 800 1.4rem/1 var(--font); cursor: pointer; }
   .timebar > button:disabled { opacity: .35; cursor: default; }
@@ -155,10 +155,104 @@
   .timebar input::-moz-range-thumb { width: 16px; height: 16px; border: 3px solid #fff; border-radius: 50%; background: var(--peach); }
   @media (prefers-reduced-motion: reduce) { .hstage canvas { animation: none; } }
 
-  .hero .pill.deep, .hline .go { background: var(--aqua); color: var(--dk); }
+  .hero .pill.deep { background: var(--aqua); color: var(--dk); }
   .hero .hwhen em { color: var(--aqua); }
 
-  /* the same window on Breeding: nothing to drag, and three figures along the bottom */
+  /* My fish: the window is a tank, with a lid and light on top and a cabinet below that holds the length */
+  .hero.intank { overflow: visible; padding: 0 0 6px; border: 0; border-radius: 0; background: none; }
+  .intank > i:not(.bubble), .intank > .weeds { position: absolute; pointer-events: none; }
+  .intank > .hwhen, .intank > .hpills, .intank > .hstage, .intank > .cab { z-index: 2; }
+  .intank > .hstage, .intank > .cab { position: relative; }
+  .intank .tlid { left: 4px; right: 4px; top: 0; z-index: 2; height: 24px; border-radius: 12px 12px 5px 5px; background: var(--lid); border: 1px solid var(--cabline); }
+  .intank .tlid::before { content: ''; position: absolute; left: 50%; top: 7px; width: 52px; height: 6px; margin-left: -26px; border-radius: 4px; background: var(--cabline); }
+  .intank .tlamp { left: 34px; right: 34px; top: 25px; z-index: 2; height: 5px; border-radius: 0 0 5px 5px; background: #fff3dc; box-shadow: 0 3px 16px 3px rgba(255,236,200,.75); }
+  .intank .twater { left: 10px; right: 10px; top: 24px; bottom: 100px; border: 3px solid var(--glass); border-top: 0; background: var(--glow), var(--window); }
+  .intank .tbeam { left: 13px; right: 13px; top: 30px; bottom: 103px; opacity: var(--beam); background: linear-gradient(180deg, #fff6dc, transparent 78%); clip-path: polygon(16% 0, 84% 0, 100% 100%, 0 100%); }
+  .intank .tfeet { left: 26px; right: 26px; bottom: 0; height: 7px; border-radius: 0 0 4px 4px; background: linear-gradient(90deg, var(--line-hi) 26px, transparent 0, transparent calc(100% - 26px), var(--line-hi) 0); }
+  .intank .weeds { left: 13px; bottom: 103px; image-rendering: pixelated; }
+  .intank .hwhen { left: 30px; top: 42px; }
+  .intank .hpills { right: 26px; top: 44px; }
+  .intank .hstage { height: 280px; margin: 0 16px; padding-top: 92px; }
+  .intank .bubble { margin-top: 30px; }
+  .cab { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; height: 94px; padding: 8px; border: 1px solid var(--cabline); border-radius: 8px 8px 22px 22px; background: var(--cab); }
+  .door { position: relative; min-width: 0; padding: 0 6px 0 14px; border: 1px solid var(--cabline); border-radius: 5px 5px 5px 15px; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+  .door small, .door em { display: block; font-style: normal; font-size: .74rem; font-weight: 700; line-height: 1.35; color: var(--muted); white-space: nowrap; }
+  .door b { display: block; font-size: 1.4rem; font-weight: 800; line-height: 1.25; letter-spacing: -.02em; white-space: nowrap; }
+  .door .ic { position: absolute; right: 8px; top: 8px; width: 15px; height: 15px; opacity: .7; }
+  .door.up { border-color: transparent; border-radius: 5px 5px 15px 5px; background: var(--peach); color: var(--dk); }
+  .door.up.now { background: #ffa995; }
+  .door.up.calm { background: var(--mint); }
+  .door.up small, .door.up em { color: var(--dk); }
+  .intank + .timebar { margin-top: 16px; }
+
+  /* Home: tanks to swipe through, and what is going on in the one in view */
+  #homeView { max-width: 640px; margin: 0 auto; }
+  .htanks { display: flex; gap: 16px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .htanks::-webkit-scrollbar { display: none; }
+  .htanks.drag { scroll-snap-type: none; }
+  .htanks > .hero { flex: 0 0 100%; min-width: 0; scroll-snap-align: center; scroll-snap-stop: always; touch-action: auto; }
+  .htanks .hwhen { right: 30px; }
+  .htanks .hwhen small { font-size: .82rem; line-height: 1.3; }
+  .htanks .hwhen b { overflow: hidden; font-size: 1.45rem; letter-spacing: -.02em; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
+  .htanks .hwhen .stag { display: inline-block; margin-left: 8px; vertical-align: middle; color: var(--dk); letter-spacing: .06em; }
+  .htanks .hstage { position: relative; display: block; height: 260px; padding: 0; }
+  .htanks .hstage canvas { position: absolute; }
+  .htanks .b7, .htanks .b8 { display: none; }   /* they would sit on the tank's name */
+  .htanks .b12 { top: 196px; }
+  .htanks .door em { overflow: hidden; text-overflow: ellipsis; }
+  .hdots { display: flex; justify-content: center; align-items: center; min-height: 12px; margin-top: 6px; }
+  .hdots b { min-width: 70px; text-align: center; font-size: .84rem; }
+  .hdots .dot { width: 24px; height: 36px; padding: 0; border: 0; background: none; cursor: pointer; }
+  .hdots .dot::before { content: ''; display: block; width: 9px; height: 9px; margin: 0 auto; border-radius: 999px; background: var(--line-hi); transition: width .2s; }
+  .hdots .dot.on::before { width: 22px; background: var(--accent); }
+  .hdots .arr { display: grid; place-items: center; width: 44px; height: 36px; padding: 0; border: 0; background: none; color: var(--accent); cursor: pointer; }
+  .hdots .arr:disabled { opacity: .25; cursor: default; }
+  .sechead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 16px 6px 10px; }
+  .sechead h2 { flex: none; margin: 0; }
+  .sechead span, .sechead button { min-width: 0; overflow: hidden; padding: 0; border: 0; background: none; color: var(--muted); font: 800 .8rem var(--font); text-overflow: ellipsis; white-space: nowrap; }
+  .sechead button { color: var(--accent); cursor: pointer; }
+  .agenda { padding: 4px 14px; margin: 0; }
+  .agenda .none { margin: 14px 0; text-align: center; color: var(--muted); }
+  .ag { display: flex; align-items: center; gap: 12px; padding: 11px 0; }
+  .ag + .ag { border-top: 1px solid var(--hair); }
+  .ag .dt { flex: none; display: flex; flex-direction: column; justify-content: center; width: 52px; height: 46px; border-radius: 13px; background: var(--card-hi); text-align: center; line-height: 1.15; }
+  .ag .dt small { color: var(--muted); font-size: .62rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+  .ag .dt b { font-size: 1.1rem; font-weight: 800; }
+  .ag.hot .dt { background: var(--peach); color: var(--dk); }
+  .ag.hot .dt b { font-size: .84rem; }
+  .ag .tx { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .ag .tx b { display: block; font-size: .96rem; font-weight: 800; line-height: 1.3; }
+  .ag .tx small { display: block; color: var(--muted); font-size: .8rem; line-height: 1.35; }
+  .ag .do { flex: none; min-height: 34px; padding: 5px 14px; border: 1px solid var(--line-hi); border-radius: 999px; background: none; color: var(--ink); font: 800 .8rem var(--font); cursor: pointer; }
+  .tk3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .tk3 .mini { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 11px 6px 12px; text-align: center; }
+  .tk3 .mini.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .tk3 .mini > b { width: 100%; margin-bottom: 7px; overflow: hidden; font-size: .84rem; text-overflow: ellipsis; white-space: nowrap; }
+  .tk3 .mini small { font-size: .7rem; line-height: 1.3; }
+  .tk3 .tp { position: relative; width: min(100%, 92px); margin-bottom: 4px; }
+  .tk3 .spic { width: 100%; }
+  .tk3 .spic .num { font-size: 23px; }
+  .tk3 .spic .unit { font-size: 13px; fill: var(--ink); }
+  .tk3 .todo { position: absolute; right: -2px; top: 0; width: 11px; height: 11px; border-radius: 50%; background: var(--peach); box-shadow: 0 0 0 2px var(--card), 0 0 0 3px var(--warm); }
+  .fl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .fl .mini { display: flex; align-items: center; gap: 10px; padding: 10px; }
+  .fl .mini:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .fl .fp { flex: none; display: grid; place-items: center; width: 58px; height: 46px; border-radius: 14px; background: var(--window); }
+  .fl .ft { min-width: 0; }
+  .fl canvas { image-rendering: pixelated; }
+  .fl .mini b { font-size: .95rem; }
+  .fl .mini small { font-size: .74rem; white-space: nowrap; }
+  .quick { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 8px; margin: 18px 0 0; }
+  @media (min-width: 900px) {
+    #homeView { max-width: 1000px; }
+    #homeView .dgrid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 0 24px; align-items: start; }
+    #homeMain .sechead { margin-top: 0; }
+  }
+  @media (max-width: 640px) {   /* on a phone the bottom bar has Home, so the pill keeps its four words and steps aside on Home itself */
+    .tabs [data-t="home"], body:has(#homeView:not(.hidden)) .tabs { display: none; }
+  }
+
+  /* the same window on Breeding: no tank around it, nothing to drag, and three figures along the bottom */
   .hero.still { margin-bottom: 14px; cursor: default; touch-action: auto; user-select: auto; -webkit-user-select: auto; }
   .hwhen em { display: block; font-style: normal; font-size: .72rem; font-weight: 700; color: var(--dkmuted); line-height: 1.4; }
   .hero.still .hstage { height: 156px; margin-top: 74px; }
@@ -185,7 +279,6 @@
   /* the peach "what to do next" card */
   .addfry { display: block; width: 100%; margin: 0 0 14px; }
   .upcard { display: block; width: 100%; margin: 0 0 14px; padding: 18px 20px; border: 0; border-radius: 28px; background: linear-gradient(135deg, var(--peach2), #ffbd8a); color: var(--dk); text-align: left; font: inherit; }
-  button.upcard { cursor: pointer; }
   .upcard.calm { background: linear-gradient(135deg, var(--calm1), var(--mint2)); }
   .upcard > span { display: block; }
   .ul { font-size: .74rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
@@ -223,13 +316,6 @@
   .dock .plus { flex: none; display: grid; place-items: center; width: 64px; height: 44px; border-radius: 999px; background: var(--peach); color: var(--dk); font-weight: 800; font-size: 1.4rem; line-height: 1; }
 
   /* all fish at a glance */
-  .allfish { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
-  .afish { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; padding: 0 0 14px; overflow: hidden; border: 1px solid var(--hair); border-radius: 28px; background: var(--card); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
-  .afish .apic { display: grid; place-items: center; align-self: stretch; height: 100px; margin-bottom: 8px; background: var(--window); }
-  .afish .apic canvas { image-rendering: pixelated; }
-  .afish > b, .afish > small, .afish > .pill { margin: 0 14px; }
-  .afish small { color: var(--muted); font-size: .78rem; line-height: 1.35; }
-  .afish .pill { margin-top: 6px; max-width: calc(100% - 28px); white-space: normal; }
 
   /* the sample shown before you have added anything */
   .stag { flex: none; padding: 1px 7px; border-radius: 999px; background: var(--peach); color: var(--dk); font-style: normal; font-size: .62rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
