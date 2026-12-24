@@ -163,7 +163,9 @@ function fryModel(f, b) {
 // Bettas have no such size here: theirs changes when the young males need their own homes.
 const fryGrown = m => layers(m.sp) ? m.age >= m.sp.separate_weeks[0] * 7 : m.never ? m.now >= m.sp.adult_cm * m.sp.safe_fraction : m.p50 <= m.age;
 const fryPic = (f, m) => fryGrown(m) ? f.speciesId : m.age < (layers(m.sp) ? m.sp.free_swim_days[0] : 3) ? 'fry-new' : 'fry';
-const ownPic = f => { const b = f.fryOnly && byDate(f.births).pop(); return b ? fryPic(f, fryModel(f, b)) : f.speciesId; };   // a batch with no mother goes by its fry
+// The mother has her own drawing: females of these fish look different from the males shown everywhere else.
+const herPic = f => FISH_SPRITES[f.speciesId + '-f'] ? f.speciesId + '-f' : f.speciesId;
+const ownPic = f => { const b = f.fryOnly && byDate(f.births).pop(); return b ? fryPic(f, fryModel(f, b)) : herPic(f); };   // a batch with no mother goes by its fry
 const ageWords = d => d < 14 ? `${d} day${d === 1 ? '' : 's'}` : d < 120 ? `${Math.round(d / 7)} weeks` : `${Math.round(d / 30.44)} months`;
 
 function fryCard(m) {
@@ -238,7 +240,7 @@ function motherHero(f, p) {
     <i class="twater"></i><i class="tbeam"></i>${backBox(f, last)}<canvas class="weeds" aria-hidden="true"></canvas>${bubbles()}<i class="tlid"></i><i class="tlamp"></i><i class="tfeet"></i>
     <div class="hwhen"><small>${when.unit}</small><b>${when.big}</b><em>${when.note}</em></div>
     <div class="hpills"><span class="pill white">${esc(p.sp.name)}</span><span class="pill deep">${status}</span></div>
-    <div class="hstage"><canvas class="herofish" data-sp="${f.speciesId}" data-rel=".78" aria-hidden="true"></canvas></div>
+    <div class="hstage"><canvas class="herofish" data-sp="${herPic(f)}" data-rel=".78" aria-hidden="true"></canvas></div>
     ${breedCab([['Belly', now ? now.belly + ' of 5' : '&ndash;'], ['Average brood', avg === null ? '&ndash;' : avg + ' fry'], ['Water', p.tempLogged ? p.temp + ' &deg;C' : '&ndash;']])}</div>`;
 }
 // Livebearer fry sit in a clear breeder box hung in the tank. Outside it swims the fish they are being kept from.
@@ -262,7 +264,7 @@ function breederBox(f, b, m, {unit, big, born, status, meals, third}) {
   }
   const fry = spots.map((p, i) => `<i class="fry" style="left:calc(16px + ${(p.x / (W - size)).toFixed(3)} * (100% - ${32 + size}px));top:${Math.round(p.y)}px;transform:rotate(${Math.round((rnd(i + 90) - .5) * 16)}deg)${rnd(i + 70) > .6 ? ' scaleX(-1)' : ''}"><canvas data-sp="${fryPic(f, m)}" data-w="${Math.round(size * (.84 + rnd(i + 30) * .3))}" style="animation-delay:-${(rnd(i + 5) * 2.6).toFixed(1)}s"></canvas></i>`).join('');
   return `<div class="hero still breeder" role="group" aria-label="${esc(`${f.name}'s fry: ${status}`)}">
-    <i class="bwater"></i><canvas class="weeds" aria-hidden="true"></canvas><i class="mate" aria-hidden="true"><canvas data-sp="${m.mate.id || f.speciesId}" data-w="76"></canvas></i><i class="bglass"></i>
+    <i class="bwater"></i><canvas class="weeds" aria-hidden="true"></canvas><i class="mate" aria-hidden="true"><canvas data-sp="${m.mate.id && m.mate.id !== f.speciesId ? m.mate.id : herPic(f)}" data-w="76"></canvas></i><i class="bglass"></i>
     <div class="bbox">${BOX_PARTS}<span aria-hidden="true">${fry}</span>
       <div class="hwhen"><small>${unit}</small><b>${big}</b><em>old</em></div></div>
     <div class="hpills"><span class="pill white">${born}</span><span class="pill deep">${status}</span><span class="pill deep">${meals}</span></div>
@@ -332,7 +334,7 @@ function spawnCard(sp, b, alone) {
 
 function spawnView(f) {
   const sp = lbSpecies(f.speciesId), spawns = byDate(f.births).reverse();
-  let h = spawns.length ? broodHero(f, spawns[0]) + spawnCard(sp, spawns[0], f.fryOnly) : breedHero({unit: 'Day', big: '&ndash;', note: 'no spawn yet', pill: esc(sp.name), status: 'No spawn yet', pic: f.speciesId, rel: [.78], label: f.name,
+  let h = spawns.length ? broodHero(f, spawns[0]) + spawnCard(sp, spawns[0], f.fryOnly) : breedHero({unit: 'Day', big: '&ndash;', note: 'no spawn yet', pill: esc(sp.name), status: 'No spawn yet', pic: herPic(f), rel: [.78], label: f.name,
     stats: [['Spawns', 0], ['Water', `${sp.temp_c[0]}&ndash;${sp.temp_c[1]} &deg;C`], ['pH', `${sp.ph[0].toFixed(1)}&ndash;${sp.ph[1].toFixed(1)}`]]})
     + `<div class="card empty">No spawns yet. Log one when you see eggs in the bubble nest.</div>`;
   if (!f.fryOnly) h += `<div class="card"><h2>Log a spawn</h2><div class="grid">

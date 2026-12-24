@@ -1387,6 +1387,125 @@ const FISH_SPRITES = {
     detail: ({set}) => { fryEye(set, 48, 11); sprLine(set, [[57,13],[56,14]], '#6b6a48'); }
   },
   // FRY-END
+  // FEMALE-START: the mothers in the Breeding tab. Females of these fish look different from the males drawn above.
+  'guppy-f': {   // after photos: bigger than the male, plain olive-silver with a scale net, round belly, dark spot at the back of it, a little colour in the tail
+    x0: 17, x1: 57, cy: 13,
+    prof: [[17,2.6,2.8],[23,3,3.4],[29,4.2,5.4],[34,5.2,8],[40,5.8,8.6],[46,5.2,7],[51,3.8,4.4],[55,2,2.2],[57,.8,.4]],
+    cols: ['#7d8560', '#a9b08a', '#e4e6d6'], cut: [.24, .5],
+    pat: (x, y, t) => {
+      const d = Math.hypot(x - 32.5, y - 17.5); if (d < 2.6) return d > 1.7 ? '#6b5d50' : '#2b2422';   // the dark spot
+      if (x >= 49) return t > .55 ? '#dfe3d2' : sprHash(x, y, 301) > .7 ? '#c9cda6' : null;
+      if (t > .62) return x > 36 && sprHash(x, y, 302) > .72 ? '#f7f4e6' : sprHash(x, y, 303) > .8 ? '#cfd4c4' : null;   // pale belly
+      return (x + y) % 2 === 0 && (x + 3 * y) % 4 !== 0 ? (t < .24 ? '#666d4c' : '#8d9570') : null;                    // scales
+    },
+    back: [
+      {p: [[18,11],[13,6],[7,3],[3,5],[2,10],[2,17],[4,22],[8,24],[13,20],[18,16]], c: '#d9d7a4', e: '#5f6448',
+        pat: (x, y) => Math.hypot(x - 19, y - 13.5) > 14.6 ? ((x + y) % 3 ? '#e3b45c' : '#cfc07a') : Math.floor((Math.atan2(y - 13.5, 24 - x) + 4) * 10) % 2 ? (sprHash(x, y, 304) > .75 ? '#3a3c30' : '#b7bb88') : null},   // fan tail
+      {p: [[37,8],[33,3],[28,2],[25,5],[27,9],[31,10]], c: '#d3d4ac', e: '#6d7252', pat: (x, y) => x % 2 ? '#b0b488' : null},   // short back fin
+      {p: [[32,18],[27,24],[24,24],[23,21],[26,16]], c: '#dcdfc4', e: '#7f8466', pat: (x, y) => (x + y) % 3 === 0 ? '#bfc4a0' : null},   // rounded fan under the tail
+      {p: [[42,20],[38,25],[36,24],[37,20]], c: '#e4e6d6', e: '#8a8f74'}],
+    front: [{p: [[46,14],[41,13],[38,15],[40,18],[45,17]], c: '#d5d8bc', e: '#8f9474', pat: (x, y) => y % 2 ? '#eceedd' : null}],
+    detail: ({set}) => {
+      sprGill(set, 48, 10, 18, '#6f7656', 2);
+      sprEye(set, 51, 11, 2, '#f0e6b8');
+      sprLine(set, [[57,13],[56,13]], '#4a4e38');
+    }
+  },
+  'endler-f': {   // after photos: slimmer than a female guppy, silver-grey with clear fins and a small dark belly spot
+    x0: 17, x1: 57, cy: 13,
+    prof: [[17,2,2.2],[23,2.4,2.8],[29,3.4,4.2],[35,4.4,6.4],[41,4.8,6.8],[47,4.2,5.4],[52,3,3.4],[55,1.8,1.8],[57,.6,.4]],
+    cols: ['#6f8078', '#9fb3aa', '#e6ece6'], cut: [.26, .54],
+    pat: (x, y, t) => {
+      const d = Math.hypot(x - 33.5, y - 16); if (d < 2.1) return d > 1.3 ? '#7c878a' : '#2f3336';   // belly spot
+      if (x >= 50) return t < .3 ? '#7f8c7c' : t > .55 ? '#e9ece4' : '#bcc8ba';
+      if (t > .64) return sprHash(x, y, 311) > .7 ? '#c4dcdc' : null;                              // silvery belly
+      if (x <= 45 && y === 13) return '#7c9696';                                                   // faint line along the side
+      return (x + y) % 2 === 0 ? (t < .26 ? '#5a6a64' : sprHash(x, y, 312) > .6 ? '#b4d2c8' : '#86a098') : null;
+    },
+    back: [
+      {p: [[18,11],[12,7],[6,5],[3,7],[2,11],[2,16],[4,20],[8,21],[13,18],[18,15]], c: '#cfdad2', e: '#6c7c74',
+        pat: (x, y) => Math.floor((Math.atan2(y - 13, 24 - x) + 4) * 11) % 2 ? '#a3b4aa' : null},   // clear, rayed tail
+      {p: [[37,9],[34,5],[29,3],[26,6],[28,10]], c: '#cfdad2', e: '#6c7c74', pat: (x, y) => x % 2 ? '#a3b4aa' : null},
+      {p: [[32,16],[28,22],[25,22],[24,19],[27,15]], c: '#d8e2da', e: '#7f8f86', pat: (x, y) => (x + y) % 3 === 0 ? '#b0c0b6' : null},
+      {p: [[42,18],[38,22],[36,21],[37,18]], c: '#e2e9e2', e: '#8a988f'}],
+    front: [{p: [[46,13],[41,12],[39,14],[41,16],[45,16]], c: '#cbd8d0', e: '#83948b', pat: (x, y) => y % 2 ? '#e6eee8' : null}],
+    detail: ({set}) => {
+      sprGill(set, 48, 10, 17, '#64766e', 1);
+      sprEye(set, 52, 11, 2, '#eef0dc');
+      sprLine(set, [[57,13],[56,13]], '#46524c');
+    }
+  },
+  'molly-f': {   // dalmatian molly, after photos: a much bigger belly, a smaller round back fin and a rounded fin under the tail
+    x0: 16, x1: 57, cy: 13,
+    prof: [[16,3.2,3.4],[21,3.8,4.4],[27,6,7.4],[33,7.6,10.4],[39,8,11],[45,6.8,8.8],[50,4.8,5.6],[54,2.8,2.8],[57,1.4,.4]],
+    cols: ['#b9bcb4', '#d9d9d2', '#f1f1ec'], cut: [.24, .5],
+    pat: (x, y) => {
+      if ([[18,12,2],[20,15,1],[22,10,1],[23,14,2],[25,11,1],[27,8,2],[27,16,2],[30,12,2],[31,19,2],[32,7,2],[35,10,2],[35,15,2],[38,20,2],[39,7,1],[40,11,2],[41,16,2],[44,8,2],[45,19,1],[46,13,1],[48,16,2],[52,14,1],[21,12,1]]
+          .some(([a, b, n]) => x >= a && x < a + n && y >= b && y < b + n)) return '#171a1f';
+      return sprHash(x, y, 321) > (x < 28 ? .8 : .92) ? '#85888a' : null;
+    },
+    back: [
+      {p: [[40,7],[37,2],[32,0],[28,2],[26,7],[32,9]], c: '#e4e5dd', e: '#9a9c92', pat: (x, y) => (x + 2 * y) % 6 === 0 ? '#34362f' : null},
+      {p: [[18,10],[12,6],[6,5],[2,8],[1,13],[2,19],[6,22],[12,20],[18,16]], c: '#e9eae6', e: '#a7a9a4',
+        pat: (x, y) => Math.floor((Math.atan2(y - 13.5, 24 - x) + 4) * 9) % 2 ? (sprHash(x >> 1, y, 322) > .6 ? '#2e3033' : '#b4b6b2') : null},
+      {p: [[31,20],[27,26],[23,26],[21,22],[25,17]], c: '#e9eae6', e: '#a7a9a4', pat: (x, y) => sprHash(x, y, 323) > .82 ? '#34362f' : (x + y) % 3 === 0 ? '#cfd0cb' : null},   // rounded fan
+      {p: [[43,21],[40,27],[37,27],[37,22]], c: '#eef0ee', e: '#a7a9a4'}],
+    front: [{p: [[46,13],[41,11],[37,13],[38,17],[45,17]], c: '#ccd1da', e: '#8c92a2', pat: (x, y) => y % 2 && x < 43 ? '#aab0be' : null}],
+    detail: ({set}) => {
+      sprGill(set, 48, 9, 18, '#83867e', 2);
+      sprEye(set, 51, 10, 2, '#8e9cb8');
+      sprLine(set, [[57,11],[56,12]], '#55584f');
+    }
+  },
+  'swordtail-f': {   // after photos: no sword, a plain rounded tail, and a deeper body with a full belly
+    x0: 17, x1: 57, cy: 13,
+    prof: [[17,3,3.2],[23,3.6,4],[29,5,6.4],[35,6.2,8.6],[41,6.6,8.8],[47,5.2,6.8],[52,3.4,4],[55,1.8,1.8],[57,.8,.6]],
+    cols: ['#cf3405', '#ef5607', '#fb9a3c'], cut: [.28, .62],
+    pat: (x, y, t) => {
+      const d = Math.hypot(x - 32.5, y - 17.5); if (d < 2.4) return d > 1.6 ? '#c8501a' : '#8a2408';   // the belly spot is dark red on a red fish
+      if (x <= 44 && y === 13) return sprHash(x, y, 331) > .25 ? '#b32c06' : null;                  // faint line where the male's is black
+      if (t > .62) return sprHash(x, y, 332) > .7 ? '#ffb765' : null;
+      return x < 47 && (x + 2 * (y % 2)) % 4 === 0 ? '#ff7a14' : null;
+    },
+    back: [
+      {p: [[40,8],[37,3],[31,1],[27,3],[26,8],[32,9]], c: '#f08a34', e: '#a34410', pat: (x, y) => x % 2 ? '#d9691c' : null},
+      {p: [[19,11],[13,6],[7,4],[3,6],[2,11],[2,16],[3,21],[7,23],[13,20],[19,16]], c: '#fb9a3c', e: '#c25312',
+        pat: (x, y) => Math.floor((Math.atan2(y - 13.5, 25 - x) + 4) * 10) % 2 ? '#ee7a20' : null},   // rounded tail
+      {p: [[31,18],[27,24],[24,24],[23,20],[26,16]], c: '#fba44c', e: '#c25312', pat: (x, y) => (x + y) % 3 === 0 ? '#ee7a20' : null},
+      {p: [[42,20],[39,25],[36,24],[37,20]], c: '#fdb568', e: '#c8661e'}],
+    front: [{p: [[46,14],[41,13],[38,15],[40,18],[45,17]], c: '#ffb765', e: '#d9691c', pat: (x, y) => y % 2 ? '#fb9a44' : null}],
+    detail: ({set}) => {
+      sprGill(set, 48, 9, 17, '#b53204', 2);
+      sprEye(set, 52, 11, 2, '#f5d98c');
+      set(57, 13, '#6a1a04');
+    }
+  },
+  'betta-f': {   // after photos: short fins, a small fan tail, a fuller belly and the white egg spot
+    x0: 19, x1: 57, cy: 13,
+    prof: [[19,3,3.2],[25,4,4.4],[32,5,6],[39,5.4,7],[45,5,6.2],[50,3.8,4.2],[54,2.2,2.2],[57,.8,.6]],
+    cols: ['#8c1420', '#b81d28', '#d8505a'], cut: [.3, .72],
+    pat: (x, y, t) => {
+      if (x >= 49) return t < .4 ? '#7c1420' : '#a83040';
+      if (x >= 36 && t > .74) return '#e58a8e';                                            // paler, rounder belly
+      return (x + y) % 2 === 0 && sprHash(x, y, 341) > .4 ? '#95263a' : null;
+    },
+    back: (() => {
+      const rays = (cx, cy, k) => (x, y) => Math.floor((Math.atan2(y - cy, x - cx) + 4) * k) % 2 ? '#a01824' : null;
+      return [
+        {p: [[21,10],[15,5],[9,3],[5,5],[3,10],[3,16],[5,21],[10,23],[15,21],[21,16]], c: '#cf2f38', e: '#e9a0a4', pat: rays(26, 13, 10)},   // small fan tail
+        {p: [[34,9],[32,4],[28,2],[24,3],[24,9]], c: '#c42831', e: '#e08e94', pat: (x, y) => x % 2 ? '#a01824' : null},                       // short back fin
+        {p: [[41,19],[37,24],[30,25],[24,23],[21,18],[24,15]], c: '#c42831', e: '#e08e94', pat: (x, y) => (x + (y >> 1)) % 2 ? '#a01824' : null},   // belly fin, long but shallow
+        {p: [[46,18],[44,24],[41,27],[41,20]], c: '#c42831', e: '#8c1420'}];
+    })(),
+    front: [{p: [[46,13],[41,12],[38,14],[39,17],[45,17]], c: '#e79aa0', e: '#b8505a', pat: (x, y) => y % 2 ? '#f0b8bc' : null}],
+    detail: ({set}) => {
+      sprGill(set, 48, 9, 17, '#5e0c14', 2);
+      sprEye(set, 51, 11, 2, '#e08a72');
+      sprLine(set, [[57,12],[56,13],[55,14]], '#3c060c');
+      [[0,0],[1,0],[0,1],[1,1]].forEach(([i, j]) => set(41 + i, 20 + j, '#ffffff'));   // egg spot, just behind the belly fins
+    }
+  },
+  // FEMALE-END
   'guppy': {   // after a photo: slim blue-green body, big orange tail with black snakeskin marks
     x0: 19, x1: 57, cy: 12,
     prof: [[19,2.8,3.4],[24,2.8,3.6],[30,3.8,3.8],[36,4.8,4],[43,4.8,4.6],[49,4,3.6],[53,2.8,1.8],[57,.6,-.2]],
@@ -3997,7 +4116,9 @@ function fryModel(f, b) {
 // Bettas have no such size here: theirs changes when the young males need their own homes.
 const fryGrown = m => layers(m.sp) ? m.age >= m.sp.separate_weeks[0] * 7 : m.never ? m.now >= m.sp.adult_cm * m.sp.safe_fraction : m.p50 <= m.age;
 const fryPic = (f, m) => fryGrown(m) ? f.speciesId : m.age < (layers(m.sp) ? m.sp.free_swim_days[0] : 3) ? 'fry-new' : 'fry';
-const ownPic = f => { const b = f.fryOnly && byDate(f.births).pop(); return b ? fryPic(f, fryModel(f, b)) : f.speciesId; };   // a batch with no mother goes by its fry
+// The mother has her own drawing: females of these fish look different from the males shown everywhere else.
+const herPic = f => FISH_SPRITES[f.speciesId + '-f'] ? f.speciesId + '-f' : f.speciesId;
+const ownPic = f => { const b = f.fryOnly && byDate(f.births).pop(); return b ? fryPic(f, fryModel(f, b)) : herPic(f); };   // a batch with no mother goes by its fry
 const ageWords = d => d < 14 ? `${d} day${d === 1 ? '' : 's'}` : d < 120 ? `${Math.round(d / 7)} weeks` : `${Math.round(d / 30.44)} months`;
 
 function fryCard(m) {
@@ -4072,7 +4193,7 @@ function motherHero(f, p) {
     <i class="twater"></i><i class="tbeam"></i>${backBox(f, last)}<canvas class="weeds" aria-hidden="true"></canvas>${bubbles()}<i class="tlid"></i><i class="tlamp"></i><i class="tfeet"></i>
     <div class="hwhen"><small>${when.unit}</small><b>${when.big}</b><em>${when.note}</em></div>
     <div class="hpills"><span class="pill white">${esc(p.sp.name)}</span><span class="pill deep">${status}</span></div>
-    <div class="hstage"><canvas class="herofish" data-sp="${f.speciesId}" data-rel=".78" aria-hidden="true"></canvas></div>
+    <div class="hstage"><canvas class="herofish" data-sp="${herPic(f)}" data-rel=".78" aria-hidden="true"></canvas></div>
     ${breedCab([['Belly', now ? now.belly + ' of 5' : '&ndash;'], ['Average brood', avg === null ? '&ndash;' : avg + ' fry'], ['Water', p.tempLogged ? p.temp + ' &deg;C' : '&ndash;']])}</div>`;
 }
 // Livebearer fry sit in a clear breeder box hung in the tank. Outside it swims the fish they are being kept from.
@@ -4096,7 +4217,7 @@ function breederBox(f, b, m, {unit, big, born, status, meals, third}) {
   }
   const fry = spots.map((p, i) => `<i class="fry" style="left:calc(16px + ${(p.x / (W - size)).toFixed(3)} * (100% - ${32 + size}px));top:${Math.round(p.y)}px;transform:rotate(${Math.round((rnd(i + 90) - .5) * 16)}deg)${rnd(i + 70) > .6 ? ' scaleX(-1)' : ''}"><canvas data-sp="${fryPic(f, m)}" data-w="${Math.round(size * (.84 + rnd(i + 30) * .3))}" style="animation-delay:-${(rnd(i + 5) * 2.6).toFixed(1)}s"></canvas></i>`).join('');
   return `<div class="hero still breeder" role="group" aria-label="${esc(`${f.name}'s fry: ${status}`)}">
-    <i class="bwater"></i><canvas class="weeds" aria-hidden="true"></canvas><i class="mate" aria-hidden="true"><canvas data-sp="${m.mate.id || f.speciesId}" data-w="76"></canvas></i><i class="bglass"></i>
+    <i class="bwater"></i><canvas class="weeds" aria-hidden="true"></canvas><i class="mate" aria-hidden="true"><canvas data-sp="${m.mate.id && m.mate.id !== f.speciesId ? m.mate.id : herPic(f)}" data-w="76"></canvas></i><i class="bglass"></i>
     <div class="bbox">${BOX_PARTS}<span aria-hidden="true">${fry}</span>
       <div class="hwhen"><small>${unit}</small><b>${big}</b><em>old</em></div></div>
     <div class="hpills"><span class="pill white">${born}</span><span class="pill deep">${status}</span><span class="pill deep">${meals}</span></div>
@@ -4166,7 +4287,7 @@ function spawnCard(sp, b, alone) {
 
 function spawnView(f) {
   const sp = lbSpecies(f.speciesId), spawns = byDate(f.births).reverse();
-  let h = spawns.length ? broodHero(f, spawns[0]) + spawnCard(sp, spawns[0], f.fryOnly) : breedHero({unit: 'Day', big: '&ndash;', note: 'no spawn yet', pill: esc(sp.name), status: 'No spawn yet', pic: f.speciesId, rel: [.78], label: f.name,
+  let h = spawns.length ? broodHero(f, spawns[0]) + spawnCard(sp, spawns[0], f.fryOnly) : breedHero({unit: 'Day', big: '&ndash;', note: 'no spawn yet', pill: esc(sp.name), status: 'No spawn yet', pic: herPic(f), rel: [.78], label: f.name,
     stats: [['Spawns', 0], ['Water', `${sp.temp_c[0]}&ndash;${sp.temp_c[1]} &deg;C`], ['pH', `${sp.ph[0].toFixed(1)}&ndash;${sp.ph[1].toFixed(1)}`]]})
     + `<div class="card empty">No spawns yet. Log one when you see eggs in the bubble nest.</div>`;
   if (!f.fryOnly) h += `<div class="card"><h2>Log a spawn</h2><div class="grid">
