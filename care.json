@@ -1633,5 +1633,61 @@
    ]
   ],
   "sometimes": []
+ },
+ "niger-catfish": {
+  "temp": [
+   21,
+   25
+  ],
+  "ph": [
+   6.0,
+   7.8
+  ],
+  "feed_every_days": null,
+  "feed_note": "The source gives no schedule. Set one that suits your fish.",
+  "foods": [
+   "Sinking pellets",
+   "Algae wafers",
+   "Vegetables",
+   "Frozen foods"
+  ],
+  "avoid": [],
+  "habits": [
+   [
+    "Peaceful",
+    "A gentle giant. Keep it with other big, calm fish"
+   ],
+   [
+    "Sharp sides",
+    "Rows of hooked spines. Take care when moving it"
+   ],
+   [
+    "Eats tiny fish",
+    "May eat any that fit in its mouth"
+   ],
+   [
+    "Sandy floor",
+    "It sifts the bottom for food"
+   ],
+   [
+    "Dim light",
+    "Low light helps it come out"
+   ],
+   [
+    "Grows large",
+    "Can reach 90 cm. Outgrows most home tanks"
+   ]
+  ],
+  "sources": [
+   [
+    "Seriously Fish",
+    "https://www.seriouslyfish.com/species/oxydoras-niger"
+   ],
+   [
+    "ScotCat",
+    "https://www.scotcat.com/factsheets/oxydoras_niger.htm"
+   ]
+  ],
+  "sometimes": []
  }
 }

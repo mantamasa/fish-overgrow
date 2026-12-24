@@ -1526,6 +1526,32 @@ const FISH_SPRITES = {
       sprEye(set, 46, 10, 2, null);
     }
   },
+  'niger-catfish': {   // after photos: a long snout that points down, a tall back fin close behind the head, and a row of pale hooks along the side
+    x0: 10, x1: 57, cy: 14,
+    prof: [[10,1.4,1.6],[14,1.8,2],[20,3.2,3.4],[26,4.8,5],[32,6,6],[37,6.8,6.4],[41,6.2,6.4],[45,4.8,6.4],[49,2.8,6.2],[53,.2,6],[56,-2.4,5.4],[57,-3.4,4.6]],
+    cols: ['#4a4340', '#71665f', '#b3a698'], cut: [.3, .7],
+    pat: (x, y, t) => {
+      if (x >= 53) return t < .5 ? '#3f3937' : '#6d625b';                                 // darker nose
+      if (x >= 40) return t < .34 ? '#544c48' : t < .66 ? '#85796f' : null;               // paler cheek
+      return t < .3 && sprHash(x, y, 401) > .8 ? '#5a524d' : null;
+    },
+    back: [
+      {p: [[12,13],[8,9],[4,6],[1,6],[2,10],[5,14],[2,18],[1,23],[4,23],[8,19],[12,16]], c: '#2f2a2a', e: '#171414', pat: (x, y) => (x + y) % 3 === 0 ? '#453d3b' : null},   // forked black tail
+      {p: [[40,10],[38,5],[35,2],[32,2],[31,6],[32,10]], c: '#332d2c', e: '#171414', pat: (x, y) => x % 2 ? '#4a413e' : null},   // tall back fin
+      {p: [[20,12],[16,8],[14,9],[16,13]], c: '#332d2c', e: '#171414'},                   // small fatty fin
+      {p: [[22,17],[18,22],[14,22],[16,16]], c: '#332d2c', e: '#171414'},                 // rear belly fin
+      {p: [[32,19],[28,24],[24,24],[27,18]], c: '#332d2c', e: '#171414'}],
+    front: [{p: [[43,18],[38,23],[33,25],[31,24],[34,20],[41,16]], c: '#4a413e', e: '#1f1a19', pat: (x, y) => (x + 2 * y) % 5 === 0 ? '#6b5e56' : null}],   // strong side fin
+    detail: ({set}) => {
+      for (let x = 13; x <= 37; x += 3) sprLine(set, [[x, 14], [x, 15], [x + 1, 15]], '#ecd9b8'), sprLine(set, [[x, 16], [x + 1, 16], [x + 2, 15]], '#39322f');   // the saw
+      sprGill(set, 43, 10, 19, '#3a3330', 2);
+      sprLine(set, [[47,13],[47,14],[48,12],[49,12],[50,13],[50,14],[48,15],[49,15]], '#a9b4ba'); sprEye(set, 48, 13, 2, null);
+      sprLine(set, [[54,19],[55,19],[56,18]], '#2a2423');
+    },
+    post: ({set}) => {   // short dark whiskers under the nose
+      sprLine(set, [[56,20],[57,21],[57,22],[58,23]], '#66564e'); sprLine(set, [[54,21],[54,22],[55,23],[55,24]], '#66564e'); sprLine(set, [[52,21],[52,22],[51,23],[50,24],[50,25]], '#66564e');
+    }
+  },
   'datnoid': {   // after photos: a deep golden body with broad slanted black bars, a hollow forehead and a long pointed face
     x0: 13, x1: 58, cy: 15,
     prof: [[13,3,3],[17,4.6,4.4],[24,8.8,7.4],[31,10.6,8.6],[37,10.2,8.8],[43,7.6,8],[48,4.8,6.6],[53,2.6,4.8],[58,.4,2.2]],

@@ -1471,6 +1471,69 @@
       "quality": "size only"
     }
   ]
+},
+{
+  "id": "niger-catfish",
+  "name": "Niger catfish",
+  "scientific_name": "Oxydoras niger",
+  "scientific_aliases": [
+    "Pseudodoras niger",
+    "Ripsaw catfish",
+    "Ripsaw cat",
+    "Niger cat",
+    "Black doradid",
+    "Black doras",
+    "Mother of snails catfish",
+    "Dolphin catfish",
+    "Cuiu cuiu"
+  ],
+  "L_inf_cm": 90,
+  "k": 0.5,
+  "t0": 0.0,
+  "sold_size_cm": 10,
+  "typical_adult_cm_captive": "70-90",
+  "length_multiplier": 3,
+  "width_multiplier": 1,
+  "min_group_size": 1,
+  "behavior_type": "bottom",
+  "growth_speed": "very fast",
+  "confidence": "low",
+  "notes": "Also called the ripsaw catfish, after the row of sharp hooks along each side. Often sold at about 10 cm. No growth study was found: the speed is set from keepers, who report about 2.5 cm a month, or 15 cm to 60 cm in about 2 years. One heavily fed fish went from 10 to 71 cm in under 18 months. Seriously Fish thinks it is best left to public aquariums.",
+  "fishbase": {
+    "vb_growth": "none",
+    "max_length_cm": 100,
+    "length_type": "SL",
+    "common_length_cm": 59,
+    "speccode": 12108,
+    "note": "Common length 59 cm SL, matures around 62.5 cm. No growth parameters listed."
+  },
+  "sources": [
+    {
+      "title": "Seriously Fish: Oxydoras niger",
+      "url": "https://www.seriouslyfish.com/species/oxydoras-niger",
+      "quality": "max 90 cm SL, 240 x 60 cm tank as a minimum for one adult, water, food, temperament"
+    },
+    {
+      "title": "FishBase: Oxydoras niger",
+      "url": "https://www.fishbase.se/summary/Oxydoras-niger.html",
+      "quality": "max 100 cm SL, common 59 cm, pH 6.0 to 7.8"
+    },
+    {
+      "title": "ScotCat: Oxydoras niger",
+      "url": "https://www.scotcat.com/factsheets/oxydoras_niger.htm",
+      "quality": "sold at about 10 cm, water, sharp sides; one keeper's fish reached 71 cm"
+    },
+    {
+      "title": "PlanetCatfish: Oxydoras niger growth rate",
+      "url": "https://www.planetcatfish.com/forum/viewtopic.php?t=22133",
+      "quality": "keepers' reports: about 1 inch a month, one from 4 to 28 inches in 17.5 months; read in a search summary"
+    },
+    {
+      "title": "PlanetCatfish: Oxydoras niger vs Megalodoras irwini",
+      "url": "https://www.planetcatfish.com/forum/viewtopic.php?t=22058",
+      "quality": "keepers' reports: 6 inches to about 2 feet in 2 years; read in a search summary"
+    }
+  ]
 }
 ]
 }
