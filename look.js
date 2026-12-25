@@ -166,7 +166,8 @@ function tankLeave(to, go) {
   const n = ++leaveNo, closer = a === 'lamp' || a === 'wide' && b === 'look', tank = [...$(curTab + 'View').querySelectorAll('.ltank, .lk:not(#tm_tank)')].find(e => { const r = e.getBoundingClientRect(); return r.right > 1 && r.left < innerWidth - 1 && r.bottom > 0; });
   document.querySelectorAll('#tabs button, #iconbar button').forEach(e => e.classList.toggle('on', e.dataset.t === to));
   const move = tank && tank.animate([{transform: 'none'}, {transform: `scale(${closer ? 1.1 : .92})`}], {duration: 150, easing: 'ease-in', fill: 'forwards'});
-  requestAnimationFrame(() => setTimeout(() => { if (n === leaveNo) go(); if (move) move.cancel(); }));
+  let done = false; const next = () => { if (done) return; done = true; if (n === leaveNo) go(); if (move) move.cancel(); };
+  requestAnimationFrame(() => setTimeout(next)); setTimeout(next, 80);   // the second one is for when the browser is slow to give a frame
 }
 // My tanks and Breeding are worked out once in the background after the first page is up, so the first visit is as quick as the next.
 addEventListener('load', () => {

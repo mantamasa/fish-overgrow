@@ -154,8 +154,8 @@ function renderHome() {
   homeWire();
 }
 const homeIndex = () => Math.max(0, homeList.findIndex(x => x.T.id === homeSel));
-const homeStep = () => { const t = $('homeTanks').children; return t.length > 1 ? t[1].offsetLeft - t[0].offsetLeft : t[0].offsetWidth; };
-const homeSeen = () => Math.max(0, Math.min(homeList.length - 1, Math.round($('homeTanks').scrollLeft / homeStep())));   // the slide nearest the middle right now
+const homeStep = () => { const t = $('homeTanks') ? $('homeTanks').children : []; return !t.length ? 0 : t.length > 1 ? t[1].offsetLeft - t[0].offsetLeft : t[0].offsetWidth; };
+const homeSeen = () => !homeStep() ? homeIndex() : Math.max(0, Math.min(homeList.length - 1, Math.round($('homeTanks').scrollLeft / homeStep())));   // the slide nearest the middle right now
 function homeWire() {
   const box = $('homeTanks'); let drag = null, wait = 0;
   homeAim = homeIndex(); box.scrollLeft = homeAim * homeStep();
