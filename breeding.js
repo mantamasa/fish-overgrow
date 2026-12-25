@@ -597,7 +597,7 @@ function addFemale() {
   const f = {id: uid(), name, speciesId, tankId: pick ? '' : $('bn_tank').value, births: birth && birth <= todayISO() ? [{id: uid(), date: birth, count: null}] : [], obs: []};
   const mated = $('bn_mated').value; if (mated && mated <= todayISO() && !layers(lbSpecies(speciesId))) f.mated = mated;
   if (!hasOwn(BDB.females)) BDB.females = [];   // your first female takes the sample's place
-  linkMum(f, pick, isNaN(size) ? 0 : toCm(size)); BDB.females.push(f); BDB.sel = f.id; addingFemale = false; formStep(); save(); saveT(); saveB(); renderBreeding(false);
+  linkMum(f, pick, isNaN(size) ? 0 : toCm(size)); BDB.females.push(f); BDB.sel = f.id; addingFemale = false; formStep(); save(); saveT(); saveB(); renderBreeding(false); window.scrollTo(0, 0);
   toast(`${f.name} is on My fish${f.tankId ? ' and in ' + bTankName(f.tankId) : ''} too`);
 }
 function addCheck() {
@@ -628,7 +628,7 @@ function updateFemale(key, value) {
 }
 function delFemale() {
   const f = curFemale(); if (!confirm(`Delete ${f.name} and everything logged for ${f.fryOnly ? 'them' : 'her'} on Breeding?${f.fishId ? ' She stays on My fish.' : ''}`)) return;
-  BDB.females = BDB.females.filter(x => x.id !== f.id); BDB.sel = null; saveB(); renderBreeding(false);
+  BDB.females = BDB.females.filter(x => x.id !== f.id); BDB.sel = null; saveB(); renderBreeding(false); window.scrollTo(0, 0);
 }
 function sampleFemale() {
   const ago = n => { const d = addDays(isoDate(todayISO()), -n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };

@@ -344,3 +344,14 @@
   .tz-lid .subtabs { animation: tzfade .2s ease-out; } @keyframes tzfade { from { opacity: 0; } }
   .rgr:has(.over) .full { border-color: var(--ink); } .rgr:has(.over) .full em { left: 50%; bottom: -13px; transform: translateX(-50%); padding: 2px 11px; border-radius: 999px; background: var(--ink); color: var(--door); }
   .moverow :is(b, small), .moverow .spname { line-height: 1.35; } .moverow small { display: block; }
+  label, th, .ul, .stat .l, .tcard dt, .ag .dt small, .mini.tile > small { letter-spacing: 0; text-transform: none; } .plusov label { font-size: .9rem; }
+
+  @media (min-width: 641px) and (max-width: 1000px) { #fishView .lkchips { flex-basis: 22vw; } }
+
+  /* ----- a phone held sideways: lower tanks, so all of one fits on the screen ----- */
+  @media (min-width: 641px) and (max-height: 520px) {
+    .buyfish { transform: scale(.72) translateY(-14px); }
+    .menubar { position: relative; } .mumtank .fishmid { top: 62px; } .mstat { bottom: 34px; }
+    .hslide .ltank, #buyView .ltank { height: 262px; } .lk.wide { height: 262px; } .lk.in, .lk.in.scale { height: 290px; } .yrtank .lk.in { height: 262px; }
+    .fishmid { top: 14px; transform: scale(.72); } .fishmid.low { top: 34px; } .bbox { transform: translateX(-50%) scale(.76); transform-origin: 50% 0; } .bbox.small { transform: scale(.76); transform-origin: 100% 0; }
+  }

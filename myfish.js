@@ -423,7 +423,7 @@ function tankView(f, F) {
       ${row('up', 'Adult needs', F.G ? 'Everyone, fully grown' : 'When fully grown', volTxt(F.G ? F.G.peak.vol : volNeeded(Lin, f.count)))}</div>`;
   const by = q.p50 <= 0 ? 'now' : `by ${dateAt(q.p50)}`, goal = step;
   const move = !need ? `<div class="lkgo calm"><span><b>No bigger tank needed</b><small>${q.p10 < F.inf ? 'Borderline for an adult, so keep an eye on it' : `${volTxt(A.tank.gal)} is big enough for life`}</small></span></div>`
-    : step ? lkCard(`Move up to ${volTxt(goal.gal)}`, `${fp(goal.l, goal.w)}, ${by}`, 'showOptions()') : lkCard('Plan a custom tank or pond', `Nothing on the list is big enough, ${by}`, 'showOptions()');
+    : step ? lkCard(`Move up to ${volTxt(goal.gal).replace(' ', '&nbsp;')}`, `${fp(goal.l, goal.w)}, ${by}`, 'showOptions()') : lkCard('Plan a custom tank or pond', `Nothing on the list is big enough, ${by}`, 'showOptions()');
   const id = lookOf(sp, now, f.sex), scene = lkRoom({l: A.tank.l * 2.54, h: A.tank.h * 2.54, fish: [{id, cm: drawnCm(id, now)}], up: need && step ? {l: goal.l * 2.54, h: goal.h * 2.54} : null}, 'mini', `The ${tn(A.tank)} beside a 170 cm person`);
   const top = `<div class="tktop">${lkSlider('h_sl', 'Today', 'h_prev', 'h_next')}<p class="scnote" id="fk_up" aria-live="polite" hidden></p><div class="tkpair">${scene}${move}</div><p class="hint scsay">${F.link ? esc(F.link.T.name) + ', ' : ''}${esc(tn(A.tank))}, ${esc(tkDims(A.tank))}. The fish is drawn to the ruler. ${need && step ? 'The dashed box beside the person is the tank to move up to.' : ''}</p></div>`;
 
@@ -602,12 +602,12 @@ function careView(f, F) {
       <div class="week">${feed.week}</div>
       ${feedJars(f, F)}
       <h3 class="fdh">What to feed</h3>${[['Main food', care.foods, ''], ['Sometimes', care.sometimes, 'some'], ['Avoid', care.avoid, 'no']].filter(x => x[1].length).map(([t, l, c]) => `<div class="fdrow"><b>${t}</b><div class="food">${l.map(x => foodChip(x, c)).join('')}</div></div>`).join('')}
-      <p class="hint">${care.feed_note}</p>
+      <p class="hint">${noteTxt(care.feed_note)}</p>
       <details class="fdset" ${feedOpen === null ? (feed.every ? '' : 'open') : feedOpen ? 'open' : ''} ontoggle="feedOpen = this.open"><summary><span><b>${feed.every ? `${FEED_EVERY.find(x => x[0] === feed.every)?.[1] || `Every ${feed.every} days`}, ${feed.auto ? 'logged for you' : 'remind me'}` : 'No schedule yet'}</b><small>${feed.every ? 'Change the schedule or how it is logged' : 'Choose how often to feed'}</small></span></summary>
       <div class="feedpick"><label for="st_feed">Schedule</label><select id="st_feed" onchange="setFeed(this.value)">${FEED_EVERY.map(([v, t]) => `<option value="${v}" ${String(feed.every || '') === String(v) ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
       <h3 class="fdh">Logging</h3><div class="subtabs two fdlog"><button type="button" class="${feed.auto ? '' : 'on'}" aria-pressed="${!feed.auto}" onclick="setFeedAuto(false)">Remind me</button><button type="button" class="${feed.auto ? 'on' : ''}" aria-pressed="${feed.auto}" onclick="setFeedAuto(true)">Log it for me</button></div>
       <p class="hint">${feed.auto ? 'Counts as fed on every feeding day, so Home stops asking. Switch back if you start missing days.' : (feed.every ? 'Home and Overview show when feeding is due, and you tap once it is done.' : 'Pick a schedule and Home and Overview will show when feeding is due.') + ' Never miss a day, or use an auto feeder? Let the app log it.'}</p></details></div>
-    <h2 class="sect">Habits and setup</h2><div class="habits">${care.habits.map(h => habitBox(HABIT_PIC[h[0]], h[0], h[1])).join('')}
+    <h2 class="sect">Habits and setup</h2><div class="habits">${care.habits.map(h => habitBox(HABIT_PIC[h[0]], h[0], noteTxt(h[1]))).join('')}
       ${habitBox('temp', `${care.temp[0]}&ndash;${care.temp[1]} &deg;C`, 'Water temperature')}${habitBox('ph', `pH ${care.ph[0].toFixed(1)}&ndash;${care.ph[1].toFixed(1)}`, 'Water acidity')}</div>
     <p class="caresrc">Care notes: ${care.sources.map(s => `<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join(' &middot; ')}. Check them against your own fish.</p>`;
 }

@@ -420,7 +420,7 @@ const lower = t => t.charAt(0).toLowerCase() + t.slice(1), titled = t => t.repla
 const SIGNATURE = ['Venomous tail', 'Digs', 'Escape artist', 'Night feeder', 'Never just two', 'Keep one', 'Small mouth', 'Bubble nests', 'Eats snails', 'Eats small fish', 'Eats tiny fish', 'Greedy'];
 function habitMove(id) {
   const all = CARE[id].habits, h = SIGNATURE.map(t => all.find(x => x[0] === t)).find(Boolean) || all.find(x => !/\d/.test(x[1])) || all[0];
-  return {pic: HABIT_PIC[h[0]], title: titled(h[0]), text: h[1].replace(/\.?$/, '.')};
+  return {pic: HABIT_PIC[h[0]], title: titled(h[0]), text: noteTxt(h[1]).replace(/\.?$/, '.')};
 }
 function growthCard(f) {   // a fish: its size now, how much it has grown, and what it is like
   const F = fishFacts(f), {A, sp, now, last} = F, care = CARE[sp.id], many = f.count > 1, adult = Math.max(now, A.map.Linf);
