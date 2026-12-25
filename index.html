@@ -509,11 +509,13 @@
   .totop svg { width: 22px; height: 22px; }
   @media (max-width: 640px) { .totop { left: 16px; bottom: calc(74px + env(safe-area-inset-bottom)); } }
   @media (prefers-reduced-motion: reduce) { .totop { transition: none; } }
-  /* the round + button, its menu, and the question that follows */
-  .fab { position: fixed; z-index: 39; right: 24px; bottom: 24px; display: grid; place-items: center; width: 56px; height: 56px; padding: 0; border: 0; border-radius: 50%; background: var(--peach); color: #0a1a2c; box-shadow: 0 8px 22px rgba(0,10,25,.4); cursor: pointer; }
-  :root[data-theme="light"] .fab { color: #5a2a08; }
+  /* the Log button, its menu, and the question that follows */
+  .fab { position: fixed; z-index: 39; right: 24px; bottom: 24px; display: grid; place-items: center; width: 56px; height: 56px; padding: 0; border: 0; border-radius: 50%; background: #ff9a3d; color: #2a1200; box-shadow: 0 8px 22px rgba(0,10,25,.4); cursor: pointer; }
+  :root[data-theme="light"] .fab { background: var(--peach); color: #5a2a08; }
   .fab svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
-  #infoView:not(.hidden) ~ .fab { display: none; }
+  #plusBtn { display: flex; align-items: center; gap: 8px; width: auto; height: 52px; padding: 0 20px 0 16px; border-radius: 999px; font: 800 1.05rem var(--font); }
+  #plusBtn svg { width: 23px; height: 23px; stroke-width: 2.3; stroke-linejoin: round; }
+  #infoView:not(.hidden) ~ #plusBtn { display: none; } body:has(#plusov) #plusBtn { visibility: hidden; }
   .plusfan { position: absolute; right: 24px; bottom: 92px; display: grid; justify-items: end; gap: 10px; outline: none; }
   .plusfan > button:not(.fab) { display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 4px 5px 4px 20px; border: 1px solid var(--line-hi); border-radius: 999px; background: var(--card); color: var(--ink); font: 800 1rem var(--font); box-shadow: 0 6px 18px rgba(0,10,25,.3); cursor: pointer; animation: plusup .2s ease both; }
   .plusfan > button:nth-child(1) { animation-delay: .09s; } .plusfan > button:nth-child(2) { animation-delay: .06s; } .plusfan > button:nth-child(3) { animation-delay: .03s; }
@@ -530,7 +532,7 @@
   .plusrow:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: -4px; } .plusrow.off { opacity: .6; cursor: default; }
   .plusmore { flex: none; margin-top: 12px; }
   .plusgo { flex: none; display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; margin-top: 14px; } .plusgo .btn { min-height: 48px; font-size: 1rem; }
-  @media (max-width: 640px) { .fab { right: 16px; bottom: calc(74px + env(safe-area-inset-bottom)); } .plusfan { right: 16px; bottom: calc(142px + env(safe-area-inset-bottom)); } }
+  @media (max-width: 640px) { #plusBtn, .plusfan .fab { display: none; } .plusfan { right: 16px; bottom: calc(80px + env(safe-area-inset-bottom)); } }
   @media (max-height: 460px) { .plusfan { grid-template-columns: auto auto; } }
   @media (prefers-reduced-motion: reduce) { .plusfan > button { animation: none !important; } }
   @media (min-width: 641px) { .tabs { margin-left: auto; margin-right: auto; } }
@@ -1012,6 +1014,11 @@
     .iconbar svg { width: 30px; height: 25px; padding: 2px 0; }
     .iconbar [data-t="buy"] svg { width: 28px; padding: 0; }
     .iconbar [data-t="breed"] svg { width: 34px; padding: 0; }   /* finer drawing, so a bit bigger */
+    .iconbar { padding-left: 9px; }   /* the pages sit a little to the right; Log keeps its place */
+    .iconbar .lognav { position: relative; flex: 0 0 max(41px, calc((100% - 15px) / 6 - 5px)); box-sizing: border-box; padding-right: 5px; color: #ff9a3d; }
+    .iconbar .lognav::after { content: ''; position: absolute; inset: -4px -5px -4px 0; border-radius: 0 999px 999px 0; }   /* tapping the end of the bar counts too */
+    .iconbar .lognav svg { width: 20px; padding: 0; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    :root[data-theme="light"] .iconbar .lognav { color: #a84a12; }
     .stats, .callout { box-shadow: none; }
     .stats { gap: 8px; }
     /* header on one line: small brand, then the unit switches */
@@ -1206,7 +1213,7 @@
   <input type="file" id="importFile" aria-label="Exported data file" onchange="importData(this)" hidden>
 
   <p class="foot"><b>Estimates only, not a guarantee.</b> Growth in real tanks varies with feeding, water quality and temperature, and several species values here have low confidence. Your fish are saved only in this browser on this device (use Export data to keep a copy, and Import data to bring it back or move it). Prototype. Growth uses the von Bertalanffy curve with species values that are mostly estimates (see the confidence tag and sources). Dates are ranges: the shaded band is a slower-to-faster growth scenario (growth rate &plusmn;30%, adult size &plusmn;10%). Tank costs are rough placeholder prices in USD, not quotes. Tank sizing uses footprint rules from the spec plus a rough volume rule of thumb (0.5 &times; length&sup2; gallons for one fish, +30% per extra fish).</p>
-  <button type="button" class="fab" id="plusBtn" aria-label="Add or log" aria-haspopup="dialog" onclick="plusMenu()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button type="button" class="fab" id="plusBtn" aria-haspopup="dialog" onclick="plusMenu()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5l1-4.3L16 4.7a1.8 1.8 0 0 1 2.6 0l.7.7a1.8 1.8 0 0 1 0 2.6L8.8 18.5zM14 6.7l3.3 3.3"/></svg>Log</button>
   <footer class="sitefoot"><a href="#references">References</a><a href="#about">About</a><a href="#contact">Contact</a></footer>
 </main>
 
@@ -3014,7 +3021,8 @@ function init() {
     render(); renderFish(); renderTanks();
     typed.forEach(([p, g]) => { if (g > 0 && $(p + '_cvol')) { $(p + '_cvol').value = fromGal(g); custVol(p); } });
   });
-  $('iconbar').innerHTML = [...document.querySelectorAll('#tabs button')].map(b => `<button type="button" data-t="${b.dataset.t}" class="${b.className}" aria-label="${b.textContent}">${pixIcon(TAB_ICONS[b.dataset.t])}<span aria-hidden="true">${TAB_WORDS[b.dataset.t]}</span></button>`).join('');
+  $('iconbar').innerHTML = [...document.querySelectorAll('#tabs button')].map(b => `<button type="button" data-t="${b.dataset.t}" class="${b.className}" aria-label="${b.textContent}">${pixIcon(TAB_ICONS[b.dataset.t])}<span aria-hidden="true">${TAB_WORDS[b.dataset.t]}</span></button>`).join('')
+    + `<button type="button" class="lognav" id="logBtn" aria-haspopup="dialog" onclick="plusMenu()">${$('plusBtn').querySelector('svg').outerHTML}<span>Log</span></button>`;   // not a page: it opens the menu of things to log
   const pickTab = e => { const tab = e.target.closest('button[data-t]'); if (!tab) return;
     if (tab.classList.contains('on')) { toTop(); return; }   // tapping the page you are on takes you up
     followTank(tab.dataset.t); showTab(tab.dataset.t); window.scrollTo(0, 0); };
@@ -4257,14 +4265,14 @@ function homeWater(id) {   // the button on Home: today's change, the usual amou
   const layer = document.querySelectorAll('#homeTanks > .hero')[homeIndex()].querySelector('.tmurk'); if (layer) layer.style.opacity = 0;
 }
 
-// ----- The round + button: log something from any page. First what, then which fish or tank. -----
+// ----- The Log button (in the bottom bar on phones, floating on wider screens): log something from any page. First what, then which fish or tank. -----
 const PLUS_X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
-const PLUS_JOBS = [['add', 'Add a fish'], ['water', 'Water change'], ['length', 'Log a length'], ['fed', 'Mark as fed']];
-const plusPic = k => `<span class="qpic" aria-hidden="true">${k === 'add' ? pixIcon(TAB_ICONS.fish) : pixelPic(HABIT_ART[{water: 'water', length: 'space', fed: 'meal'}[k]])}</span>`;
+const PLUS_JOBS = [['water', 'Water change'], ['length', 'Log a length'], ['fed', 'Mark as fed']];
+const plusPic = k => `<span class="qpic" aria-hidden="true">${pixelPic(HABIT_ART[{water: 'water', length: 'space', fed: 'meal'}[k]])}</span>`;
 function plusMenu() {
   if ($('plusov')) return;
   const ov = document.createElement('div'); ov.className = 'shareov plusov'; ov.id = 'plusov';
-  ov.innerHTML = `<div class="plusfan" role="dialog" aria-modal="true" aria-label="Add or log" tabindex="-1">${PLUS_JOBS.map(([k, t]) => `<button type="button" onclick="plusAsk('${k}')">${t}${plusPic(k)}</button>`).join('')}<button type="button" class="fab" onclick="plusShut()" aria-label="Close">${PLUS_X}</button></div>`;
+  ov.innerHTML = `<div class="plusfan" role="dialog" aria-modal="true" aria-label="Log something" tabindex="-1">${PLUS_JOBS.map(([k, t]) => `<button type="button" onclick="plusAsk('${k}')">${t}${plusPic(k)}</button>`).join('')}<button type="button" class="fab" onclick="plusShut()" aria-label="Close">${PLUS_X}</button></div>`;
   ov.addEventListener('click', e => { if (e.target === ov) plusShut(); });
   ov.addEventListener('keydown', e => {
     if (e.key === 'Escape') { e.preventDefault(); plusShut(); }
@@ -4275,10 +4283,10 @@ function plusMenu() {
   });
   document.body.appendChild(ov); document.body.style.overflow = 'hidden'; popOpened(plusShut); ov.firstElementChild.focus({preventScroll: true});
 }
-let plusFrom = null;   // what gets the keyboard back when the pop-up closes, if not the + button
+let plusFrom = null;   // what gets the keyboard back when the pop-up closes, if not the Log button
 function plusShut() {
   const ov = $('plusov'); if (!ov) return;
-  ov.remove(); document.body.style.overflow = ''; popDone(); (plusFrom && plusFrom.isConnected ? plusFrom : $('plusBtn')).focus({preventScroll: true}); plusFrom = null;
+  ov.remove(); document.body.style.overflow = ''; popDone(); (plusFrom && plusFrom.isConnected ? plusFrom : $(phoneMQ.matches ? 'logBtn' : 'plusBtn')).focus({preventScroll: true}); plusFrom = null;
 }
 // The fish you are looking at, if any: it is already ticked when the question comes up.
 function plusHere() {

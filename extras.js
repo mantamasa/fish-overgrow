@@ -189,14 +189,14 @@ function homeWater(id) {   // the button on Home: today's change, the usual amou
   const layer = document.querySelectorAll('#homeTanks > .hero')[homeIndex()].querySelector('.tmurk'); if (layer) layer.style.opacity = 0;
 }
 
-// ----- The round + button: log something from any page. First what, then which fish or tank. -----
+// ----- The Log button (in the bottom bar on phones, floating on wider screens): log something from any page. First what, then which fish or tank. -----
 const PLUS_X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
-const PLUS_JOBS = [['add', 'Add a fish'], ['water', 'Water change'], ['length', 'Log a length'], ['fed', 'Mark as fed']];
-const plusPic = k => `<span class="qpic" aria-hidden="true">${k === 'add' ? pixIcon(TAB_ICONS.fish) : pixelPic(HABIT_ART[{water: 'water', length: 'space', fed: 'meal'}[k]])}</span>`;
+const PLUS_JOBS = [['water', 'Water change'], ['length', 'Log a length'], ['fed', 'Mark as fed']];
+const plusPic = k => `<span class="qpic" aria-hidden="true">${pixelPic(HABIT_ART[{water: 'water', length: 'space', fed: 'meal'}[k]])}</span>`;
 function plusMenu() {
   if ($('plusov')) return;
   const ov = document.createElement('div'); ov.className = 'shareov plusov'; ov.id = 'plusov';
-  ov.innerHTML = `<div class="plusfan" role="dialog" aria-modal="true" aria-label="Add or log" tabindex="-1">${PLUS_JOBS.map(([k, t]) => `<button type="button" onclick="plusAsk('${k}')">${t}${plusPic(k)}</button>`).join('')}<button type="button" class="fab" onclick="plusShut()" aria-label="Close">${PLUS_X}</button></div>`;
+  ov.innerHTML = `<div class="plusfan" role="dialog" aria-modal="true" aria-label="Log something" tabindex="-1">${PLUS_JOBS.map(([k, t]) => `<button type="button" onclick="plusAsk('${k}')">${t}${plusPic(k)}</button>`).join('')}<button type="button" class="fab" onclick="plusShut()" aria-label="Close">${PLUS_X}</button></div>`;
   ov.addEventListener('click', e => { if (e.target === ov) plusShut(); });
   ov.addEventListener('keydown', e => {
     if (e.key === 'Escape') { e.preventDefault(); plusShut(); }
@@ -207,10 +207,10 @@ function plusMenu() {
   });
   document.body.appendChild(ov); document.body.style.overflow = 'hidden'; popOpened(plusShut); ov.firstElementChild.focus({preventScroll: true});
 }
-let plusFrom = null;   // what gets the keyboard back when the pop-up closes, if not the + button
+let plusFrom = null;   // what gets the keyboard back when the pop-up closes, if not the Log button
 function plusShut() {
   const ov = $('plusov'); if (!ov) return;
-  ov.remove(); document.body.style.overflow = ''; popDone(); (plusFrom && plusFrom.isConnected ? plusFrom : $('plusBtn')).focus({preventScroll: true}); plusFrom = null;
+  ov.remove(); document.body.style.overflow = ''; popDone(); (plusFrom && plusFrom.isConnected ? plusFrom : $(phoneMQ.matches ? 'logBtn' : 'plusBtn')).focus({preventScroll: true}); plusFrom = null;
 }
 // The fish you are looking at, if any: it is already ticked when the question comes up.
 function plusHere() {

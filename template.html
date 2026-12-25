@@ -444,7 +444,7 @@
   <input type="file" id="importFile" aria-label="Exported data file" onchange="importData(this)" hidden>
 
   <p class="foot"><b>Estimates only, not a guarantee.</b> Growth in real tanks varies with feeding, water quality and temperature, and several species values here have low confidence. Your fish are saved only in this browser on this device (use Export data to keep a copy, and Import data to bring it back or move it). Prototype. Growth uses the von Bertalanffy curve with species values that are mostly estimates (see the confidence tag and sources). Dates are ranges: the shaded band is a slower-to-faster growth scenario (growth rate &plusmn;30%, adult size &plusmn;10%). Tank costs are rough placeholder prices in USD, not quotes. Tank sizing uses footprint rules from the spec plus a rough volume rule of thumb (0.5 &times; length&sup2; gallons for one fish, +30% per extra fish).</p>
-  <button type="button" class="fab" id="plusBtn" aria-label="Add or log" aria-haspopup="dialog" onclick="plusMenu()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button type="button" class="fab" id="plusBtn" aria-haspopup="dialog" onclick="plusMenu()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5l1-4.3L16 4.7a1.8 1.8 0 0 1 2.6 0l.7.7a1.8 1.8 0 0 1 0 2.6L8.8 18.5zM14 6.7l3.3 3.3"/></svg>Log</button>
   <footer class="sitefoot"><a href="#references">References</a><a href="#about">About</a><a href="#contact">Contact</a></footer>
 </main>
 
@@ -2252,7 +2252,8 @@ function init() {
     render(); renderFish(); renderTanks();
     typed.forEach(([p, g]) => { if (g > 0 && $(p + '_cvol')) { $(p + '_cvol').value = fromGal(g); custVol(p); } });
   });
-  $('iconbar').innerHTML = [...document.querySelectorAll('#tabs button')].map(b => `<button type="button" data-t="${b.dataset.t}" class="${b.className}" aria-label="${b.textContent}">${pixIcon(TAB_ICONS[b.dataset.t])}<span aria-hidden="true">${TAB_WORDS[b.dataset.t]}</span></button>`).join('');
+  $('iconbar').innerHTML = [...document.querySelectorAll('#tabs button')].map(b => `<button type="button" data-t="${b.dataset.t}" class="${b.className}" aria-label="${b.textContent}">${pixIcon(TAB_ICONS[b.dataset.t])}<span aria-hidden="true">${TAB_WORDS[b.dataset.t]}</span></button>`).join('')
+    + `<button type="button" class="lognav" id="logBtn" aria-haspopup="dialog" onclick="plusMenu()">${$('plusBtn').querySelector('svg').outerHTML}<span>Log</span></button>`;   // not a page: it opens the menu of things to log
   const pickTab = e => { const tab = e.target.closest('button[data-t]'); if (!tab) return;
     if (tab.classList.contains('on')) { toTop(); return; }   // tapping the page you are on takes you up
     followTank(tab.dataset.t); showTab(tab.dataset.t); window.scrollTo(0, 0); };
