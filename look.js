@@ -135,7 +135,8 @@ function setOpen(from) {
   box.innerHTML = `<div class="sharedlg setdlg" role="dialog" aria-modal="true" aria-labelledby="setH" tabindex="-1"><div class="pickhead"><h2 id="setH">Settings</h2><button type="button" class="btn" id="setX">Done</button></div>
     <div class="setrow"><span>Light or dark</span><div class="seg" id="setTheme"><button type="button" data-m="dark">Dark</button><button type="button" data-m="light">Light</button></div></div>
     <div class="setrow"><span>Length and volume</span><div id="setUnits"></div></div>
-    <div class="setrow data"><span>Your data<small>Saved only in this browser</small></span><div class="row">${dataButtons()}</div></div></div>`;
+    <div class="setrow data"><span>Your data<small>Saved only in this browser</small></span><div class="row">${dataButtons()}</div></div>
+    <div class="setrow"><span>New here?<small>See what each page is for</small></span><button type="button" class="btn small" id="setTour">Show the tour</button></div></div>`;
   document.body.appendChild(box);
   const row = $('unitRow'), wasHidden = row.classList.contains('hidden'), mark = () => box.querySelectorAll('#setTheme button').forEach(b => { const on = (b.dataset.m === 'dark') === dark(); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   $('setUnits').appendChild(row); row.classList.remove('hidden'); mark();
@@ -145,6 +146,7 @@ function setOpen(from) {
     const f = [...box.querySelectorAll('button')].filter(b => b.offsetParent), i = f.indexOf(document.activeElement); if (e.shiftKey ? i <= 0 : i === f.length - 1) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); }
   };
   $('setX').addEventListener('click', close); box.addEventListener('click', e => { if (e.target === box) close(); });
+  $('setTour').addEventListener('click', () => { from = null; close(); tourOpen(); });
   $('setTheme').addEventListener('click', e => { const m = e.target.dataset.m; if (m && (m === 'dark') !== dark()) { toggleTheme(); mark(); } });
   document.addEventListener('keydown', key); popOpened(shut); box.firstChild.focus({preventScroll: true});
 }
