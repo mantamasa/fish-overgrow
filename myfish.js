@@ -328,10 +328,11 @@ function measureDock(F, f) {
 // Which tank the fish is in and who shares it.
 function tankmates(f, F) {
   if (isSample(f)) return '';
-  if (!F.link) return `<p class="tankmates">Not in a tank in My tanks yet. <button type="button" class="linkbtn" onclick="setFishTab('tank')">Choose one</button></p>`;
+  const move = t => `<button type="button" class="btn small" onclick="moveAsk('${f.id}', this)">${t}</button>`;
+  if (!F.link) return `<div class="matesrow"><p class="tankmates">Not in a tank yet</p>${move('Choose a tank')}</div>`;
   const others = F.link.T.fish.map(e => DB.fish.find(x => x.id === e.fishId)).filter(x => x && x.id !== f.id);
   const list = others.map(x => `${esc(x.name)}${x.count > 1 ? ` &times; ${x.count}` : ''}`).join(', ');
-  return `<p class="tankmates"><b>${esc(F.link.T.name)}</b> &middot; ${others.length ? 'with ' + list : 'on its own'} &middot; <button type="button" class="linkbtn" onclick="openTank('${F.link.T.id}')">Open tank</button></p>`;
+  return `<div class="matesrow"><p class="tankmates"><b>${esc(F.link.T.name)}</b> &middot; ${others.length ? 'with ' + list : 'on its own'} &middot; <button type="button" class="linkbtn" onclick="openTank('${F.link.T.id}')">Open tank</button></p>${move('Move')}</div>`;
 }
 const tile = (label, pic, note, go) => `<${go ? `button type="button" onclick="${go}"` : 'div'} class="mini tile"><small>${label}</small><span class="tv">${pic}</span><em>${note}</em></${go ? 'button' : 'div'}>`;
 
@@ -428,7 +429,8 @@ function tankView(f, F) {
       ${customDimsHTML('st', f.tank === CUSTOM ? f.custom : null, "saveCustom('fish')")}
       ${lk ? `<div class="row" style="align-items:end"><button type="button" class="btn" onclick="openTank('${lk.T.id}')">Open tank</button></div>` : ''}</div>
       ${F.G ? `<p class="hint">Changing the size changes ${esc(lk.T.name)} for every fish in it.</p>` : ''}</div>`;
-  return report + settings + next + road + forever + tanks + graph;
+  const lives = tankmates(f, F);
+  return (lives && `<div class="card livesin"><h2>Lives in</h2>${lives}</div>`) + report + settings + next + road + forever + tanks + graph;
 }
 // The cards are built by the same code as Before you buy, which reads what it needs from upCtx.
 function fishTimelineRows(f, plan) {
