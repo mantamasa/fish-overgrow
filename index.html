@@ -6021,8 +6021,8 @@ function breedStage({unit, big, note = '', pills = [], body, share, label, cls =
   return `<div class="fstage bleed"><div class="lk in ${cls}" role="group" aria-label="${esc(label)}">${lkArt('look')}${body}<div class="lkmon"><small>${unit}</small><b>${big}</b>${note ? `<em>${note}</em>` : ''}</div>
     <div class="lkpills">${pills.filter(Boolean).map((p, i) => `<span class="lkpill${i ? ' b' : ''}">${p}</span>`).join('')}</div>${shareBtn('breed', share || 'Share a breeding card')}${arrows}</div><i class="lkledge"></i></div>`;
 }
-// a fish w wide, or less when it is a tall one
-const breedFish = (id, w, tall, cls = 'bobs') => { const b = spriteBox(id); return lkFish(id, Math.min(w, tall * b.w / b.h), cls); };
+// a fish w wide, or less when it is a tall one. i: which one it is in the tank (the big one is 0), so that each bobs at its own moment and pace
+const breedFish = (id, w, tall, i = 0) => { const b = spriteBox(id), t = 3.7 + i * .37 % 1.1; return lkFish(id, Math.min(w, tall * b.w / b.h), 'bobs', `animation-duration:${t.toFixed(2)}s;animation-delay:${(-t * (i * .618 % 1)).toFixed(2)}s`); };
 const breedBoxes = list => `<div class="lkboxes" style="--n:3">${list.map(([k, v]) => lkBox(k, v, '', 'c')).join('')}</div>`;
 // The female: days since her last birth, where she is in the cycle, and what was seen at the last check. Returns the tank and the boxes below it.
 function motherHero(f, p) {
@@ -6050,7 +6050,7 @@ function frySpread(n, pics, size, W, H, keep) {
     for (let k = 0; k < 90; k++) { const x = lkR(seed++) * (W - size), y = lkR(seed++) * (H - size * .5); if (hit(x, y)) continue; const d = Math.min(1e9, ...spots.map(p => Math.hypot((p.x - x) / 1.7, p.y - y))); if (d > far) { far = d; best = {x, y}; } }
     if (best) spots.push(best);
   }
-  return spots.map((p, i) => `<i class="fry" style="left:${p.x.toFixed(0)}px;top:${p.y.toFixed(0)}px;transform:rotate(${Math.round((lkR(i + 90) - .5) * 16)}deg)${lkR(i + 70) > .6 ? ' scaleX(-1)' : ''}">${breedFish(pics[i % pics.length], size * (.86 + lkR(i + 30) * .28), size * 1.1, 'bobs')}</i>`).join('');
+  return spots.map((p, i) => `<i class="fry" style="left:${p.x.toFixed(0)}px;top:${p.y.toFixed(0)}px;transform:rotate(${Math.round((lkR(i + 90) - .5) * 16)}deg)${lkR(i + 70) > .6 ? ' scaleX(-1)' : ''}">${breedFish(pics[i % pics.length], size * (.86 + lkR(i + 30) * .28), size * 1.1, i + 1)}</i>`).join('');
 }
 function breederBox(f, b, m, {unit, big, status}) {
   const wide = breedBig(), V = document.documentElement.clientWidth, W = wide ? Math.min(600, V * .44) : V - 44, H = wide ? 300 : 262, size = fryGrow(m), n = Math.min(wide ? 20 : 14, drawnCount(b));
@@ -6063,7 +6063,7 @@ function breederBox(f, b, m, {unit, big, status}) {
 const BACK_SPOTS = [[20, 58], [58, 26], [54, 78], [7, 76], [34, 40], [68, 52], [8, 34], [44, 62], [30, 84]];   // percent across and down; the first few already spread out
 function backBox(f, b) {
   const m = b && fryModel(f, b), home = m && m.age < 365 && (m.never || m.p50 > m.age);
-  const fry = !home ? '' : BACK_SPOTS.slice(0, drawnCount(b)).map(([x, y], i) => `<i class="fry" style="left:${x}%;top:${y}%;transform:rotate(${i * 5 % 14 - 6}deg)${i % 3 === 1 ? ' scaleX(-1)' : ''}">${breedFish(fryPic(f, m), fryGrow(m) * (.72 + i * 7 % 5 * .07), 40)}</i>`).join('');
+  const fry = !home ? '' : BACK_SPOTS.slice(0, drawnCount(b)).map(([x, y], i) => `<i class="fry" style="left:${x}%;top:${y}%;transform:rotate(${i * 5 % 14 - 6}deg)${i % 3 === 1 ? ' scaleX(-1)' : ''}">${breedFish(fryPic(f, m), fryGrow(m) * (.72 + i * 7 % 5 * .07), 40, i + 1)}</i>`).join('');
   return `<div class="bbox small" aria-hidden="true">${BOX_PARTS}<span>${fry}</span></div>`;
 }
 let breedW = 0;
