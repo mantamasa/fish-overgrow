@@ -2805,14 +2805,10 @@ async function importData(input) {
     + (kept ? '' : ' Your browser did not let the app save this, so it will be gone when you close the page.'));
 }
 // Sample red tail catfish growing a little faster than average, so the fit has something to show.
-function sampleFish() {
-  const sp = SP.find(s => s.id === 'red-tail-catfish'), L0 = 7;
-  const acq = new Date(); acq.setDate(acq.getDate() - 120);
-  const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  const curve = makeCurve(sp, L0, {k: 1.05, L: 1});
-  const noise = [0.3, -0.3, 0.2, 0];
-  return { id: 'sample-fish', name: 'Rex', sample: true, speciesId: sp.id, acquired: iso(acq), startCm: L0, tank: '75 gal', count: 1,
-    measurements: [28, 56, 84, 113].map((d, i) => { const dt = new Date(acq); dt.setDate(dt.getDate() + d); return { id: uid(), date: iso(dt), cm: +(curve.at(d / 30.44) + noise[i]).toFixed(1) }; }) };
+function sampleFish() {   // an Asian arowana that has just reached 20 cm; it lives in the sample tank on My tanks
+  const ago = days => { const d = new Date(); d.setDate(d.getDate() - days); return localISO(d); };
+  return { id: 'sample-fish', name: 'Rex', sample: true, speciesId: 'asian-arowana', acquired: ago(88), startCm: 12, tank: '180 gal', count: 1,
+    measurements: [[60, 14.7], [30, 17.2], [0, 20]].map(([d, cm]) => ({ id: uid(), date: ago(d), cm })) };
 }
 
 // =====================================================================
@@ -3312,9 +3308,10 @@ function delTank(skipConfirm) {
 function sampleTank() {
   const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   const ago = days => { const d = new Date(); d.setDate(d.getDate() - days); return iso(d); };
-  return { id: 'sample-tank', name: 'Monster tank', sample: true, tank: '500 gal custom', waterEvery: 7, water: [{id: 'sample-water', date: ago(4), pct: 30}], fish: [
-    { id: uid(), speciesId: 'red-tail-catfish', count: 1, startCm: 15, added: ago(150) },
-    { id: uid(), speciesId: 'silver-arowana', count: 1, startCm: 25, added: ago(150) }] };
+  return { id: 'sample-tank', name: 'Monster tank', sample: true, tank: '180 gal', waterEvery: 7, water: [{id: 'sample-water', date: ago(4), pct: 30}], fish: [
+    { id: uid(), speciesId: 'asian-arowana', count: 1, startCm: 20, added: ago(0) },   // added today, so these are the sizes on screen
+    { id: uid(), speciesId: 'datnoid', count: 1, startCm: 15, added: ago(0) },
+    { id: uid(), speciesId: 'endlicheri-bichir', count: 1, startCm: 17, added: ago(0) }] };
 }
 
 phoneMQ.addEventListener('change', () => { render(); renderFish(); renderTanks(); });   // redraw charts and tables when crossing the phone breakpoint
