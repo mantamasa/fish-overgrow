@@ -616,7 +616,10 @@
   .foldrow > i { width: 9px; height: 9px; margin: 0 4px; border: solid var(--muted); border-width: 0 2.5px 2.5px 0; transform: translateY(-3px) rotate(45deg); }
   .foldrow[aria-expanded="true"] > i { border-color: var(--accent); transform: translateY(2px) rotate(225deg); }
   .qpic { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--chip); color: var(--icon); } .qpic svg { width: 29px; height: 29px; }
-  .fbody { padding: 4px 16px 18px; }
+  .fbody { padding: 4px 16px 18px; } .fbody .nomove { margin: 0 0 14px; }
+  .rowbtns { display: inline-flex; gap: 8px; } .rowbtns .btn { white-space: nowrap; }
+  @media (min-width: 641px) and (max-width: 860px) { .rowbtns { flex-direction: column; } }
+  @media (max-width: 640px) { .rowbtns { display: flex; width: 100%; } .rowbtns .btn { flex: 1; min-height: 42px; } table.resp td[data-label=""]::before { content: none; } }
   .fpane { display: flow-root; touch-action: pan-y pinch-zoom; }
   .swiping { overflow-x: hidden; }
   .fpane.fromright { animation: fpane .24s ease-out; --from: 44px; }
@@ -4266,9 +4269,10 @@ function plusMenu() {
   });
   document.body.appendChild(ov); document.body.style.overflow = 'hidden'; popOpened(plusShut); ov.firstElementChild.focus({preventScroll: true});
 }
+let plusFrom = null;   // what gets the keyboard back when the pop-up closes, if not the + button
 function plusShut() {
   const ov = $('plusov'); if (!ov) return;
-  ov.remove(); document.body.style.overflow = ''; popDone(); $('plusBtn').focus({preventScroll: true});
+  ov.remove(); document.body.style.overflow = ''; popDone(); (plusFrom && plusFrom.isConnected ? plusFrom : $('plusBtn')).focus({preventScroll: true}); plusFrom = null;
 }
 // The fish you are looking at, if any: it is already ticked when the question comes up.
 function plusHere() {
@@ -4311,6 +4315,24 @@ function plusAsk(job) {
   dlg.querySelectorAll('[name="pl_pick"]').forEach(x => x.addEventListener('change', () => { plusPicked(); if (job === 'length' && phoneMQ.matches) $('pl_size').focus(); }));
   plusPicked(); const on = dlg.querySelector('input:checked'); if (on) on.closest('.plusrow').scrollIntoView({block: 'nearest'});
 }
+// The Move button on My tanks: which of your other tanks should this fish go to?
+function moveAsk(fid, btn) {
+  const f = DB.fish.find(x => x.id === fid), from = fishLink(f); if (!f || $('plusov')) return;
+  const name = esc(f.name) + (f.count > 1 ? ` &times; ${f.count}` : ''), pic = `<span class="qpic" aria-hidden="true">${pixIcon(TAB_ICONS.tanks)}</span>`;
+  const rows = ownTanks().filter(t => !from || t !== from.T).map(t => {
+    const n = tankModel(t).gs.reduce((a, g) => a + g.n, 0), ok = tankModel({...t, fish: t.fish.concat({id: 'try', fishId: f.id})}).fits(0);
+    return {id: t.id, name: esc(t.name), sub: `${esc(tn(tankFor(t)))} &middot; ${n ? n + ' fish' : 'empty'}${ok ? '' : ' &middot; <span class="late">too small</span>'}`};
+  }).concat({id: '__new', name: 'A new tank', sub: 'Same size, you can change it'});
+  plusMenu(); plusFrom = btn;
+  $('plusov').innerHTML = `<form class="sharedlg plusdlg" role="dialog" aria-modal="true" aria-labelledby="pl_h" tabindex="-1" data-job="move" data-fish="${f.id}" novalidate onsubmit="plusSave(event)"><h2 id="pl_h">Move ${name} to</h2><div class="pluslist">${rows.map(r => `<label class="plusrow"><input type="radio" name="pl_pick" value="${r.id}" onchange="plusPicked()">${pic}<span><b>${r.name}</b><small>${r.sub}</small></span><i aria-hidden="true"></i></label>`).join('')}</div><div class="hint" id="pl_msg" role="status"></div>
+    <div class="plusgo"><button type="button" class="btn" onclick="plusShut()">Cancel</button><button type="submit" class="btn primary" id="pl_go">Move</button></div></form>`;
+  plusPicked(); $('plusov').firstElementChild.focus({preventScroll: true});
+}
+function moveSave(fid, tid) {
+  const f = DB.fish.find(x => x.id === fid), here = TDB.sel, T = tid === '__new' ? newTank(`${f.name} tank`, f.tank, f.custom) : TDB.tanks.find(t => t.id === tid);
+  putInTank(f, T); TDB.sel = here; tkMem.fk = null; save(); saveT();   // you stay on the tank you were looking at
+  return `${f.name} moved to ${T.name}`;
+}
 const plusPicks = () => [...document.querySelectorAll('#plusov input:checked')].map(x => x.value);
 function plusPicked() {   // the button and the box below the list follow what is ticked
   const job = $('plusov').firstElementChild.dataset.job, ids = plusPicks(); $('pl_go').disabled = !ids.length; $('pl_msg').textContent = '';
@@ -4323,7 +4345,8 @@ function plusPicked() {   // the button and the box below the list follow what i
 }
 function plusSave(e) {
   e.preventDefault(); const job = $('plusov').firstElementChild.dataset.job, ids = plusPicks(); if (!ids.length) return; let said;
-  if (job === 'fed') {
+  if (job === 'move') said = moveSave($('plusov').firstElementChild.dataset.fish, ids[0]);
+  else if (job === 'fed') {
     const fed = DB.fish.filter(f => ids.includes(f.id)); fed.forEach(f => { f.lastFed = todayISO(); }); save();
     said = fed.length > 1 ? `${fed.length} fish marked as fed` : `${fed[0].name} marked as fed`;
   } else if (job === 'length') {
@@ -5103,7 +5126,7 @@ function renderTanks() {
     <div class="fhmeta">${dims}<br>${total} fish &middot; ${spCount} species</div>${mixFlag(M)}</div>
     <canvas id="th_cv" class="fhtank" role="img" aria-label="Picture of the ${esc(tn(tank))} with its ${total} fish"></canvas>${shareBtn('tank', 'Share this tank', T.id)}</div>`;
   const here = new Set(T.fish.map(e => e.fishId)), others = ownFish().filter(f => !here.has(f.id));
-  const moveList = !others.length ? '' : `<div class="movelist">${others.map(f => {
+  const moveList = !others.length ? (ownFish().length ? '<p class="hint nomove">All your fish are already in this tank, so there are none to move here.</p>' : '') : `<div class="movelist">${others.map(f => {
     const l = fishLink(f), sp = SP.find(s => s.id === f.speciesId);
     return `<div class="moverow"><canvas class="rowfish" data-sp="${lookNow(f)}" aria-hidden="true"></canvas><div class="spname"><b>${esc(f.name)}</b><span class="foot">${esc(kindOf(sp, f.sex))} &middot; ${l ? 'in ' + esc(l.T.name) : 'not in a tank yet'}</span></div>` +
       `<button type="button" class="btn small primary" onclick="moveHere('${f.id}')">${isSample(T) ? 'Make its tank' : l ? 'Move here' : 'Add here'}</button></div>`;
@@ -5142,7 +5165,7 @@ function renderTanks() {
   h += mixCard(M);
   h += `<div class="card"><h2>Fish in this tank</h2>`;
   if (gs.length) h += `<table class="resp"><thead><tr><th>Species</th><th>How many</th><th>Size now</th><th>Adult size</th><th>Est. age</th><th></th></tr></thead><tbody>${gs.map(g =>
-    `<tr><td class="ttl"><div class="spcell"><canvas class="rowfish" data-sp="${lookOf(g.sp, g.at(0), g.sex)}" aria-hidden="true"></canvas><div class="spname"><b>${esc(g.linked ? g.linked.name : g.sp.name)}</b><span class="foot">${g.linked ? `${SEXES[g.sex] ? ed(g, 'sex', esc(kindOf(g.sp, g.sex))) : esc(g.sp.name) + (hasSexes(g.sp.id) ? ' &middot; ' + ed(g, 'sex', 'Male or female?') : '')} &middot; <button class="linkbtn" onclick="openFish('${g.linked.id}')">Open in My fish</button>` : `added ${showDate(g.e.added)}`}</span></div></div></td><td class="n" data-label="How many"><span>${ed(g, 'count', g.n)}</span></td><td class="n" data-label="Size now"><span>${ed(g, 'size', fl(g.at(0)))}</span></td><td class="n" data-label="Adult size"><span>${ed(g, 'adult', fl(g.cur.Linf))}</span></td><td class="n" data-label="Est. age"><span>${ed(g, 'age', fmtAge(g.cur.a0 + g.sp.t0 + g.m0 / 12))}</span></td><td data-label=""><span><button class="btn small danger" onclick="delTankFish('${g.e.id}')">${g.linked ? 'Take out' : 'Remove'}</button></span></td></tr>`).join('')}</tbody></table>`;
+    `<tr><td class="ttl"><div class="spcell"><canvas class="rowfish" data-sp="${lookOf(g.sp, g.at(0), g.sex)}" aria-hidden="true"></canvas><div class="spname"><b>${esc(g.linked ? g.linked.name : g.sp.name)}</b><span class="foot">${g.linked ? `${SEXES[g.sex] ? ed(g, 'sex', esc(kindOf(g.sp, g.sex))) : esc(g.sp.name) + (hasSexes(g.sp.id) ? ' &middot; ' + ed(g, 'sex', 'Male or female?') : '')} &middot; <button class="linkbtn" onclick="openFish('${g.linked.id}')">Open in My fish</button>` : `added ${showDate(g.e.added)}`}</span></div></div></td><td class="n" data-label="How many"><span>${ed(g, 'count', g.n)}</span></td><td class="n" data-label="Size now"><span>${ed(g, 'size', fl(g.at(0)))}</span></td><td class="n" data-label="Adult size"><span>${ed(g, 'adult', fl(g.cur.Linf))}</span></td><td class="n" data-label="Est. age"><span>${ed(g, 'age', fmtAge(g.cur.a0 + g.sp.t0 + g.m0 / 12))}</span></td><td data-label=""><span class="rowbtns">${g.linked ? `<button type="button" class="btn small" onclick="moveAsk('${g.linked.id}', this)" aria-label="Move ${esc(g.linked.name)} to another tank">Move</button>` : ''}<button class="btn small danger" onclick="delTankFish('${g.e.id}')">${g.linked ? 'Take out' : 'Remove'}</button></span></td></tr>`).join('')}</tbody></table>`;
   else h += `<p class="hint" style="margin-top:0">No fish in this tank yet. Open Add fish above to add some.</p>`;
   if (gs.length) notes.unshift('Tap or click any number to change it. Setting the size or age re-anchors that fish to today.');
   if (gs.some(g => g.linked)) notes.unshift('These are the same fish as on My fish, so a change in either place shows in both. Taking a fish out keeps it in My fish.');

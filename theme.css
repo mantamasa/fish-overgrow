@@ -197,7 +197,10 @@
   .foldrow > i { width: 9px; height: 9px; margin: 0 4px; border: solid var(--muted); border-width: 0 2.5px 2.5px 0; transform: translateY(-3px) rotate(45deg); }
   .foldrow[aria-expanded="true"] > i { border-color: var(--accent); transform: translateY(2px) rotate(225deg); }
   .qpic { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--chip); color: var(--icon); } .qpic svg { width: 29px; height: 29px; }
-  .fbody { padding: 4px 16px 18px; }
+  .fbody { padding: 4px 16px 18px; } .fbody .nomove { margin: 0 0 14px; }
+  .rowbtns { display: inline-flex; gap: 8px; } .rowbtns .btn { white-space: nowrap; }
+  @media (min-width: 641px) and (max-width: 860px) { .rowbtns { flex-direction: column; } }
+  @media (max-width: 640px) { .rowbtns { display: flex; width: 100%; } .rowbtns .btn { flex: 1; min-height: 42px; } table.resp td[data-label=""]::before { content: none; } }
   .fpane { display: flow-root; touch-action: pan-y pinch-zoom; }
   .swiping { overflow-x: hidden; }
   .fpane.fromright { animation: fpane .24s ease-out; --from: 44px; }
