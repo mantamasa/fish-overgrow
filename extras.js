@@ -215,10 +215,11 @@ function plusShut() {
 // The fish you are looking at, if any: it is already ticked when the question comes up.
 function plusHere() {
   const T = curTab === 'home' ? ownTanks().find(t => t.id === homeSel) : curTab === 'tanks' ? ownTanks().find(t => t.id === TDB.sel) : null;
-  const f = curTab === 'fish' ? ownFish().find(x => x.id === DB.sel) : T && T.fish.length === 1 ? ownFish().find(x => x.id === T.fish[0].fishId) : null, l = !T && f && fishLink(f);
+  const f = curTab === 'fish' ? ownFish().find(x => x.id === DB.sel) : curTab === 'breed' ? ownFish().find(x => x.id === (curFemale() || {}).fishId) : T && T.fish.length === 1 ? ownFish().find(x => x.id === T.fish[0].fishId) : null, l = !T && f && fishLink(f);
   return {f: f ? f.id : '', T: T ? T.id : l ? l.T.id : ''};
 }
 const lastLength = f => f.measurements.slice().sort((a, b) => a.date < b.date ? 1 : -1)[0] || {date: f.acquired, cm: f.startCm};
+const guessed = f => !!(mumOf(f.id) && mumOf(f.id).guess);   // added from Breeding, no real length yet
 const plusSp = id => { const f = DB.fish.find(x => x.id === id); return f && SP.find(s => s.id === f.speciesId); };
 function plusAsk(job) {
   const here = plusHere(), fish = ownFish(), tanks = ownTanks();
@@ -232,12 +233,12 @@ function plusAsk(job) {
     title = 'Which fish did you feed?'; go = 'Mark as fed';
     rows = fish.map(f => {
       const d = feeding(f), done = !d.auto && d.since === 0, ago = f.lastFed && d.since ? `last fed ${d.since === 1 ? 'yesterday' : daysTxt(d.since) + ' ago'}` : '';
-      return {id: f.id, name: f.name, pic: lookNow(f), off: d.auto || done, on: !d.auto && !done && (curTab === 'fish' ? f.id === here.f : d.next === 'Today'),
+      return {id: f.id, name: f.name, pic: lookNow(f), off: d.auto || done, on: !d.auto && !done && (curTab === 'fish' || curTab === 'breed' && here.f ? f.id === here.f : d.next === 'Today'),
         sub: d.auto ? 'Logged for you' : done ? 'Already fed today' : d.next === 'Today' ? 'Due today' + (ago && `, ${ago}`) : [d.every ? `Next feed ${d.next.toLowerCase()}` : 'No schedule', ago].filter(Boolean).join(', ')};
     });
   } else if (job === 'length') {
     title = 'Which fish did you measure?'; go = 'Save';
-    rows = fish.map(f => { const l = lastLength(f); return {id: f.id, name: f.name, pic: lookNow(f), on: f.id === here.f, sub: `${fl(l.cm)} on ${showDate(l.date)}`}; });
+    rows = fish.map(f => { const l = lastLength(f); return {id: f.id, name: f.name, pic: lookNow(f), on: f.id === here.f, sub: guessed(f) ? `${fl(l.cm)}, a guess` : `${fl(l.cm)} on ${showDate(l.date)}`}; });
     extra = `<div class="plusmore"><label for="pl_size" id="pl_len">Length today (${unit})</label><input type="number" id="pl_size" min="0.5" step="0.1" inputmode="decimal"></div>`;
   } else {
     title = 'Which tank got new water?'; go = 'Save';
@@ -296,7 +297,7 @@ function plusSave(e) {
     const T = TDB.tanks.find(t => t.id === ids[0]); logWater(T, todayISO(), +$('pl_pct').value); said = `Water change saved for ${T.name}`;
   }
   plusShut(); toast(said);
-  if (curTab === 'home') renderHome(); else if (curTab === 'fish') renderFish(); else if (curTab === 'tanks') renderTanks();
+  if (curTab === 'home') renderHome(); else if (curTab === 'fish') renderFish(); else if (curTab === 'tanks') renderTanks(); else if (curTab === 'breed') renderBreeding();
 }
 
 // ----- Share cards: a picture of a fish, a tank or a brood to send to friends -----

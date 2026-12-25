@@ -2701,6 +2701,7 @@ function addMeasurement() {
   const size = parseFloat($('lg_size').value), date = $('lg_date').value;
   if (!okLen(size)) { msg.textContent = tooLong(size) ? LONG_MSG : 'Enter a length.'; return; }
   if (!date || isoDate(date) > new Date()) { msg.textContent = 'Pick a date that is not in the future.'; return; }
+  if (realLength(f, toCm(size), date)) { logOpen = false; heroM = 0; tkMem.fk = null; save(); renderFish(); return; }   // added from Breeding with a guessed length
   if (isoDate(date) <= isoDate(f.acquired)) { msg.textContent = 'Pick a date after the day you got the fish.'; return; }
   f.measurements.push({ id: uid(), date, cm: toCm(size) });
   if (f.anchor && date >= f.anchor.date) delete f.anchor;   // a newer real length takes over from a typed one
@@ -2710,7 +2711,7 @@ function delMeasurement(id) { const f = DB.fish.find(x => x.id === DB.sel); f.me
 function updateFish(key, val) { const f = DB.fish.find(x => x.id === DB.sel); f[key] = key === 'count' ? fishCount(val) : val; save(); renderFish(); }
 function delFish(skipConfirm) {
   const f = DB.fish.find(x => x.id === DB.sel); if (!f) return;
-  if (!(skipConfirm && isSample(f)) && !confirm('Delete ' + f.name + ' and all its measurements?')) return;
+  if (!(skipConfirm && isSample(f)) && !confirm('Delete ' + f.name + ' and all its measurements?' + (mumOf(f.id) ? ' Her page on Breeding stays.' : ''))) return;
   takeOut(f.id); DB.fish = DB.fish.filter(x => x.id !== f.id); DB.sel = DB.fish.length ? DB.fish[0].id : null; save(); saveT(); renderFish();
 }
 function exportData() {
@@ -2754,7 +2755,7 @@ function readExport(raw, saved) {   // saved: this browser's own data, so specie
     if (!LB.species.some(s => s.id === f.speciesId) && !(saved && typeof f.speciesId === 'string' && /^[\w-]{1,40}$/.test(f.speciesId))) { out.bad++; return; }
     const births = list(f.births).filter(b => date(b.date)).map(b => { const L = lengths(b.lengths); return {id: id(b.id), date: b.date, count: num(b.count, 0, 1e5), ...(L.length ? {lengths: L} : {})}; });
     if (f.fryOnly && !births.length) { out.bad++; return; }
-    out.females.push({id: id(f.id), name: text(f.name, 80, 'My fish'), speciesId: f.speciesId, tankId: f.tankId ? id(f.tankId) : '', ...(f.fryOnly ? {fryOnly: true} : {}), births,
+    out.females.push({id: id(f.id), name: text(f.name, 80, 'My fish'), speciesId: f.speciesId, tankId: f.tankId ? id(f.tankId) : '', ...(f.fryOnly ? {fryOnly: true} : f.fishId === null ? {fishId: null} : f.fishId ? {fishId: id(f.fishId), ...(num(f.guess, .1, 1000) ? {guess: f.guess} : {})} : f.ask === true ? {ask: true} : {}), births,
       obs: list(f.obs).filter(o => date(o.date) && num(o.belly, 1, 5)).map(o => ({id: id(o.id), date: o.date, belly: Math.round(o.belly), temp: num(o.temp, 10, 35), behaviour: BEHAVIOUR.filter(b => Array.isArray(o.behaviour) && o.behaviour.includes(b)), note: text(o.note, 2000, '')})),
       ...(date(f.mated) ? {mated: f.mated} : {}), ...(num(f.bigCm, .5, 1000) ? {bigCm: f.bigCm} : {})});
   });
@@ -2851,7 +2852,9 @@ function fishFromEntry(e) {
   ['anchor', 'k', 'adultCm'].forEach(key => { if (e[key]) f[key] = e[key]; });
   DB.fish.push(f); return f;
 }
+function mumOf(fid) { return typeof BDB === 'undefined' ? undefined : BDB.females.find(x => x.fishId === fid); }   // her page on Breeding; that code loads last
 function syncTanks() {
+  if (typeof syncMothers === 'function') syncMothers();
   const before = JSON.stringify([DB.fish, TDB.tanks]), seen = new Set();
   ownTanks().forEach(T => {
     T.fish = T.fish.map(e => {
@@ -2878,7 +2881,7 @@ function moveHere(fid) {   // the "Add here" buttons on My tanks
   putInTank(f, T); foldOpen = ownFish().some(x => !T.fish.some(e => e.fishId === x.id)) ? 'add' : null; save(); saveT(); renderTanks();   // stays open while there are more fish to move
 }
 function setFishLength(f, cm) {   // today's length, typed in the tank table, goes in the fish's log
-  const today = todayISO();
+  const today = todayISO(); if (realLength(f, cm, today)) return;
   f.measurements = f.measurements.filter(m => m.date !== today);
   if (today > f.acquired) f.measurements.push({ id: uid(), date: today, cm }); else f.startCm = cm;
   delete f.anchor;
@@ -3178,12 +3181,12 @@ function renderTanks() {
   h += mixCard(M);
   h += `<div class="card"><h2>Fish in this tank</h2>`;
   if (gs.length) h += `<table class="resp"><thead><tr><th>Species</th><th>How many</th><th>Size now</th><th>Adult size</th><th>Est. age</th><th></th></tr></thead><tbody>${gs.map(g =>
-    `<tr><td class="ttl"><div class="spcell"><canvas class="rowfish" data-sp="${lookOf(g.sp, g.at(0), g.sex)}" aria-hidden="true"></canvas><div class="spname"><b>${esc(g.linked ? g.linked.name : g.sp.name)}</b><span class="foot">${g.linked ? `${SEXES[g.sex] ? ed(g, 'sex', esc(kindOf(g.sp, g.sex))) : esc(g.sp.name) + (hasSexes(g.sp.id) ? ' &middot; ' + ed(g, 'sex', 'Male or female?') : '')} &middot; <button class="linkbtn" onclick="openFish('${g.linked.id}')">Open in My fish</button>` : `added ${showDate(g.e.added)}`}</span></div></div></td><td class="n" data-label="How many"><span>${ed(g, 'count', g.n)}</span></td><td class="n" data-label="Size now"><span>${ed(g, 'size', fl(g.at(0)))}</span></td><td class="n" data-label="Adult size"><span>${ed(g, 'adult', fl(g.cur.Linf))}</span></td><td class="n" data-label="Est. age"><span>${ed(g, 'age', fmtAge(g.cur.a0 + g.sp.t0 + g.m0 / 12))}</span></td><td data-label=""><span class="rowbtns">${g.linked ? `<button type="button" class="btn small" onclick="moveAsk('${g.linked.id}', this)" aria-label="Move ${esc(g.linked.name)} to another tank">Move</button>` : ''}<button class="btn small danger" onclick="delTankFish('${g.e.id}')">${g.linked ? 'Take out' : 'Remove'}</button></span></td></tr>`).join('')}</tbody></table>`;
+    `<tr><td class="ttl"><div class="spcell"><canvas class="rowfish" data-sp="${lookOf(g.sp, g.at(0), g.sex)}" aria-hidden="true"></canvas><div class="spname"><b>${esc(g.linked ? g.linked.name : g.sp.name)}</b><span class="foot">${g.linked ? `${SEXES[g.sex] ? ed(g, 'sex', esc(kindOf(g.sp, g.sex))) : esc(g.sp.name) + (hasSexes(g.sp.id) ? ' &middot; ' + ed(g, 'sex', 'Male or female?') : '')} &middot; <button class="linkbtn" onclick="openFish('${g.linked.id}')">Open in My fish</button>${mumOf(g.linked.id) ? ` &middot; <button class="linkbtn" onclick="homeBreed('${mumOf(g.linked.id).id}')">Breeding</button>` : ''}` : `added ${showDate(g.e.added)}`}</span></div></div></td><td class="n" data-label="How many"><span>${ed(g, 'count', g.n)}</span></td><td class="n" data-label="Size now"><span>${ed(g, 'size', fl(g.at(0)))}</span></td><td class="n" data-label="Adult size"><span>${ed(g, 'adult', fl(g.cur.Linf))}</span></td><td class="n" data-label="Est. age"><span>${ed(g, 'age', fmtAge(g.cur.a0 + g.sp.t0 + g.m0 / 12))}</span></td><td data-label=""><span class="rowbtns">${g.linked ? `<button type="button" class="btn small" onclick="moveAsk('${g.linked.id}', this)" aria-label="Move ${esc(g.linked.name)} to another tank">Move</button>` : ''}<button class="btn small danger" onclick="delTankFish('${g.e.id}')">${g.linked ? 'Take out' : 'Remove'}</button></span></td></tr>`).join('')}</tbody></table>`;
   else h += `<p class="hint" style="margin-top:0">No fish in this tank yet. Open Add fish above to add some.</p>`;
   if (gs.length) notes.unshift('Tap or click any number to change it. Setting the size or age re-anchors that fish to today.');
   if (gs.some(g => g.linked)) notes.unshift('These are the same fish as on My fish, so a change in either place shows in both. Taking a fish out keeps it in My fish.');
-  const breed = BDB.females.filter(x => !isSample(x) && x.tankId === T.id && LB.species.some(s => s.id === x.speciesId));
-  if (breed.length) notes.unshift(`On Breeding in this tank: ${breed.map(x => `<button type="button" class="linkbtn" onclick="homeBreed('${x.id}')">${esc(x.name)}</button>`).join(', ')}. They are not counted in the space here.`);
+  const breed = BDB.females.filter(x => !isSample(x) && !x.fishId && x.tankId === T.id && LB.species.some(s => s.id === x.speciesId));
+  if (breed.length) notes.unshift(`On Breeding in this tank: ${breed.map(x => `<button type="button" class="linkbtn" onclick="homeBreed('${x.id}')">${esc(x.name)}</button>`).join(', ')}. They are not counted in the space here.${breed.some(x => x.ask) ? ' Tap the name to say if she is already on My fish.' : ''}`);
   h += notes.map(n => `<p class="hint insight">${n}</p>`).join('') + `</div>`;
   v.innerHTML = h;
   putUnits();

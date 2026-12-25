@@ -355,12 +355,68 @@ function spawnView(f) {
   return h;
 }
 
+// ----- A mother is one of your fish -----
+// fishId on her page is her entry in My fish. Not set yet: decide now. null: you keep her on Breeding only.
+const MUM_SIZE = .8;   // with no length given: this share of the adult size, marked as a guess until a length is logged
+const isMum = x => !x.fryOnly && !isSample(x) && LB.species.some(s => s.id === x.speciesId);
+const mumFish = id => ownFish().filter(f => (!id || f.speciesId === id) && LB.species.some(s => s.id === f.speciesId) && f.sex !== 'm' && !mumOf(f.id));   // fish of yours that could be her
+const mumOptions = list => list.map(f => `<option value="${f.id}">${f.count > 1 ? `She is one of ${esc(f.name)} &times; ${f.count}` : `She is ${esc(f.name)}`} (${esc(lbSpecies(f.speciesId).name.replace(/ \(.*/, '').toLowerCase())})</option>`).join('');
+function mumName(base) { let n = base, i = 2; while (DB.fish.concat(BDB.females).some(x => x.name === n)) n = `${base} ${i++}`; return n; }
+function realLength(f, cm, date) {   // the first real length takes the place of a guessed one; false when there was no guess
+  const her = mumOf(f.id); if (!her || !her.guess) return false;
+  delete her.guess; delete f.anchor; f.startCm = cm; f.acquired = date; saveB(); return true;
+}
+function linkMum(x, from, cm) {   // from: the fish she already is, or the group she is taken out of; without it she becomes a new fish
+  const T = ownTanks().find(t => t.id === x.tankId), sp = lbSpecies(x.speciesId), sex = hasSexes(x.speciesId) ? {sex: 'f'} : {}; let f = from;
+  if (from && from.count > 1) {
+    const home = fishLink(from); f = {...JSON.parse(JSON.stringify(from)), id: uid(), name: x.name, ...sex, count: 1, measurements: from.measurements.map(m => ({...m, id: uid()}))};
+    from.count--; if (from.count === 1 && from.sex === 'mix') delete from.sex;
+    DB.fish.push(f); if (home && !T) home.T.fish.push({id: uid(), fishId: f.id});
+  } else if (from) { Object.assign(f, sex); x.name = f.name; }
+  else {
+    if (!hasOwn(DB.fish)) DB.fish = [];   // your first fish takes the sample's place
+    const own = SP.find(s => s.id === x.speciesId), fits = LADDER.find(t => adequate(t, sp.adult_cm, 1, own)) || LADDER[LADDER.length - 1], id = 'm' + x.id;   // the same id on every device, so importing can't double her
+    f = {id: id.length > 40 || DB.fish.some(y => y.id === id) ? uid() : id, name: x.name, speciesId: x.speciesId, ...sex, acquired: todayISO(), startCm: cm || Math.round(sp.adult_cm * MUM_SIZE * 2) / 2, tank: T ? T.tank : fits.label, ...(T && T.custom ? {custom: {...T.custom}} : {}), count: 1, measurements: []};
+    DB.fish.push(f); if (!cm) x.guess = f.startCm;
+  }
+  x.fishId = f.id; delete x.ask; if (T && !fishLink(f)) T.fish.push({id: uid(), fishId: f.id});
+}
+function syncMothers() {   // called with syncTanks: her tank is wherever her fish is
+  const before = JSON.stringify([BDB.females, DB.fish, TDB.tanks]);
+  BDB.females.filter(isMum).forEach(x => {
+    if (x.fishId === undefined && !x.ask) { if (mumFish(x.speciesId).length) x.ask = true; else linkMum(x); }   // when you have fish she could be, her page asks first
+    if (!x.fishId) return;
+    const f = DB.fish.find(y => y.id === x.fishId); if (!f) { x.fishId = null; x.tankId = ''; return; }   // deleted on My fish
+    const l = fishLink(f); x.name = f.name; x.tankId = l ? l.T.id : ''; if (f.measurements.length || f.startCm !== x.guess) delete x.guess;
+  });
+  if (JSON.stringify([BDB.females, DB.fish, TDB.tanks]) !== before) { save(); saveT(); saveB(); }
+}
+function mumAsk(f) {   // on her page, while it is not clear whether she is already on My fish
+  return `<div class="card mumask"><h2>Is ${esc(f.name)} already on My fish?</h2><p class="hint">Then she is only counted once.</p><div class="grid"><div class="wide"><label for="bm_fish">Which one is she</label><select id="bm_fish">${mumOptions(mumFish(f.speciesId))}<option value="">None of these, add her</option><option value="none">Keep her on Breeding only</option></select></div>
+    <div class="row" style="align-items:end"><button type="button" class="btn primary" onclick="mumAnswer()">Save</button></div></div></div>`;
+}
+function mumAnswer() {
+  const x = curFemale(), v = $('bm_fish').value; if (v === 'none') { x.fishId = null; delete x.ask; } else linkMum(x, DB.fish.find(f => f.id === v));
+  save(); saveT(); saveB(); renderBreeding(false); if (x.fishId) toast(`${x.name} is on My fish too now`);
+}
+function mumAgain() { delete curFemale().fishId; renderBreeding(false); }   // "Add her" after all
+function mumLine(x) {
+  if (!isMum(x)) return ''; const f = DB.fish.find(y => y.id === x.fishId);
+  return `<p class="hint mumline">${f ? `She is the same fish as on <button type="button" class="linkbtn" onclick="openFish('${f.id}')">My fish</button>, ${fl(lastLength(f).cm)} long${x.guess ? `. That length is a guess: <button type="button" class="linkbtn" onclick="homeLog('${f.id}')">log her real one</button>` : '.'}`
+    : x.fishId === null ? 'She is not on My fish or My tanks. <button type="button" class="linkbtn" onclick="mumAgain()">Add her</button>' : ''}</p>`;
+}
+function syncMumForm() {   // Add a female: picked from My fish, she already has a species, a length and a tank
+  const el = $('bn_fish'); if (!el) return; const f = DB.fish.find(x => x.id === el.value), kind = !f ? 'new' : f.count > 1 ? 'group' : 'one';
+  $('breedView').querySelectorAll('[data-mum]').forEach(x => { x.hidden = !x.dataset.mum.split(' ').includes(kind); });
+  if (f && $('bn_species').value !== f.speciesId) { $('bn_species').value = f.speciesId; $('bn_species').dispatchEvent(new Event('change')); }
+}
+
 function femaleSettings(f) {
   return `<div class="card"><h2>Settings</h2><div class="grid">
     <div class="wide-m"><label for="bs_name">Nickname</label><input type="text" id="bs_name" maxlength="60" value="${esc(f.name)}" onchange="updateFemale('name', this.value)"></div>
     <div class="wide"><label for="bs_tank">Tank</label><select id="bs_tank" onchange="updateFemale('tankId', this.value)">${bTankOptions(f.tankId)}</select></div>
     <div class="row wide" style="align-items:end;flex-wrap:wrap;white-space:nowrap">${dataButtons()}${hasOwn(BDB.females) ? `<button class="btn danger" onclick="delFemale()">Delete</button>` : ''}</div></div>
-    <p class="hint">Data is saved only in this browser.</p></div>`;
+    ${mumLine(f)}<p class="hint">Data is saved only in this browser.</p></div>`;
 }
 
 function addFryLength(bid) {
@@ -423,6 +479,7 @@ function renderBreeding(keepTyped = true) {
   settle(v);
   const keep = {};
   if (keepTyped) v.querySelectorAll('input,select,textarea').forEach(el => { if (el.id) keep[el.id] = el.type === 'checkbox' ? el.checked : el.value; });
+  syncTanks();
   if (!BDB.females.length) BDB.females = [sampleFemale()];
   const f = BDB.females.find(x => x.id === BDB.sel) || BDB.females[0], only = !hasOwn(BDB.females);
   BDB.sel = f.id;
@@ -438,16 +495,19 @@ function renderBreeding(keepTyped = true) {
     h += addFryForm(f, known);
   } else if (showForm) {
     h += `<div class="card"><h2>Add a female or pair</h2><div class="grid">
-      <div class="addhead"><div><label for="bn_name">Nickname</label><input type="text" id="bn_name" maxlength="60" placeholder="e.g. Bella"></div>${fishPicHTML('bn_species')}</div>
-      <div style="grid-column: 1 / -1"><label for="bn_species_q">Species</label>${comboHTML('bn_species', LB.species[0].id)}</div>
-      <div style="grid-column: 1 / -1"><label for="bn_tank">Tank</label><select id="bn_tank">${bTankOptions('')}</select></div>
+      ${mumFish().length ? `<div style="grid-column: 1 / -1"><label for="bn_fish">Is she already on My fish?</label><select id="bn_fish" onchange="syncMumForm()"><option value="">No, she is new</option>${mumOptions(mumFish())}</select></div>` : ''}
+      <div class="addhead" data-mum="new group"><div><label for="bn_name">Nickname</label><input type="text" id="bn_name" maxlength="60" placeholder="e.g. Bella"></div>${fishPicHTML('bn_species')}</div>
+      <div style="grid-column: 1 / -1" data-mum="new"><label for="bn_species_q">Species</label>${comboHTML('bn_species', LB.species[0].id)}</div>
+      <div style="grid-column: 1 / -1" data-mum="new"><label for="bn_tank">Tank</label><select id="bn_tank">${bTankOptions('')}</select></div>
+      <div style="grid-column: 1 / -1" data-mum="new"><label for="bn_size">Length now in ${unit} (optional)</label><input type="number" id="bn_size" min="0.5" step="0.1"></div>
       <div><label for="bn_birth">Last birth or spawn (if you know it)</label><input type="date" id="bn_birth" max="${todayISO()}"></div>
       <div><label for="bn_mated">Mating date, livebearers (if you know it)</label><input type="date" id="bn_mated" max="${todayISO()}"></div>
       <div class="row" style="grid-column: 1 / -1"><button class="btn primary" onclick="addFemale()">Save</button><button class="btn" onclick="toggleAddFemale()">Cancel</button></div></div>
-      <p class="hint">Tanks come from the My tanks tab.</p></div>`;
+      <div class="hint" id="bn_msg" role="status"></div><p class="hint">She also shows on My fish and My tanks. Tanks come from the My tanks tab.</p></div>`;
   } else {
     h += `<div class="chips">${BDB.females.map(x => `<button type="button" class="chip${x.id === f.id ? ' on' : ''}" aria-pressed="${x.id === f.id}" onclick="selectFemale('${x.id}')">${smallFish(ownPic(x), 32)}<span>${esc(x.name.replace(' (sample)', ''))}</span>${isSample(x) ? SAMPLE_TAG : ''}</button>`).join('')}<button type="button" class="chip add" onclick="toggleAddFemale()" aria-label="Add a female">+</button>${only ? addHint('fish', 'toggleAddFemale') : ''}</div>`;
     if (only) h += `<p class="samplenote">This is a sample guppy so you can look around. Changes to her aren't saved.</p>`;
+    if (isMum(f) && f.fishId === undefined) h += mumAsk(f);
     if (!known) h += `<div class="card">Breeding data for this species was too thin, so it is no longer tracked here. You can still follow the fish under My fish.</div>${femaleSettings(f)}`;
     else if (f.fryOnly) h += ADD_FRY + (layers(sp) ? spawnView(f) : fryView(f));
     else if (layers(sp)) h += ADD_FRY + spawnView(f);
@@ -464,7 +524,7 @@ function renderBreeding(keepTyped = true) {
   Object.entries(keep).forEach(([id, val]) => { const el = $(id); if (el && id !== 'bs_name' && id !== 'bs_tank' && id !== 'bs_mated' && id !== 'fr_big') { if (el.type === 'checkbox') el.checked = val; else el.value = val; } });
   ['nb_species', 'bn_species'].forEach(id => { const el = $(id); if (el) mountCombo(el, breedChoices()); });   // after the kept values are back
   if ($('nb_species')) $('nb_species').addEventListener('change', syncFryForm);
-  syncFryForm();
+  syncFryForm(); syncMumForm();
 }
 
 // The species Breeding tracks, as cards for the picture popup: the females, with the same adult size as on the other tabs.
@@ -533,12 +593,14 @@ function addFry() {
   BDB.sel = f.id; addingFry = false; formStep(); breedTab = 'fry'; saveB(); renderBreeding(false); window.scrollTo(0, 0);
 }
 function addFemale() {
-  const speciesId = $('bn_species').value, birth = $('bn_birth').value;
-  const name = $('bn_name').value.trim() || `${lbSpecies(speciesId).name} ${BDB.females.length + 1}`;
-  const f = {id: uid(), name, speciesId, tankId: $('bn_tank').value, births: birth && birth <= todayISO() ? [{id: uid(), date: birth, count: null}] : [], obs: []};
+  const pick = $('bn_fish') && DB.fish.find(x => x.id === $('bn_fish').value), speciesId = pick ? pick.speciesId : $('bn_species').value, birth = $('bn_birth').value, size = pick ? NaN : parseFloat($('bn_size').value);
+  if (!isNaN(size) && !(okLen(size) && toCm(size) <= lbSpecies(speciesId).adult_cm * 1.5)) { $('bn_msg').textContent = 'That is not a likely length for this species. Check the number.'; return; }
+  const name = pick && pick.count === 1 ? pick.name : $('bn_name').value.trim() || mumName(lbSpecies(speciesId).name);
+  const f = {id: uid(), name, speciesId, tankId: pick ? '' : $('bn_tank').value, births: birth && birth <= todayISO() ? [{id: uid(), date: birth, count: null}] : [], obs: []};
   const mated = $('bn_mated').value; if (mated && mated <= todayISO() && !layers(lbSpecies(speciesId))) f.mated = mated;
   if (!hasOwn(BDB.females)) BDB.females = [];   // your first female takes the sample's place
-  BDB.females.push(f); BDB.sel = f.id; addingFemale = false; formStep(); saveB(); renderBreeding(false);
+  linkMum(f, pick, isNaN(size) ? 0 : toCm(size)); BDB.females.push(f); BDB.sel = f.id; addingFemale = false; formStep(); save(); saveT(); saveB(); renderBreeding(false);
+  toast(`${f.name} is on My fish${f.tankId ? ' and in ' + bTankName(f.tankId) : ''} too`);
 }
 function addCheck() {
   const f = curFemale(), date = $('bo_date').value, raw = $('bo_temp').value, temp = raw === '' ? null : parseFloat(raw);
@@ -560,11 +622,14 @@ function delEntry(kind, id) {
 }
 function setMated(v) { const f = curFemale(); if (v && v <= todayISO()) f.mated = v; else delete f.mated; saveB(); renderBreeding(false); }
 function updateFemale(key, value) {
-  const f = curFemale(); f[key] = key === 'name' ? (value.trim() || f.name) : value;
+  const f = curFemale(), fish = DB.fish.find(x => x.id === f.fishId); f[key] = key === 'name' ? (value.trim() || f.name) : value;
+  if (fish && key === 'name') fish.name = f.name;
+  if (fish && key === 'tankId') { const T = TDB.tanks.find(t => t.id === value); if (T) putInTank(fish, T); else takeOut(fish.id); tkMem.fk = null; }
+  if (fish) { save(); saveT(); }
   saveB(); renderBreeding(false);
 }
 function delFemale() {
-  const f = curFemale(); if (!confirm(`Delete ${f.name} and everything logged for ${f.fryOnly ? 'them' : 'her'}?`)) return;
+  const f = curFemale(); if (!confirm(`Delete ${f.name} and everything logged for ${f.fryOnly ? 'them' : 'her'} on Breeding?${f.fishId ? ' She stays on My fish.' : ''}`)) return;
   BDB.females = BDB.females.filter(x => x.id !== f.id); BDB.sel = null; saveB(); renderBreeding(false);
 }
 function sampleFemale() {
