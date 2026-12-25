@@ -114,9 +114,11 @@ function lkFishes(root) {
 }
 
 // the ruler along the front of a tank: a mark every 5 cm (or 2 in), a number every 50 cm (20 in)
-function lkRuler(cm) {
+// soft: the ruler changes length while you look at it, so marks that are about to go fade out first
+function lkRuler(cm, soft) {
   const per = unit === 'cm' ? 1 : 2.54, len = cm / per, st = len > 240 ? 10 : unit === 'cm' ? 5 : len > 40 ? 2 : 1, big = unit === 'cm' ? (len > 240 ? 100 : len > 90 ? 50 : len > 45 ? 20 : 10) : len > 60 ? 20 : len > 24 ? 10 : 5; let h = '';
-  for (let v = 0; v <= len + .01; v += st) { const mj = v % big === 0; h += `<i class="${mj ? 'mj' : v % (big / 2) === 0 ? 'hf' : ''}" style="left:${v / len * 100}%"></i>`; if (mj && v < len * .88) h += `<em style="left:${v / len * 100}%"${v ? v > len * .76 ? ' class="nr"' : '' : ' class="z"'}>${v}</em>`; }
+  const [end, st2, big2] = unit === 'cm' ? (len > 240 ? [] : len > 90 ? [240, 10, 100] : len > 45 ? [90, 5, 50] : [45, 5, 20]) : len > 240 ? [] : len > 60 ? [240, 10, 20] : len > 40 ? [60, 2, 20] : len > 24 ? [40, 2, 10] : [24, 1, 10], go = soft && end ? Math.max(0, Math.min(1, (end - len) / (end * .06))) : 1, dim = keep => keep || go === 1 ? '' : `;opacity:${go.toFixed(2)}`;
+  for (let v = 0; v <= len + .01; v += st) { const mj = v % big === 0; h += `<i class="${mj ? 'mj' : v % (big / 2) === 0 ? 'hf' : ''}" style="left:${v / len * 100}%${dim(v % st2 === 0)}"></i>`; if (mj && v < len * .88) h += `<em style="left:${v / len * 100}%${dim(v % big2 === 0)}"${v ? v > len * .76 ? ' class="nr"' : '' : ' class="z"'}>${v}</em>`; }
   return `<div class="lkrule" aria-hidden="true">${h}<em class="end">${Math.round(len)} ${unit}</em></div>`;
 }
 
