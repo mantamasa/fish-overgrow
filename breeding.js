@@ -88,7 +88,7 @@ function dropCallout(f, p) {
   const noYear = s => s.replace(/, \d{4}/g, '');   // these dates are weeks away at most, so the year only takes up room
   // Looking ready at a check in the last two weeks beats the dates. An older one may belong to a brood that was missed.
   const early = toMove > 0 && p.ready && daysBetween(isoDate(p.ready.date), today) <= 14, soon = toMove <= 0 || early, page = soon ? today : move;
-  const moveBox = toEnd < 0 ? '' : `<div class="upcard mv${toMove > 4 && !early ? ' calm' : ''}"><div><span class="ul">Move ${name}${soon ? '' : ' in'}</span><span class="ub">${soon ? 'Now' : `${toMove} day${toMove === 1 ? '' : 's'}`}</span>
+  const moveBox = toEnd < 0 ? '' : `<div class="upcard mv${toMove > 4 && !early ? ' calm' : ''}"><div><span class="ul">Move ${name}${soon ? '' : ' in'}</span> <span class="ub">${soon ? 'now' : `${toMove} day${toMove === 1 ? '' : 's'}`}</span>
     <span class="ut">${early ? `To ${p.sp.separate_to}. She looked ready on ${noYear(dateRange(isoDate(p.ready.date), isoDate(p.ready.date)))}.` : soon ? `To ${p.sp.separate_to}, if she is not in one yet.` : `Around ${noYear(dateRange(move, move))}, to ${p.sp.separate_to}.`}</span></div>
     ${statCalPic(page.toLocaleDateString('en-US', {month: 'short'}).toUpperCase(), page.getDate(), noYear(dateRange(page, page)))}</div>`;
   const extra = [];
@@ -187,10 +187,10 @@ function fryCard(m) {
 
 function fryView(f) {
   const sp = lbSpecies(f.speciesId), broods = byDate(f.births).reverse().slice(0, 4), mate = biggestMate(f);
-  let h = '';
-  if (!broods.length) h += `<div class="card empty">No broods yet. When ${esc(f.name)} gives birth, tap Add fry.</div>`;
+  let h = '', stage = '', boxes;
+  if (!broods.length) { stage = breedStage({unit: 'Fry', big: '0', pills: ['No broods yet'], label: 'No fry yet', body: `<div class="bbox" style="width:${breedBig() ? 560 : document.documentElement.clientWidth - 44}px;height:${breedBig() ? 300 : 262}px">${BOX_PARTS}</div>`}); h += `<div class="card empty">No broods yet. When ${esc(f.name)} gives birth, tap Add fry.</div>`; }
   else {
-    h += broodHero(f, broods[0]) + fryCard(fryModel(f, broods[0]));
+    [stage, boxes] = broodHero(f, broods[0]); h += boxes + fryCard(fryModel(f, broods[0]));
     broods.forEach(b => {
       const m = fryModel(f, b);
       const status = m.never ? 'keep them separate' : m.p50 <= m.age ? 'should be safe now' : `safe around ${dateRange(addDays(m.born, m.p50), addDays(m.born, m.p50))}`;
@@ -204,7 +204,7 @@ function fryView(f) {
     <div class="card"><h2>Where these numbers come from</h2><p class="bsrc"><b>${esc(sp.name)}.</b> ${sp.fry_basis} ${sp.fry_source ? `<a href="${sp.fry_source.url}" target="_blank" rel="noopener">${esc(sp.fry_source.title)}</a>` : ''}
       <a href="${sp.sources[sp.sources.length - 1].url}" target="_blank" rel="noopener">${esc(sp.sources[sp.sources.length - 1].title)}</a></p>
       <p class="bsrc">${sp.growth_basis}</p>${feedSource(sp)}</div>`;
-  return h;
+  return [stage, h];
 }
 const feedSource = sp => `<p class="bsrc"><b>Feeding.</b> The growth estimate assumes ${sp.fry_feeding}; fed less, fry grow more slowly. ${sp.fry_feeding_basis} <a href="${sp.fry_feeding_source.url}" target="_blank" rel="noopener">${esc(sp.fry_feeding_source.title)}</a></p>`;
 function broodCard(b, m, title, status, extra = '') {
@@ -215,23 +215,18 @@ function broodCard(b, m, title, status, extra = '') {
     ${(b.lengths || []).length ? `<ul class="bhistory">${byDate(b.lengths).reverse().map(x => `<li><span class="bdate">${showDate(x.date)}</span><span>${fl(x.cm)}</span><button class="btn small danger" aria-label="Delete length from ${showDate(x.date)}" onclick="delFryLength('${b.id}','${x.id}')">&times;</button></li>`).join('')}</ul>` : ''}${extra}</div>`;
 }
 
-// ----- The fish window at the top of Pregnancy, Fry and Spawns -----
-// rel: each fish's width as a share of the widest one that fits
-function breedHero({unit, big, note, pill, status, extra, pic, rel, stats, label}) {
-  return `<div class="hero still" role="group" aria-label="${esc(label)}">
-    ${bubbles()}
-    <div class="hwhen"><small>${unit}</small><b>${big}</b><em>${note}</em></div>
-    <div class="hpills"><span class="pill white">${pill}</span><span class="pill deep">${status}</span>${extra ? `<span class="pill deep">${extra}</span>` : ''}</div>
-    <div class="hstage${rel.length > 1 ? ' school' : ''}">${rel.map(r => `<canvas class="herofish" data-sp="${pic}" data-rel="${r}" aria-hidden="true"></canvas>`).join('')}</div>${shareBtn('breed', 'Share a breeding card')}
-    <div class="hstats">${stats.map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('')}</div></div>`;
+// ----- The tank at the top of Pregnancy, Fry and Spawns -----
+const breedBig = () => document.documentElement.clientWidth > 640;
+function stepFemale(d) { const L = BDB.females, i = L.findIndex(x => x.id === BDB.sel); selectFemale(L[(i + d + L.length) % L.length].id); const b = document.querySelector('#breedView .lkarr.' + (d < 0 ? 'l' : 'r')); if (b) b.focus({preventScroll: true}); }
+function breedStage({unit, big, note = '', pills = [], body, share, label, cls = ''}) {
+  const arrows = BDB.females.length < 2 ? '' : `<button type="button" class="lkarr l" onclick="stepFemale(-1)" aria-label="Previous">${icon('back')}</button><button type="button" class="lkarr r" onclick="stepFemale(1)" aria-label="Next">${icon('next')}</button>`;
+  return `<div class="fstage bleed"><div class="lk in ${cls}" role="group" aria-label="${esc(label)}">${lkArt('look')}${body}<div class="lkmon"><small>${unit}</small><b>${big}</b>${note ? `<em>${note}</em>` : ''}</div>
+    <div class="lkpills">${pills.filter(Boolean).map((p, i) => `<span class="lkpill${i ? ' b' : ''}">${p}</span>`).join('')}</div>${shareBtn('breed', share || 'Share a breeding card')}${arrows}</div><i class="lkledge"></i></div>`;
 }
-function paintHeroFish(root) {
-  root.querySelectorAll('canvas.herofish').forEach(cv => {
-    const box = spriteBox(cv.dataset.sp), maxW = Math.min((cv.parentElement.clientWidth || 320) - 8, 150 * box.w / box.h), bmp = fishBitmap(cv.dataset.sp, box.w);
-    cv.width = bmp.width; cv.height = bmp.height; cv.getContext('2d').drawImage(bmp, 0, 0); cv.style.width = Math.round(maxW * +cv.dataset.rel) + 'px';
-  });
-}
-// The female: days since her last birth, where she is in the cycle, and what was seen at the last check.
+// a fish w wide, or less when it is a tall one
+const breedFish = (id, w, tall, cls = 'bobs') => { const b = spriteBox(id); return lkFish(id, Math.min(w, tall * b.w / b.h), cls); };
+const breedBoxes = list => `<div class="lkboxes" style="--n:3">${list.map(([k, v]) => lkBox(k, v, '', 'c')).join('')}</div>`;
+// The female: days since her last birth, where she is in the cycle, and what was seen at the last check. Returns the tank and the boxes below it.
 function motherHero(f, p) {
   const today = isoDate(todayISO()), births = byDate(f.births), last = births[births.length - 1], checks = byDate(f.obs);
   const chk = checks[checks.length - 1], now = checks.filter(o => !last || o.date > last.date).pop();   // latest check since that birth
@@ -241,73 +236,72 @@ function motherHero(f, p) {
     : toStart <= 4 ? 'Due soon' : since !== null && since <= 3 ? 'Just gave birth' : 'Expecting';
   const counted = births.filter(b => b.count != null), avg = counted.length ? Math.round(counted.reduce((a, b) => a + b.count, 0) / counted.length) : null;
   const when = p.fromMating ? {unit: 'Day', big: daysBetween(isoDate(p.fromMating), today), note: 'since mating'} : last ? {unit: 'Day', big: since, note: 'since last birth'} : chk ? {unit: 'Belly', big: chk.belly + '/5', note: 'at the last check'} : {unit: 'Day', big: '&ndash;', note: 'nothing logged'};
-  return `<div class="hero still intank mum" role="group" aria-label="${esc(`${f.name}: ${status}`)}">
-    <i class="twater"></i><i class="tbeam"></i>${backBox(f, last)}<canvas class="weeds" aria-hidden="true"></canvas>${bubbles()}<i class="tlid"></i><i class="tlamp"></i><i class="tfeet"></i>
-    <div class="hwhen"><small>${when.unit}</small><b>${when.big}</b><em>${when.note}</em></div>
-    <div class="hpills"><span class="pill white">${esc(kindOf(p.sp, 'f').replace(/'s livebearer| \(.*/, ''))}</span><span class="pill deep">${status}</span></div>${shareBtn('breed', 'Share a breeding card')}
-    <div class="hstage"><canvas class="herofish" data-sp="${herPic(f)}" data-rel=".78" aria-hidden="true"></canvas></div>
-    ${breedCab([['Belly', now ? now.belly + ' of 5' : '&ndash;'], ['Average brood', avg === null ? '&ndash;' : avg + ' fry'], ['Water', p.tempLogged ? p.temp + ' &deg;C' : '&ndash;']])}</div>`;
+  const big = breedBig();
+  return [breedStage({...when, label: `${f.name}: ${status}`, cls: 'mumtank', body: `${backBox(f, last)}<div class="fishmid">${breedFish(herPic(f), big ? Math.min(440, document.documentElement.clientWidth * .37) : 262, big ? 230 : 160)}</div><span class="lkpill b mstat">${status}</span>`}),
+    breedBoxes([['Belly', now ? now.belly + ' of 5' : '&ndash;'], ['Average brood', avg === null ? '&ndash;' : avg + ' fry'], ['Water', p.tempLogged ? p.temp + ' &deg;C' : '&ndash;']])];
 }
-// Livebearer fry sit in a clear breeder box hung in the tank. Outside it swims the fish they are being kept from.
-const BOX_PARTS = '<i class="bhook l"></i><i class="bhook r"></i><i class="brim"></i><i class="bslots"></i><i class="bside l"></i><i class="bside r"></i>';
+// Livebearer fry sit in a clear breeder box hung in the tank. Behind it swims the fish they are being kept from.
+const BOX_PARTS = '<i class="bcup l"></i><i class="bcup r"></i><i class="brim"></i><i class="bslots"></i>';
 const drawnCount = b => b.count != null ? b.count : 6;   // no count logged: a few, so the box is not empty
-const fryGrow = m => Math.round(24 + 22 * Math.min(1, m.now / m.safe));   // width in px: they grow towards the safe size
-const breedCab = stats => `<div class="bcab">${stats.map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>`;
-const FRY_MAX = 12;   // enough to look like a brood without hiding each other
-function breederBox(f, b, m, {unit, big, born, status, meals, third}) {
-  const n = Math.min(FRY_MAX, drawnCount(b)), size = fryGrow(m);
-  const rnd = i => { const x = Math.sin(i * 127.1 + 3) * 43758.5; return x - Math.floor(x); };   // the same spots every time the page is drawn
-  const W = Math.max(220, ($('breedView').clientWidth || 346) - 84), spots = []; let seed = 1;
-  for (let i = 0; i < n; i++) {   // each one takes the emptiest of many spots, clear of the age in the top left corner
+const fryGrow = m => Math.round((breedBig() ? 34 : 25) * (1 + .85 * Math.min(1, m.now / m.safe)));   // width in px: they grow towards the safe size
+// Fry spread over a space of W by H. Each one takes the emptiest of many spots, clear of the corners in "keep" ([x, y, w, h]).
+function frySpread(n, pics, size, W, H, keep) {
+  const spots = []; let seed = 1; const hit = (x, y) => keep.some(([a, b, w, h]) => x + size > a && x < a + w && y + size * .5 > b && y < b + h);
+  for (let i = 0; i < n; i++) {   // the same spots every time the page is drawn
     let best = null, far = -1;
-    for (let k = 0; k < 70; k++) {
-      const x = rnd(seed++) * (W - size), y0 = x < 84 ? 120 : x + size > W - 52 ? 66 : 42, y = y0 + rnd(seed++) * (186 - size * .45 - y0);
-      const d = Math.min(1e9, ...spots.map(p => Math.hypot((p.x - x) / 1.7, p.y - y)));
-      if (d > far) { far = d; best = {x, y}; }
-    }
-    spots.push(best);
+    for (let k = 0; k < 90; k++) { const x = lkR(seed++) * (W - size), y = lkR(seed++) * (H - size * .5); if (hit(x, y)) continue; const d = Math.min(1e9, ...spots.map(p => Math.hypot((p.x - x) / 1.7, p.y - y))); if (d > far) { far = d; best = {x, y}; } }
+    if (best) spots.push(best);
   }
-  const fry = spots.map((p, i) => `<i class="fry" style="left:calc(16px + ${(p.x / (W - size)).toFixed(3)} * (100% - ${32 + size}px));top:${Math.round(p.y)}px;transform:rotate(${Math.round((rnd(i + 90) - .5) * 16)}deg)${rnd(i + 70) > .6 ? ' scaleX(-1)' : ''}"><canvas data-sp="${fryPic(f, m)}" data-w="${Math.round(size * (.84 + rnd(i + 30) * .3))}" style="animation-delay:-${(rnd(i + 5) * 2.6).toFixed(1)}s"></canvas></i>`).join('');
-  return `<div class="hero still breeder" role="group" aria-label="${esc(`${f.name}'s fry: ${status}`)}">
-    <i class="bwater"></i><canvas class="weeds" aria-hidden="true"></canvas><i class="mate" aria-hidden="true"><canvas data-sp="${m.mate.id && m.mate.id !== f.speciesId ? m.mate.id : herPic(f)}" data-w="76"></canvas></i><i class="bglass"></i>
-    <div class="bbox">${BOX_PARTS}<span aria-hidden="true">${fry}</span>
-      <div class="hwhen"><small>${unit}</small><b>${big}</b><em>old</em></div>${shareBtn('breed', 'Share a fry card')}</div>
-    <div class="hpills"><span class="pill white">${born}</span><span class="pill deep">${status}</span><span class="pill deep">${meals}</span></div>
-    ${breedCab([['Fry', b.count != null ? b.count : '&ndash;'], ['Length', '&asymp; ' + fl(m.now)], third])}</div>`;
+  return spots.map((p, i) => `<i class="fry" style="left:${p.x.toFixed(0)}px;top:${p.y.toFixed(0)}px;transform:rotate(${Math.round((lkR(i + 90) - .5) * 16)}deg)${lkR(i + 70) > .6 ? ' scaleX(-1)' : ''}">${breedFish(pics[i % pics.length], size * (.86 + lkR(i + 30) * .28), size * 1.1, 'bobs')}</i>`).join('');
 }
-// The same box, small and faint at the back of the mother's tank. Her last brood is in it until they are safe to move.
-const BACK_SPOTS = [[26, 76], [68, 52], [62, 138], [8, 118], [40, 30], [76, 104], [9, 42], [55, 88], [36, 132]];   // percent across, px down; the first few already spread out
+function breederBox(f, b, m, {unit, big, status}) {
+  const wide = breedBig(), V = document.documentElement.clientWidth, W = wide ? Math.min(600, V * .44) : V - 44, H = wide ? 300 : 262, size = fryGrow(m), n = Math.min(wide ? 20 : 14, drawnCount(b));
+  const keep = wide ? [] : [[0, 0, 104, 104], [W - 158, 0, 158, 92]], fry = frySpread(n, [fryPic(f, m)], size, W - 40, H - 52, keep.map(([x, y, w, h]) => [x - 20, y - 24, w, h]));
+  const who = m.mate.id && m.mate.id !== f.speciesId ? m.mate.id : herPic(f);
+  return breedStage({unit, big, note: 'old', label: `${f.name}'s fry: ${status}`, share: 'Share a fry card', cls: 'frytank', pills: [b.count != null ? `${b.count} fry` : `Born ${dateRange(m.born, m.born).replace(/, \d{4}$/, '')}`, status],
+    body: `<div class="behind" aria-hidden="true">${breedFish(who, wide ? 200 : 104, wide ? 90 : 56)}</div><div class="bbox" style="width:${W}px;height:${H}px">${BOX_PARTS}<span aria-hidden="true">${fry}</span></div>`});
+}
+// The same box, small, at the back of the mother's tank. Her last brood is in it until they are safe to move.
+const BACK_SPOTS = [[20, 58], [58, 26], [54, 78], [7, 76], [34, 40], [68, 52], [8, 34], [44, 62], [30, 84]];   // percent across and down; the first few already spread out
 function backBox(f, b) {
   const m = b && fryModel(f, b), home = m && m.age < 365 && (m.never || m.p50 > m.age);
-  const fry = !home ? '' : BACK_SPOTS.slice(0, drawnCount(b)).map(([x, y], i) => `<i class="fry" style="left:${x}%;top:${y}px;transform:rotate(${i * 5 % 14 - 6}deg)${i % 3 === 1 ? ' scaleX(-1)' : ''}"><canvas data-sp="${fryPic(f, m)}" data-w="${Math.round(fryGrow(m) * (1.15 + i * 7 % 5 * .09))}" style="animation-delay:-${(i * .7 % 2.6).toFixed(1)}s"></canvas></i>`).join('');
-  return `<div class="backbox" aria-hidden="true"><div class="bbox">${BOX_PARTS}${fry}</div></div>`;
-}
-function paintBreederBox(root) {
-  const h = root.querySelector('.breeder, .mum'); if (!h) return;
-  h.querySelectorAll('canvas[data-w]').forEach(cv => {
-    const box = spriteBox(cv.dataset.sp), bmp = fishBitmap(cv.dataset.sp, box.w), tall = cv.parentElement.className === 'mate' ? 48 : 99;
-    cv.width = bmp.width; cv.height = bmp.height; cv.getContext('2d').drawImage(bmp, 0, 0); cv.style.width = Math.round(Math.min(+cv.dataset.w, tall * box.w / box.h)) + 'px';
-  });
-  drawWeeds(h.querySelector('.weeds'), h.clientWidth + (h.classList.contains('mum') ? 0 : 20));
+  const fry = !home ? '' : BACK_SPOTS.slice(0, drawnCount(b)).map(([x, y], i) => `<i class="fry" style="left:${x}%;top:${y}%;transform:rotate(${i * 5 % 14 - 6}deg)${i % 3 === 1 ? ' scaleX(-1)' : ''}">${breedFish(fryPic(f, m), fryGrow(m) * (.72 + i * 7 % 5 * .07), 40)}</i>`).join('');
+  return `<div class="bbox small" aria-hidden="true">${BOX_PARTS}<span>${fry}</span></div>`;
 }
 let breedW = 0;
-window.addEventListener('resize', () => { const v = $('breedView'); if (v.offsetParent && v.clientWidth !== breedW) { breedW = v.clientWidth; paintBreederBox(v); } });
+window.addEventListener('resize', () => { const v = $('breedView'); if (v.offsetParent && v.clientWidth !== breedW) { breedW = v.clientWidth; if (!addingFemale && !addingFry) renderBreeding(true); } });
+// a raft of bubbles at the surface with the eggs in it
+function nestPic(eggs) {
+  const big = breedBig(), k = big ? 9 : 7, c = [], e = [];
+  for (let r = 0; r < 3; r++) for (let i = 0; i < 13 - r * 3; i++) c.push(`<circle cx="${(i + r * 1.5 + .5 + (r % 2) * .3) * k * 1.7 + 4}" cy="${k + r * k * 1.35}" r="${(k * (.82 + lkR(i + r * 20) * .3)).toFixed(1)}"/>`);
+  if (eggs) for (let i = 0; i < 9; i++) e.push(`<rect x="${(3 + i) * k * 1.7 + lkR(i + 3) * 6}" y="${k * (3.6 + lkR(i + 9) * 2.2)}" width="${k * .9}" height="${k * .9}" rx="1.5"/>`);
+  return `<svg class="nest" width="${Math.round(k * 24)}" height="${k * 7}" aria-hidden="true"><g fill="#ffffffb0" stroke="#fff" stroke-width="1.5">${c.join('')}</g><g fill="#ffd27a" stroke="#c9862a" stroke-width="1">${e.join('')}</g></svg>`;
+}
 // The newest brood or spawn: how old it is, how big the fry are likely to be, and what comes next.
 function broodHero(f, b) {
-  const m = fryModel(f, b), sp = m.sp, age = m.age;
+  const m = fryModel(f, b), sp = m.sp, age = m.age, wide = breedBig(), day = n => addDays(m.born, n), short = d => dateRange(d, d).replace(/, \d{4}$/, ''), water = ['Water', `${sp.temp_c[0]}&ndash;${sp.temp_c[1]} &deg;C`];
   const when = age < 14 ? {unit: 'Day', big: age} : age < 112 ? {unit: 'Week', big: Math.round(age / 7)} : {unit: 'Month', big: Math.round(age / 30.44)};
-  let status, third;
-  if (layers(sp)) {
-    status = age >= sp.separate_weeks[0] * 7 ? 'Separate the males' : f.fryOnly || age > sp.free_swim_days[1] ? 'Growing up' : age < sp.free_swim_days[0] ? 'In the nest' : 'Remove the father';
-    third = ['Water', `${sp.temp_c[0]}&ndash;${sp.temp_c[1]} &deg;C`];
-  } else {
-    status = m.never ? 'Keep separate' : m.p50 <= age ? 'Safe to move back' : 'Safe in ' + ageWords(Math.ceil(m.p50 - age));
-    third = ['Safe at', m.never ? '&ndash;' : fl(m.safe)];
+  if (!layers(sp)) {
+    const status = m.never ? 'Keep separate' : m.p50 <= age ? 'Safe to move back' : 'Safe in ' + ageWords(Math.ceil(m.p50 - age));
+    return [breederBox(f, b, m, {...when, status}), breedBoxes([['Length', '&asymp; ' + fl(m.now)], ['Safe at', m.never ? '&ndash;' : fl(m.safe)], ['Born', short(m.born)]]) + feedRow(sp)];
   }
-  if (!layers(sp)) return breederBox(f, b, m, {...when, born: 'Born ' + dateRange(m.born, m.born).replace(/, \d{4}$/, ''), status, meals: sp.fry_feeding.split(',')[0], third});
-  const r = +(.2 + .16 * Math.sqrt(Math.min(1, m.now / sp.adult_cm))).toFixed(3);   // three little ones that grow with the brood
-  return breedHero({...when, note: 'old', pill: (f.fryOnly ? 'Hatched ' : 'Spawned ') + dateRange(m.born, m.born), status, extra: sp.fry_feeding.split(',')[0], pic: fryPic(f, m), rel: [r, r, r],
-    label: `${f.name}'s fry: ${status}`, stats: [['Fry', b.count != null ? b.count : '&ndash;'], ['Length', '&asymp; ' + fl(m.now)], third]});
+  const [s0, s1] = sp.free_swim_days, status = age >= sp.separate_weeks[0] * 7 ? 'Separate the males' : f.fryOnly || age > s1 ? 'Growing up' : age < s0 ? 'Father on guard' : 'Remove the father';
+  const count = b.count != null ? `${b.count} fry` : '', nest = !f.fryOnly && age <= s1, V = document.documentElement.clientWidth, W = V - (wide ? 200 : 68), H = wide ? 270 : 218;
+  if (nest) {
+    const fry = age >= sp.hatch_days[1] ? `<span class="fryspace" aria-hidden="true">${frySpread(wide ? 12 : 8, ['fry-new'], wide ? 30 : 22, W, wide ? 120 : 84, wide ? [[0, 0, 150, 200], [W - 330, 0, 330, 60]] : [[0, 0, 60, 200], [W - 170, 0, 170, 76]])}</span>` : '';
+    return [breedStage({...when, label: `${f.name}'s nest: ${status}`, cls: 'nesttank', pills: [age < sp.hatch_days[1] ? 'In the nest' : count || 'Hatching', status], body: `${nestPic(age < sp.hatch_days[1])}${fry}<div class="fishmid low">${breedFish(f.speciesId, wide ? 250 : 158, wide ? 190 : 120)}</div>`}),
+      breedBoxes([['Spawned', short(m.born)], ['Hatch by', short(day(sp.hatch_days[1]))], water])];
+  }
+  const grown = fryGrown(m), pics = grown ? [f.speciesId, herPic(f), f.speciesId] : [fryPic(f, m)], n = Math.min(b.count != null ? b.count : 12, wide ? 22 : 13), size = grown ? wide ? 74 : 50 : (wide ? 36 : 28) * (1 + Math.min(1, m.now / sp.adult_cm));
+  return [breedStage({...when, note: 'old', label: `${f.name}'s fry: ${status}`, share: 'Share a fry card', pills: [count || (f.fryOnly ? 'Hatched ' : 'Spawned ') + short(m.born), status], body: `<span class="fryspace" aria-hidden="true">${frySpread(n, pics, size, W, H, wide ? [[0, 0, 130, 130], [W - 330, 0, 330, 50]] : [[0, 0, 96, 104], [W - 170, 0, 170, 84], [W - 60, H - 40, 60, 60]])}</span>`}),
+    breedBoxes([['Length', '&asymp; ' + fl(m.now)], [f.fryOnly ? 'Hatched' : 'Spawned', short(m.born)], water]) + feedRow(sp)];
+}
+const feedRow = sp => { const [a, ...rest] = sp.fry_feeding.split(','); return `<div class="lkgo calm feedrow"><i aria-hidden="true">${icon('bowl')}</i><span><b>${a[0].toUpperCase() + a.slice(1)}</b><small>${rest.length ? rest.join(',').trim().replace(/^./, c => c.toUpperCase()) : 'For the fry'}</small></span></div>`; };
+// The four steps of a spawn, with the ones already behind you filled in
+function spawnSteps(sp, b, alone) {
+  const born = isoDate(b.date), age = daysBetween(born, isoDate(todayISO())), day = n => addDays(born, n), span = (a, z) => dateRange(day(a), day(z)).replace(/, \d{4}$/, '');
+  const list = [['Eggs', span(0, 0), 0], ['Hatch', span(...sp.hatch_days), sp.hatch_days[0]], ['Dad out', span(...sp.free_swim_days), sp.free_swim_days[0]], ['Split males', 'from ' + span(sp.separate_weeks[0] * 7, sp.separate_weeks[0] * 7), sp.separate_weeks[0] * 7]].slice(alone ? 3 : 0), at = list.filter(x => age >= x[2]).length - 1;
+  return alone ? '' : `<ol class="card bsteps">${list.map(([t, d], i) => `<li class="${i <= at ? 'on' : ''}"><i>${i + 1}</i><b>${t}</b><small>${d}</small></li>`).join('')}</ol>`;
 }
 
 // ----- Egg layers (betta): what to do next after a spawn -----
@@ -339,9 +333,9 @@ function spawnCard(sp, b, alone) {
 
 function spawnView(f) {
   const sp = lbSpecies(f.speciesId), spawns = byDate(f.births).reverse();
-  let h = spawns.length ? broodHero(f, spawns[0]) + spawnCard(sp, spawns[0], f.fryOnly) : breedHero({unit: 'Day', big: '&ndash;', note: 'no spawn yet', pill: esc(kindOf(sp, 'f')), status: 'No spawn yet', pic: herPic(f), rel: [.78], label: f.name,
-    stats: [['Spawns', 0], ['Water', `${sp.temp_c[0]}&ndash;${sp.temp_c[1]} &deg;C`], ['pH', `${sp.ph[0].toFixed(1)}&ndash;${sp.ph[1].toFixed(1)}`]]})
-    + `<div class="card empty">No spawns yet. Log one when you see eggs in the bubble nest.</div>`;
+  const [stage, boxes] = spawns.length ? broodHero(f, spawns[0]) : [breedStage({unit: 'Day', big: '&ndash;', note: 'nothing logged', pills: ['No spawn yet'], label: f.name, body: `<div class="fishmid">${breedFish(herPic(f), breedBig() ? 250 : 158, 190)}</div>`}),
+    breedBoxes([['Spawns', 0], ['Water', `${sp.temp_c[0]}&ndash;${sp.temp_c[1]} &deg;C`], ['pH', `${sp.ph[0].toFixed(1)}&ndash;${sp.ph[1].toFixed(1)}`]])];
+  let h = boxes + (spawns.length ? spawnCard(sp, spawns[0], f.fryOnly) + spawnSteps(sp, spawns[0], f.fryOnly) : `<div class="card empty">No spawns yet. Log one when you see eggs in the bubble nest.</div>`);
   if (!f.fryOnly) h += `<div class="card"><h2>Log a spawn</h2><div class="grid">
     <div><label for="bb_date">Date of the eggs</label><input type="date" id="bb_date" max="${todayISO()}" value="${todayISO()}"></div>
     <div><label for="bb_count">About how many fry (optional)</label><input type="number" id="bb_count" min="0" step="1"></div>
@@ -352,7 +346,7 @@ function spawnView(f) {
     <p class="bsrc">${sp.fry_basis} ${sp.growth_basis} Water: ${sp.temp_c[0]} to ${sp.temp_c[1]} &deg;C, pH ${sp.ph[0].toFixed(1)} to ${sp.ph[1].toFixed(1)}.</p>
     ${feedSource(sp)}
     <p class="bsrc">${sp.sources.map(x => `<a href="${x.url}" target="_blank" rel="noopener">${esc(x.title)}</a>`).join(' &middot; ')}</p></div>`;
-  return h;
+  return [stage, h];
 }
 
 // ----- A mother is one of your fish -----
@@ -412,7 +406,7 @@ function syncMumForm() {   // Add a female: picked from My fish, she already has
 }
 
 function femaleSettings(f) {
-  return `<div class="card"><h2>Settings</h2><div class="grid">
+  return `<div class="card" id="bset"><h2>Settings</h2><div class="grid">
     <div class="wide-m"><label for="bs_name">Nickname</label><input type="text" id="bs_name" maxlength="60" value="${esc(f.name)}" onchange="updateFemale('name', this.value)"></div>
     <div class="wide"><label for="bs_tank">Tank</label><select id="bs_tank" onchange="updateFemale('tankId', this.value)">${bTankOptions(f.tankId)}</select></div>
     <div class="row wide" style="align-items:end;flex-wrap:wrap;white-space:nowrap">${dataButtons()}${hasOwn(BDB.females) ? `<button class="btn danger" onclick="delFemale()">Delete</button>` : ''}</div></div>
@@ -436,7 +430,7 @@ function setBig(v) { const f = curFemale(), n = parseFloat(v); if (okLen(n)) f.b
 
 function pregnancyView(f) {
   const p = predictDrop(f), sp = p.sp;
-  let h = motherHero(f, p) + dropCallout(f, p);
+  const [stage, boxes] = motherHero(f, p); let h = boxes + dropCallout(f, p);
   h += `<div class="card"><h2>Mating date (optional)</h2><div class="grid"><div><label for="bs_mated">When did she mate?</label>
     <input type="date" id="bs_mated" max="${todayISO()}" value="${f.mated || ''}" onchange="setMated(this.value)"></div></div>
     <p class="hint">${!f.mated ? 'Fill this in if you saw it, or know when she started. It helps most before her first brood.'
@@ -469,10 +463,11 @@ function pregnancyView(f) {
     <p class="bsrc">Warmer water: about ${LB.percent_faster_per_degree}% shorter per &deg;C. This comes from mosquitofish, a related livebearer, not from these species.
     <a href="${LB.temp_rule_source.url}" target="_blank" rel="noopener">${esc(LB.temp_rule_source.title)}</a></p>
     <p class="bsrc">Treating the time between births as about one pregnancy (females can store sperm), and assuming the listed pregnancy lengths apply at ${LB.reference_temp_c} &deg;C, are this app's own simplifications.</p></div>`;
-  return h;
+  return [stage, h];
 }
 
 let breedTab = 'preg';
+function breedEdit() { if (!$('bset')) setBreedTab('preg'); const c = $('bset'); if (!c) return; c.scrollIntoView({block: 'start'}); window.scrollBy(0, -90); $('bs_name').focus({preventScroll: true}); }
 function setBreedTab(t) { breedTab = t; renderBreeding(false); }
 function renderBreeding(keepTyped = true) {
   const v = $('breedView'); if (!v) return;
@@ -486,10 +481,9 @@ function renderBreeding(keepTyped = true) {
   const showForm = addingFemale || addingFry;
   const sp = lbSpecies(f.speciesId);
   const known = LB.species.some(s => s.id === f.speciesId);   // species can be dropped when its data is too thin
-  let h = `<div class="vhead"><div><h1>Breeding</h1>${showForm ? '' : `<p class="ask-h">${f.fryOnly ? 'How are the <span>fry</span> doing?' : `How's <span>${esc(f.name)}</span> doing?`}</p>`}<p class="sub">${showForm
-      ? 'Track breeding fish: when fry are due or hatching, and what to do next.'
-      : f.fryOnly ? `${known ? esc(sp.name) + ' &middot; ' : ''}${bTankLink(f.tankId)} &middot; no mother logged` : `${known ? esc(kindOf(sp, 'f')) + ' &middot; ' : ''}${bTankLink(f.tankId)} &middot; ${f.births.length} ${known && layers(sp) ? 'spawn' : 'birth'}${f.births.length === 1 ? '' : 's'} logged`}</p></div>
-    ${showForm ? '' : `<div class="ava">${smallFish(ownPic(f), 50)}</div>`}</div>`;
+  v.classList.toggle('plainpage', showForm);
+  let h = showForm ? `<h1>Breeding</h1><p class="sub">Track breeding fish: when fry are due or hatching, and what to do next.</p>` : `<h1 class="vh">Breeding: ${esc(f.name)}</h1>`;
+  const about = f.fryOnly ? `${known ? esc(sp.name) + ' &middot; ' : ''}${bTankLink(f.tankId)} &middot; no mother logged` : `${known ? esc(kindOf(sp, 'f')) + ' &middot; ' : ''}${bTankLink(f.tankId)} &middot; ${f.births.length} ${known && layers(sp) ? 'spawn' : 'birth'}${f.births.length === 1 ? '' : 's'} logged`;
 
   if (addingFry) {
     h += addFryForm(f, known);
@@ -505,21 +499,19 @@ function renderBreeding(keepTyped = true) {
       <div class="row" style="grid-column: 1 / -1"><button class="btn primary" onclick="addFemale()">Save</button><button class="btn" onclick="toggleAddFemale()">Cancel</button></div></div>
       <div class="hint" id="bn_msg" role="status"></div><p class="hint">She also shows on My fish and My tanks. Tanks come from the My tanks tab.</p></div>`;
   } else {
-    h += `<div class="chips">${BDB.females.map(x => `<button type="button" class="chip${x.id === f.id ? ' on' : ''}" aria-pressed="${x.id === f.id}" onclick="selectFemale('${x.id}')">${smallFish(ownPic(x), 32)}<span>${esc(x.name.replace(' (sample)', ''))}</span>${isSample(x) ? SAMPLE_TAG : ''}</button>`).join('')}<button type="button" class="chip add" onclick="toggleAddFemale()" aria-label="Add a female">+</button>${only ? addHint('fish', 'toggleAddFemale') : ''}</div>`;
-    if (only) h += `<p class="samplenote">This is a sample guppy so you can look around. Changes to her aren't saved.</p>`;
+    const chips = `<div class="chips">${BDB.females.map(x => { const on = x.id === f.id, name = esc(x.name.replace(' (sample)', '')); return `<button type="button" class="chip${on ? ' on' : ''}" aria-pressed="${on}" aria-label="${name}" onclick="selectFemale('${x.id}')">${smallFish(ownPic(x), 32)}${on ? `<span>${name}</span>` : ''}${isSample(x) ? SAMPLE_TAG : ''}</button>`; }).join('')}<button type="button" class="chip add" onclick="toggleAddFemale()" aria-label="Add a female">+</button></div>`;
+    h += lkLid(chips, '', `<button type="button" class="lkic" onclick="breedEdit()" aria-label="Edit ${esc(f.name)}" title="Edit">${icon('pen')}</button>`);
+    const two = known && !f.fryOnly && !layers(sp), [stage, rest] = !known ? ['', `<div class="card">Breeding data for this species was too thin, so it is no longer tracked here. You can still follow the fish under My fish.</div>${femaleSettings(f)}`] : layers(sp) ? spawnView(f) : f.fryOnly || breedTab === 'fry' ? fryView(f) : pregnancyView(f);
+    h += stage;
+    if (two) h += `<div class="subtabs two" role="group" aria-label="View">${[['preg', 'Pregnancy'], ['fry', 'Fry']].map(([k, t]) => `<button type="button" class="${k === breedTab ? 'on' : ''}" aria-pressed="${k === breedTab}" onclick="setBreedTab('${k}')">${t}</button>`).join('')}</div>`;
+    h += `<div class="fsubrow"><p class="fsub"><b>${esc(f.name)}</b> &middot; ${about}</p>${known && (!two || breedTab === 'fry') ? ADD_FRY : ''}</div>`;
+    if (only) h += `<p class="samplenote">This is a sample guppy so you can look around. Changes to her aren't saved. ${addHint('fish', 'toggleAddFemale')}</p>`;
     if (isMum(f) && f.fishId === undefined) h += mumAsk(f);
-    if (!known) h += `<div class="card">Breeding data for this species was too thin, so it is no longer tracked here. You can still follow the fish under My fish.</div>${femaleSettings(f)}`;
-    else if (f.fryOnly) h += ADD_FRY + (layers(sp) ? spawnView(f) : fryView(f));
-    else if (layers(sp)) h += ADD_FRY + spawnView(f);
-    else {
-    h += `<div class="subtabs two" role="group" aria-label="View">${[['preg', 'Pregnancy'], ['fry', 'Fry']].map(([k, t]) => `<button type="button" class="${k === breedTab ? 'on' : ''}" aria-pressed="${k === breedTab}" onclick="setBreedTab('${k}')">${t}</button>`).join('')}</div>`;
-    h += breedTab === 'fry' ? ADD_FRY + fryView(f) : pregnancyView(f);
-    }
+    h += rest;
   }
   v.innerHTML = h;
   paintChipFish(v);
-  paintHeroFish(v);
-  paintBreederBox(v);
+  lkPaint(v);
   showChip(v);
   Object.entries(keep).forEach(([id, val]) => { const el = $(id); if (el && id !== 'bs_name' && id !== 'bs_tank' && id !== 'bs_mated' && id !== 'fr_big') { if (el.type === 'checkbox') el.checked = val; else el.value = val; } });
   ['nb_species', 'bn_species'].forEach(id => { const el = $(id); if (el) mountCombo(el, breedChoices()); });   // after the kept values are back

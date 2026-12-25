@@ -76,7 +76,7 @@ const refsPage = () => `<h1 tabindex="-1">References</h1><p class="sub">The scie
     <li>Tank prices.</li></ul></div>`;
 function openInfo(id) {
   if (!infoOpen) infoFrom = window.scrollY;
-  infoOpen = id;
+  infoOpen = id; document.documentElement.dataset.tab = 'info';
   document.querySelectorAll('#tabs button, #iconbar button').forEach(b => b.classList.remove('on'));
   ['home', 'buy', 'fish', 'tanks', 'breed'].forEach(k => $(k + 'View').classList.add('hidden'));
   $('unitRow').classList.add('hidden');
@@ -88,7 +88,7 @@ function openInfo(id) {
 function toForm() { const c = $('infoView').querySelector('.contact'); c.scrollIntoView(); c.querySelector('h2').focus({preventScroll: true}); }
 function closeInfo() {   // showTab calls this too, so any tab also leaves these pages
   if (!infoOpen) return;
-  infoOpen = null; $('infoView').classList.add('hidden'); $('infoView').innerHTML = '';
+  infoOpen = null; document.documentElement.dataset.tab = curTab; $('infoView').classList.add('hidden'); $('infoView').innerHTML = '';
   document.querySelectorAll('.sitefoot a').forEach(a => a.removeAttribute('aria-current'));
   if (INFO[location.hash.slice(1)]) history.replaceState({tab: curTab, form: formOpen(curTab)}, '', location.pathname + location.search);
 }

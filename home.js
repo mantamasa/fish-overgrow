@@ -63,27 +63,39 @@ function homeRow(x) {
 // ----- The tank itself, one slide each -----
 // One fish of yours: its own Tank tab. Several, or the sample: the page of that tank.
 const homeUpgradeGo = (T, M) => { const f = homeFish(M); return f.length === 1 && M.gs.length === 1 ? `homePlan('${f[0].id}')` : `openTank('${T.id}', true)`; };
+const figBox = (cls, pic, val, label, go, more = '') => `<button type="button" class="lkfig ${cls}" onclick="${go}"${more}>${icon(pic)}<b>${val}</b><small>${label}</small></button>`;
 function homeSlide({T, M}, i) {
-  const n = M.gs.reduce((a, g) => a + g.n, 0), used = Math.round(100 * M.need(0).vol / M.tank.gal);
-  const note = !n ? `${volTxt(M.tank.gal)} tank` : i === 0 && homeList.length > 1 && M.outgrown > 0 ? 'First to outgrow its tank' : `${volTxt(M.tank.gal)} tank &middot; ${used > 100 ? 'over full' : used + '% of room used'}`;
-  const mine = homeFish(M), one = mine[0], solo = mine.length === 1 && M.gs.length === 1;   // a fish on its own has a finer estimate, the one My fish shows
-  const right = n ? upgradeDoor(solo ? fishFacts(one) : {need: M.outgrown !== null, q: {p50: M.outgrown}}, homeUpgradeGo(T, M))
-    : `<button type="button" class="door up calm" onclick="homeAdd('${T.id}')"><small>Empty tank</small><b>Add a fish</b><em>to get started</em>${icon('up')}</button>`;
-  return `<div class="hero intank" role="group" aria-label="${esc(T.name)}, tank ${i + 1} of ${homeList.length}"><i class="twater"></i><i class="tbeam"></i><canvas class="weeds" aria-hidden="true"></canvas>${bubbles()}<i class="tlid"></i><i class="tlamp"></i><i class="tfeet"></i>
-    <div class="hwhen"><small>${note}</small><b>${esc(T.name.replace(' (sample data)', ''))}${isSample(T) ? SAMPLE_TAG : ''}</b></div><div class="hstage"></div>${murkLayer(T)}${shareBtn('tank', 'Share this tank', T.id)}
-    <div class="cab"><button type="button" class="door" onclick="${T.loose ? `homePlan('${one.id}', true)` : `openTank('${T.id}')`}"><small>Living here</small><b>${n} fish</b><em>${T.loose ? 'Choose its tank' : 'Tap here to edit tank'}</em>${icon('up')}</button>${right}</div></div>`;
+  const n = M.gs.reduce((a, g) => a + g.n, 0), used = Math.round(100 * M.need(0).vol / M.tank.gal), o = M.outgrown, w = waterState(T), many = homeList.length > 1;
+  const mine = homeFish(M), one = mine[0], solo = mine.length === 1 && M.gs.length === 1, lasts = solo ? (F => F.need ? F.q.p50 : null)(fishFacts(one)) : o;   // a fish on its own has a finer estimate, the one My fish shows
+  const year = m => { const d = new Date(); d.setDate(d.getDate() + m * 30.44); return d.toLocaleDateString('en-US', {month: 'long', year: 'numeric'}); };
+  const [a, b] = !n ? ['An empty tank', 'ready for fish'] : lasts === null ? ['Everyone fits', 'for life'] : lasts <= 0 ? ['Too small already', 'time for a bigger tank'] : [n === 1 ? 'Your fish fits' : 'Everyone fits', `until ${year(lasts)}`];
+  const open = T.loose ? `homePlan('${one.id}', true)` : `openTank('${T.id}')`;
+  return `<div class="hslide" role="group" aria-label="${esc(T.name)}, tank ${i + 1} of ${homeList.length}"><div class="lktitle"><b>${a}</b> <b class="w2">${b}</b></div>
+    <div class="ltank">${lkArt('lamp')}<div class="hwhen"><b>${esc(T.name.replace(' (sample data)', ''))}${isSample(T) ? SAMPLE_TAG : ''}</b><small>${volTxt(M.tank.gal)}${i === 0 && many && o > 0 ? ', first to outgrow' : ''}</small></div><div class="hstage"></div>${murkLayer(T)}${shareBtn('tank', 'Share this tank', T.id)}</div><i class="lkbar"></i>
+    <div class="lkcab"><div class="hcab"><div class="lkfigs">${n ? figBox(used > 100 ? 'or' : '', 'glass', used > 100 ? 'Over full' : used + '%', 'Room used', open) : figBox('', 'plus', 'Add a fish', 'to get started', `homeAdd('${T.id}')`)}${
+      figBox('or', 'drop', !w.last ? 'Not set' : w.left < 0 ? 'Overdue' : w.left === 0 ? 'Today' : daysTxt(w.left), 'Water change', T.loose ? open : `homeWaterRow('${T.id}')`)}${
+      figBox('gr', 'clock', !n ? '&ndash;' : lasts === null ? 'For life' : lasts <= 0 ? 'Now' : countdown(lasts), lasts !== null && lasts <= 0 ? 'Bigger tank' : 'Tank lasts', n ? homeUpgradeGo(T, M) : open)}</div>${homeWeek({T, M})}</div></div></div>`;
 }
+// This week at a glance: a drop on the day the water is due, a dot for anything else.
+function homeWeek(x) {
+  const today = isoDate(todayISO()), w = waterState(x.T), jobs = homeAgenda(x), from = addDays(today, -((today.getDay() + 6) % 7)), same = (a, b) => a.toDateString() === b.toDateString();
+  const drop = w.last ? (w.left <= 0 ? today : w.due) : null, first = drop && drop > addDays(from, 6) && drop <= addDays(today, 5) ? addDays(today, -1) : from;   // slid along when the water change is just past Sunday
+  const day = d => d.toLocaleDateString('en-US', {weekday: 'long'}), say = !w.last ? 'This week' : w.left < 0 ? 'Water change overdue' : w.left === 0 ? 'Water change today' : w.left === 1 ? 'Water change tomorrow' : w.left < 7 ? `Water change on ${day(drop)}` : `Water change on ${drop.toLocaleDateString('en-US', {month: 'short', day: 'numeric'})}`;
+  return `<div class="hweek"><p><b>${say}</b><span>${w.last && w.left > 1 ? `in ${daysTxt(w.left)}` : ''}</span></p><div class="wk7">${Array.from({length: 7}, (_, i) => { const d = addDays(first, i), now = same(d, today), wet = drop && same(d, drop), job = !wet && d >= today && jobs.some(j => same(j.t, d));
+    return `<span class="${now ? 'now' : ''}${d < today ? ' past' : ''}"><em>${d.toLocaleDateString('en-US', {weekday: 'short'})}</em><i class="${wet ? 'wet' : job ? 'job' : ''}">${wet ? icon('drop') : ''}</i><b>${d.getDate()}</b></span>`; }).join('')}</div></div>`;
+}
+const homeWaterRow = id => { openTank(id); if (foldNow(curTank()) !== 'water') tankFold('water'); const r = $('fold_water'); if (r) window.scrollBy(0, r.getBoundingClientRect().top - 90); };
 // The fish in rows, drawn to scale with each other and never overlapping.
 function homeSwim(stage, M) {
   const all = []; M.gs.forEach(g => { for (let k = 0; k < g.n; k++) { const id = lookOf(g.sp, g.at(0), g.sex === 'mix' ? (k % 2 ? 'm' : 'f') : g.sex); all.push({id, cm: drawnCm(id, g.at(0)), k}); } });
   all.sort((a, b) => a.k - b.k || b.cm - a.cm);   // one of each kind before seconds, in case there are too many to show
   const fish = all.slice(0, 9).sort((a, b) => b.cm - a.cm).map(x => { const b = spriteBox(x.id); return {...x, box: b, tall: x.cm * b.h / b.w}; }); if (!fish.length) return;
-  const W = stage.clientWidth - 8, H = 156, rows = Array.from({length: fish.length < 2 ? 1 : fish.length < 5 ? 2 : 3}, () => ({fish: [], w: 0, h: 0}));
+  const big = stage.clientWidth > 700, W = stage.clientWidth - 8, H = stage.clientHeight, rows = Array.from({length: fish.length < 2 ? 1 : fish.length < 5 ? 2 : 3}, () => ({fish: [], w: 0, h: 0}));
   fish.forEach(x => { const r = rows.slice().sort((a, b) => a.w - b.w)[0]; r.fish.push(x); r.w += x.cm; r.h = Math.max(r.h, x.tall); });
   const wide = Math.max(...rows.map(r => r.w)), tall = rows.reduce((a, r) => a + r.h, 0);
-  const s = Math.min(W * (fish.length === 1 ? .78 : .84) / wide, H * .94 / tall, (fish.length === 1 ? 260 : 215) / fish[0].cm);   // screen pixels per cm
+  const s = Math.min(W * .8 / wide, H * .8 / tall, (big ? fish.length === 1 ? 360 : 310 : fish.length === 1 ? 200 : 176) / fish[0].cm, (big ? 230 : 130) / Math.max(...fish.map(f => f.tall)));   // screen pixels per cm
   rows.sort((a, b) => a.h - b.h);   // small ones higher up, clear of the big one
-  const free = (H - tall * s) / rows.length; let y = 92;   // starts below the tank's name
+  const free = (H - tall * s) / rows.length; let y = 0;
   rows.forEach((r, ri) => {
     const spare = W - r.w * s; let gap = spare / (r.fish.length + 1); const nudge = r.fish.length === 1 && rows.length > 1 ? (ri % 2 ? -.5 : .75) * gap : (ri % 2 ? -.3 : .3) * gap;
     let x = 4 + gap + nudge; const mid = y + (r.h * s + free) / 2, right = x + r.w * s + gap * (r.fish.length - 1);
@@ -118,7 +130,7 @@ function homeDetails() {
   $('homeMore').innerHTML = `<div>${cards ? `<div class="sechead"><h2>In this tank</h2>${mine.length ? '<span>Tap a fish to open it</span>' : ''}</div><div class="fl">${cards}</div>${T.loose ? `<p class="hint">Not in a tank in My tanks yet. <button type="button" class="linkbtn" onclick="homePlan('${mine[0].id}', true)">Choose one</button></p>` : ''}` : ''}</div>
     <div>${homeList.length > 1 ? `<div class="sechead"><h2>Your tanks</h2><button type="button" onclick="openTank('${T.loose ? TDB.sel || '' : T.id}')">My tanks</button></div><div class="tk3">${tiles}</div>` : ''}</div>`;
   $('homeQuick').innerHTML = `${mine.length ? `<button type="button" class="btn primary" onclick="homeLog('${mine[0].id}')">Log a length</button>` : ''}<button type="button" class="btn${mine.length ? '' : ' primary'}" onclick="homeAdd('${T.id}')">+ Add ${sample ? 'your first' : 'a'} fish</button>${!sample && !T.loose && M.gs.length && !waterState(T).last ? `<button type="button" class="btn" onclick="homeWater('${T.id}')">Changed water</button>` : ''}`;
-  document.querySelectorAll('#homeTanks > .hero').forEach((el, k) => { el.inert = k !== i; });
+  document.querySelectorAll('#homeTanks > .hslide').forEach((el, k) => { el.inert = k !== i; });
   const at = [...$('homeDots').children].indexOf(document.activeElement);   // these are rebuilt, so keep keyboard focus in place
   const n = homeList.length, arrow = d => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
   $('homeDots').innerHTML = n < 2 ? '' : `<button type="button" class="arr" onclick="homeGo(homeAim - 1)" ${i ? '' : 'disabled'} aria-label="Previous tank">${arrow('m14 6-6 6 6 6')}</button>${n > 8 ? `<b>${i + 1} of ${n}</b>` : homeList.map((x, k) => `<button type="button" class="dot${k === i ? ' on' : ''}" onclick="homeGo(${k})" aria-label="${esc(x.T.name)}"${k === i ? ' aria-current="true"' : ''}></button>`).join('')}<button type="button" class="arr" onclick="homeGo(homeAim + 1)" ${i < n - 1 ? '' : 'disabled'} aria-label="Next tank">${arrow('m10 6 6 6-6 6')}</button>`;
@@ -130,15 +142,14 @@ function renderHome() {
   const v = $('homeView'); if (!v || v.classList.contains('hidden')) return;
   homeList = homeTanks();
   if (!homeList.some(x => x.T.id === homeSel)) homeSel = homeList[0].T.id;
-  const hour = new Date().getHours(), sample = isSample(homeList[0].T), fish = ownFish().reduce((a, f) => a + f.count, 0), tanks = homeList.length;
-  v.innerHTML = `<div class="vhead"><div><h1>${hour < 4 ? 'Good evening' : hour < 11 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'}!</h1>
-      <p class="sub">${new Date().toLocaleDateString('en-US', {weekday: 'long', month: 'long', day: 'numeric'})}${sample ? '' : ` &middot; ${fish} fish in ${tanks} tank${tanks === 1 ? '' : 's'}`}</p></div></div>
-    ${sample ? '<p class="samplenote">This is a sample tank so you can look around. Add your first fish to see your own.</p>' : ''}
-    <div class="dgrid"><div><div class="htanks" id="homeTanks" role="region" aria-label="Your tanks">${homeList.map(homeSlide).join('')}</div><div class="hdots" id="homeDots"></div></div><div id="homeMain" aria-live="polite"></div></div>
-    <div class="dgrid" id="homeMore"></div><div class="quick" id="homeQuick"></div>
+  const sample = isSample(homeList[0].T);
+  v.innerHTML = `<h1 class="vh">Home</h1>${lkLamp()}<div class="htanks bleed" id="homeTanks" role="region" aria-label="Your tanks">${homeList.map(homeSlide).join('')}</div><div class="hdots" id="homeDots"></div>
+    ${sample ? `<p class="samplenote">This is a sample tank so you can look around. ${addHint('fish', 'homeAddFirst')}</p>` : ''}
+    <div class="dgrid"><div id="homeMain" aria-live="polite"></div><div id="homeMore"></div></div><div class="quick" id="homeQuick"></div>
     <div class="row fishfoot">${dataButtons()}</div>
     ${sample ? '<p class="samplenote moved">Used this app on another phone or at its old address? Tap Export data there, then Import data here.</p>' : ''}`;
-  document.querySelectorAll('#homeTanks > .hero').forEach((el, i) => { drawWeeds(el.querySelector('.weeds'), el.clientWidth); homeSwim(el.querySelector('.hstage'), homeList[i].M); });
+  lkPaint(v);
+  document.querySelectorAll('#homeTanks > .hslide').forEach((el, i) => homeSwim(el.querySelector('.hstage'), homeList[i].M));
   homeDetails();
   homeWire();
 }
@@ -173,6 +184,7 @@ let homeW = 0;
 window.addEventListener('resize', () => { const v = $('homeView'); if (v.offsetParent && v.clientWidth !== homeW) { homeW = v.clientWidth; renderHome(); } });   // not for a phone's address bar sliding away
 
 // ----- Buttons -----
+const homeAddFirst = () => homeAdd(homeList[0].T.id);
 function homeFed(ids) { ids.split(',').forEach(id => { DB.fish.find(f => f.id === id).lastFed = todayISO(); }); save(); homeDetails(); }
 function homePlan(id, pick) { openFish(id); setFishTab('tank'); if (pick && $('st_home')) { $('st_home').scrollIntoView({block: 'center'}); $('st_home').focus({preventScroll: true}); } }
 function homeLog(id) { openFish(id); toggleLog(); }

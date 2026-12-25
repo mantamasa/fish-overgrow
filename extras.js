@@ -186,7 +186,7 @@ function setWaterEvery(v) { curTank().waterEvery = +v; saveT(); renderTanks(); }
 function homeWater(id) {   // the button on Home: today's change, the usual amount, and the water clears as you watch
   const T = TDB.tanks.find(t => t.id === id); if (!T) return;
   logWater(T, todayISO(), waterPct(T)); homeDetails();
-  const layer = document.querySelectorAll('#homeTanks > .hero')[homeIndex()].querySelector('.tmurk'); if (layer) layer.style.opacity = 0;
+  const layer = document.querySelectorAll('#homeTanks > .hslide')[homeIndex()].querySelector('.tmurk'); if (layer) layer.style.opacity = 0;
 }
 
 // ----- The Log button (in the bottom bar on phones, floating on wider screens): log something from any page. First what, then which fish or tank. -----
