@@ -23,10 +23,10 @@ const daysBetween = (a, b) => Math.round((b - a) / DAY_MS);
 const byDate = list => list.slice().sort((a, b) => a.date.localeCompare(b.date));
 function dateRange(a, b) {
   const thisYear = new Date().getFullYear();
-  const md = d => d.toLocaleDateString('en-US', {month: 'short', day: 'numeric'}) + (d.getFullYear() !== thisYear ? ', ' + d.getFullYear() : '');
+  const md = d => dateTxt(d, {month: 'short', day: 'numeric'}) + (d.getFullYear() !== thisYear ? ', ' + d.getFullYear() : '');
   if (+a === +b) return md(a);
   if (a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth())
-    return `${a.toLocaleDateString('en-US', {month: 'short'})} ${a.getDate()}&ndash;${b.getDate()}` + (b.getFullYear() !== thisYear ? ', ' + b.getFullYear() : '');
+    return `${dateTxt(a, {month: 'short'})} ${a.getDate()}&ndash;${b.getDate()}` + (b.getFullYear() !== thisYear ? ', ' + b.getFullYear() : '');
   return `${md(a)} &ndash; ${md(b)}`;
 }
 
@@ -90,7 +90,7 @@ function dropCallout(f, p) {
   const early = toMove > 0 && p.ready && daysBetween(isoDate(p.ready.date), today) <= 14, soon = toMove <= 0 || early, page = soon ? today : move;
   const moveBox = toEnd < 0 ? '' : `<div class="upcard mv${toMove > 4 && !early ? ' calm' : ''}"><div><span class="ul">Move ${name}${soon ? '' : ' in'}</span> <span class="ub">${soon ? 'now' : `${toMove} day${toMove === 1 ? '' : 's'}`}</span>
     <span class="ut">${early ? `To ${p.sp.separate_to}. She looked ready on ${noYear(dateRange(isoDate(p.ready.date), isoDate(p.ready.date)))}.` : soon ? `To ${p.sp.separate_to}, if she is not in one yet.` : `Around ${noYear(dateRange(move, move))}, to ${p.sp.separate_to}.`}</span></div>
-    ${statCalPic(page.toLocaleDateString('en-US', {month: 'short'}).toUpperCase(), page.getDate(), noYear(dateRange(page, page)))}</div>`;
+    ${statCalPic(dateTxt(page, {month: 'short'}).toUpperCase(), page.getDate(), noYear(dateRange(page, page)))}</div>`;
   const extra = [];
   if (p.ready) extra.push(`Belly score 5 logged ${showDate(p.ready.date)}: watch her closely, it could be sooner.`);
   if (p.missed) extra.push(`No birth has been logged since ${showDate(p.last.date)}, so this assumes ${p.missed === 1 ? 'one brood' : p.missed + ' broods'} went unnoticed.`);
@@ -216,7 +216,7 @@ function broodCard(b, m, title, status, extra = '') {
 }
 
 // ----- The tank at the top of Pregnancy, Fry and Spawns -----
-const breedBig = () => document.documentElement.clientWidth > 640;
+const breedBig = () => !phoneMQ.matches;
 function stepFemale(d) { const L = BDB.females, i = L.findIndex(x => x.id === BDB.sel); selectFemale(L[(i + d + L.length) % L.length].id); const b = document.querySelector('#breedView .lkarr.' + (d < 0 ? 'l' : 'r')); if (b) b.focus({preventScroll: true}); }
 function breedStage({unit, big, note = '', pills = [], body, share, label, cls = ''}) {
   const arrows = BDB.females.length < 2 ? '' : `<button type="button" class="lkarr l" onclick="stepFemale(-1)" aria-label="Previous">${icon('back')}</button><button type="button" class="lkarr r" onclick="stepFemale(1)" aria-label="Next">${icon('next')}</button>`;
@@ -237,7 +237,7 @@ function motherHero(f, p) {
   const counted = births.filter(b => b.count != null), avg = counted.length ? Math.round(counted.reduce((a, b) => a + b.count, 0) / counted.length) : null;
   const when = p.fromMating ? {unit: 'Day', big: daysBetween(isoDate(p.fromMating), today), note: 'since mating'} : last ? {unit: 'Day', big: since, note: 'since last birth'} : chk ? {unit: 'Belly', big: chk.belly + '/5', note: 'at the last check'} : {unit: 'Day', big: '&ndash;', note: 'nothing logged'};
   const big = breedBig();
-  return [breedStage({...when, label: `${f.name}: ${status}`, cls: 'mumtank', body: `${backBox(f, last)}<div class="fishmid">${breedFish(herPic(f), big ? Math.min(440, document.documentElement.clientWidth * .37) : 262, big ? 230 : 160)}</div><span class="lkpill b mstat">${status}</span>`}),
+  return [breedStage({...when, label: `${f.name}: ${status}`, cls: 'mumtank', body: `${backBox(f, last)}<div class="fishmid">${breedFish(herPic(f), big ? Math.min(308, document.documentElement.clientWidth * .26) : 183, big ? 161 : 112)}</div><span class="lkpill b mstat">${status}</span>`}),
     breedBoxes([['Belly', now ? now.belly + ' of 5' : '&ndash;'], ['Average brood', avg === null ? '&ndash;' : avg + ' fry'], ['Water', p.tempLogged ? p.temp + ' &deg;C' : '&ndash;']])];
 }
 // Livebearer fry sit in a clear breeder box hung in the tank. Behind it swims the fish they are being kept from.
@@ -469,6 +469,12 @@ function pregnancyView(f) {
 let breedTab = 'preg';
 function breedEdit() { if (!$('bset')) setBreedTab('preg'); const c = $('bset'); if (!c) return; c.scrollIntoView({block: 'start'}); window.scrollBy(0, -90); $('bs_name').focus({preventScroll: true}); }
 function setBreedTab(t) { breedTab = t; renderBreeding(false); }
+// On a phone, a swipe left or right goes between Pregnancy and Fry. Not while something typed would be lost.
+wireSwipe('breedView', {
+  ready: v => v.querySelector('.subtabs.two') && ![...v.querySelectorAll('input:not([type=range]), textarea')].some(e => e.type === 'checkbox' ? e.checked !== e.defaultChecked : e.value !== e.defaultValue),
+  panes: v => v.querySelectorAll('.subtabs.two ~ *'),
+  step: () => { setBreedTab(breedTab === 'fry' ? 'preg' : 'fry'); const top = $('breedView').querySelector('.subtabs').getBoundingClientRect().top; if (top < 0) window.scrollBy(0, top - 8); }
+});
 function renderBreeding(keepTyped = true) {
   const v = $('breedView'); if (!v) return;
   settle(v);

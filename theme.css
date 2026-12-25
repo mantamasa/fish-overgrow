@@ -206,12 +206,12 @@
   .rowbtns { display: inline-flex; gap: 8px; } .rowbtns .btn { white-space: nowrap; }
   @media (min-width: 641px) and (max-width: 860px) { .rowbtns { flex-direction: column; } }
   @media (max-width: 640px) { .rowbtns { display: flex; width: 100%; } .rowbtns .btn { flex: 1; min-height: 42px; } table.resp td[data-label=""]::before { content: none; } }
-  .fpane { display: flow-root; touch-action: pan-y pinch-zoom; }
+  .fpane { display: flow-root; } .fpane, #breedView, #tanksView { touch-action: pan-y pinch-zoom; }
   .swiping { overflow-x: hidden; }
-  .fpane.fromright { animation: fpane .24s ease-out; --from: 44px; }
-  .fpane.fromleft { animation: fpane .24s ease-out; --from: -44px; }
+  .fromright { animation: fpane .24s ease-out; --from: 44px; }
+  .fromleft { animation: fpane .24s ease-out; --from: -44px; }
   @keyframes fpane { from { transform: translateX(var(--from)); opacity: .3; } }
-  @media (prefers-reduced-motion: reduce) { .fpane { animation: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .fromright, .fromleft { animation: none !important; } }
   .subtabs.two { grid-template-columns: 1fr 1fr; }
   .subtabs button { border: 0; border-radius: 999px; background: transparent; color: var(--muted); padding: 8px 4px; min-height: 38px; font: 800 .85rem var(--font); cursor: pointer; }
   .subtabs button.on { background: var(--sel); color: var(--sel-ink); }

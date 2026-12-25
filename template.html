@@ -533,7 +533,7 @@ function fl(cm) {
 }
 function dateAt(m) {
   const d = new Date(); d.setDate(d.getDate() + Math.round(m * 30.44));   // by days, so two weeks from late December is January
-  return d.toLocaleDateString('en-US', {month:'short', year:'numeric'});
+  return dateTxt(d, {month:'short', year:'numeric'});
 }
 function rangeText(a, b) {
   if (a === null && b === null) return '';
@@ -548,7 +548,7 @@ function fp(l, w) { return unit === 'cm' ? `${Math.round(l * 2.54)} &times; ${Ma
 // Tank volume display: tanks are stored in US gallons; show gallons or litres.
 const L_PER_GAL = 3.78541;
 const roundVol = gal => gal < 10 ? gal : Math.round(gal / 5) * 5;   // space needed: to the nearest 5 gal, but as it is when small, so it agrees with the percentage
-function volTxt(gal) { return vunit === 'gal' ? Math.round(gal).toLocaleString('en-US') + ' gal' : Math.round(gal * L_PER_GAL).toLocaleString('en-US') + ' L'; }
+function volTxt(gal) { return vunit === 'gal' ? numTxt(Math.round(gal)) + ' gal' : numTxt(Math.round(gal * L_PER_GAL)) + ' L'; }
 // A tank can be one of the standard sizes, or a custom one typed in as length x width x height (stored in inches).
 const CUSTOM = '__custom';
 function customTank(c) { return {label: 'Custom tank', custom: true, est: !!c.est, gal: c.est ? c.gal : c.l * c.w * c.h / 231, l: c.l, w: c.w, h: c.h, cost: 0}; }
@@ -615,11 +615,14 @@ function saveCustom(kind) {
 }
 function tn(t) {   // tank name in the chosen units: litres for volume, and cm for the "(4 ft, 2 ft wide)" note
   if (t.custom) return volTxt(t.gal) + ' custom tank';
-  let n = vunit === 'gal' ? t.label : t.label.replace(/^([\d,]+) gal/, (m, g) => Math.round(parseInt(g.replace(/,/g, '')) * L_PER_GAL).toLocaleString('en-US') + ' L');
+  let n = vunit === 'gal' ? t.label : t.label.replace(/^([\d,]+) gal/, (m, g) => numTxt(Math.round(parseInt(g.replace(/,/g, '')) * L_PER_GAL)) + ' L');
   if (unit === 'cm') n = n.replace(/\((\d+) ft, (\d+) ft wide\)/, (m, a, b) => `(${Math.round(a * 30.48)} cm, ${Math.round(b * 30.48)} cm wide)`);
   return n;
 }
-function usd(v) { return '$' + v.toLocaleString('en-US'); }
+// Making a date or number formatter is slow, so each kind is made once and kept.
+const dateFmts = {}, numFmt = new Intl.NumberFormat('en-US'), numTxt = n => numFmt.format(n);
+function dateTxt(d, o) { const k = JSON.stringify(o); return isNaN(d) ? 'Invalid Date' : (dateFmts[k] || (dateFmts[k] = new Intl.DateTimeFormat('en-US', o))).format(d); }
+function usd(v) { return '$' + numTxt(v); }
 // Ages under a year read as days, weeks or months; a year or more reads as years.
 function fmtAge(years) {
   const d = years * 365.25, pl = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
@@ -1872,7 +1875,8 @@ function tkBox(ctx, x, y, w, h, c) {   // filled rectangle with a 1px ink outlin
   ctx.fillStyle = SPR_OUT; ctx.fillRect(x - 1, y - 1, w + 2, h + 2);
   ctx.fillStyle = c; ctx.fillRect(x, y, w, h);
 }
-function spriteBox(id) {   // bounding box of the painted pixels in the 60x30 sprite
+const spriteBoxes = {}, spriteBox = id => spriteBoxes[id] || (spriteBoxes[id] = boxOf(id));
+function boxOf(id) {   // bounding box of the painted pixels in the 60x30 sprite
   let x0 = SPR_W, x1 = -1, y0 = SPR_H, y1 = -1;
   spriteGrid(id).forEach((row, y) => row.forEach((c, x) => { if (c) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }));
   return {x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1};
@@ -1885,7 +1889,9 @@ const lookOf = (sp, cm, sex = sp.sex) => !(cm < sp.fry_until_cm) ? (sex === 'f' 
 const drawnCm = (id, cm) => cm * ((FISH_SPRITES[id] || {}).span || 1);
 const isDisc = sp => !!sp && sp.measure === 'disc', lenWord = sp => isDisc(sp) ? 'Disc width' : 'Length';
 const lookNow = f => { const sp = SP.find(s => s.id === f.speciesId); return sp.fry_until_cm ? lookOf(sp, fishNow(analyse(f)), f.sex) : sp.id; };   // a fish of yours, as it is today
-function fishBitmap(id, fw) {
+const bitmaps = {};   // drawn once for each size, then only copied from
+const fishBitmap = (id, fw) => bitmaps[id + '|' + fw] || (bitmaps[id + '|' + fw] = drawBitmap(id, fw));
+function drawBitmap(id, fw) {
   const b = spriteBox(id), fh = Math.max(3, Math.round(fw * b.h / b.w));
   const src = document.createElement('canvas'); paintFish(src, id);
   const out = document.createElement('canvas'); out.width = fw; out.height = fh;
@@ -2172,7 +2178,7 @@ function init() {
   document.querySelectorAll('#tabs button').forEach(b => { b.innerHTML = pixIcon(TAB_ICONS[b.dataset.t]).replace('<svg', '<svg aria-hidden="true"') + b.textContent; });
   const pickTab = e => { const tab = e.target.closest('button[data-t]'); if (!tab) return;
     if (tab.classList.contains('on')) { toTop(); return; }   // tapping the page you are on takes you up
-    followTank(tab.dataset.t); showTab(tab.dataset.t); window.scrollTo(0, 0); };
+    const t = tab.dataset.t; tankLeave(t, () => { followTank(t); showTab(t); window.scrollTo(0, 0); }); };
   $('tabs').addEventListener('click', pickTab);
   $('iconbar').addEventListener('click', pickTab);
   $('tanksView').addEventListener('click', e => { const sp = e.target.closest('.ed'); if (sp) startEdit(sp); });
@@ -2324,7 +2330,7 @@ function megaCard(sp, n, cm, m, need) {
   return `<div class="card bymega"><div class="mghead"><b>Unrealistic for most homes</b><small>${n > 1 ? `${n} adults need` : 'An adult needs'} a tank this big</small></div>
     ${lkRoom({l: m.l * 2.54, h, fish: Array.from({length: show}, () => ({id: look, cm: drawnCm(look, cm)})), line: wide}, '', `A tank ${wide} long with ${show > 1 ? show + ' adults' : 'an adult'} of ${fl(cm)} in it, next to a 170 cm person`)}
     <div class="mg3">${[['Water', volTxt(need.gal)], ['Tanks, rough', need.cost], ['Weight', need.weight]].map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>
-    <p class="hint">About ${tubs.toLocaleString('en-US')} full bathtubs, as heavy as ${cars > 1 ? `${cars} family cars` : 'a family car'}. Filters, heating and power cost extra. Don't buy this fish unless a megatank or indoor pond is your plan.</p></div>`;
+    <p class="hint">About ${numTxt(tubs)} full bathtubs, as heavy as ${cars > 1 ? `${cars} family cars` : 'a family car'}. Filters, heating and power cost extra. Don't buy this fish unless a megatank or indoor pond is your plan.</p></div>`;
 }
 // The tanks one after another, joined by a line. All of them are drawn to one scale.
 function tankSteps(c) {
@@ -2380,7 +2386,7 @@ const DAY = 864e5, YR = 365.25 * DAY;
 const todayISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const isoDate = s => new Date(s + 'T00:00:00');
 const toCm = v => unit === 'cm' ? v : v * 2.54;
-const showDate = s => isoDate(s).toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'});
+const showDate = s => dateTxt(isoDate(s), {month:'short', day:'numeric', year:'numeric'});
 // Typed lengths and numbers of fish, kept to what makes sense: a slip of the thumb must not reach the drawings.
 const MAX_CM = 300, okLen = v => v > 0 && toCm(v) >= .1 && toCm(v) <= MAX_CM, tooLong = v => toCm(v) > MAX_CM, LONG_MSG = 'That is longer than any fish here gets. Check the number.';
 const fishCount = v => Math.min(999, Math.max(1, parseInt(v) || 1));
@@ -2418,7 +2424,13 @@ function feedClock(f, eOf, from) {
 
 // Fit growth rate k (and, with 4+ measurements, adult size) to this fish's own data.
 // The curve is anchored at the size it was acquired at. Species values act as a soft prior.
+// The answer is kept for a minute, or until something about the fish changes.
+const analysed = new WeakMap();
 function analyse(f) {
+  const key = Math.floor(Date.now() / 6e4) + JSON.stringify(f), was = analysed.get(f); if (was && was.key === key) return was.A;
+  const A = workOut(f); analysed.set(f, {key, A}); return A;
+}
+function workOut(f) {
   const sp = SP.find(s => s.id === f.speciesId);
   const acq = isoDate(f.acquired);
   const eOf = d => (isoDate(d) - acq) / YR;
@@ -2763,7 +2775,7 @@ window.addEventListener('popstate', e => {
 let curTab = 'home';
 function showTab(t, back) {
   const isNew = !back && !infoOpen && t !== curTab, was = infoOpen ? null : curTab;
-  curTab = t; closeInfo(); if (isNew) pushStep();
+  leaveNo++; curTab = t; closeInfo(); if (isNew) pushStep();
   document.querySelectorAll('#tabs button, #iconbar button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
   ['home', 'buy', 'fish', 'tanks', 'breed'].forEach(k => $(k + 'View').classList.toggle('hidden', k !== t));
   document.documentElement.dataset.tab = t;
@@ -2800,7 +2812,8 @@ function tankModel(T) {
     const cur = makeCurve(sp, a.cm, {k: e.k ? e.k / sp.k : 1, L: e.adultCm ? e.adultCm / sp.L_inf_cm : 1}), m0 = Math.max(0, Math.floor((now - isoDate(a.date)) / 864e5) * 864e5 / (YR / 12));   // whole days, so a size typed today reads back as typed
     return {e, sp, cur, m0, n: e.count, linked: null, at: m => cur.at(m0 + m)};
   }).filter(Boolean);
-  const need = m => {
+  const needs = new Map(), need = m => { let n = needs.get(m); if (!n) needs.set(m, n = needAt(m)); return n; };   // asked for the same months again and again
+  const needAt = m => {
     let vol = 0, l = 0, w = 0;
     gs.forEach(g => { const L = g.at(m) / 2.54; vol += volNeeded(L, g.n); l = Math.max(l, g.sp.length_multiplier * L); w = Math.max(w, g.sp.width_multiplier * L); });
     return {vol, l, w};
@@ -2989,7 +3002,7 @@ function tankGraph() { const g = $('roomGraph'); if (g) g.scrollIntoView({block:
 // How full the tank gets: now, then every two months (further apart when it lasts longer).
 function roomGraph(M) {
   const step = [2, 3, 4, 6, 12, 24].find(s => s * 5 >= (M.outgrown === null ? 12 : M.outgrown)) || 24, bars = Array.from({length: 6}, (_, i) => { const m = i * step, p = M.need(m).vol / M.tank.gal; return {m, p, ok: M.fits(m)}; }), top = Math.max(1.12, ...bars.map(b => b.p)) * 1.05;
-  const name = m => { const d = addDays(new Date(), m * 30.44); return !m ? 'Now' : step < 12 ? d.toLocaleDateString('en-US', {month: 'short'}) : d.getFullYear(); };
+  const name = m => { const d = addDays(new Date(), m * 30.44); return !m ? 'Now' : step < 12 ? dateTxt(d, {month: 'short'}) : d.getFullYear(); };
   return `<div class="card roomg" id="roomGraph"><h2>Room used<span>${M.outgrown === null ? 'never full' : M.outgrown <= 0 ? 'too full now' : 'too full by ' + dateAt(M.outgrown)}</span></h2><div class="rgr"><i class="full" style="bottom:${(100 / top).toFixed(1)}%"><em>Tank is full</em></i>${bars.map(b => `<div class="${b.ok ? b.m ? '' : 'now' : 'over'}"><b>${Math.round(b.p * 100)}%</b><i style="height:${(b.p / top * 100).toFixed(1)}%"></i></div>`).join('')}</div><div class="rgl">${bars.map(b => `<span>${name(b.m)}</span>`).join('')}</div>
     ${bars.some(b => !b.ok && b.p <= 1) ? '<p class="hint">Orange below the line: there is enough water, but the tank is too short or narrow for the biggest fish.</p>' : ''}</div>`;
 }
@@ -3075,6 +3088,12 @@ function applyEdit(id, k, raw) {
   renderTanks();
 }
 function toggleAddTank() { addingTank = !addingTank; formStep(); renderTanks(); }
+// On a phone, a swipe left or right goes to the next tank, and round again after the last. Not from inside an open form, or while a new fish's name is typed.
+wireSwipe('tanksView', {
+  ready: (v, el) => v.querySelector('.wtank') && TDB.tanks.length > 1 && !el.closest('.fbody') && !($('mt_name') && $('mt_name').value),
+  panes: v => [...v.children].filter(e => !e.matches('h1, .tkhead')),
+  step: go => { const n = TDB.tanks.length, i = TDB.tanks.findIndex(t => t.id === TDB.sel); selectTank(TDB.tanks[(i + go + n) % n].id); window.scrollTo(0, 0); }
+});
 function selectTank(id) { TDB.sel = id; foldOpen = tkMem.tm = null; saveT(); renderTanks(); }
 function addTank() {
   const name = $('nt_name').value.trim() || 'My tank';

@@ -55,7 +55,7 @@ function homeAgenda({T, M}) {
   return list.sort((a, b) => a.t - b.t || !!b.word - !!a.word);
 }
 function homeRow(x) {
-  const mon = x.t.toLocaleDateString('en-US', {month: 'short'});
+  const mon = dateTxt(x.t, {month: 'short'});
   const date = x.word ? `<b>${x.word}</b>` : x.month ? `<small>${x.t.getFullYear()}</small><b>${mon}</b>` : `<small>${mon}</small><b>${x.t.getDate()}</b>`;
   return `<div class="ag${x.word ? ' hot' : ''}"><span class="dt">${date}</span><span class="tx"><b>${x.title}</b><small>${x.sub}</small></span>${x.act ? `<button type="button" class="do" onclick="${x.go}" aria-label="${x.act}: ${x.title}">${x.act}</button>` : ''}</div>`;
 }
@@ -67,7 +67,7 @@ const figBox = (cls, pic, val, label, go, more = '') => `<button type="button" c
 function homeSlide({T, M}, i) {
   const n = M.gs.reduce((a, g) => a + g.n, 0), used = Math.round(100 * M.need(0).vol / M.tank.gal), o = M.outgrown, w = waterState(T), many = homeList.length > 1;
   const mine = homeFish(M), one = mine[0], solo = mine.length === 1 && M.gs.length === 1, lasts = solo ? (F => F.need ? F.q.p50 : null)(fishFacts(one)) : o;   // a fish on its own has a finer estimate, the one My fish shows
-  const year = m => { const d = new Date(); d.setDate(d.getDate() + m * 30.44); return d.toLocaleDateString('en-US', {month: 'long', year: 'numeric'}); };
+  const year = m => { const d = new Date(); d.setDate(d.getDate() + m * 30.44); return dateTxt(d, {month: 'long', year: 'numeric'}); };
   const [a, b] = !n ? ['An empty tank', 'ready for fish'] : lasts === null ? ['Everyone fits', 'for life'] : lasts <= 0 ? ['Too small already', 'time for a bigger tank'] : [n === 1 ? 'Your fish fits' : 'Everyone fits', `until ${year(lasts)}`];
   const open = T.loose ? `homePlan('${one.id}', true)` : `openTank('${T.id}')`;
   return `<div class="hslide" role="group" aria-label="${esc(T.name)}, tank ${i + 1} of ${homeList.length}"><div class="lktitle"><b>${a}</b> <b class="w2">${b}</b></div>
@@ -80,9 +80,9 @@ function homeSlide({T, M}, i) {
 function homeWeek(x) {
   const today = isoDate(todayISO()), w = waterState(x.T), jobs = homeAgenda(x), from = addDays(today, -((today.getDay() + 6) % 7)), same = (a, b) => a.toDateString() === b.toDateString();
   const drop = w.last ? (w.left <= 0 ? today : w.due) : null, first = drop && drop > addDays(from, 6) && drop <= addDays(today, 5) ? addDays(today, -1) : from;   // slid along when the water change is just past Sunday
-  const day = d => d.toLocaleDateString('en-US', {weekday: 'long'}), say = !w.last ? 'This week' : w.left < 0 ? 'Water change overdue' : w.left === 0 ? 'Water change today' : w.left === 1 ? 'Water change tomorrow' : w.left < 7 ? `Water change on ${day(drop)}` : `Water change on ${drop.toLocaleDateString('en-US', {month: 'short', day: 'numeric'})}`;
+  const day = d => dateTxt(d, {weekday: 'long'}), say = !w.last ? 'This week' : w.left < 0 ? 'Water change overdue' : w.left === 0 ? 'Water change today' : w.left === 1 ? 'Water change tomorrow' : w.left < 7 ? `Water change on ${day(drop)}` : `Water change on ${dateTxt(drop, {month: 'short', day: 'numeric'})}`;
   return `<div class="hweek"><p><b>${say}</b><span>${w.last && w.left > 1 ? `in ${daysTxt(w.left)}` : ''}</span></p><div class="wk7">${Array.from({length: 7}, (_, i) => { const d = addDays(first, i), now = same(d, today), wet = drop && same(d, drop), job = !wet && d >= today && jobs.some(j => same(j.t, d));
-    return `<span class="${now ? 'now' : ''}${d < today ? ' past' : ''}"><em>${d.toLocaleDateString('en-US', {weekday: 'short'})}</em><i class="${wet ? 'wet' : job ? 'job' : ''}">${wet ? icon('drop') : ''}</i><b>${d.getDate()}</b></span>`; }).join('')}</div></div>`;
+    return `<span class="${now ? 'now' : ''}${d < today ? ' past' : ''}"><em>${dateTxt(d, {weekday: 'short'})}</em><i class="${wet ? 'wet' : job ? 'job' : ''}">${wet ? icon('drop') : ''}</i><b>${d.getDate()}</b></span>`; }).join('')}</div></div>`;
 }
 const homeWaterRow = id => { openTank(id); if (foldNow(curTank()) !== 'water') tankFold('water'); const r = $('fold_water'); if (r) window.scrollBy(0, r.getBoundingClientRect().top - 90); };
 // The fish in rows, drawn to scale with each other and never overlapping.

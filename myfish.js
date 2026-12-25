@@ -23,13 +23,14 @@ window.addEventListener('scroll', () => {
 }, {passive: true});
 // Swiping sideways goes to the next tab, and round again from the last to the first. Things that slide themselves
 // (the time slider, the fish row, the row of tanks) keep their own drag, and a half-typed length is never swiped away.
-function wireSwipe() {
-  const v = $('fishView'), root = document.documentElement; let s = null, pane = null;
+// ready(view, what was touched): may a swipe start here. panes(view): what moves with the finger. step(1 or -1): go to the next or the one before.
+function wireSwipe(id, {ready, panes, step}) {
+  const v = $(id), root = document.documentElement; let s = null, moved = [];
   const slides = el => { for (; el && el !== v; el = el.parentElement) if (el.matches('input, select, textarea, .timebar') || (el.scrollWidth > el.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(el).overflowX))) return true; return false; };
-  const drop = () => { if (pane) pane.style.transform = pane.style.opacity = ''; root.classList.remove('swiping'); s = pane = null; };
+  const drop = () => { moved.forEach(p => { p.style.transform = p.style.opacity = ''; }); root.classList.remove('swiping'); s = null; moved = []; };
   v.addEventListener('touchstart', e => {
     drop(); const t = e.touches[0];
-    if (e.touches.length > 1 || !v.querySelector('.fpane') || t.clientX < 20 || t.clientX > innerWidth - 20 || slides(e.target) || ($('lg_size') && $('lg_size').value)) return;   // the screen's edges belong to the phone's own back swipe
+    if (e.touches.length > 1 || t.clientX < 20 || t.clientX > innerWidth - 20 || !ready(v, e.target) || slides(e.target)) return;   // the screen's edges belong to the phone's own back swipe
     s = {x: t.clientX, y: t.clientY, dx: 0, t: e.timeStamp, on: false};
   }, {passive: true});
   v.addEventListener('touchmove', e => {
@@ -38,20 +39,19 @@ function wireSwipe() {
     if (!s.on) {
       if (Math.max(Math.abs(dx), Math.abs(dy)) < 8) return;
       if (Math.abs(dx) < Math.abs(dy) * 1.3 || !e.cancelable) return drop();   // up or down: the page is being scrolled
-      s.on = true; pane = v.querySelector('.fpane'); root.classList.add('swiping');
+      s.on = true; moved = [...panes(v)]; root.classList.add('swiping');
     }
     if (e.cancelable) e.preventDefault();
     s.dx = dx;
-    if (!calmMQ.matches) { pane.style.transform = `translateX(${dx * .35}px)`; pane.style.opacity = 1 - Math.min(.5, Math.abs(dx) / 500); }
+    if (!calmMQ.matches) moved.forEach(p => { p.style.transform = `translateX(${dx * .35}px)`; p.style.opacity = 1 - Math.min(.5, Math.abs(dx) / 500); });
   }, {passive: false});
   v.addEventListener('touchend', e => {
     if (!s || !s.on) return drop();
     const {dx} = s, fast = Math.abs(dx) / Math.max(1, e.timeStamp - s.t) > .3, go = Math.abs(dx) > (fast ? 30 : 70) ? -Math.sign(dx) : 0;
     drop(); if (!go) return;
-    const n = FISH_TABS.length, i = FISH_TABS.findIndex(x => x[0] === fishTab);
-    setFishTab(FISH_TABS[(i + go + n) % n][0]);
-    const p = v.querySelector('.fpane'); root.classList.add('swiping'); p.classList.add(go > 0 ? 'fromright' : 'fromleft');
-    setTimeout(() => { p.classList.remove('fromright', 'fromleft'); if (!s) root.classList.remove('swiping'); }, 260);
+    step(go);
+    const now = [...panes(v)], cls = go > 0 ? 'fromright' : 'fromleft'; root.classList.add('swiping'); now.forEach(p => p.classList.add(cls));
+    setTimeout(() => { now.forEach(p => p.classList.remove(cls)); if (!s) root.classList.remove('swiping'); }, 260);
   });
   v.addEventListener('touchcancel', drop);
 }
@@ -115,7 +115,7 @@ function feeding(f) {
   const week = Array.from({length: 7}, (_, i) => {
     const d = new Date(); d.setDate(d.getDate() + i);
     const on = every && (since === null ? i % every === 0 : (since + i) % every === 0 || (since + i > every && i === wait));
-    return `<div class="${on ? 'f' : ''}${i === 0 && since === 0 ? ' done' : ''}">${d.toLocaleDateString('en-US', {weekday: 'short'})}<i></i></div>`;
+    return `<div class="${on ? 'f' : ''}${i === 0 && since === 0 ? ' done' : ''}">${dateTxt(d, {weekday: 'short'})}<i></i></div>`;
   }).join('');
   return {care, every, since, next, rule, week, auto};
 }
@@ -302,7 +302,11 @@ function wireHero() {
   hero.addEventListener('pointermove', e => { if (from && Math.abs(e.clientX - from.x) > 4) slideHero(from.u + (e.clientX - from.x) * 1000 / hero.clientWidth); });
   ['pointerup', 'pointercancel'].forEach(k => hero.addEventListener(k, () => { from = null; }));
 }
-wireSwipe();
+wireSwipe('fishView', {
+  ready: v => v.querySelector('.fpane') && !($('lg_size') && $('lg_size').value),
+  panes: v => v.querySelectorAll('.fpane'),
+  step: go => { const n = FISH_TABS.length, i = FISH_TABS.findIndex(x => x[0] === fishTab); setFishTab(FISH_TABS[(i + go + n) % n][0]); }
+});
 window.addEventListener('resize', () => { if ($('hero') && $('fishView').offsetParent) drawHero(); });
 
 function logCard(f) {
@@ -574,7 +578,7 @@ function growthView(f, F) {
   if (F.G) notes.push('The tank limit line on the graph is for this fish alone. Upgrade dates count its tankmates.');
   if (F.need && q.p50 > 0 && !F.G) notes.push(`Upgrade date range: ${dateAt(q.p10)} to ${q.p90 >= inf ? 'later than ' + dateAt(240) : dateAt(q.p90)}.`);
   const due = addDays(isoDate(last ? last.date : f.acquired), 35), wait = Math.round((due - isoDate(todayISO())) / DAY);
-  return `<div class="lkboxes">${lkBox('This month', '+' + fl(months[0]), `slowing to +${fl(months[11])} in a year`)}${lkBox('Next measurement', wait > 0 && !guessed(f) ? due.toLocaleDateString('en-US', {month: 'short', day: 'numeric'}) : 'Now', wait > 0 && !guessed(f) ? `in ${daysTxt(wait)}, tap to log` : 'tap to log it', wait > 0 && !guessed(f) ? '' : 'o', 'toggleLog()')}</div>
+  return `<div class="lkboxes">${lkBox('This month', '+' + fl(months[0]), `slowing to +${fl(months[11])} in a year`)}${lkBox('Next measurement', wait > 0 && !guessed(f) ? dateTxt(due, {month: 'short', day: 'numeric'}) : 'Now', wait > 0 && !guessed(f) ? `in ${daysTxt(wait)}, tap to log` : 'tap to log it', wait > 0 && !guessed(f) ? '' : 'o', 'toggleLog()')}</div>
     <div class="card"><h2>Estimated length, next 12 months</h2><div class="bignum">${fl(now)} &rarr; ${fl(Math.max(now, at(12)))}</div>
       ${lengthLine(f, F)}
       <p class="hint">+${fl(months[0])} this month, slowing to +${fl(months[11])} by month 12.</p></div>

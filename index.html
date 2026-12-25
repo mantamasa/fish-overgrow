@@ -625,12 +625,12 @@
   .rowbtns { display: inline-flex; gap: 8px; } .rowbtns .btn { white-space: nowrap; }
   @media (min-width: 641px) and (max-width: 860px) { .rowbtns { flex-direction: column; } }
   @media (max-width: 640px) { .rowbtns { display: flex; width: 100%; } .rowbtns .btn { flex: 1; min-height: 42px; } table.resp td[data-label=""]::before { content: none; } }
-  .fpane { display: flow-root; touch-action: pan-y pinch-zoom; }
+  .fpane { display: flow-root; } .fpane, #breedView, #tanksView { touch-action: pan-y pinch-zoom; }
   .swiping { overflow-x: hidden; }
-  .fpane.fromright { animation: fpane .24s ease-out; --from: 44px; }
-  .fpane.fromleft { animation: fpane .24s ease-out; --from: -44px; }
+  .fromright { animation: fpane .24s ease-out; --from: 44px; }
+  .fromleft { animation: fpane .24s ease-out; --from: -44px; }
   @keyframes fpane { from { transform: translateX(var(--from)); opacity: .3; } }
-  @media (prefers-reduced-motion: reduce) { .fpane { animation: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .fromright, .fromleft { animation: none !important; } }
   .subtabs.two { grid-template-columns: 1fr 1fr; }
   .subtabs button { border: 0; border-radius: 999px; background: transparent; color: var(--muted); padding: 8px 4px; min-height: 38px; font: 800 .85rem var(--font); cursor: pointer; }
   .subtabs button.on { background: var(--sel); color: var(--sel-ink); }
@@ -1648,7 +1648,7 @@ function fl(cm) {
 }
 function dateAt(m) {
   const d = new Date(); d.setDate(d.getDate() + Math.round(m * 30.44));   // by days, so two weeks from late December is January
-  return d.toLocaleDateString('en-US', {month:'short', year:'numeric'});
+  return dateTxt(d, {month:'short', year:'numeric'});
 }
 function rangeText(a, b) {
   if (a === null && b === null) return '';
@@ -1663,7 +1663,7 @@ function fp(l, w) { return unit === 'cm' ? `${Math.round(l * 2.54)} &times; ${Ma
 // Tank volume display: tanks are stored in US gallons; show gallons or litres.
 const L_PER_GAL = 3.78541;
 const roundVol = gal => gal < 10 ? gal : Math.round(gal / 5) * 5;   // space needed: to the nearest 5 gal, but as it is when small, so it agrees with the percentage
-function volTxt(gal) { return vunit === 'gal' ? Math.round(gal).toLocaleString('en-US') + ' gal' : Math.round(gal * L_PER_GAL).toLocaleString('en-US') + ' L'; }
+function volTxt(gal) { return vunit === 'gal' ? numTxt(Math.round(gal)) + ' gal' : numTxt(Math.round(gal * L_PER_GAL)) + ' L'; }
 // A tank can be one of the standard sizes, or a custom one typed in as length x width x height (stored in inches).
 const CUSTOM = '__custom';
 function customTank(c) { return {label: 'Custom tank', custom: true, est: !!c.est, gal: c.est ? c.gal : c.l * c.w * c.h / 231, l: c.l, w: c.w, h: c.h, cost: 0}; }
@@ -1730,11 +1730,14 @@ function saveCustom(kind) {
 }
 function tn(t) {   // tank name in the chosen units: litres for volume, and cm for the "(4 ft, 2 ft wide)" note
   if (t.custom) return volTxt(t.gal) + ' custom tank';
-  let n = vunit === 'gal' ? t.label : t.label.replace(/^([\d,]+) gal/, (m, g) => Math.round(parseInt(g.replace(/,/g, '')) * L_PER_GAL).toLocaleString('en-US') + ' L');
+  let n = vunit === 'gal' ? t.label : t.label.replace(/^([\d,]+) gal/, (m, g) => numTxt(Math.round(parseInt(g.replace(/,/g, '')) * L_PER_GAL)) + ' L');
   if (unit === 'cm') n = n.replace(/\((\d+) ft, (\d+) ft wide\)/, (m, a, b) => `(${Math.round(a * 30.48)} cm, ${Math.round(b * 30.48)} cm wide)`);
   return n;
 }
-function usd(v) { return '$' + v.toLocaleString('en-US'); }
+// Making a date or number formatter is slow, so each kind is made once and kept.
+const dateFmts = {}, numFmt = new Intl.NumberFormat('en-US'), numTxt = n => numFmt.format(n);
+function dateTxt(d, o) { const k = JSON.stringify(o); return isNaN(d) ? 'Invalid Date' : (dateFmts[k] || (dateFmts[k] = new Intl.DateTimeFormat('en-US', o))).format(d); }
+function usd(v) { return '$' + numTxt(v); }
 // Ages under a year read as days, weeks or months; a year or more reads as years.
 function fmtAge(years) {
   const d = years * 365.25, pl = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
@@ -2987,7 +2990,8 @@ function tkBox(ctx, x, y, w, h, c) {   // filled rectangle with a 1px ink outlin
   ctx.fillStyle = SPR_OUT; ctx.fillRect(x - 1, y - 1, w + 2, h + 2);
   ctx.fillStyle = c; ctx.fillRect(x, y, w, h);
 }
-function spriteBox(id) {   // bounding box of the painted pixels in the 60x30 sprite
+const spriteBoxes = {}, spriteBox = id => spriteBoxes[id] || (spriteBoxes[id] = boxOf(id));
+function boxOf(id) {   // bounding box of the painted pixels in the 60x30 sprite
   let x0 = SPR_W, x1 = -1, y0 = SPR_H, y1 = -1;
   spriteGrid(id).forEach((row, y) => row.forEach((c, x) => { if (c) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }));
   return {x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1};
@@ -3000,7 +3004,9 @@ const lookOf = (sp, cm, sex = sp.sex) => !(cm < sp.fry_until_cm) ? (sex === 'f' 
 const drawnCm = (id, cm) => cm * ((FISH_SPRITES[id] || {}).span || 1);
 const isDisc = sp => !!sp && sp.measure === 'disc', lenWord = sp => isDisc(sp) ? 'Disc width' : 'Length';
 const lookNow = f => { const sp = SP.find(s => s.id === f.speciesId); return sp.fry_until_cm ? lookOf(sp, fishNow(analyse(f)), f.sex) : sp.id; };   // a fish of yours, as it is today
-function fishBitmap(id, fw) {
+const bitmaps = {};   // drawn once for each size, then only copied from
+const fishBitmap = (id, fw) => bitmaps[id + '|' + fw] || (bitmaps[id + '|' + fw] = drawBitmap(id, fw));
+function drawBitmap(id, fw) {
   const b = spriteBox(id), fh = Math.max(3, Math.round(fw * b.h / b.w));
   const src = document.createElement('canvas'); paintFish(src, id);
   const out = document.createElement('canvas'); out.width = fw; out.height = fh;
@@ -3287,7 +3293,7 @@ function init() {
   document.querySelectorAll('#tabs button').forEach(b => { b.innerHTML = pixIcon(TAB_ICONS[b.dataset.t]).replace('<svg', '<svg aria-hidden="true"') + b.textContent; });
   const pickTab = e => { const tab = e.target.closest('button[data-t]'); if (!tab) return;
     if (tab.classList.contains('on')) { toTop(); return; }   // tapping the page you are on takes you up
-    followTank(tab.dataset.t); showTab(tab.dataset.t); window.scrollTo(0, 0); };
+    const t = tab.dataset.t; tankLeave(t, () => { followTank(t); showTab(t); window.scrollTo(0, 0); }); };
   $('tabs').addEventListener('click', pickTab);
   $('iconbar').addEventListener('click', pickTab);
   $('tanksView').addEventListener('click', e => { const sp = e.target.closest('.ed'); if (sp) startEdit(sp); });
@@ -3439,7 +3445,7 @@ function megaCard(sp, n, cm, m, need) {
   return `<div class="card bymega"><div class="mghead"><b>Unrealistic for most homes</b><small>${n > 1 ? `${n} adults need` : 'An adult needs'} a tank this big</small></div>
     ${lkRoom({l: m.l * 2.54, h, fish: Array.from({length: show}, () => ({id: look, cm: drawnCm(look, cm)})), line: wide}, '', `A tank ${wide} long with ${show > 1 ? show + ' adults' : 'an adult'} of ${fl(cm)} in it, next to a 170 cm person`)}
     <div class="mg3">${[['Water', volTxt(need.gal)], ['Tanks, rough', need.cost], ['Weight', need.weight]].map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>
-    <p class="hint">About ${tubs.toLocaleString('en-US')} full bathtubs, as heavy as ${cars > 1 ? `${cars} family cars` : 'a family car'}. Filters, heating and power cost extra. Don't buy this fish unless a megatank or indoor pond is your plan.</p></div>`;
+    <p class="hint">About ${numTxt(tubs)} full bathtubs, as heavy as ${cars > 1 ? `${cars} family cars` : 'a family car'}. Filters, heating and power cost extra. Don't buy this fish unless a megatank or indoor pond is your plan.</p></div>`;
 }
 // The tanks one after another, joined by a line. All of them are drawn to one scale.
 function tankSteps(c) {
@@ -3495,7 +3501,7 @@ const DAY = 864e5, YR = 365.25 * DAY;
 const todayISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const isoDate = s => new Date(s + 'T00:00:00');
 const toCm = v => unit === 'cm' ? v : v * 2.54;
-const showDate = s => isoDate(s).toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'});
+const showDate = s => dateTxt(isoDate(s), {month:'short', day:'numeric', year:'numeric'});
 // Typed lengths and numbers of fish, kept to what makes sense: a slip of the thumb must not reach the drawings.
 const MAX_CM = 300, okLen = v => v > 0 && toCm(v) >= .1 && toCm(v) <= MAX_CM, tooLong = v => toCm(v) > MAX_CM, LONG_MSG = 'That is longer than any fish here gets. Check the number.';
 const fishCount = v => Math.min(999, Math.max(1, parseInt(v) || 1));
@@ -3533,7 +3539,13 @@ function feedClock(f, eOf, from) {
 
 // Fit growth rate k (and, with 4+ measurements, adult size) to this fish's own data.
 // The curve is anchored at the size it was acquired at. Species values act as a soft prior.
+// The answer is kept for a minute, or until something about the fish changes.
+const analysed = new WeakMap();
 function analyse(f) {
+  const key = Math.floor(Date.now() / 6e4) + JSON.stringify(f), was = analysed.get(f); if (was && was.key === key) return was.A;
+  const A = workOut(f); analysed.set(f, {key, A}); return A;
+}
+function workOut(f) {
   const sp = SP.find(s => s.id === f.speciesId);
   const acq = isoDate(f.acquired);
   const eOf = d => (isoDate(d) - acq) / YR;
@@ -3642,13 +3654,14 @@ window.addEventListener('scroll', () => {
 }, {passive: true});
 // Swiping sideways goes to the next tab, and round again from the last to the first. Things that slide themselves
 // (the time slider, the fish row, the row of tanks) keep their own drag, and a half-typed length is never swiped away.
-function wireSwipe() {
-  const v = $('fishView'), root = document.documentElement; let s = null, pane = null;
+// ready(view, what was touched): may a swipe start here. panes(view): what moves with the finger. step(1 or -1): go to the next or the one before.
+function wireSwipe(id, {ready, panes, step}) {
+  const v = $(id), root = document.documentElement; let s = null, moved = [];
   const slides = el => { for (; el && el !== v; el = el.parentElement) if (el.matches('input, select, textarea, .timebar') || (el.scrollWidth > el.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(el).overflowX))) return true; return false; };
-  const drop = () => { if (pane) pane.style.transform = pane.style.opacity = ''; root.classList.remove('swiping'); s = pane = null; };
+  const drop = () => { moved.forEach(p => { p.style.transform = p.style.opacity = ''; }); root.classList.remove('swiping'); s = null; moved = []; };
   v.addEventListener('touchstart', e => {
     drop(); const t = e.touches[0];
-    if (e.touches.length > 1 || !v.querySelector('.fpane') || t.clientX < 20 || t.clientX > innerWidth - 20 || slides(e.target) || ($('lg_size') && $('lg_size').value)) return;   // the screen's edges belong to the phone's own back swipe
+    if (e.touches.length > 1 || t.clientX < 20 || t.clientX > innerWidth - 20 || !ready(v, e.target) || slides(e.target)) return;   // the screen's edges belong to the phone's own back swipe
     s = {x: t.clientX, y: t.clientY, dx: 0, t: e.timeStamp, on: false};
   }, {passive: true});
   v.addEventListener('touchmove', e => {
@@ -3657,20 +3670,19 @@ function wireSwipe() {
     if (!s.on) {
       if (Math.max(Math.abs(dx), Math.abs(dy)) < 8) return;
       if (Math.abs(dx) < Math.abs(dy) * 1.3 || !e.cancelable) return drop();   // up or down: the page is being scrolled
-      s.on = true; pane = v.querySelector('.fpane'); root.classList.add('swiping');
+      s.on = true; moved = [...panes(v)]; root.classList.add('swiping');
     }
     if (e.cancelable) e.preventDefault();
     s.dx = dx;
-    if (!calmMQ.matches) { pane.style.transform = `translateX(${dx * .35}px)`; pane.style.opacity = 1 - Math.min(.5, Math.abs(dx) / 500); }
+    if (!calmMQ.matches) moved.forEach(p => { p.style.transform = `translateX(${dx * .35}px)`; p.style.opacity = 1 - Math.min(.5, Math.abs(dx) / 500); });
   }, {passive: false});
   v.addEventListener('touchend', e => {
     if (!s || !s.on) return drop();
     const {dx} = s, fast = Math.abs(dx) / Math.max(1, e.timeStamp - s.t) > .3, go = Math.abs(dx) > (fast ? 30 : 70) ? -Math.sign(dx) : 0;
     drop(); if (!go) return;
-    const n = FISH_TABS.length, i = FISH_TABS.findIndex(x => x[0] === fishTab);
-    setFishTab(FISH_TABS[(i + go + n) % n][0]);
-    const p = v.querySelector('.fpane'); root.classList.add('swiping'); p.classList.add(go > 0 ? 'fromright' : 'fromleft');
-    setTimeout(() => { p.classList.remove('fromright', 'fromleft'); if (!s) root.classList.remove('swiping'); }, 260);
+    step(go);
+    const now = [...panes(v)], cls = go > 0 ? 'fromright' : 'fromleft'; root.classList.add('swiping'); now.forEach(p => p.classList.add(cls));
+    setTimeout(() => { now.forEach(p => p.classList.remove(cls)); if (!s) root.classList.remove('swiping'); }, 260);
   });
   v.addEventListener('touchcancel', drop);
 }
@@ -3734,7 +3746,7 @@ function feeding(f) {
   const week = Array.from({length: 7}, (_, i) => {
     const d = new Date(); d.setDate(d.getDate() + i);
     const on = every && (since === null ? i % every === 0 : (since + i) % every === 0 || (since + i > every && i === wait));
-    return `<div class="${on ? 'f' : ''}${i === 0 && since === 0 ? ' done' : ''}">${d.toLocaleDateString('en-US', {weekday: 'short'})}<i></i></div>`;
+    return `<div class="${on ? 'f' : ''}${i === 0 && since === 0 ? ' done' : ''}">${dateTxt(d, {weekday: 'short'})}<i></i></div>`;
   }).join('');
   return {care, every, since, next, rule, week, auto};
 }
@@ -3921,7 +3933,11 @@ function wireHero() {
   hero.addEventListener('pointermove', e => { if (from && Math.abs(e.clientX - from.x) > 4) slideHero(from.u + (e.clientX - from.x) * 1000 / hero.clientWidth); });
   ['pointerup', 'pointercancel'].forEach(k => hero.addEventListener(k, () => { from = null; }));
 }
-wireSwipe();
+wireSwipe('fishView', {
+  ready: v => v.querySelector('.fpane') && !($('lg_size') && $('lg_size').value),
+  panes: v => v.querySelectorAll('.fpane'),
+  step: go => { const n = FISH_TABS.length, i = FISH_TABS.findIndex(x => x[0] === fishTab); setFishTab(FISH_TABS[(i + go + n) % n][0]); }
+});
 window.addEventListener('resize', () => { if ($('hero') && $('fishView').offsetParent) drawHero(); });
 
 function logCard(f) {
@@ -4193,7 +4209,7 @@ function growthView(f, F) {
   if (F.G) notes.push('The tank limit line on the graph is for this fish alone. Upgrade dates count its tankmates.');
   if (F.need && q.p50 > 0 && !F.G) notes.push(`Upgrade date range: ${dateAt(q.p10)} to ${q.p90 >= inf ? 'later than ' + dateAt(240) : dateAt(q.p90)}.`);
   const due = addDays(isoDate(last ? last.date : f.acquired), 35), wait = Math.round((due - isoDate(todayISO())) / DAY);
-  return `<div class="lkboxes">${lkBox('This month', '+' + fl(months[0]), `slowing to +${fl(months[11])} in a year`)}${lkBox('Next measurement', wait > 0 && !guessed(f) ? due.toLocaleDateString('en-US', {month: 'short', day: 'numeric'}) : 'Now', wait > 0 && !guessed(f) ? `in ${daysTxt(wait)}, tap to log` : 'tap to log it', wait > 0 && !guessed(f) ? '' : 'o', 'toggleLog()')}</div>
+  return `<div class="lkboxes">${lkBox('This month', '+' + fl(months[0]), `slowing to +${fl(months[11])} in a year`)}${lkBox('Next measurement', wait > 0 && !guessed(f) ? dateTxt(due, {month: 'short', day: 'numeric'}) : 'Now', wait > 0 && !guessed(f) ? `in ${daysTxt(wait)}, tap to log` : 'tap to log it', wait > 0 && !guessed(f) ? '' : 'o', 'toggleLog()')}</div>
     <div class="card"><h2>Estimated length, next 12 months</h2><div class="bignum">${fl(now)} &rarr; ${fl(Math.max(now, at(12)))}</div>
       ${lengthLine(f, F)}
       <p class="hint">+${fl(months[0])} this month, slowing to +${fl(months[11])} by month 12.</p></div>
@@ -4982,13 +4998,13 @@ function lkPic(id, x, y, w) {   // a fish as part of a drawing, w wide
 }
 const lkArt = (k, data = '') => `<div class="lkart" data-k="${k}" ${data} aria-hidden="true"></div>`;
 const lkRoom = (o, cls = '', label = '') => `<div class="lkroom ${cls}"${label ? ` role="img" aria-label="${label}"` : ''}>${lkArt('room', `data-o="${esc(JSON.stringify(o))}"`)}</div>`;
-function lkDraw(a) {
-  const W = a.clientWidth, H = a.clientHeight; if (!W || !H) return;
+function lkDraw(a, W = a.clientWidth, H = a.clientHeight) {
+  if (!W || !H) return;
   const key = [W, H, a.dataset.k, a.dataset.air, a.dataset.o].join(); if (a._key === key) return; a._key = key;
   a.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${LK[a.dataset.k](W, H, a.dataset)}</svg>`;
 }
 const lkSeen = new ResizeObserver(list => list.forEach(e => { if (e.target.isConnected) lkDraw(e.target); else lkSeen.unobserve(e.target); }));
-function lkPaint(root) { root.querySelectorAll('.lkart').forEach(a => { lkDraw(a); if (!a._on) { a._on = 1; lkSeen.observe(a); } }); lkFishes(root); }
+function lkPaint(root) { [...root.querySelectorAll('.lkart')].map(a => [a, a.clientWidth, a.clientHeight]).forEach(([a, W, H]) => { lkDraw(a, W, H); if (!a._on) { a._on = 1; lkSeen.observe(a); } }); lkFishes(root); }
 
 // a fish on the page, w wide: <canvas class="lkf">, filled in by lkFishes
 const lkFish = (id, w, cls = '', style = '') => `<canvas class="lkf ${cls}" data-sp="${id}" data-w="${Math.round(w)}" style="width:${Math.round(w)}px;${style}" aria-hidden="true"></canvas>`;
@@ -5042,6 +5058,22 @@ function tankMove(from, to) {
   v.classList.add(closer ? 'tz-in' : 'tz-out'); if (a === 'lamp') v.classList.add('tz-lid'); if (b === 'lamp') v.classList.add('tz-lamp');
   clearTimeout(moveEnd); moveEnd = setTimeout(() => v.classList.remove(...all), 260);
 }
+// Drawing the next page takes a moment, so the tank you are leaving starts moving in the very next frame, and the page is drawn while it does.
+let leaveNo = 0;
+function tankLeave(to, go) {
+  const a = TANK_KIND[curTab], b = TANK_KIND[to]; if (infoOpen || a === b || calmMQ.matches) return go();
+  const n = ++leaveNo, closer = a === 'lamp' || a === 'wide' && b === 'look', tank = [...$(curTab + 'View').querySelectorAll('.ltank, .lk:not(#tm_tank)')].find(e => { const r = e.getBoundingClientRect(); return r.right > 1 && r.left < innerWidth - 1 && r.bottom > 0; });
+  document.querySelectorAll('#tabs button, #iconbar button').forEach(e => e.classList.toggle('on', e.dataset.t === to));
+  const move = tank && tank.animate([{transform: 'none'}, {transform: `scale(${closer ? 1.1 : .92})`}], {duration: 150, easing: 'ease-in', fill: 'forwards'});
+  requestAnimationFrame(() => setTimeout(() => { if (n === leaveNo) go(); if (move) move.cancel(); }));
+}
+// My tanks and Breeding are worked out once in the background after the first page is up, so the first visit is as quick as the next.
+addEventListener('load', () => {
+  const idle = window.requestIdleCallback || (f => setTimeout(f, 50));
+  const jobs = [['tanks', () => renderTanks()], ['breed', () => renderBreeding()], ['', () => ['look', 'wide', 'lamp'].forEach(k => LK[k](360, 380, {}))]];
+  const next = () => { const j = jobs.shift(); if (!j) return; if (!j[0] || j[0] !== curTab && !$(j[0] + 'View').firstElementChild) j[1](); idle(next); };
+  setTimeout(() => idle(next), 600);
+});
 function restore(v, keep) {
   // the search box text (*_q) is rebuilt from the hidden species value, so it is not restored directly
   Object.keys(keep).forEach(id => { const el = v.querySelector('#' + id); if (el && keep[id] !== '' && !/^(fishSel|st_)|_q$/.test(id)) el.value = keep[id]; });
@@ -5303,7 +5335,7 @@ window.addEventListener('popstate', e => {
 let curTab = 'home';
 function showTab(t, back) {
   const isNew = !back && !infoOpen && t !== curTab, was = infoOpen ? null : curTab;
-  curTab = t; closeInfo(); if (isNew) pushStep();
+  leaveNo++; curTab = t; closeInfo(); if (isNew) pushStep();
   document.querySelectorAll('#tabs button, #iconbar button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
   ['home', 'buy', 'fish', 'tanks', 'breed'].forEach(k => $(k + 'View').classList.toggle('hidden', k !== t));
   document.documentElement.dataset.tab = t;
@@ -5340,7 +5372,8 @@ function tankModel(T) {
     const cur = makeCurve(sp, a.cm, {k: e.k ? e.k / sp.k : 1, L: e.adultCm ? e.adultCm / sp.L_inf_cm : 1}), m0 = Math.max(0, Math.floor((now - isoDate(a.date)) / 864e5) * 864e5 / (YR / 12));   // whole days, so a size typed today reads back as typed
     return {e, sp, cur, m0, n: e.count, linked: null, at: m => cur.at(m0 + m)};
   }).filter(Boolean);
-  const need = m => {
+  const needs = new Map(), need = m => { let n = needs.get(m); if (!n) needs.set(m, n = needAt(m)); return n; };   // asked for the same months again and again
+  const needAt = m => {
     let vol = 0, l = 0, w = 0;
     gs.forEach(g => { const L = g.at(m) / 2.54; vol += volNeeded(L, g.n); l = Math.max(l, g.sp.length_multiplier * L); w = Math.max(w, g.sp.width_multiplier * L); });
     return {vol, l, w};
@@ -5529,7 +5562,7 @@ function tankGraph() { const g = $('roomGraph'); if (g) g.scrollIntoView({block:
 // How full the tank gets: now, then every two months (further apart when it lasts longer).
 function roomGraph(M) {
   const step = [2, 3, 4, 6, 12, 24].find(s => s * 5 >= (M.outgrown === null ? 12 : M.outgrown)) || 24, bars = Array.from({length: 6}, (_, i) => { const m = i * step, p = M.need(m).vol / M.tank.gal; return {m, p, ok: M.fits(m)}; }), top = Math.max(1.12, ...bars.map(b => b.p)) * 1.05;
-  const name = m => { const d = addDays(new Date(), m * 30.44); return !m ? 'Now' : step < 12 ? d.toLocaleDateString('en-US', {month: 'short'}) : d.getFullYear(); };
+  const name = m => { const d = addDays(new Date(), m * 30.44); return !m ? 'Now' : step < 12 ? dateTxt(d, {month: 'short'}) : d.getFullYear(); };
   return `<div class="card roomg" id="roomGraph"><h2>Room used<span>${M.outgrown === null ? 'never full' : M.outgrown <= 0 ? 'too full now' : 'too full by ' + dateAt(M.outgrown)}</span></h2><div class="rgr"><i class="full" style="bottom:${(100 / top).toFixed(1)}%"><em>Tank is full</em></i>${bars.map(b => `<div class="${b.ok ? b.m ? '' : 'now' : 'over'}"><b>${Math.round(b.p * 100)}%</b><i style="height:${(b.p / top * 100).toFixed(1)}%"></i></div>`).join('')}</div><div class="rgl">${bars.map(b => `<span>${name(b.m)}</span>`).join('')}</div>
     ${bars.some(b => !b.ok && b.p <= 1) ? '<p class="hint">Orange below the line: there is enough water, but the tank is too short or narrow for the biggest fish.</p>' : ''}</div>`;
 }
@@ -5615,6 +5648,12 @@ function applyEdit(id, k, raw) {
   renderTanks();
 }
 function toggleAddTank() { addingTank = !addingTank; formStep(); renderTanks(); }
+// On a phone, a swipe left or right goes to the next tank, and round again after the last. Not from inside an open form, or while a new fish's name is typed.
+wireSwipe('tanksView', {
+  ready: (v, el) => v.querySelector('.wtank') && TDB.tanks.length > 1 && !el.closest('.fbody') && !($('mt_name') && $('mt_name').value),
+  panes: v => [...v.children].filter(e => !e.matches('h1, .tkhead')),
+  step: go => { const n = TDB.tanks.length, i = TDB.tanks.findIndex(t => t.id === TDB.sel); selectTank(TDB.tanks[(i + go + n) % n].id); window.scrollTo(0, 0); }
+});
 function selectTank(id) { TDB.sel = id; foldOpen = tkMem.tm = null; saveT(); renderTanks(); }
 function addTank() {
   const name = $('nt_name').value.trim() || 'My tank';
@@ -5681,10 +5720,10 @@ const daysBetween = (a, b) => Math.round((b - a) / DAY_MS);
 const byDate = list => list.slice().sort((a, b) => a.date.localeCompare(b.date));
 function dateRange(a, b) {
   const thisYear = new Date().getFullYear();
-  const md = d => d.toLocaleDateString('en-US', {month: 'short', day: 'numeric'}) + (d.getFullYear() !== thisYear ? ', ' + d.getFullYear() : '');
+  const md = d => dateTxt(d, {month: 'short', day: 'numeric'}) + (d.getFullYear() !== thisYear ? ', ' + d.getFullYear() : '');
   if (+a === +b) return md(a);
   if (a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth())
-    return `${a.toLocaleDateString('en-US', {month: 'short'})} ${a.getDate()}&ndash;${b.getDate()}` + (b.getFullYear() !== thisYear ? ', ' + b.getFullYear() : '');
+    return `${dateTxt(a, {month: 'short'})} ${a.getDate()}&ndash;${b.getDate()}` + (b.getFullYear() !== thisYear ? ', ' + b.getFullYear() : '');
   return `${md(a)} &ndash; ${md(b)}`;
 }
 
@@ -5748,7 +5787,7 @@ function dropCallout(f, p) {
   const early = toMove > 0 && p.ready && daysBetween(isoDate(p.ready.date), today) <= 14, soon = toMove <= 0 || early, page = soon ? today : move;
   const moveBox = toEnd < 0 ? '' : `<div class="upcard mv${toMove > 4 && !early ? ' calm' : ''}"><div><span class="ul">Move ${name}${soon ? '' : ' in'}</span> <span class="ub">${soon ? 'now' : `${toMove} day${toMove === 1 ? '' : 's'}`}</span>
     <span class="ut">${early ? `To ${p.sp.separate_to}. She looked ready on ${noYear(dateRange(isoDate(p.ready.date), isoDate(p.ready.date)))}.` : soon ? `To ${p.sp.separate_to}, if she is not in one yet.` : `Around ${noYear(dateRange(move, move))}, to ${p.sp.separate_to}.`}</span></div>
-    ${statCalPic(page.toLocaleDateString('en-US', {month: 'short'}).toUpperCase(), page.getDate(), noYear(dateRange(page, page)))}</div>`;
+    ${statCalPic(dateTxt(page, {month: 'short'}).toUpperCase(), page.getDate(), noYear(dateRange(page, page)))}</div>`;
   const extra = [];
   if (p.ready) extra.push(`Belly score 5 logged ${showDate(p.ready.date)}: watch her closely, it could be sooner.`);
   if (p.missed) extra.push(`No birth has been logged since ${showDate(p.last.date)}, so this assumes ${p.missed === 1 ? 'one brood' : p.missed + ' broods'} went unnoticed.`);
@@ -5874,7 +5913,7 @@ function broodCard(b, m, title, status, extra = '') {
 }
 
 // ----- The tank at the top of Pregnancy, Fry and Spawns -----
-const breedBig = () => document.documentElement.clientWidth > 640;
+const breedBig = () => !phoneMQ.matches;
 function stepFemale(d) { const L = BDB.females, i = L.findIndex(x => x.id === BDB.sel); selectFemale(L[(i + d + L.length) % L.length].id); const b = document.querySelector('#breedView .lkarr.' + (d < 0 ? 'l' : 'r')); if (b) b.focus({preventScroll: true}); }
 function breedStage({unit, big, note = '', pills = [], body, share, label, cls = ''}) {
   const arrows = BDB.females.length < 2 ? '' : `<button type="button" class="lkarr l" onclick="stepFemale(-1)" aria-label="Previous">${icon('back')}</button><button type="button" class="lkarr r" onclick="stepFemale(1)" aria-label="Next">${icon('next')}</button>`;
@@ -5895,7 +5934,7 @@ function motherHero(f, p) {
   const counted = births.filter(b => b.count != null), avg = counted.length ? Math.round(counted.reduce((a, b) => a + b.count, 0) / counted.length) : null;
   const when = p.fromMating ? {unit: 'Day', big: daysBetween(isoDate(p.fromMating), today), note: 'since mating'} : last ? {unit: 'Day', big: since, note: 'since last birth'} : chk ? {unit: 'Belly', big: chk.belly + '/5', note: 'at the last check'} : {unit: 'Day', big: '&ndash;', note: 'nothing logged'};
   const big = breedBig();
-  return [breedStage({...when, label: `${f.name}: ${status}`, cls: 'mumtank', body: `${backBox(f, last)}<div class="fishmid">${breedFish(herPic(f), big ? Math.min(440, document.documentElement.clientWidth * .37) : 262, big ? 230 : 160)}</div><span class="lkpill b mstat">${status}</span>`}),
+  return [breedStage({...when, label: `${f.name}: ${status}`, cls: 'mumtank', body: `${backBox(f, last)}<div class="fishmid">${breedFish(herPic(f), big ? Math.min(308, document.documentElement.clientWidth * .26) : 183, big ? 161 : 112)}</div><span class="lkpill b mstat">${status}</span>`}),
     breedBoxes([['Belly', now ? now.belly + ' of 5' : '&ndash;'], ['Average brood', avg === null ? '&ndash;' : avg + ' fry'], ['Water', p.tempLogged ? p.temp + ' &deg;C' : '&ndash;']])];
 }
 // Livebearer fry sit in a clear breeder box hung in the tank. Behind it swims the fish they are being kept from.
@@ -6127,6 +6166,12 @@ function pregnancyView(f) {
 let breedTab = 'preg';
 function breedEdit() { if (!$('bset')) setBreedTab('preg'); const c = $('bset'); if (!c) return; c.scrollIntoView({block: 'start'}); window.scrollBy(0, -90); $('bs_name').focus({preventScroll: true}); }
 function setBreedTab(t) { breedTab = t; renderBreeding(false); }
+// On a phone, a swipe left or right goes between Pregnancy and Fry. Not while something typed would be lost.
+wireSwipe('breedView', {
+  ready: v => v.querySelector('.subtabs.two') && ![...v.querySelectorAll('input:not([type=range]), textarea')].some(e => e.type === 'checkbox' ? e.checked !== e.defaultChecked : e.value !== e.defaultValue),
+  panes: v => v.querySelectorAll('.subtabs.two ~ *'),
+  step: () => { setBreedTab(breedTab === 'fry' ? 'preg' : 'fry'); const top = $('breedView').querySelector('.subtabs').getBoundingClientRect().top; if (top < 0) window.scrollBy(0, top - 8); }
+});
 function renderBreeding(keepTyped = true) {
   const v = $('breedView'); if (!v) return;
   settle(v);
@@ -6345,7 +6390,7 @@ function homeAgenda({T, M}) {
   return list.sort((a, b) => a.t - b.t || !!b.word - !!a.word);
 }
 function homeRow(x) {
-  const mon = x.t.toLocaleDateString('en-US', {month: 'short'});
+  const mon = dateTxt(x.t, {month: 'short'});
   const date = x.word ? `<b>${x.word}</b>` : x.month ? `<small>${x.t.getFullYear()}</small><b>${mon}</b>` : `<small>${mon}</small><b>${x.t.getDate()}</b>`;
   return `<div class="ag${x.word ? ' hot' : ''}"><span class="dt">${date}</span><span class="tx"><b>${x.title}</b><small>${x.sub}</small></span>${x.act ? `<button type="button" class="do" onclick="${x.go}" aria-label="${x.act}: ${x.title}">${x.act}</button>` : ''}</div>`;
 }
@@ -6357,7 +6402,7 @@ const figBox = (cls, pic, val, label, go, more = '') => `<button type="button" c
 function homeSlide({T, M}, i) {
   const n = M.gs.reduce((a, g) => a + g.n, 0), used = Math.round(100 * M.need(0).vol / M.tank.gal), o = M.outgrown, w = waterState(T), many = homeList.length > 1;
   const mine = homeFish(M), one = mine[0], solo = mine.length === 1 && M.gs.length === 1, lasts = solo ? (F => F.need ? F.q.p50 : null)(fishFacts(one)) : o;   // a fish on its own has a finer estimate, the one My fish shows
-  const year = m => { const d = new Date(); d.setDate(d.getDate() + m * 30.44); return d.toLocaleDateString('en-US', {month: 'long', year: 'numeric'}); };
+  const year = m => { const d = new Date(); d.setDate(d.getDate() + m * 30.44); return dateTxt(d, {month: 'long', year: 'numeric'}); };
   const [a, b] = !n ? ['An empty tank', 'ready for fish'] : lasts === null ? ['Everyone fits', 'for life'] : lasts <= 0 ? ['Too small already', 'time for a bigger tank'] : [n === 1 ? 'Your fish fits' : 'Everyone fits', `until ${year(lasts)}`];
   const open = T.loose ? `homePlan('${one.id}', true)` : `openTank('${T.id}')`;
   return `<div class="hslide" role="group" aria-label="${esc(T.name)}, tank ${i + 1} of ${homeList.length}"><div class="lktitle"><b>${a}</b> <b class="w2">${b}</b></div>
@@ -6370,9 +6415,9 @@ function homeSlide({T, M}, i) {
 function homeWeek(x) {
   const today = isoDate(todayISO()), w = waterState(x.T), jobs = homeAgenda(x), from = addDays(today, -((today.getDay() + 6) % 7)), same = (a, b) => a.toDateString() === b.toDateString();
   const drop = w.last ? (w.left <= 0 ? today : w.due) : null, first = drop && drop > addDays(from, 6) && drop <= addDays(today, 5) ? addDays(today, -1) : from;   // slid along when the water change is just past Sunday
-  const day = d => d.toLocaleDateString('en-US', {weekday: 'long'}), say = !w.last ? 'This week' : w.left < 0 ? 'Water change overdue' : w.left === 0 ? 'Water change today' : w.left === 1 ? 'Water change tomorrow' : w.left < 7 ? `Water change on ${day(drop)}` : `Water change on ${drop.toLocaleDateString('en-US', {month: 'short', day: 'numeric'})}`;
+  const day = d => dateTxt(d, {weekday: 'long'}), say = !w.last ? 'This week' : w.left < 0 ? 'Water change overdue' : w.left === 0 ? 'Water change today' : w.left === 1 ? 'Water change tomorrow' : w.left < 7 ? `Water change on ${day(drop)}` : `Water change on ${dateTxt(drop, {month: 'short', day: 'numeric'})}`;
   return `<div class="hweek"><p><b>${say}</b><span>${w.last && w.left > 1 ? `in ${daysTxt(w.left)}` : ''}</span></p><div class="wk7">${Array.from({length: 7}, (_, i) => { const d = addDays(first, i), now = same(d, today), wet = drop && same(d, drop), job = !wet && d >= today && jobs.some(j => same(j.t, d));
-    return `<span class="${now ? 'now' : ''}${d < today ? ' past' : ''}"><em>${d.toLocaleDateString('en-US', {weekday: 'short'})}</em><i class="${wet ? 'wet' : job ? 'job' : ''}">${wet ? icon('drop') : ''}</i><b>${d.getDate()}</b></span>`; }).join('')}</div></div>`;
+    return `<span class="${now ? 'now' : ''}${d < today ? ' past' : ''}"><em>${dateTxt(d, {weekday: 'short'})}</em><i class="${wet ? 'wet' : job ? 'job' : ''}">${wet ? icon('drop') : ''}</i><b>${d.getDate()}</b></span>`; }).join('')}</div></div>`;
 }
 const homeWaterRow = id => { openTank(id); if (foldNow(curTank()) !== 'water') tankFold('water'); const r = $('fold_water'); if (r) window.scrollBy(0, r.getBoundingClientRect().top - 90); };
 // The fish in rows, drawn to scale with each other and never overlapping.

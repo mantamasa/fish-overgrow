@@ -99,13 +99,13 @@ function lkPic(id, x, y, w) {   // a fish as part of a drawing, w wide
 }
 const lkArt = (k, data = '') => `<div class="lkart" data-k="${k}" ${data} aria-hidden="true"></div>`;
 const lkRoom = (o, cls = '', label = '') => `<div class="lkroom ${cls}"${label ? ` role="img" aria-label="${label}"` : ''}>${lkArt('room', `data-o="${esc(JSON.stringify(o))}"`)}</div>`;
-function lkDraw(a) {
-  const W = a.clientWidth, H = a.clientHeight; if (!W || !H) return;
+function lkDraw(a, W = a.clientWidth, H = a.clientHeight) {
+  if (!W || !H) return;
   const key = [W, H, a.dataset.k, a.dataset.air, a.dataset.o].join(); if (a._key === key) return; a._key = key;
   a.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${LK[a.dataset.k](W, H, a.dataset)}</svg>`;
 }
 const lkSeen = new ResizeObserver(list => list.forEach(e => { if (e.target.isConnected) lkDraw(e.target); else lkSeen.unobserve(e.target); }));
-function lkPaint(root) { root.querySelectorAll('.lkart').forEach(a => { lkDraw(a); if (!a._on) { a._on = 1; lkSeen.observe(a); } }); lkFishes(root); }
+function lkPaint(root) { [...root.querySelectorAll('.lkart')].map(a => [a, a.clientWidth, a.clientHeight]).forEach(([a, W, H]) => { lkDraw(a, W, H); if (!a._on) { a._on = 1; lkSeen.observe(a); } }); lkFishes(root); }
 
 // a fish on the page, w wide: <canvas class="lkf">, filled in by lkFishes
 const lkFish = (id, w, cls = '', style = '') => `<canvas class="lkf ${cls}" data-sp="${id}" data-w="${Math.round(w)}" style="width:${Math.round(w)}px;${style}" aria-hidden="true"></canvas>`;
@@ -159,3 +159,19 @@ function tankMove(from, to) {
   v.classList.add(closer ? 'tz-in' : 'tz-out'); if (a === 'lamp') v.classList.add('tz-lid'); if (b === 'lamp') v.classList.add('tz-lamp');
   clearTimeout(moveEnd); moveEnd = setTimeout(() => v.classList.remove(...all), 260);
 }
+// Drawing the next page takes a moment, so the tank you are leaving starts moving in the very next frame, and the page is drawn while it does.
+let leaveNo = 0;
+function tankLeave(to, go) {
+  const a = TANK_KIND[curTab], b = TANK_KIND[to]; if (infoOpen || a === b || calmMQ.matches) return go();
+  const n = ++leaveNo, closer = a === 'lamp' || a === 'wide' && b === 'look', tank = [...$(curTab + 'View').querySelectorAll('.ltank, .lk:not(#tm_tank)')].find(e => { const r = e.getBoundingClientRect(); return r.right > 1 && r.left < innerWidth - 1 && r.bottom > 0; });
+  document.querySelectorAll('#tabs button, #iconbar button').forEach(e => e.classList.toggle('on', e.dataset.t === to));
+  const move = tank && tank.animate([{transform: 'none'}, {transform: `scale(${closer ? 1.1 : .92})`}], {duration: 150, easing: 'ease-in', fill: 'forwards'});
+  requestAnimationFrame(() => setTimeout(() => { if (n === leaveNo) go(); if (move) move.cancel(); }));
+}
+// My tanks and Breeding are worked out once in the background after the first page is up, so the first visit is as quick as the next.
+addEventListener('load', () => {
+  const idle = window.requestIdleCallback || (f => setTimeout(f, 50));
+  const jobs = [['tanks', () => renderTanks()], ['breed', () => renderBreeding()], ['', () => ['look', 'wide', 'lamp'].forEach(k => LK[k](360, 380, {}))]];
+  const next = () => { const j = jobs.shift(); if (!j) return; if (!j[0] || j[0] !== curTab && !$(j[0] + 'View').firstElementChild) j[1](); idle(next); };
+  setTimeout(() => idle(next), 600);
+});
