@@ -61,6 +61,8 @@ const countdown = m => {   // days, then weeks, months and years, whichever read
   const d = Math.max(1, Math.round(m * 30.44)), w = Math.round(d / 7);
   return d < 14 ? `${d} day${d === 1 ? '' : 's'}` : w <= 8 ? `${w} weeks` : monthWords(m);
 };
+// Names on the lid: at most 7 letters and then three dots, so a long name does not push the buttons away. The whole name is in the label, and on the page.
+const lidName = name => { const c = [...name]; return c.length > 7 ? c.slice(0, 7).join('').replace(/[\s(,.&+-]+$/, '') + '...' : name; };
 const smallFish = (id, w) => `<canvas class="chipfish" data-sp="${id}" data-w="${w}" aria-hidden="true"></canvas>`;
 function paintChipFish(root) {
   root.querySelectorAll('canvas.chipfish').forEach(c => { const b = fishBitmap(c.dataset.sp, +c.dataset.w); c.width = b.width; c.height = b.height; c.getContext('2d').drawImage(b, 0, 0); });
@@ -635,7 +637,7 @@ function renderFish() {
   const F = showForm ? null : fishFacts(f);
   const head = (ask, sub, pic) => `<div class="vhead"><div><h1>My fish</h1>${ask ? `<p class="ask-h">${ask}</p>` : ''}<p class="sub">${sub}</p></div>${pic ? `<div class="ava">${smallFish(pic, 50)}</div>` : ''}</div>`;
   const chips = () => `<div class="chips">${DB.fish.map(x => { const on = x.id === f.id;
-    return `<button type="button" class="chip${on ? ' on' : ''}" aria-pressed="${on}" aria-label="${esc(x.name)}" onclick="selectFish('${x.id}')">${smallFish(lookNow(x), 34)}${on ? `<span>${esc(x.name)}</span>` : ''}${isSample(x) ? SAMPLE_TAG : ''}</button>`; }).join('')}<button type="button" class="chip add" onclick="toggleAdd()" aria-label="Add a fish">+</button></div>`;
+    return `<button type="button" class="chip${on ? ' on' : ''}" aria-pressed="${on}" aria-label="${esc(x.name)}" title="${esc(x.name)}" onclick="selectFish('${x.id}')">${smallFish(lookNow(x), 34)}${on ? `<span>${esc(lidName(x.name))}</span>` : ''}${isSample(x) ? SAMPLE_TAG : ''}</button>`; }).join('')}<button type="button" class="chip add" onclick="toggleAdd()" aria-label="Add a fish">+</button></div>`;
 
   if (showForm) {
     let h = head('', 'Each fish gets its own growth curve, tank plan and care notes.');

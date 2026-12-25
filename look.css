@@ -60,7 +60,7 @@
     main { padding: 0 0 calc(92px + env(safe-area-inset-bottom)); }
     .menubar { position: absolute; z-index: 20; top: 0; left: 0; right: 0; height: 0; }
     .top { display: block; } .top > .row, .menubar .themebtn, .brand small, .bname { display: none; }
-    .brand { position: absolute; left: 14px; top: 13px; margin: 0; } .brand .logo { width: 48px; height: 44px; background: none; border: 0; box-shadow: none; } .brand .logo svg { width: 48px; height: auto; }
+    .brand { position: absolute; left: 16px; top: 24px; margin: 0; } .brand .logo { width: 30px; height: 24px; background: none; border: 0; box-shadow: none; } .brand .logo svg { width: 30px; height: 24px; }
     html:not([data-tab="home"]) .brand { display: none; } html[data-tab="info"] .brand { display: flex; }
     .setbtn { position: absolute; right: 12px; top: 15px; }
     #plusBtn { display: none; }

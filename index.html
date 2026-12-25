@@ -1223,7 +1223,7 @@
     main { padding: 0 0 calc(92px + env(safe-area-inset-bottom)); }
     .menubar { position: absolute; z-index: 20; top: 0; left: 0; right: 0; height: 0; }
     .top { display: block; } .top > .row, .menubar .themebtn, .brand small, .bname { display: none; }
-    .brand { position: absolute; left: 14px; top: 13px; margin: 0; } .brand .logo { width: 48px; height: 44px; background: none; border: 0; box-shadow: none; } .brand .logo svg { width: 48px; height: auto; }
+    .brand { position: absolute; left: 16px; top: 24px; margin: 0; } .brand .logo { width: 30px; height: 24px; background: none; border: 0; box-shadow: none; } .brand .logo svg { width: 30px; height: 24px; }
     html:not([data-tab="home"]) .brand { display: none; } html[data-tab="info"] .brand { display: flex; }
     .setbtn { position: absolute; right: 12px; top: 15px; }
     #plusBtn { display: none; }
@@ -3746,6 +3746,8 @@ const countdown = m => {   // days, then weeks, months and years, whichever read
   const d = Math.max(1, Math.round(m * 30.44)), w = Math.round(d / 7);
   return d < 14 ? `${d} day${d === 1 ? '' : 's'}` : w <= 8 ? `${w} weeks` : monthWords(m);
 };
+// Names on the lid: at most 7 letters and then three dots, so a long name does not push the buttons away. The whole name is in the label, and on the page.
+const lidName = name => { const c = [...name]; return c.length > 7 ? c.slice(0, 7).join('').replace(/[\s(,.&+-]+$/, '') + '...' : name; };
 const smallFish = (id, w) => `<canvas class="chipfish" data-sp="${id}" data-w="${w}" aria-hidden="true"></canvas>`;
 function paintChipFish(root) {
   root.querySelectorAll('canvas.chipfish').forEach(c => { const b = fishBitmap(c.dataset.sp, +c.dataset.w); c.width = b.width; c.height = b.height; c.getContext('2d').drawImage(b, 0, 0); });
@@ -4320,7 +4322,7 @@ function renderFish() {
   const F = showForm ? null : fishFacts(f);
   const head = (ask, sub, pic) => `<div class="vhead"><div><h1>My fish</h1>${ask ? `<p class="ask-h">${ask}</p>` : ''}<p class="sub">${sub}</p></div>${pic ? `<div class="ava">${smallFish(pic, 50)}</div>` : ''}</div>`;
   const chips = () => `<div class="chips">${DB.fish.map(x => { const on = x.id === f.id;
-    return `<button type="button" class="chip${on ? ' on' : ''}" aria-pressed="${on}" aria-label="${esc(x.name)}" onclick="selectFish('${x.id}')">${smallFish(lookNow(x), 34)}${on ? `<span>${esc(x.name)}</span>` : ''}${isSample(x) ? SAMPLE_TAG : ''}</button>`; }).join('')}<button type="button" class="chip add" onclick="toggleAdd()" aria-label="Add a fish">+</button></div>`;
+    return `<button type="button" class="chip${on ? ' on' : ''}" aria-pressed="${on}" aria-label="${esc(x.name)}" title="${esc(x.name)}" onclick="selectFish('${x.id}')">${smallFish(lookNow(x), 34)}${on ? `<span>${esc(lidName(x.name))}</span>` : ''}${isSample(x) ? SAMPLE_TAG : ''}</button>`; }).join('')}<button type="button" class="chip add" onclick="toggleAdd()" aria-label="Add a fish">+</button></div>`;
 
   if (showForm) {
     let h = head('', 'Each fish gets its own growth curve, tank plan and care notes.');
@@ -5531,7 +5533,7 @@ function renderTanks() {
   let h = showForm ? `<h1>My tanks</h1><p class="sub">Keep several fish, even different species, in one tank. Each tank is saved on this device and checked for space as the fish grow.</p>` : `<h1 class="vh">My tanks: ${esc(T.name)}</h1>`;
   v.classList.toggle('plainpage', showForm);
   if (!showForm) {
-    h += `<div class="tkhead bleed"><div class="lkchips"><div class="chips">${TDB.tanks.map(x => `<button type="button" class="chip${x.id === TDB.sel ? ' on' : ''}" aria-pressed="${x.id === TDB.sel}" onclick="selectTank('${x.id}')">${esc(only ? x.name.replace(' tank', '') : x.name.replace(' (sample data)', ''))}${isSample(x) ? SAMPLE_TAG : ''}</button>`).join('')}<button type="button" class="chip add" onclick="toggleAddTank()" aria-label="Add a tank">+</button></div></div><span class="tkdim">${esc(tn(tankFor(T)))}, ${esc(tkDims(tankFor(T)))}</span></div>`;
+    h += `<div class="tkhead bleed"><div class="lkchips"><div class="chips">${TDB.tanks.map(x => `<button type="button" class="chip${x.id === TDB.sel ? ' on' : ''}" aria-pressed="${x.id === TDB.sel}" aria-label="${esc(x.name)}" title="${esc(x.name)}" onclick="selectTank('${x.id}')">${esc(tankLid(x))}${isSample(x) ? SAMPLE_TAG : ''}</button>`).join('')}<button type="button" class="chip add" onclick="toggleAddTank()" aria-label="Add a tank">+</button></div></div><span class="tkdim">${esc(tn(tankFor(T)))}, ${esc(tkDims(tankFor(T)))}</span></div>`;
   } else {
     h += `<div class="card"><h2>Add a tank</h2><div class="grid">
       ${unitSlot}
@@ -5738,6 +5740,10 @@ function delTank(skipConfirm) {
   const T = TDB.tanks.find(x => x.id === TDB.sel); if (!T) return;
   if (!skipConfirm && !confirm(isSample(T) ? `Delete "${T.name}"?` : `Delete "${T.name}"? The fish in it stay in My fish.`)) return;
   TDB.tanks = TDB.tanks.filter(x => x.id !== T.id); TDB.sel = TDB.tanks.length ? TDB.tanks[0].id : null; tkMem.tm = null; saveT(); renderTanks(); window.scrollTo(0, 0);
+}
+function tankLid(T) {   // a tank's name on the lid, shortened, but written out when another tank would look the same
+  const short = x => { const n = x.name.replace(' (sample data)', ''); return lidName(n.length > 7 && n.replace(/ tank\b/i, '') || n); };
+  return TDB.tanks.some(x => x !== T && short(x) === short(T)) ? T.name : short(T);
 }
 function sampleTank() {
   const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -6259,7 +6265,7 @@ function renderBreeding(keepTyped = true) {
       <div class="row" style="grid-column: 1 / -1"><button class="btn primary" onclick="addFemale()">Save</button><button class="btn" onclick="toggleAddFemale()">Cancel</button></div></div>
       <div class="hint" id="bn_msg" role="status"></div><p class="hint">She also shows on My fish and My tanks. Tanks come from the My tanks tab.</p></div>`;
   } else {
-    const chips = `<div class="chips">${BDB.females.map(x => { const on = x.id === f.id, name = esc(x.name.replace(' (sample)', '')); return `<button type="button" class="chip${on ? ' on' : ''}" aria-pressed="${on}" aria-label="${name}" onclick="selectFemale('${x.id}')">${smallFish(ownPic(x), 32)}${on ? `<span>${name}</span>` : ''}${isSample(x) ? SAMPLE_TAG : ''}</button>`; }).join('')}<button type="button" class="chip add" onclick="toggleAddFemale()" aria-label="Add a female">+</button></div>`;
+    const chips = `<div class="chips">${BDB.females.map(x => { const on = x.id === f.id, full = x.name.replace(' (sample)', ''), name = esc(full); return `<button type="button" class="chip${on ? ' on' : ''}" aria-pressed="${on}" aria-label="${name}" title="${name}" onclick="selectFemale('${x.id}')">${smallFish(ownPic(x), 32)}${on ? `<span>${esc(lidName(full))}</span>` : ''}${isSample(x) ? SAMPLE_TAG : ''}</button>`; }).join('')}<button type="button" class="chip add" onclick="toggleAddFemale()" aria-label="Add a female">+</button></div>`;
     h += lkLid(chips, '', `<button type="button" class="lkic" onclick="breedEdit()" aria-label="Edit ${esc(f.name)}" title="Edit">${icon('pen')}</button>`);
     const two = known && !f.fryOnly && !layers(sp), [stage, rest] = !known ? ['', `<div class="card">Breeding data for this species was too thin, so it is no longer tracked here. You can still follow the fish under My fish.</div>${femaleSettings(f)}`] : layers(sp) ? spawnView(f) : f.fryOnly || breedTab === 'fry' ? fryView(f) : pregnancyView(f);
     h += stage;
