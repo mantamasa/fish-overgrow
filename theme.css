@@ -296,53 +296,12 @@
   .htanks .b7, .htanks .b8 { display: none; }   /* they would sit on the tank's name */
   .htanks .b12 { top: 196px; }
   .htanks .door em { overflow: hidden; text-overflow: ellipsis; }
-  .hdots { display: flex; justify-content: center; align-items: center; min-height: 12px; margin-top: 6px; }
-  .hdots b { min-width: 70px; text-align: center; font-size: .84rem; }
-  .hdots .dot { width: 24px; height: 36px; padding: 0; border: 0; background: none; cursor: pointer; }
-  .hdots .dot::before { content: ''; display: block; width: 9px; height: 9px; margin: 0 auto; border-radius: 999px; background: var(--line-hi); transition: width .2s; }
-  .hdots .dot.on::before { width: 22px; background: var(--accent); }
-  .hdots .arr { display: grid; place-items: center; width: 44px; height: 36px; padding: 0; border: 0; background: none; color: var(--accent); cursor: pointer; }
-  .hdots .arr:disabled { opacity: .25; cursor: default; }
   .sechead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 16px 6px 10px; }
   .sechead h2 { flex: none; margin: 0; }
   .sechead span, .sechead button { min-width: 0; overflow: hidden; padding: 0; border: 0; background: none; color: var(--muted); font: 800 .8rem var(--font); text-overflow: ellipsis; white-space: nowrap; }
   .sechead button { color: var(--accent); cursor: pointer; }
-  .agenda { padding: 4px 14px; margin: 0; }
-  .agenda .none { margin: 14px 0; text-align: center; color: var(--muted); }
-  .ag { display: flex; align-items: center; gap: 12px; padding: 11px 0; }
-  .ag + .ag { border-top: 1px solid var(--hair); }
-  .ag .dt { flex: none; display: flex; flex-direction: column; justify-content: center; width: 52px; height: 46px; border-radius: 13px; background: var(--card-hi); text-align: center; line-height: 1.15; }
-  .ag .dt small { color: var(--muted); font-size: .62rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
-  .ag .dt b { font-size: 1.1rem; font-weight: 800; }
-  .ag.hot .dt { background: var(--peach); color: var(--dk); }
-  .ag.hot .dt b { font-size: .84rem; }
-  .ag .tx { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-  .ag .tx b { display: block; font-size: .96rem; font-weight: 800; line-height: 1.3; }
-  .ag .tx small { display: block; color: var(--muted); font-size: .8rem; line-height: 1.35; }
-  .ag .do { flex: none; min-height: 34px; padding: 5px 14px; border: 1px solid var(--line-hi); border-radius: 999px; background: none; color: var(--ink); font: 800 .8rem var(--font); cursor: pointer; }
-  .tk3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .tk3 .mini { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 11px 6px 12px; text-align: center; }
-  .tk3 .mini.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-  .tk3 .mini > b { width: 100%; margin-bottom: 7px; overflow: hidden; font-size: .84rem; text-overflow: ellipsis; white-space: nowrap; }
-  .tk3 .mini small { font-size: .7rem; line-height: 1.3; }
-  .tk3 .tp { position: relative; width: min(100%, 92px); margin-bottom: 4px; }
-  .tk3 .spic { width: 100%; }
-  .tk3 .spic .num { font-size: 23px; }
-  .tk3 .spic .unit { font-size: 13px; fill: var(--ink); }
-  .tk3 .todo { position: absolute; right: -2px; top: 0; width: 11px; height: 11px; border-radius: 50%; background: var(--peach); box-shadow: 0 0 0 2px var(--card), 0 0 0 3px var(--warm); }
-  .fl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .fl .mini { display: flex; align-items: center; gap: 10px; padding: 10px; }
-  .fl .mini:last-child:nth-child(odd) { grid-column: 1 / -1; }
-  .fl .fp { flex: none; display: grid; place-items: center; width: 58px; height: 46px; border-radius: 14px; background: var(--window); }
-  .fl .ft { min-width: 0; }
-  .fl canvas { image-rendering: pixelated; }
-  .fl .mini b { font-size: .95rem; }
-  .fl .mini small { font-size: .74rem; white-space: nowrap; }
-  .quick { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 8px; margin: 18px 0 0; }
   @media (min-width: 900px) {
     #homeView { max-width: 1000px; }
-    #homeView .dgrid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 0 24px; align-items: start; }
-    #homeMain .sechead { margin-top: 0; }
   }
 
   /* the same window on Breeding: no tank around it, nothing to drag, and three figures along the bottom */
@@ -620,7 +579,6 @@
   @media (max-width: 374px) {
     .bname { flex-direction: column; align-items: flex-start; gap: 0; }   /* no room beside the name: the pill goes under it */
   }
-  @media (max-width: 345px) { .fl { grid-template-columns: 1fr; } }   /* fish cards on Home: one per row */
   @media (max-width: 360px) {
     .duo { grid-template-columns: 1fr; }
   }

@@ -1,9 +1,9 @@
 
 // =====================================================================
-// HOME: swipe through your tanks; everything under the tank follows the one in view
+// HOME: swipe through your tanks; the panel under the tank follows the one in view: what to do and when, its fish, your tanks
 // Uses helpers from the main script, My fish (feeding, upgradeDoor, drawWeeds) and Breeding (predictDrop).
 // =====================================================================
-let homeSel = null, homeList = [], homeAim = 0;   // id of the tank in view; the tanks as {T, M}, the first to outgrow first; the one being scrolled to
+let homeSel = null, homeList = [], homeAim = 0, homeGoing = false;   // id of the tank in view; the tanks as {T, M}, the first to outgrow first; the one being scrolled to, and whether it was picked by name
 
 // Your tanks, plus one of its own for each fish that isn't in any tank yet. Before anything is added: the sample tank.
 function homeTanks() {
@@ -15,27 +15,33 @@ function homeTanks() {
   return list.map(T => ({T, M: tankModel(T)})).sort((a, b) => rank(a.M) - rank(b.M));
 }
 const homeFish = M => M.gs.map(g => g.linked).filter(Boolean);
+const homeUntil = m => { const d = new Date(); d.setDate(d.getDate() + m * 30.44); return d; };
+// Months until this tank is too small, or null for never. A fish on its own has a finer estimate, the one My fish shows.
+const homeLasts = ({M}) => { const f = homeFish(M); if (f.length !== 1 || M.gs.length !== 1) return M.outgrown; const F = fishFacts(f[0]); return F.need ? F.q.p50 : null; };
 const homeNames = list => { const n = list.map(x => esc(x.name)); return n.length < 3 ? n.join(' and ') : `${n[0]}, ${n[1]} and ${n.length - 2} more`; };
 
 // ----- What needs doing in this tank, soonest first -----
-function homeAgenda({T, M}) {
-  const today = isoDate(todayISO()), list = [], fish = homeFish(M), add = x => list.push(x);
+// pic: a drawing from HABIT_ART. p: what comes first on the same day.
+function homeAgenda(x0) {
+  const {T, M} = x0, today = isoDate(todayISO()), list = [], fish = homeFish(M), add = x => list.push(x);
+  const feedSay = l => l.length < 3 ? `Feed ${homeNames(l)}` : 'Feed your fish';
   const hungry = fish.filter(f => feeding(f).next === 'Today');
-  if (hungry.length) add({t: today, word: 'Today', title: `Feed ${homeNames(hungry)}`, sub: hungry.length === 1 ? feeding(hungry[0]).rule : `${hungry.length} fish are due`, act: 'Fed', go: `homeFed('${hungry.map(f => f.id).join(',')}')`});
+  if (hungry.length) add({t: today, word: 'Today', pic: 'meal', p: 1, title: feedSay(hungry), sub: hungry.length === 1 ? feeding(hungry[0]).rule : hungry.length < 3 || hungry.length === fish.length ? `${hungry.length} fish are hungry` : homeNames(hungry), act: 'Fed', go: `homeFed('${hungry.map(f => f.id).join(',')}')`});
   else {
     const later = fish.filter(f => !feeding(f).auto).map(f => { const d = feeding(f); return {f, d, wait: d.every ? Math.max(0, d.every - d.since) : null}; }).filter(x => x.wait !== null).sort((a, b) => a.wait - b.wait);
-    if (later.length) { const next = later.filter(x => x.wait === later[0].wait); add({t: addDays(today, next[0].wait), title: `Feed ${homeNames(next.map(x => x.f))}`, sub: next.length === 1 ? next[0].d.rule : `${next.length} fish are due`}); }
+    if (later.length) { const next = later.filter(x => x.wait === later[0].wait); add({t: addDays(today, next[0].wait), pic: 'meal', p: 1, title: feedSay(next.map(x => x.f)), sub: next.length === 1 ? next[0].d.rule : next.length < 3 || next.length === fish.length ? `${next.length} fish` : homeNames(next.map(x => x.f))}); }
   }
   // a length every five weeks, like the bar on My fish
   const logs = fish.map(f => { const m = f.measurements.map(x => x.date).sort().pop() || f.acquired; return {f, last: m, due: addDays(isoDate(m), 35)}; }).sort((a, b) => a.due - b.due), late = logs.filter(x => x.due <= today);
-  if (late.length) add({t: today, word: 'Now', title: `Measure ${homeNames(late.map(x => x.f))}`, sub: late.length === 1 ? guessed(late[0].f) ? 'her length is a guess' : `last one ${showDate(late[0].last)}` : 'to keep the dates accurate', act: 'Log', go: `homeLog('${late[0].f.id}')`});
-  else if (logs.length) add({t: logs[0].due, title: `Measure ${esc(logs[0].f.name)}`, sub: guessed(logs[0].f) ? 'her length is a guess' : `last one ${showDate(logs[0].last)}`, act: 'Log', go: `homeLog('${logs[0].f.id}')`});
+  if (late.length) add({t: today, word: 'Now', pic: 'space', p: 5, title: `Measure ${homeNames(late.map(x => x.f))}`, sub: late.length === 1 ? guessed(late[0].f) ? 'her length is a guess' : `last one ${showDate(late[0].last)}` : 'to keep the dates accurate', act: 'Log', go: `homeLog('${late[0].f.id}')`});
+  else if (logs.length) add({t: logs[0].due, pic: 'space', p: 5, title: `Measure ${esc(logs[0].f.name)}`, sub: guessed(logs[0].f) ? 'her length is a guess' : `last one ${showDate(logs[0].last)}`, act: 'Log', go: `homeLog('${logs[0].f.id}')`});
   const w = waterState(T);   // once a first water change has been logged
-  if (w.last) add({t: w.left <= 0 ? today : w.due, word: w.left < 0 ? 'Now' : w.left === 0 ? 'Today' : '', title: `Change about ${w.last.pct}% of the water`, sub: w.since ? `last changed ${daysTxt(w.since)} ago` : 'changed today', ...(w.since ? {act: 'Done', go: `homeWater('${T.id}')`} : {})});
+  if (w.last) add({t: w.left <= 0 ? today : w.due, word: w.left < 0 ? 'Now' : w.left === 0 ? 'Today' : '', pic: 'water', p: 3, title: 'Change the water', sub: w.since ? `last done ${daysTxt(w.since)} ago` : 'done today', ...(w.since ? {act: 'Done', go: `homeWater('${T.id}')`} : {})});
+  else if (!isSample(T) && !T.loose && M.gs.length) add({t: today, day: 'Any time', pic: 'water', p: 3, title: 'Change the water', sub: 'not logged yet', act: 'Done', go: `homeWater('${T.id}')`});
   // breeding fish in this tank, or with no tank chosen (those show under every tank so they aren't missed)
   BDB.females.filter(x => !isSample(x) && LB.species.some(s => s.id === x.speciesId)).forEach(x => {
     const placed = TDB.tanks.some(t => t.id === x.tankId), alone = !placed && x.fishId; if (placed ? x.tankId !== T.id : alone && T.id !== 'f:' + x.fishId) return;   // on My fish but in no tank: only under her own slide
-    const sp = lbSpecies(x.speciesId), where = placed ? '' : ' &middot; no tank chosen', view = {anyTank: !placed && !alone, act: 'View', go: `homeBreed('${x.id}')`}, last = byDate(x.births).pop();
+    const sp = lbSpecies(x.speciesId), where = placed ? '' : ' &middot; no tank chosen', view = {pic: 'fry', p: 4, anyTank: !placed && !alone, act: 'View', go: `homeBreed('${x.id}')`}, last = byDate(x.births).pop();
     const due = (from, to, title) => { if (to >= today) add({t: from > today ? from : today, word: from > today ? '' : 'Now', title, sub: `${esc(x.name)} &middot; ${dateRange(from, to)}${where}`, ...view}); };
     if (layers(sp)) {
       if (!last) return;
@@ -48,43 +54,30 @@ function homeAgenda({T, M}) {
       add({t: p.start > today ? p.start : today, word: p.start > today ? '' : 'Now', title: `${esc(x.name)}'s fry are ${over ? 'overdue' : 'due'}`, sub: dateRange(p.start, p.end) + where, ...view});
     }
   });
-  if (M.outgrown !== null) {
-    const now = M.outgrown <= 0;
-    add({t: now ? today : addDays(today, M.outgrown * 30.44), word: now ? 'Now' : '', month: M.outgrown > 2, title: `Upgrade ${esc(T.name)}`, sub: now ? 'already too small' : `in about ${countdown(M.outgrown)}`, act: 'Plan', go: homeUpgradeGo(T, M)});
+  const lasts = M.gs.length ? homeLasts(x0) : null;
+  if (lasts !== null) {
+    const now = lasts <= 0;
+    add({t: now ? today : addDays(today, lasts * 30.44), word: now ? 'Now' : '', month: lasts > 2, big: now, pic: 'tank', p: 2, title: 'Get a bigger tank', sub: now ? 'This one is too small' : `in about ${countdown(lasts)}`, act: 'Plan', go: homeUpgradeGo(T, M)});
   }
-  return list.sort((a, b) => a.t - b.t || !!b.word - !!a.word);
+  return list.sort((a, b) => a.t - b.t || !!b.word - !!a.word || a.p - b.p);
 }
-function homeRow(x) {
-  const mon = dateTxt(x.t, {month: 'short'});
-  const date = x.word ? `<b>${x.word}</b>` : x.month ? `<small>${x.t.getFullYear()}</small><b>${mon}</b>` : `<small>${mon}</small><b>${x.t.getDate()}</b>`;
-  return `<div class="ag${x.word ? ' hot' : ''}"><span class="dt">${date}</span><span class="tx"><b>${x.title}</b><small>${x.sub}</small></span>${x.act ? `<button type="button" class="do" onclick="${x.go}" aria-label="${x.act}: ${x.title}">${x.act}</button>` : ''}</div>`;
+function homeDay(x) {
+  if (x.word || x.day) return x.day || 'Today';
+  const n = Math.round((x.t - isoDate(todayISO())) / DAY);
+  return x.month ? dateTxt(x.t, {month: 'short', year: 'numeric'}) : n < 1 ? 'Today' : n === 1 ? 'Tomorrow' : n < 7 ? dateTxt(x.t, {weekday: 'long'}) : dateTxt(x.t, {month: 'short', day: 'numeric'});
 }
+// the jobs along a line, under the day they are for
+const homeLine = jobs => jobs.map((x, i) => { const d = homeDay(x); return `${i && homeDay(jobs[i - 1]) === d ? '' : `<h3 class="hday${d === 'Today' ? ' now' : ''}">${d}</h3>`}<div class="hjob${x.big ? ' big' : x.word ? ' hot' : ''}"><span class="hpic2">${pixelPic(HABIT_ART[x.pic])}</span><div class="hbox"><span class="tx"><b>${x.title}</b><small>${x.sub}</small></span>${x.act ? `<button type="button" class="do" onclick="${x.go}" aria-label="${x.act}: ${x.title}">${x.act}</button>` : ''}</div></div>`; }).join('');
 
 // ----- The tank itself, one slide each -----
 // One fish of yours: its own Tank tab. Several, or the sample: the page of that tank.
 const homeUpgradeGo = (T, M) => { const f = homeFish(M); return f.length === 1 && M.gs.length === 1 ? `homePlan('${f[0].id}')` : `openTank('${T.id}', true)`; };
-const figBox = (cls, pic, val, label, go, more = '') => `<button type="button" class="lkfig ${cls}" onclick="${go}"${more}>${icon(pic)}<b>${val}</b><small>${label}</small></button>`;
 function homeSlide({T, M}, i) {
-  const n = M.gs.reduce((a, g) => a + g.n, 0), used = Math.round(100 * M.need(0).vol / M.tank.gal), o = M.outgrown, w = waterState(T), many = homeList.length > 1;
-  const mine = homeFish(M), one = mine[0], solo = mine.length === 1 && M.gs.length === 1, lasts = solo ? (F => F.need ? F.q.p50 : null)(fishFacts(one)) : o;   // a fish on its own has a finer estimate, the one My fish shows
-  const year = m => { const d = new Date(); d.setDate(d.getDate() + m * 30.44); return dateTxt(d, {month: 'long', year: 'numeric'}); };
-  const [a, b] = !n ? ['An empty tank', 'ready for fish'] : lasts === null ? ['Everyone fits', 'for life'] : lasts <= 0 ? ['Too small already', 'time for a bigger tank'] : [n === 1 ? 'Your fish fits' : 'Everyone fits', `until ${year(lasts)}`];
-  const open = T.loose ? `homePlan('${one.id}', true)` : `openTank('${T.id}')`;
+  const n = M.gs.reduce((a, g) => a + g.n, 0), o = M.outgrown, many = homeList.length > 1, lasts = homeLasts({T, M});
+  const [a, b] = !n ? ['An empty tank', 'ready for fish'] : lasts === null ? ['Everyone fits', 'for life'] : lasts <= 0 ? ['Too small already', 'time for a bigger tank'] : [n === 1 ? 'Your fish fits' : 'Everyone fits', `until ${dateTxt(homeUntil(lasts), {month: 'long', year: 'numeric'})}`];
   return `<div class="hslide" role="group" aria-label="${esc(T.name)}, tank ${i + 1} of ${homeList.length}"><div class="lktitle"><b>${a}</b> <b class="w2">${b}</b></div>
-    <div class="ltank">${lkArt('lamp')}<div class="hwhen"><b>${esc(T.name.replace(' (sample data)', ''))}${isSample(T) ? SAMPLE_TAG : ''}</b><small>${volTxt(M.tank.gal)}${i === 0 && many && o > 0 ? ', first to outgrow' : ''}</small></div><div class="hstage"></div>${murkLayer(T)}${shareBtn('tank', 'Share this tank', T.id)}</div><i class="lkbar"></i>
-    <div class="lkcab"><div class="hcab"><div class="lkfigs">${n ? figBox(used > 100 ? 'or' : '', 'glass', used > 100 ? 'Over full' : used + '%', 'Room used', open) : figBox('', 'plus', 'Add a fish', 'to get started', `homeAdd('${T.id}')`)}${
-      figBox('or', 'drop', !w.last ? 'Not set' : w.left < 0 ? 'Overdue' : w.left === 0 ? 'Today' : daysTxt(w.left), 'Water change', T.loose ? open : `homeWaterRow('${T.id}')`)}${
-      figBox('gr', 'clock', !n ? '&ndash;' : lasts === null ? 'For life' : lasts <= 0 ? 'Now' : countdown(lasts), lasts !== null && lasts <= 0 ? 'Bigger tank' : 'Tank lasts', n ? homeUpgradeGo(T, M) : open)}</div>${homeWeek({T, M})}</div></div></div>`;
+    <div class="ltank">${lkArt('lamp')}<div class="hwhen"><b>${esc(T.name.replace(' (sample data)', ''))}${isSample(T) ? SAMPLE_TAG : ''}</b><small>${volTxt(M.tank.gal)}${i === 0 && many && o > 0 ? ', first to outgrow' : ''}</small></div><div class="hstage"></div>${murkLayer(T)}${shareBtn('tank', 'Share this tank', T.id)}</div></div>`;
 }
-// This week at a glance: a drop on the day the water is due, a dot for anything else.
-function homeWeek(x) {
-  const today = isoDate(todayISO()), w = waterState(x.T), jobs = homeAgenda(x), from = addDays(today, -((today.getDay() + 6) % 7)), same = (a, b) => a.toDateString() === b.toDateString();
-  const drop = w.last ? (w.left <= 0 ? today : w.due) : null, first = drop && drop > addDays(from, 6) && drop <= addDays(today, 5) ? addDays(today, -1) : from;   // slid along when the water change is just past Sunday
-  const day = d => dateTxt(d, {weekday: 'long'}), say = !w.last ? 'This week' : w.left < 0 ? 'Water change overdue' : w.left === 0 ? 'Water change today' : w.left === 1 ? 'Water change tomorrow' : w.left < 7 ? `Water change on ${day(drop)}` : `Water change on ${dateTxt(drop, {month: 'short', day: 'numeric'})}`;
-  return `<div class="hweek"><p><b>${say}</b><span>${w.last && w.left > 1 ? `in ${daysTxt(w.left)}` : ''}</span></p><div class="wk7">${Array.from({length: 7}, (_, i) => { const d = addDays(first, i), now = same(d, today), wet = drop && same(d, drop), job = !wet && d >= today && jobs.some(j => same(j.t, d));
-    return `<span class="${now ? 'now' : ''}${d < today ? ' past' : ''}"><em>${dateTxt(d, {weekday: 'short'})}</em><i class="${wet ? 'wet' : job ? 'job' : ''}">${wet ? icon('drop') : ''}</i><b>${d.getDate()}</b></span>`; }).join('')}</div></div>`;
-}
-const homeWaterRow = id => { openTank(id); if (foldNow(curTank()) !== 'water') tankFold('water'); const r = $('fold_water'); if (r) window.scrollBy(0, r.getBoundingClientRect().top - 90); };
 // The fish in rows, drawn to scale with each other and never overlapping.
 function homeSwim(stage, M) {
   const all = []; M.gs.forEach(g => { for (let k = 0; k < g.n; k++) { const id = lookOf(g.sp, g.at(0), g.sex === 'mix' ? (k % 2 ? 'm' : 'f') : g.sex); all.push({id, cm: drawnCm(id, g.at(0)), k}); } });
@@ -114,27 +107,37 @@ function homeSwim(stage, M) {
 }
 
 // ----- Everything under the tank, for the one in view -----
-function homeTankPic(M) {
-  const [num, word] = !M.gs.length ? ['&ndash;', ''] : M.outgrown === null ? ['OK', ''] : M.outgrown <= 0 ? ['Now', ''] : countdown(M.outgrown).split(' ');
-  return statSvg('spbuy', 100, 72, 'Time left in this tank', `<rect class="empty" x="3" y="5" width="94" height="62" rx="6"/><path class="used" d="M4.5 18q11.5-4 23 0t23 0t23 0t22 0v43.500a4 4 0 0 1-4 4h-83a4 4 0 0 1-4-4Z"/><rect class="rim" x="3" y="5" width="94" height="62" rx="6"/><text class="num" x="50" y="${word ? 44 : 50}">${num}</text>${word ? `<text class="unit" x="50" y="59">${word}</text>` : ''}`);
+const homeOpen = ({T, M}) => T.loose ? `homePlan('${homeFish(M)[0].id}', true)` : `openTank('${T.id}')`;
+let homeAll = false;   // every tank in the list, not only the first three
+function homeTankRow(x) {
+  const n = x.M.gs.reduce((a, g) => a + g.n, 0), m = homeLasts(x), late = n && m !== null && m <= 0;
+  const say = !n ? 'Empty' : m === null ? 'Fits for life' : late ? 'Too small' : `Fits until ${dateTxt(homeUntil(m), m < 12 ? {month: 'short', year: 'numeric'} : {year: 'numeric'})}`;
+  return `<button type="button" class="htrow" onclick="${homeOpen(x)}"><span class="hpic2">${pixelPic(HABIT_ART.tank)}</span><span class="tx"><b>${esc(x.T.name)}</b><small>${volTxt(x.M.tank.gal)}, ${n ? `${n} fish` : 'no fish'}</small></span><span class="hfit${late ? ' late' : ''}">${say}</span></button>`;
 }
+// The names of your tanks, thin enough for a few side by side. A dot: something to do there today.
+function homeTabs() {
+  const box = $('homeTabs'), at = [...box.children].indexOf(document.activeElement), i = homeIndex();
+  box.innerHTML = homeList.length < 2 ? '' : homeList.map((x, k) => `<button type="button" class="${k === i ? 'on' : ''}" aria-pressed="${k === i}" onclick="homeGo(${k})"><span>${esc(x.T.name)}</span>${homeAgenda(x).some(a => a.word && !a.anyTank) ? '<i role="img" aria-label="Something to do today"></i>' : ''}</button>`).join('');
+  if (at >= 0 && box.children[at]) box.children[at].focus({preventScroll: true});   // these are rebuilt, so keep keyboard focus in place
+}
+function homeTabOn(i, still) {   // light up one name, and bring it into view
+  const box = $('homeTabs'), b = box.children[i]; if (!b) return;
+  [...box.children].forEach((x, k) => { x.classList.toggle('on', k === i); x.setAttribute('aria-pressed', k === i); });
+  box.scrollTo({left: b.offsetLeft - (box.clientWidth - b.offsetWidth) / 2, behavior: still || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+}
+let homeShown = null;   // the tank the panel was last drawn for
 function homeDetails() {
-  const i = homeIndex(), {T, M} = homeList[i], jobs = homeAgenda(homeList[i]), mine = homeFish(M), sample = isSample(T);
+  const i = homeIndex(), {T, M} = homeList[i], jobs = homeAgenda(homeList[i]), mine = homeFish(M), row = document.querySelector('#homeMore .hfish'), left = row && homeShown === T.id ? row.scrollLeft : 0, many = homeList.length > 3;
   const cards = M.gs.map(g => {
-    const f = g.linked, now = g.at(0), rate = f ? fishFacts(f).rate : Math.max(0, g.at(1) - now), inner = `<span class="fp">${smallFish(lookOf(g.sp, now, g.sex), 46)}</span><span class="ft"><b>${esc(f ? f.name : g.sp.name)}${g.n > 1 ? ` &times; ${g.n}` : ''}</b><small>${fl(now)}</small><small>+${fl(rate)}/mo</small></span>`;
-    return f ? `<button type="button" class="mini" onclick="openFish('${f.id}')">${inner}</button>` : `<div class="mini">${inner}</div>`;
+    const f = g.linked, now = g.at(0), name = esc(f ? f.name : g.sp.name), inner = `<span class="hsq">${smallFish(lookOf(g.sp, now, g.sex), 62)}${g.n > 1 ? `<i>&times;${g.n}</i>` : ''}</span><b>${name}</b><small>${fl(now)}</small>`;
+    return f ? `<button type="button" onclick="openFish('${f.id}')">${inner}</button>` : `<div>${inner}</div>`;
   }).join('');
-  const tiles = homeList.map((x, k) => { const o = x.M.outgrown, busy = k !== i && homeAgenda(x).some(a => a.word && !a.anyTank);
-    return `<button type="button" class="mini${k === i ? ' on' : ''}" aria-pressed="${k === i}" onclick="homeGo(${k}, true)"><b>${esc(x.T.name)}</b><span class="tp">${homeTankPic(x.M)}${busy ? '<i class="todo" role="img" aria-label="Something to do"></i>' : ''}</span><small>${!x.M.gs.length ? 'empty' : o === null ? 'no upgrade needed' : o <= 0 ? 'upgrade needed' : `until upgrade<br>${dateAt(o)}`}</small></button>`; }).join('');
-  $('homeMain').innerHTML = `<div class="sechead"><h2>Coming up</h2><span>${esc(T.name)}</span></div><div class="card agenda">${jobs.map(homeRow).join('') || `<p class="none">Nothing coming up in this tank.</p>`}</div>`;
-  $('homeMore').innerHTML = `<div>${cards ? `<div class="sechead"><h2>In this tank</h2>${mine.length ? '<span>Tap a fish to open it</span>' : ''}</div><div class="fl">${cards}</div>${T.loose ? `<p class="hint">Not in a tank in My tanks yet. <button type="button" class="linkbtn" onclick="homePlan('${mine[0].id}', true)">Choose one</button></p>` : ''}` : ''}</div>
-    <div>${homeList.length > 1 ? `<div class="sechead"><h2>Your tanks</h2><button type="button" onclick="openTank('${T.loose ? TDB.sel || '' : T.id}')">My tanks</button></div><div class="tk3">${tiles}</div>` : ''}</div>`;
-  $('homeQuick').innerHTML = `${mine.length ? `<button type="button" class="btn primary" onclick="homeLog('${mine[0].id}')">Log a length</button>` : ''}<button type="button" class="btn${mine.length ? '' : ' primary'}" onclick="homeAdd('${T.id}')">+ Add ${sample ? 'your first' : 'a'} fish</button>${!sample && !T.loose && M.gs.length && !waterState(T).last ? `<button type="button" class="btn" onclick="homeWater('${T.id}')">Changed water</button>` : ''}`;
+  homeTabs(); homeTabOn(i, homeShown !== T.id && !row);
+  $('homeMain').innerHTML = homeLine(jobs) || `<p class="hnone">${M.gs.length ? 'Nothing coming up in this tank.' : 'Nothing to do here yet. Add a fish to get started.'}</p>`;
+  $('homeMore').innerHTML = `<div class="sechead"><h2>In this tank</h2>${mine.length ? '<span>Tap a fish to open it</span>' : ''}</div><div class="hfish">${cards}<button type="button" class="addt" onclick="homeAdd('${T.id}')" aria-label="Add a fish to ${esc(T.name)}"><span class="hsq" aria-hidden="true">+</span><b>Add</b><small>&nbsp;</small></button></div>${T.loose ? `<p class="hint">Not in a tank in My tanks yet. <button type="button" class="linkbtn" onclick="homePlan('${mine[0].id}', true)">Choose one</button></p>` : ''}${
+    homeList.length > 1 ? `<div class="sechead"><h2>Your tanks</h2>${many ? `<button type="button" id="homeAllBtn" aria-expanded="${homeAll}" onclick="homeAll = !homeAll; homeDetails(); $('homeAllBtn').focus({preventScroll: true})">${homeAll ? 'Show less' : `See all ${homeList.length}`}</button>` : `<button type="button" onclick="openTank('${T.loose ? TDB.sel || '' : T.id}')">My tanks</button>`}</div><div class="htlist">${homeList.slice(0, homeAll ? 999 : 3).map(homeTankRow).join('')}</div>` : ''}`;
+  document.querySelector('#homeMore .hfish').scrollLeft = left; homeShown = T.id;
   document.querySelectorAll('#homeTanks > .hslide').forEach((el, k) => { el.inert = k !== i; });
-  const at = [...$('homeDots').children].indexOf(document.activeElement);   // these are rebuilt, so keep keyboard focus in place
-  const n = homeList.length, arrow = d => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-  $('homeDots').innerHTML = n < 2 ? '' : `<button type="button" class="arr" onclick="homeGo(homeAim - 1)" ${i ? '' : 'disabled'} aria-label="Previous tank">${arrow('m14 6-6 6 6 6')}</button>${n > 8 ? `<b>${i + 1} of ${n}</b>` : homeList.map((x, k) => `<button type="button" class="dot${k === i ? ' on' : ''}" onclick="homeGo(${k})" aria-label="${esc(x.T.name)}"${k === i ? ' aria-current="true"' : ''}></button>`).join('')}<button type="button" class="arr" onclick="homeGo(homeAim + 1)" ${i < n - 1 ? '' : 'disabled'} aria-label="Next tank">${arrow('m10 6 6 6-6 6')}</button>`;
-  if (at >= 0 && $('homeDots').children[at]) $('homeDots').children[$('homeDots').children[at].disabled ? i + 1 : at].focus({preventScroll: true});
   paintChipFish($('homeView'));
 }
 
@@ -143,14 +146,14 @@ function renderHome() {
   homeList = homeTanks();
   if (!homeList.some(x => x.T.id === homeSel)) homeSel = homeList[0].T.id;
   const sample = isSample(homeList[0].T);
-  v.innerHTML = `<h1 class="vh">Home</h1>${lkLamp()}<div class="htanks bleed" id="homeTanks" role="region" aria-label="Your tanks">${homeList.map(homeSlide).join('')}</div><div class="hdots" id="homeDots"></div>
+  v.innerHTML = `<h1 class="vh">Home</h1>${lkLamp()}<div class="htanks bleed" id="homeTanks" role="region" aria-label="Your tanks">${homeList.map(homeSlide).join('')}</div>
+    <div class="hpanel bleed"><div class="htabs" id="homeTabs" role="group" aria-label="Choose a tank"></div>
     ${sample ? `<p class="samplenote">This is a sample tank so you can look around. ${addHint('fish', 'homeAddFirst')}</p>` : ''}
-    <div class="dgrid"><div id="homeMain" aria-live="polite"></div><div id="homeMore"></div></div><div class="quick" id="homeQuick"></div>
-    <div class="row fishfoot">${dataButtons()}</div>
-    ${sample ? '<p class="samplenote moved">Used this app on another phone or at its old address? Tap Export data there, then Import data here.</p>' : ''}`;
+    <div class="hgrid"><div id="homeMain" aria-live="polite"></div><div id="homeMore"></div></div>
+    ${sample ? `<p class="samplenote moved">Used this app on another phone or at its old address? Tap Export data there, then Import data here.</p><div class="row fishfoot">${dataButtons()}</div>` : ''}</div>`;
   lkPaint(v);
   document.querySelectorAll('#homeTanks > .hslide').forEach((el, i) => homeSwim(el.querySelector('.hstage'), homeList[i].M));
-  homeDetails();
+  homeShown = null; homeDetails();
   homeWire();
 }
 const homeIndex = () => Math.max(0, homeList.findIndex(x => x.T.id === homeSel));
@@ -161,11 +164,11 @@ function homeWire() {
   homeAim = homeIndex(); box.scrollLeft = homeAim * homeStep();
   box.addEventListener('scroll', () => {   // the tank nearest the middle is the one in view
     if (!box.offsetParent) return;   // left Home mid-swipe: nothing to measure
-    const i = homeSeen();
-    $('homeDots').querySelectorAll('.dot').forEach((d, k) => d.classList.toggle('on', k === i));
+    const i = homeSeen(), on = $('homeTabs').children[i]; if (!homeGoing && on && !on.classList.contains('on')) homeTabOn(i);
     // the rest waits until the tank has come to rest: rebuilding the page mid-swipe makes the browser snap back
-    clearTimeout(wait); wait = setTimeout(() => { if (drag || !box.offsetParent) return; homeAim = i; if (homeList[i].T.id !== homeSel) { homeSel = homeList[i].T.id; homeDetails(); } }, 110);
+    clearTimeout(wait); wait = setTimeout(() => { if (drag || !box.offsetParent) return; homeGoing = false; homeAim = i; if (homeList[i].T.id !== homeSel) { homeSel = homeList[i].T.id; homeDetails(); } }, 110);
   }, {passive: true});
+  ['touchstart', 'pointerdown', 'wheel'].forEach(k => box.addEventListener(k, () => { homeGoing = false; }, {passive: true}));
   // touch swipes scroll by themselves; this lets a mouse drag too
   box.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button === 0 && !e.target.closest('button')) { drag = {x: e.clientX, left: box.scrollLeft, i: homeIndex()}; box.classList.add('drag'); box.setPointerCapture(e.pointerId); } });
   box.addEventListener('pointermove', e => { if (drag) box.scrollLeft = drag.left - (e.clientX - drag.x); });
@@ -174,11 +177,12 @@ function homeWire() {
     const d = e.clientX - drag.x, i = drag.i + (d < -40 ? 1 : d > 40 ? -1 : 0); drag = null; box.classList.remove('drag'); homeGo(i);
   }));
 }
-function homeGo(i, top) {
+function homeGo(i) {
   homeAim = i = Math.max(0, Math.min(homeList.length - 1, i));
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  $('homeTanks').scrollTo({left: i * homeStep(), behavior: still ? 'auto' : 'smooth'});
-  if (top) window.scrollTo({top: 0, behavior: still ? 'auto' : 'smooth'});
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches, box = $('homeTanks');
+  homeGoing = Math.abs(box.scrollLeft - i * homeStep()) > 2;
+  if (homeList[i].T.id !== homeSel) { homeSel = homeList[i].T.id; homeDetails(); }   // the panel changes at once, so a quick tap never lands on the last tank's jobs
+  box.scrollTo({left: i * homeStep(), behavior: still ? 'auto' : 'smooth'});
 }
 let homeW = 0;
 window.addEventListener('resize', () => { const v = $('homeView'); if (v.offsetParent && v.clientWidth !== homeW) { homeW = v.clientWidth; renderHome(); } });   // not for a phone's address bar sliding away
