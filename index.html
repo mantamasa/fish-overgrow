@@ -1431,7 +1431,10 @@
   .bslots { position: absolute; left: 12px; right: 12px; top: auto; bottom: 7px; width: auto; height: 8px; border: 0; background: repeating-linear-gradient(90deg, #04203c8c 0 4.5px, transparent 4.5px 11px); }
   .bbox > span { position: absolute; left: 20px; right: 20px; top: 24px; bottom: 28px; display: block; } .fry { position: absolute; display: block; width: auto; height: auto; animation: none; } .fry canvas { filter: drop-shadow(0 2px 2px #04152a55); }
   .bbox.small { left: auto; right: 24px; top: 40px; width: 158px; height: 128px; transform: none; } .bbox.small > span { left: 8px; right: 8px; top: 12px; bottom: 20px; } .bbox.small .bcup { width: 20px; height: 20px; top: -11px; }
-  .behind { position: absolute; z-index: 1; left: 34px; bottom: 26px; } .mstat { position: absolute; z-index: 2; left: 20px; bottom: 22px; } .mumtank .fishmid { top: 160px; height: 160px; } .mumtank .lkmon em { max-width: 130px; }
+  .behind { position: absolute; z-index: 1; left: 34px; bottom: 26px; }
+  button.bhop { appearance: none; color: inherit; font: inherit; cursor: pointer; } button.behind { padding: 0; border: 0; background: none; } button.behind::after { content: ''; position: absolute; inset: -16px; } .frytank .bbox, .mumtank .fishmid { pointer-events: none; }   /* the fry open Fry, their mother opens Pregnancy: she is behind the clear box, so taps go through it */
+  .bhop canvas { transition: filter .15s; } @media (hover: hover) { .bhop:hover canvas { filter: brightness(1.14) drop-shadow(0 0 5px #ffffff8c); } .bbox.small:hover { border-color: #fff; } } .bhop:focus-visible { outline: 3px solid var(--acc); outline-offset: 6px; border-radius: 16px; }
+  .mstat { position: absolute; z-index: 2; left: 20px; bottom: 22px; } .mumtank .fishmid { top: 160px; height: 160px; } .mumtank .lkmon em { max-width: 130px; }
   .frytank .lkmon { left: 38px; top: 32px; } .frytank .lkpills { right: 34px; top: 34px; } .frytank .sharebtn, .fryspace ~ .sharebtn { bottom: 14px; }
   .lk svg.nest { inset: auto; width: auto; height: auto; position: absolute; z-index: 1; left: 50%; top: 14px; transform: translateX(-50%); } .nesttank .fishmid.low { top: 150px; height: 150px; } .nesttank .lkpills { top: 62px; } .nesttank .lkmon { top: 50px; } .fryspace { position: absolute; z-index: 1; left: 34px; right: 34px; top: 74px; bottom: 60px; }
   #breedView .upcard { box-sizing: border-box; border: 0; border-radius: 20px; background: var(--org); color: var(--orink); padding: 15px 18px; margin-bottom: 12px; } #breedView .upcard :is(.ul, .ut, .ue, .ub) { color: inherit; } #breedView .upcard .um { background: #33150033; } #breedView .upcard .um i { background: #331500; }
@@ -5968,14 +5971,14 @@ function breederBox(f, b, m, {unit, big, status}) {
   const keep = wide ? [] : [[0, 0, 104, 104], [W - 158, 0, 158, 92]], fry = frySpread(n, [fryPic(f, m)], size, W - 40, H - 52, keep.map(([x, y, w, h]) => [x - 20, y - 24, w, h]));
   const who = m.mate.id && m.mate.id !== f.speciesId ? m.mate.id : herPic(f);
   return breedStage({unit, big, note: 'old', label: `${f.name}'s fry: ${status}`, share: 'Share a fry card', cls: 'frytank', pills: [b.count != null ? `${b.count} fry` : `Born ${dateRange(m.born, m.born).replace(/, \d{4}$/, '')}`, status],
-    body: `<div class="behind" aria-hidden="true">${breedFish(who, wide ? 200 : 104, wide ? 90 : 56)}</div><div class="bbox" style="width:${W}px;height:${H}px">${BOX_PARTS}<span aria-hidden="true">${fry}</span></div>`});
+    body: `${f.fryOnly ? '<div class="behind" aria-hidden="true">' : `<button type="button" class="behind bhop" onclick="breedHop('preg')" aria-label="Back to ${esc(f.name)}" title="Back to ${esc(f.name)}">`}${breedFish(who, wide ? 200 : 104, wide ? 90 : 56)}${f.fryOnly ? '</div>' : '</button>'}<div class="bbox" style="width:${W}px;height:${H}px">${BOX_PARTS}<span aria-hidden="true">${fry}</span></div>`});
 }
 // The same box, small, at the back of the mother's tank. Her last brood is in it until they are safe to move.
 const BACK_SPOTS = [[20, 58], [58, 26], [54, 78], [7, 76], [34, 40], [68, 52], [8, 34], [44, 62], [30, 84]];   // percent across and down; the first few already spread out
 function backBox(f, b) {
   const m = b && fryModel(f, b), home = m && m.age < 365 && (m.never || m.p50 > m.age);
   const fry = !home ? '' : BACK_SPOTS.slice(0, drawnCount(b)).map(([x, y], i) => `<i class="fry" style="left:${x}%;top:${y}%;transform:rotate(${i * 5 % 14 - 6}deg)${i % 3 === 1 ? ' scaleX(-1)' : ''}">${breedFish(fryPic(f, m), fryGrow(m) * (.72 + i * 7 % 5 * .07), 40, i + 1)}</i>`).join('');
-  return `<div class="bbox small" aria-hidden="true">${BOX_PARTS}<span>${fry}</span></div>`;
+  return `<button type="button" class="bbox small bhop" onclick="breedHop('fry')" aria-label="See the fry of ${esc(f.name)}" title="See the fry">${BOX_PARTS}<span>${fry}</span></button>`;
 }
 let breedW = 0;
 window.addEventListener('resize', () => { const v = $('breedView'); if (v.offsetParent && v.clientWidth !== breedW) { breedW = v.clientWidth; if (!addingFemale && !addingFry) renderBreeding(true); } });
@@ -6178,6 +6181,7 @@ function pregnancyView(f) {
 let breedTab = 'preg';
 function breedEdit() { if (!$('bset')) setBreedTab('preg'); const c = $('bset'); if (!c) return; c.scrollIntoView({block: 'start'}); window.scrollBy(0, -90); $('bs_name').focus({preventScroll: true}); }
 function setBreedTab(t) { breedTab = t; renderBreeding(false); }
+function breedHop(t) { setBreedTab(t); const b = document.querySelector('#breedView .bhop'); if (b) b.focus({preventScroll: true}); }   // a tap on the fry or on their mother, in the tank
 // On a phone, a swipe left or right goes between Pregnancy and Fry. Not while something typed would be lost.
 wireSwipe('breedView', {
   ready: v => v.querySelector('.subtabs.two') && ![...v.querySelectorAll('input:not([type=range]), textarea')].some(e => e.type === 'checkbox' ? e.checked !== e.defaultChecked : e.value !== e.defaultValue),
@@ -6755,7 +6759,7 @@ const TOUR = [
   {tab: 'buy', spot: '#buySize', title: 'Got a tank already?', text: () => `${matchMedia('(pointer: fine)').matches ? 'Click' : 'Tap'} here and pick it, or type its size. We'll tell you how long your new fish will fit in it.`},
   {tab: 'fish', spot: '.chip.add', title: 'My fish', text: () => 'Tap + to add your fish. We\'ll tell you how big it is now, and when it needs a bigger tank.'},
   {tab: 'fish', sub: 'growth', demo: 'grow', spot: '.subtabs .on', title: 'Growth', text: () => 'Watch your fish get bigger over time. If it pops out of the water, it\'s too big for its tank!'},
-  {tab: 'breed', demo: 'days', spot: '.lkmon', title: 'Breeding', text: () => 'Got a pregnant fish? See when her babies are coming, and when they\'re big enough to join the big tank.'},
+  {tab: 'breed', demo: 'days', spot: '.lkmon', title: 'Breeding', text: () => 'Got a pregnant fish? See when her babies are coming, and when they\'re big enough to join the big tank. Tap the babies to see them up close.'},
   {tab: 'tanks', at: () => phoneMQ.matches ? $('logBtn') : $('plusBtn'), title: 'Log', text: () => 'Fed your fish? Changed the water? Save it here. Measure your fish now and then too, so our guesses get better.'},
   {tab: 'tanks', at: () => [...document.querySelectorAll('.setbtn, [onclick*="setOpen"]')].find(tourVis), title: 'Settings', text: () => 'Dark or light, cm or inches, litres or gallons: you pick! You can watch this tour again here too.'}];
 const tourVis = e => e && e.getClientRects().length > 0;

@@ -259,14 +259,14 @@ function breederBox(f, b, m, {unit, big, status}) {
   const keep = wide ? [] : [[0, 0, 104, 104], [W - 158, 0, 158, 92]], fry = frySpread(n, [fryPic(f, m)], size, W - 40, H - 52, keep.map(([x, y, w, h]) => [x - 20, y - 24, w, h]));
   const who = m.mate.id && m.mate.id !== f.speciesId ? m.mate.id : herPic(f);
   return breedStage({unit, big, note: 'old', label: `${f.name}'s fry: ${status}`, share: 'Share a fry card', cls: 'frytank', pills: [b.count != null ? `${b.count} fry` : `Born ${dateRange(m.born, m.born).replace(/, \d{4}$/, '')}`, status],
-    body: `<div class="behind" aria-hidden="true">${breedFish(who, wide ? 200 : 104, wide ? 90 : 56)}</div><div class="bbox" style="width:${W}px;height:${H}px">${BOX_PARTS}<span aria-hidden="true">${fry}</span></div>`});
+    body: `${f.fryOnly ? '<div class="behind" aria-hidden="true">' : `<button type="button" class="behind bhop" onclick="breedHop('preg')" aria-label="Back to ${esc(f.name)}" title="Back to ${esc(f.name)}">`}${breedFish(who, wide ? 200 : 104, wide ? 90 : 56)}${f.fryOnly ? '</div>' : '</button>'}<div class="bbox" style="width:${W}px;height:${H}px">${BOX_PARTS}<span aria-hidden="true">${fry}</span></div>`});
 }
 // The same box, small, at the back of the mother's tank. Her last brood is in it until they are safe to move.
 const BACK_SPOTS = [[20, 58], [58, 26], [54, 78], [7, 76], [34, 40], [68, 52], [8, 34], [44, 62], [30, 84]];   // percent across and down; the first few already spread out
 function backBox(f, b) {
   const m = b && fryModel(f, b), home = m && m.age < 365 && (m.never || m.p50 > m.age);
   const fry = !home ? '' : BACK_SPOTS.slice(0, drawnCount(b)).map(([x, y], i) => `<i class="fry" style="left:${x}%;top:${y}%;transform:rotate(${i * 5 % 14 - 6}deg)${i % 3 === 1 ? ' scaleX(-1)' : ''}">${breedFish(fryPic(f, m), fryGrow(m) * (.72 + i * 7 % 5 * .07), 40, i + 1)}</i>`).join('');
-  return `<div class="bbox small" aria-hidden="true">${BOX_PARTS}<span>${fry}</span></div>`;
+  return `<button type="button" class="bbox small bhop" onclick="breedHop('fry')" aria-label="See the fry of ${esc(f.name)}" title="See the fry">${BOX_PARTS}<span>${fry}</span></button>`;
 }
 let breedW = 0;
 window.addEventListener('resize', () => { const v = $('breedView'); if (v.offsetParent && v.clientWidth !== breedW) { breedW = v.clientWidth; if (!addingFemale && !addingFry) renderBreeding(true); } });
@@ -469,6 +469,7 @@ function pregnancyView(f) {
 let breedTab = 'preg';
 function breedEdit() { if (!$('bset')) setBreedTab('preg'); const c = $('bset'); if (!c) return; c.scrollIntoView({block: 'start'}); window.scrollBy(0, -90); $('bs_name').focus({preventScroll: true}); }
 function setBreedTab(t) { breedTab = t; renderBreeding(false); }
+function breedHop(t) { setBreedTab(t); const b = document.querySelector('#breedView .bhop'); if (b) b.focus({preventScroll: true}); }   // a tap on the fry or on their mother, in the tank
 // On a phone, a swipe left or right goes between Pregnancy and Fry. Not while something typed would be lost.
 wireSwipe('breedView', {
   ready: v => v.querySelector('.subtabs.two') && ![...v.querySelectorAll('input:not([type=range]), textarea')].some(e => e.type === 'checkbox' ? e.checked !== e.defaultChecked : e.value !== e.defaultValue),
