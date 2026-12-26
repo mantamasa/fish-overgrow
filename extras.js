@@ -434,7 +434,7 @@ function habitMove(id) {
 }
 function growthCard(f) {   // a fish: its size now, how much it has grown, and what it is like
   const F = fishFacts(f), {A, sp, now, last} = F, care = CARE[sp.id], many = f.count > 1, adult = Math.max(now, A.map.Linf);
-  const grown = now - A.L0 > .05 && A.eNow * 365 >= 1, sure = last ? now === last.L : A.eNow * 365 < 1, look = lookOf(sp, now, f.sex === 'mix' ? '' : f.sex), b = spriteBox(look), [num, u] = fl(now).split(' ');
+  const grown = now - A.L0 > .05 && fl(now) !== fl(A.L0) && A.eNow * 365 >= 1, sure = last ? now === last.L : A.eNow * 365 < 1, look = lookOf(sp, now, f.sex === 'mix' ? '' : f.sex), b = spriteBox(look), [num, u] = fl(now).split(' ');
   const months = A.eNow * 12, time = months < 2 ? daysTxt(Math.max(1, Math.round(A.eNow * 365.25))).replace(/^(\d+) days$/, (t, d) => d >= 14 ? `${Math.round(d / 7)} weeks` : t) : monthWords(months), done = now >= adult * .85;
   const long = adult * sp.length_multiplier, tank = unit === 'cm' ? (long < 100 ? `${Math.round(long / 5) * 5} cm` : `${(long / 100).toFixed(1).replace(/\.0$/, '')} m`) : `${ft(long / 2.54)} ft`;
   return shareCard({kind: 'fish', stage: /^fry/.test(look) ? 'FRY' : done ? 'ADULT' : now < adult * .25 ? 'BABY' : 'GROWING', name: f.name.replace(/ \(sample\)$/, '') + (many ? ` \u00d7 ${f.count}` : ''),

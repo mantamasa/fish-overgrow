@@ -8,6 +8,18 @@
 <script>
 // pick the look before anything is drawn: the saved choice, else the device's setting
 (function () { var t; try { t = localStorage.getItem('fishgrow.theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'; document.documentElement.dataset.theme = t; })();
+// Phones show everything at 80%, so more fits on the screen. It is the same as zooming out: the page is laid out 1.25 times wider, and every size in the code still counts.
+(function () {
+  var was, wait; function view(x) { document.querySelector('meta[name=viewport]').content = 'width=device-width, initial-scale=' + (was ? .8 : 1) + x; }
+  function fit() {
+    var small = Math.min(screen.width, screen.height) <= 500; if (small === was) return; was = small;   // again when a folding phone opens
+    document.documentElement.classList.toggle('small', small); if (!small) { clearTimeout(wait); return view(''); }
+    // The browser remembers how far a tab was zoomed in, also from before the page had this size. So hold it at 80% while it loads, then let two fingers zoom again.
+    view(', maximum-scale=.8'); clearTimeout(wait); var free = function () { clearTimeout(wait); wait = setTimeout(function () { view(', maximum-scale=5');
+      var b = document.body; b.style.paddingBottom = '1px'; requestAnimationFrame(function () { requestAnimationFrame(function () { b.style.paddingBottom = ''; }); }); }, 600); };   // Chrome only takes the new limit when the page's size changes, so make it a hair taller for a moment
+    if (document.readyState === 'complete') free(); else addEventListener('load', free, {once: true}); }
+  fit(); addEventListener('resize', fit);
+})();
 </script>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -1 16 16' shape-rendering='crispEdges'%3E%3Cstyle%3E.lw1%7Bfill:%238cc8f5%7D.lw2%7Bfill:%233f9be6%7D.lw3%7Bfill:%232277bd%7D@media(prefers-color-scheme:dark)%7B.lw1%7Bfill:%23c9e9ff%7D.lw2%7Bfill:%2393d2ff%7D.lw3%7Bfill:%2362b3ee%7D%7D%3C/style%3E%3Crect x='6' y='0' width='8' height='1' class='lw1'/%3E%3Crect x='5' y='1' width='10' height='1' class='lw2'/%3E%3Crect x='4' y='2' width='3' height='1' class='lw2'/%3E%3Crect x='7' y='2' width='5' height='1' fill='%2316233a'/%3E%3Crect x='12' y='2' width='4' height='1' class='lw2'/%3E%3Crect x='1' y='3' width='1' height='1' fill='%2316233a'/%3E%3Crect x='4' y='3' width='2' height='1' class='lw2'/%3E%3Crect x='6' y='3' width='1' height='1' fill='%2316233a'/%3E%3Crect x='7' y='3' width='5' height='1' fill='%23ffb070'/%3E%3Crect x='12' y='3' width='1' height='1' fill='%2316233a'/%3E%3Crect x='13' y='3' width='3' height='1' class='lw2'/%3E%3Crect x='0' y='4' width='1' height='1' fill='%2316233a'/%3E%3Crect x='1' y='4' width='1' height='1' fill='%23ffb070'/%3E%3Crect x='2' y='4' width='1' height='1' fill='%2316233a'/%3E%3Crect x='4' y='4' width='1' height='1' class='lw2'/%3E%3Crect x='5' y='4' width='1' height='1' fill='%2316233a'/%3E%3Crect x='6' y='4' width='7' height='1' fill='%23ffb070'/%3E%3Crect x='13' y='4' width='1' height='1' fill='%2316233a'/%3E%3Crect x='14' y='4' width='2' height='1' class='lw2'/%3E%3Crect x='0' y='5' width='1' height='1' fill='%2316233a'/%3E%3Crect x='1' y='5' width='1' height='1' fill='%23ffb070'/%3E%3Crect x='2' y='5' width='1' height='1' fill='%23ff7d2a'/%3E%3Crect x='3' y='5' width='2' height='1' fill='%2316233a'/%3E%3Crect x='5' y='5' width='5' height='1' fill='%23ffb070'/%3E%3Crect x='10' y='5' width='2' height='1' fill='%23fff'/%3E%3Crect x='12' y='5' width='2' height='1' fill='%23ffb070'/%3E%3Crect x='14' y='5' width='1' height='1' fill='%2316233a'/%3E%3Crect x='15' y='5' width='1' height='1' class='lw2'/%3E%3Crect x='1' y='6' width='1' height='1' fill='%2316233a'/%3E%3Crect x='2' y='6' width='7' height='1' fill='%23ff7d2a'/%3E%3Crect x='9' y='6' width='1' height='1' fill='%23fff'/%3E%3Crect x='10' y='6' width='2' height='1' fill='%2316233a'/%3E%3Crect x='12' y='6' width='1' height='1' fill='%23fff'/%3E%3Crect x='13' y='6' width='1' height='1' fill='%23ff7d2a'/%3E%3Crect x='14' y='6' width='1' height='1' fill='%2316233a'/%3E%3Crect x='15' y='6' width='1' height='1' class='lw2'/%3E%3Crect x='1' y='7' width='1' height='1' fill='%2316233a'/%3E%3Crect x='2' y='7' width='2' height='1' fill='%23ff7d2a'/%3E%3Crect x='4' y='7' width='1' height='1' fill='%23e05a12'/%3E%3Crect x='5' y='7' width='4' height='1' fill='%23ff7d2a'/%3E%3Crect x='9' y='7' width='1' height='1' fill='%23fff'/%3E%3Crect x='10' y='7' width='2' height='1' fill='%2316233a'/%3E%3Crect x='12' y='7' width='1' height='1' fill='%23fff'/%3E%3Crect x='13' y='7' width='1' height='1' fill='%23ff7d2a'/%3E%3Crect x='14' y='7' width='1' height='1' fill='%2316233a'/%3E%3Crect x='15' y='7' width='1' height='1' class='lw2'/%3E%3Crect x='0' y='8' width='1' height='1' fill='%2316233a'/%3E%3Crect x='1' y='8' width='2' height='1' fill='%23ff7d2a'/%3E%3Crect x='3' y='8' width='2' height='1' fill='%2316233a'/%3E%3Crect x='5' y='8' width='5' height='1' fill='%23ff7d2a'/%3E%3Crect x='10' y='8' width='2' height='1' fill='%23fff'/%3E%3Crect x='12' y='8' width='1' height='1' fill='%23ff7d2a'/%3E%3Crect x='13' y='8' width='1' height='1' fill='%23b8420a'/%3E%3Crect x='14' y='8' width='1' height='1' fill='%2316233a'/%3E%3Crect x='15' y='8' width='1' height='1' class='lw2'/%3E%3Crect x='0' y='9' width='1' height='1' fill='%2316233a'/%3E%3Crect x='1' y='9' width='1' height='1' fill='%23e05a12'/%3E%3Crect x='2' y='9' width='1' height='1' fill='%2316233a'/%3E%3Crect x='4' y='9' width='1' height='1' class='lw2'/%3E%3Crect x='5' y='9' width='1' height='1' fill='%2316233a'/%3E%3Crect x='6' y='9' width='1' height='1' fill='%23e05a12'/%3E%3Crect x='7' y='9' width='5' height='1' fill='%23ff7d2a'/%3E%3Crect x='12' y='9' width='1' height='1' fill='%23e05a12'/%3E%3Crect x='13' y='9' width='1' height='1' fill='%2316233a'/%3E%3Crect x='14' y='9' width='2' height='1' class='lw2'/%3E%3Crect x='1' y='10' width='1' height='1' fill='%2316233a'/%3E%3Crect x='4' y='10' width='2' height='1' class='lw2'/%3E%3Crect x='6' y='10' width='1' height='1' fill='%2316233a'/%3E%3Crect x='7' y='10' width='5' height='1' fill='%23e05a12'/%3E%3Crect x='12' y='10' width='1' height='1' fill='%2316233a'/%3E%3Crect x='13' y='10' width='3' height='1' class='lw2'/%3E%3Crect x='4' y='11' width='3' height='1' class='lw2'/%3E%3Crect x='7' y='11' width='5' height='1' fill='%2316233a'/%3E%3Crect x='12' y='11' width='4' height='1' class='lw2'/%3E%3Crect x='5' y='12' width='10' height='1' class='lw2'/%3E%3Crect x='6' y='13' width='8' height='1' class='lw3'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -29,7 +41,7 @@
     --r: 10px;
   }
   * { box-sizing: border-box; }
-  html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+  html { background: var(--bg); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; --sm: 0px; } html.small { --sm: 13.1px; }   /* --sm: the smallest text gets, so little labels do not shrink with the rest on a phone */
   body { margin: 0; min-height: 100vh; color: var(--ink); font: 16px/1.55 var(--font);
     /* faint graph-paper grid */
     background: linear-gradient(rgba(98,201,176,.03) 1px, transparent 1px) 0 0 / 28px 28px,
@@ -49,7 +61,7 @@
   .brand .logo svg { display: block; width: 100%; height: 100%; }
   .brand .lw1 { fill: var(--logo-top); } .brand .lw2 { fill: var(--logo-water); } .brand .lw3 { fill: var(--logo-deep); }   /* the fish keeps its orange, the water gets darker in light mode */
   .brand b { display: block; font-size: 1.1rem; font-weight: 800; line-height: 1.15; letter-spacing: -.02em; }
-  .brand small { display: block; color: var(--muted); font-size: .78rem; line-height: 1.2; }
+  .brand small { display: block; color: var(--muted); font-size: max(.78rem, var(--sm)); line-height: 1.2; }
   .row { display: flex; gap: 10px; }
 
   /* tabs and segmented toggles */
@@ -76,7 +88,7 @@
   .empty { text-align: center; color: var(--muted); padding: 22px 20px; }
 
   /* form controls */
-  label { display: block; font-size: .74rem; font-weight: 800; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .09em; }
+  label { display: block; font-size: max(.74rem, var(--sm)); font-weight: 800; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .09em; }
   select, input[type=number], input[type=date], input[type=text] { width: 100%; min-height: 44px; padding: 9px 12px; font: inherit; font-weight: 500; color: var(--ink);
     background: var(--field); border: 2px solid var(--line-hi); border-radius: 8px; transition: border-color .15s, box-shadow .15s; }
   select:focus, input:focus { outline: none; border-color: var(--accent); box-shadow: 3px 3px 0 var(--band); }
@@ -102,7 +114,7 @@
     background: linear-gradient(180deg, var(--field), var(--water-lo)); border: 2px solid var(--line-hi); border-radius: 8px; }
   .fishpic::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: repeating-linear-gradient(90deg, var(--gravel1) 0 6px, var(--gravel2) 6px 12px); }
   .fishpic canvas { image-rendering: pixelated; display: block; height: auto; animation: bob 2.6s step-end infinite; }
-  .fishpic .cap { position: relative; z-index: 1; font-size: .78rem; font-style: italic; color: var(--muted); text-align: center; line-height: 1.2; margin-bottom: -6px; }
+  .fishpic .cap { position: relative; z-index: 1; font-size: max(.78rem, var(--sm)); font-style: italic; color: var(--muted); text-align: center; line-height: 1.2; margin-bottom: -6px; }
   button.fishpic { width: 100%; padding-left: 0; padding-right: 0; font: inherit; color: inherit; cursor: pointer; }
   button.fishpic .cap { padding: 0 8px; }
   button.fishpic .combo-chev { top: 8px; right: 8px; }
@@ -115,7 +127,7 @@
   .tankcap { text-align: center; margin-top: 12px; font-weight: 700; line-height: 1.35; }
   .tankcap small { display: block; font-weight: 500; color: var(--muted); font-size: .85rem; }
   .sizebar { margin-top: 16px; padding: 14px 16px 12px; background: var(--card); border: 2px solid var(--line-hi); border-radius: var(--r); box-shadow: 4px 4px 0 var(--edge); }
-  .sbtitle { font-size: .74rem; font-weight: 800; text-transform: uppercase; letter-spacing: .12em; color: var(--accent); margin-bottom: 10px; }
+  .sbtitle { font-size: max(.74rem, var(--sm)); font-weight: 800; text-transform: uppercase; letter-spacing: .12em; color: var(--accent); margin-bottom: 10px; }
   .sbtitle::before { content: "// "; opacity: .55; }
   /* fish-contest style measuring ruler: sand-coloured board, ink tick marks with numbers, and a sliding marker */
   .ruler { --rh: 74px; position: relative; height: var(--rh); margin: 6px 0 4px; }
@@ -124,7 +136,7 @@
   .rticks { position: absolute; inset: 0; color: #1d190c; }
   .rticks i { position: absolute; top: 0; width: 1px; background: #1d190c; transform: translateX(-50%); }
   .rticks i.mj { width: 2px; height: 34px; } .rticks i.hf { height: 24px; } .rticks i.qt { height: 17px; } .rticks i.mn { height: 11px; }
-  .rticks em { position: absolute; white-space: nowrap; top: 38px; transform: translateX(-50%); font-style: normal; font-weight: 800; font-size: .8rem; line-height: 1; font-variant-numeric: tabular-nums; }
+  .rticks em { position: absolute; white-space: nowrap; top: 38px; transform: translateX(-50%); font-style: normal; font-weight: 800; font-size: max(.8rem, var(--sm)); line-height: 1; font-variant-numeric: tabular-nums; }
   .sizebar input[type=range] { -webkit-appearance: none; appearance: none; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; background: transparent; cursor: ew-resize; }
   .sizebar input[type=range]::-webkit-slider-runnable-track { height: var(--rh); background: transparent; border: 0; }
   .sizebar input[type=range]::-moz-range-track { height: var(--rh); background: transparent; border: 0; }
@@ -188,12 +200,12 @@
   .pickpic { position: relative; flex: none; display: grid; place-items: center; height: 140px; margin-bottom: 8px; background: linear-gradient(180deg, var(--field), var(--water-lo)); }
   .pickpic::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: repeating-linear-gradient(90deg, var(--gravel1) 0 6px, var(--gravel2) 6px 12px); }
   .pickpic canvas { position: relative; z-index: 1; display: block; height: auto; image-rendering: pixelated; margin-bottom: 4px; }
-  .pickcard[aria-pressed=true] .pickpic::before { content: 'Selected'; position: absolute; z-index: 2; top: 6px; right: 6px; padding: 1px 7px; border-radius: 5px; font-size: .64rem; font-weight: 800;
+  .pickcard[aria-pressed=true] .pickpic::before { content: 'Selected'; position: absolute; z-index: 2; top: 6px; right: 6px; padding: 1px 7px; border-radius: 5px; font-size: max(.64rem, var(--sm)); font-weight: 800;
     letter-spacing: .07em; text-transform: uppercase; background: var(--accent); color: var(--accent-ink); }
   .pn, .ps, .pa { padding: 0 11px; }
   .pn { font-weight: 800; line-height: 1.25; }
-  .ps { font-style: italic; color: var(--muted); font-size: .8rem; line-height: 1.3; }
-  .pa { font-size: .78rem; color: var(--accent); margin-top: 3px; }
+  .ps { font-style: italic; color: var(--muted); font-size: max(.8rem, var(--sm)); line-height: 1.3; }
+  .pa { font-size: max(.78rem, var(--sm)); color: var(--accent); margin-top: 3px; }
   .pickcard mark { background: rgba(98,201,176,.28); color: inherit; border-radius: 3px; padding: 0 1px; }
   .pnone { grid-column: 1 / -1; }
   .sci { font-style: italic; color: var(--muted); margin: -6px 0 10px; }
@@ -208,7 +220,7 @@
     border: 2px solid var(--line-hi); border-radius: var(--r); box-shadow: 4px 4px 0 var(--edge); overflow: hidden; }
   .stat { display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start; text-align: left; padding: 15px 18px; border-right: 1px solid var(--line-hi); }
   .stat:last-child { border-right: 0; }
-  .stat .l { order: 1; font-size: .7rem; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .09em; }
+  .stat .l { order: 1; font-size: max(.7rem, var(--sm)); font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .09em; }
   .stat .v { order: 2; font-size: 1.8rem; font-weight: 800; line-height: 1.2; margin: 5px 0 3px; letter-spacing: -.04em; color: var(--accent); }
   .stat { position: relative; }
   .cmp { --aw: 148px; display: flex; align-items: center; justify-content: center; }
@@ -276,16 +288,16 @@
   table { width: 100%; border-collapse: collapse; font-size: .95rem; font-variant-numeric: tabular-nums; }
   th, td { text-align: left; padding: 10px 8px; border-bottom: 1px dashed var(--line-hi); vertical-align: top; }
   tbody tr:last-child td { border-bottom: 0; }
-  th { font-size: .7rem; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .09em; border-bottom: 2px solid var(--line-hi); }
+  th { font-size: max(.7rem, var(--sm)); font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .09em; border-bottom: 2px solid var(--line-hi); }
   td.n { white-space: nowrap; }
   tbody tr:hover td { background: var(--accent-soft); }
-  .tag { display: inline-block; font-size: .72rem; font-weight: 700; padding: 2px 9px; border-radius: 5px; background: var(--accent-soft); color: var(--accent); border: 1px solid currentColor; margin-left: 6px; vertical-align: middle; text-transform: none; letter-spacing: 0; }
-  .utag { display: block; width: fit-content; font-size: .66rem; font-weight: 800; padding: 2px 8px; margin: 6px 0 0; border-radius: 5px; border: 1px solid currentColor; text-transform: uppercase; letter-spacing: .07em; line-height: 1.5; }
+  .tag { display: inline-block; font-size: max(.72rem, var(--sm)); font-weight: 700; padding: 2px 9px; border-radius: 5px; background: var(--accent-soft); color: var(--accent); border: 1px solid currentColor; margin-left: 6px; vertical-align: middle; text-transform: none; letter-spacing: 0; }
+  .utag { display: block; width: fit-content; font-size: max(.66rem, var(--sm)); font-weight: 800; padding: 2px 8px; margin: 6px 0 0; border-radius: 5px; border: 1px solid currentColor; text-transform: uppercase; letter-spacing: .07em; line-height: 1.5; }
   p.hint .utag { display: inline-block; margin: 0 2px 0 0; vertical-align: baseline; }
   .utag.sug { color: var(--accent); background: var(--accent-soft); }
   .utag.req { color: var(--warn-ink); background: var(--warn-bg); }
   canvas.steppic { display: block; width: 100%; height: auto; margin: 10px 0 4px; border-radius: 6px; image-rendering: pixelated; }
-  .tlh { margin: 26px 0 0; font-size: .74rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .tlh { margin: 26px 0 0; font-size: max(.74rem, var(--sm)); font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
   .tlwrap { margin: 0 -4px; }
   .tline { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 6px 4px 14px; outline: none; }
   .tstep { flex: 1 0 236px; max-width: 330px; scroll-snap-align: start; display: flex; flex-direction: column; }
@@ -304,9 +316,9 @@
   .tnum { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: var(--bg); font-weight: 800; font-size: .85rem; display: grid; place-items: center; }
   .tcard dl { margin: 10px 0 0; border-top: 1px dashed var(--line-hi); }
   .tcard dl > div { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; align-items: baseline; }
-  .tcard dt { color: var(--muted); font-size: .68rem; font-weight: 800; text-transform: uppercase; letter-spacing: .09em; }
+  .tcard dt { color: var(--muted); font-size: max(.68rem, var(--sm)); font-weight: 800; text-transform: uppercase; letter-spacing: .09em; }
   .tcard dd { margin: 0; text-align: right; line-height: 1.35; }
-  .tcard dd small { display: block; color: var(--muted); font-size: .8rem; }
+  .tcard dd small { display: block; color: var(--muted); font-size: max(.8rem, var(--sm)); }
   .tlswipe { display: none; }
   .callout .megawarn { display: block; margin-top: 10px; padding-top: 10px; border-top: 1px dashed currentColor; font-weight: 600; font-size: .94em; }
   .tag.low { background: var(--warn-bg); color: var(--warn-ink); }
@@ -340,8 +352,8 @@
     .stats { box-shadow: 3px 3px 0 var(--edge); }
     .stat { padding: 13px 14px; }
     .stat .v { font-size: 1.45rem; }
-    .stat .l { font-size: .66rem; }
-    .stat .s { font-size: .76rem; }
+    .stat .l { font-size: max(.66rem, var(--sm)); }
+    .stat .s { font-size: max(.76rem, var(--sm)); }
     .picstats .v { min-height: 86px; gap: 6px; }
     .spbag { width: 70px; }
     .sppie { width: 60px; }
@@ -373,7 +385,7 @@
     table.resp tr:last-child { margin-bottom: 0; }
     table.resp tbody tr:hover td { background: none; }
     table.resp td { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 7px 0; border: 0; text-align: right; white-space: normal; }
-    table.resp td::before { content: attr(data-label); flex: none; color: var(--muted); font-size: .68rem; font-weight: 800; text-transform: uppercase; letter-spacing: .09em; text-align: left; }
+    table.resp td::before { content: attr(data-label); flex: none; color: var(--muted); font-size: max(.68rem, var(--sm)); font-weight: 800; text-transform: uppercase; letter-spacing: .09em; text-align: left; }
     table.resp td > span { line-height: 1.35; }
     table.resp td.ttl { display: block; text-align: left; font-size: 1.05rem; padding: 8px 0 8px; margin-bottom: 4px; border-bottom: 1px dashed var(--line-hi); }
     table.resp td.ttl::before { content: none; }
@@ -738,7 +750,7 @@ function openPicker(hidden, input, from) {   // from: what was tapped, if not th
 }
 // The search box is at the bottom on a phone, where the keyboard opens: keep the whole window in the part of the screen that is left.
 function fitPicker() {
-  const vv = window.visualViewport; if (!vv || vv.scale > 1.01) return;   // zoomed in with two fingers: leave it alone
+  const vv = window.visualViewport; if (!vv || vv.scale > (document.documentElement.classList.contains('small') ? .82 : 1.01)) return;   // zoomed in with two fingers: leave it alone
   ['pickov', 'plusov'].map(id => document.getElementById(id)).filter(Boolean).forEach(ov => {
     const on = !ov.hidden && phoneMQ.matches;
     ov.style.top = on ? vv.offsetTop + 'px' : ''; ov.style.bottom = on ? 'auto' : ''; ov.style.height = on ? vv.height + 'px' : '';
