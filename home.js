@@ -1,6 +1,6 @@
 
 // =====================================================================
-// MY TANKS, the page the app opens on: swipe through your tanks, drag the slider to see one grow.
+// MY TANKS, the page the app opens on: swipe through your tanks, each drawn to the ruler along its front, and drag the slider in the sand to see one grow.
 // The panel under the tank follows the one in view: what to do and when, its fish, who gets along, its details and settings.
 // Uses helpers from the main script (tankModel, tankRows), My fish (feeding) and Breeding (predictDrop).
 // =====================================================================
@@ -82,36 +82,8 @@ const homeCount = M => M.gs.reduce((a, g) => a + g.n, 0);
 function homeSlide(x, i) {
   const {T, M} = x, [a, b] = homeTitle(x);
   return `<div class="hslide" role="group" aria-label="${esc(T.name)}, tank ${i + 1} of ${homeList.length}"><div class="lktitle"><b>${a}</b> <b class="w2">${b}</b><p class="gt" aria-hidden="true"></p></div>
-    <div class="ltank">${lkArt('lamp')}<div class="hwhen"><b>${esc(T.name.replace(' (sample data)', ''))}${isSample(T) ? SAMPLE_TAG : ''}</b><small>${volTxt(M.tank.gal)}${T.id === homeFirst && homeList.length > 1 && M.outgrown > 0 ? ', first to outgrow' : ''}</small></div><div class="hstage"></div>${murkLayer(T)}${shareBtn('tank', 'Share this tank', T.id)}</div></div>`;
+    <div class="ltank">${lkArt('lamp', 'data-deep="54"')}<div class="tmbox" data-u="${i}" role="img"><i></i><div class="tmover" aria-hidden="true"></div><div class="hwhen"><b>${esc(T.name.replace(' (sample data)', ''))}${isSample(T) ? SAMPLE_TAG : ''}</b><small>${volTxt(M.tank.gal)}${T.id === homeFirst && homeList.length > 1 && M.outgrown > 0 ? ', first to outgrow' : ''}</small></div></div>${murkLayer(T)}${shareBtn('tank', 'Share this tank', T.id)}<div class="tmrule"></div></div></div>`;
 }
-// The fish in rows, drawn to scale with each other and never overlapping.
-function homeSwim(stage, M) {
-  const all = []; M.gs.forEach((g, gi) => { for (let k = 0; k < g.n; k++) { const id = lookOf(g.sp, g.at(0), g.sex === 'mix' ? (k % 2 ? 'm' : 'f') : g.sex); all.push({id, cm: drawnCm(id, g.at(0)), k, key: gi + '-' + k}); } });
-  all.sort((a, b) => a.k - b.k || b.cm - a.cm);   // one of each kind before seconds, in case there are too many to show
-  const fish = all.slice(0, 9).sort((a, b) => b.cm - a.cm).map(x => { const b = spriteBox(x.id); return {...x, box: b, tall: x.cm * b.h / b.w}; }); if (!fish.length) return;
-  const big = stage.clientWidth > 700, W = stage.clientWidth - 8, H = stage.clientHeight, rows = Array.from({length: fish.length < 2 ? 1 : fish.length < 5 ? 2 : 3}, () => ({fish: [], w: 0, h: 0}));
-  fish.forEach(x => { const r = rows.slice().sort((a, b) => a.w - b.w)[0]; r.fish.push(x); r.w += x.cm; r.h = Math.max(r.h, x.tall); });
-  const wide = Math.max(...rows.map(r => r.w)), tall = rows.reduce((a, r) => a + r.h, 0);
-  const s = Math.min(W * .8 / wide, H * .8 / tall, (big ? fish.length === 1 ? 360 : 310 : fish.length === 1 ? 200 : 176) / fish[0].cm, (big ? 230 : 130) / Math.max(...fish.map(f => f.tall)));   // screen pixels per cm
-  rows.sort((a, b) => a.h - b.h);   // small ones higher up, clear of the big one
-  const free = (H - tall * s) / rows.length; let y = 0;
-  rows.forEach((r, ri) => {
-    const spare = W - r.w * s; let gap = spare / (r.fish.length + 1); const nudge = r.fish.length === 1 && rows.length > 1 ? (ri % 2 ? -.5 : .75) * gap : (ri % 2 ? -.3 : .3) * gap;
-    let x = 4 + gap + nudge; const mid = y + (r.h * s + free) / 2, right = x + r.w * s + gap * (r.fish.length - 1);
-    if (ri === rows.length - 1 && right > W - 52) {   // the lowest row leaves the corner to the share button, closing up when it is full
-      x = Math.max(4, x - (right - (W - 52)));
-      if (r.fish.length > 1) gap = Math.max(4, Math.min(gap, (W - 52 - x - r.w * s) / (r.fish.length - 1)));
-    }
-    r.fish.forEach((f, i) => {
-      const w = Math.max(12, Math.round(f.cm * s)), b = fishBitmap(f.id, Math.min(w, f.box.w)), c = document.createElement('canvas');
-      c.width = b.width; c.height = b.height; c.getContext('2d').drawImage(b, 0, 0); c.dataset.k = f.key;
-      c.style.cssText = `width:${w}px;left:${Math.round(x)}px;top:${Math.round(mid - f.tall * s / 2)}px;animation-delay:${-((ri * 3 + i) % 5) * .5}s`;
-      stage.appendChild(c); x += f.cm * s + gap;
-    });
-    y += r.h * s + free;
-  });
-}
-
 // ----- Everything under the tank, for the one in view -----
 // The names of your tanks, thin enough for a few side by side, and a + for another one. A dot: something to do there today.
 function homeTabs() {
@@ -128,7 +100,7 @@ let homeShown = null;   // the tank the panel was last drawn for
 function homeDetails() {
   const i = homeIndex(), {T, M} = homeList[i], jobs = homeAgenda(homeList[i]), mine = homeFish(M), row = document.querySelector('#homeMore .hfish'), left = row && homeShown === T.id ? row.scrollLeft : 0;
   if (homeShown !== T.id) {   // another tank: back to today
-    tmReset(); TMW = M; const sl = $('tm_sl'); sl.min = 0; sl.max = M.horizon; sl.step = 1; sl.value = 0; lkFill(sl); sl.closest('.lksl').hidden = !M.gs.length;
+    tmReset(); TMW = M; const sl = $('tm_sl'); sl.min = 0; sl.max = M.horizon; sl.step = 1; sl.value = 0; tmWords(); sl.parentElement.hidden = !M.gs.length;
     if (!T.loose && TDB.sel !== T.id) { TDB.sel = T.id; saveT(); }
     if (row) foldOpen = null;
   }
@@ -163,13 +135,12 @@ function renderTanks() {
   const lone = String(homeSel).startsWith('f:') && DB.fish.find(f => f.id === homeSel.slice(2)), link = lone && fishLink(lone); if (link) homeSel = link.T.id;   // it has a tank now
   if (!homeList.some(x => x.T.id === homeSel)) homeSel = homeList[0].T.id;
   const sample = isSample(homeList[0].T);
-  v.innerHTML = `<h1 class="vh">My tanks</h1>${lkLamp()}<div class="htanks bleed" id="homeTanks" role="region" aria-label="Your tanks">${homeList.map(homeSlide).join('')}</div>
-    <div class="hpanel bleed">${lkSlider('tm_sl', TM_REST, 'tm_prev', 'tm_next')}<div class="htabs" id="homeTabs" role="group" aria-label="Choose a tank"></div>
+  v.innerHTML = `<h1 class="vh">My tanks</h1>${lkLamp()}<div class="tmwrap bleed"><div class="htanks" id="homeTanks" role="region" aria-label="Your tanks">${homeList.map(homeSlide).join('')}</div>${tmSlider}</div>
+    <div class="hpanel bleed"><div class="htabs" id="homeTabs" role="group" aria-label="Choose a tank"></div>
     ${sample ? `<p class="samplenote">This is a sample tank so you can look around. ${addHint('fish', 'homeAddFirst')}</p>` : ''}
     <div class="hgrid"><div id="homeMain" aria-live="polite"></div><div id="homeMore"></div></div><div id="homeRows"></div>
     ${sample ? `<p class="samplenote moved">Used this app on another phone or at its old address? Tap Export data there, then Import data here.</p><div class="row fishfoot">${dataButtons()}</div>` : ''}</div>`;
-  lkPaint(v);
-  document.querySelectorAll('#homeTanks > .hslide').forEach((el, i) => homeSwim(el.querySelector('.hstage'), homeList[i].M));
+  lkPaint(v); homeList.forEach(({M}, i) => tmFirst($('homeTanks').children[i], M));
   homeShown = null; homeDetails();
   homeWire(); tmWire(); homeStay = true;
   if (m && sel === homeSel && TMW.gs.length) { $('tm_sl').value = Math.min(m, TMW.horizon); tmRefresh(true); }   // something was changed while looking ahead: stay there
@@ -177,17 +148,33 @@ function renderTanks() {
 }
 function leaveTanks() { tmReset(); homeStay = false; }   // the next visit starts at today, with the first to outgrow in front
 
-// ----- Looking ahead: the slider under the tank -----
-// At rest the fish are drawn big and close. Moving the slider zooms out to a picture that is right to the ruler, and the tank grows with the fish.
-const TM_REST = 'Drag to see them grow';
+// ----- Looking ahead: the slider in the sand -----
+// Every tank is drawn right to its ruler, from today on. Moving the slider makes the fish grow, and once they need more room the picture zooms out to the tank they need.
+const TM_REST = 'Drag to see them grow', TM_GO = '<svg viewBox="0 0 10 16" aria-hidden="true"><path d="M2 2l6 6-6 6"/></svg>'.repeat(3);
+const tmSlider = `<div class="tmsl"><b id="tm_sl_t">${TM_REST}${TM_GO}</b><input type="range" id="tm_sl" aria-label="Drag to see them grow"></div>`;
 let TMW = null, tmM = 0;   // the tank in view as tankModel gives it; months ahead on the slider, 0 is today
-let tmAt = 0, tmTo = 0, tmIn = 0, tmRaf = 0, tmPalm = 0, tmOn = null, tmAuto = 0;   // tmAt: the month on screen, a moment behind the slider. tmIn: 0 at rest, 1 zoomed out. tmPalm: 1 shows the hand, 0 the person. tmOn: the slide that is zoomed out
-const palmFor = m => (tankNeeded(TMW, m) || TMW.tank).l < 32 ? 1 : 0;
+let tmAt = 0, tmTo = 0, tmIn = 0, tmRaf = 0, tmPalm = 0, tmAuto = 0;   // tmAt: the month on screen, a moment behind the slider. tmIn: 0 shows their own tank, 1 the one they need. tmPalm: 1 shows the hand, 0 the person
+const palmFor = (M, m) => (m && tankNeeded(M, m) || M.tank).l < 32 ? 1 : 0;
+const tmSlide = () => { const i = homeList.findIndex(x => x.M === TMW), t = $('homeTanks'); return i < 0 || !t ? null : t.children[i]; };   // the slide of the tank the slider is for
+// The pill is as wide as the tank, so a thumb often lands on it just to scroll the page. Only a tap or a move sideways counts; a browser's own slider would jump there at once.
 function tmWire() {
-  $('tm_prev').onclick = () => { tmStop(); tmMove(-1); }; $('tm_next').onclick = () => { tmStop(); tmMove(1); };
-  $('tm_sl').addEventListener('input', () => { tmStop(); tmRefresh(); });
+  const sl = $('tm_sl'), pill = sl.parentElement; let hold = null;
+  sl.addEventListener('input', () => { tmStop(); tmRefresh(); });
+  const put = x => { const r = pill.getBoundingClientRect(), v = String(Math.round(Math.max(0, Math.min(1, (x - hold.off - r.left - 26) / (r.width - 52))) * sl.max)); if (sl.value !== v) { sl.value = v; tmRefresh(); } };
+  pill.addEventListener('pointerdown', e => {
+    if (e.button || hold && hold.id !== e.pointerId) return;
+    const r = pill.getBoundingClientRect(), off = e.clientX - r.left - 26 - sl.value / (sl.max || 1) * (r.width - 52), on = Math.abs(off) < 32;   // on: the handle itself, which then keeps its place under the finger
+    hold = {id: e.pointerId, x: e.clientX, off: on ? off : 0, drag: e.pointerType === 'mouse'}; tmStop(); sl.focus({preventScroll: true, focusVisible: false});
+    if (hold.drag) { e.preventDefault(); pill.setPointerCapture(e.pointerId); pill.classList.add('held'); put(e.clientX); }
+  });
+  pill.addEventListener('pointermove', e => {
+    if (!hold || hold.id !== e.pointerId) return;
+    if (!hold.drag && Math.abs(e.clientX - hold.x) > 3) { hold.drag = true; pill.setPointerCapture(e.pointerId); pill.classList.add('held'); }
+    if (hold.drag) put(e.clientX);
+  });
+  pill.addEventListener('pointerup', e => { if (hold && hold.id === e.pointerId) { if (!hold.drag) put(e.clientX); hold = null; pill.classList.remove('held'); } });
+  pill.addEventListener('pointercancel', () => { hold = null; pill.classList.remove('held'); });   // the page is being scrolled
 }
-function tmMove(d) { const sl = $('tm_sl'), v = +sl.value; sl.value = v + d * (v + (d > 0 ? 0 : -1) < 12 ? 1 : 3); tmRefresh(); }
 function tmStop() { cancelAnimationFrame(tmAuto); tmAuto = 0; }
 function tmPlay(ms, wait = 0) {   // the slider moves by itself, from today to when they are grown
   tmStop(); const sl = $('tm_sl'); if (!sl || !TMW.gs.length) return;
@@ -199,72 +186,59 @@ function tmPlay(ms, wait = 0) {   // the slider moves by itself, from today to w
 function tmPlan() { const far = window.scrollY > 60; toTop(); tmPlay(3200, far ? 450 : 0); }   // the Plan button: show the tank they will need
 function tmRefresh(still) {
   const sl = $('tm_sl'); if (!TMW || !sl) return;
-  tmM = tmTo = parseFloat(sl.value); if (tmM && !tmOn) tmEnter(still === true);
-  tmWords(); if (!tmOn) return;
-  if (still === true || calmMQ.matches) { cancelAnimationFrame(tmRaf); tmRaf = 0; if (!tmM) { tmLeave(true); return; } tmAt = tmM; tmIn = 1; tmPalm = palmFor(tmM); tmDraw(tmM); return; }
+  tmM = tmTo = parseFloat(sl.value); tmWords();
+  if (still === true || calmMQ.matches) { cancelAnimationFrame(tmRaf); tmRaf = 0; tmAt = tmM; tmIn = tmM ? 1 : 0; tmPalm = palmFor(TMW, tmM); tmDraw(tmSlide(), TMW, tmM, tmIn, tmPalm); return; }
   if (!tmRaf) tmGlide();
 }
 const tmWhen = m => m === 12 ? 'In a year' : `In ${monthWords(m)}`;
 const tmNeeds = (M, m) => { const need = M.need(m).vol, own = M.tank, up = tankNeeded(M, m), one = homeCount(M) === 1; return `${one ? 'It needs' : 'They need'} ${need > own.gal ? volTxt(roundVol(need)) : ownBox(own, up, 1000, 1000).same ? 'a wider tank' : 'a longer tank'}`; };   // on the orange label
 function tmWords() {   // everything on the page that says how it will be by then
-  const x = homeList[homeIndex()], M = TMW, sl = $('tm_sl'), slide = $('homeTanks').children[homeIndex()], m = tmM, up = m ? tankNeeded(M, m) : null, [a, b] = homeTitle(x, m);
+  const x = homeList.find(x => x.M === TMW), M = TMW, sl = $('tm_sl'), slide = tmSlide(), m = tmM, up = m ? tankNeeded(M, m) : null, [a, b] = homeTitle(x, m), pill = sl.parentElement, p = m / (sl.max || 1), say = $('tm_sl_t');
   const t = slide.querySelectorAll('.lktitle > b'); t[0].textContent = a; t[1].textContent = b;
-  if (tmOn) tmOn.sizes();
-  lkFill(sl); $('tm_sl_t').textContent = m ? `${tmWhen(m)}, ${dateAt(m)}` : TM_REST; sl.setAttribute('aria-valuetext', `${m ? tmWhen(m) : 'Today'}: ${a} ${b}${up ? `. ${tmNeeds(M, m)}` : ''}`);
+  slide.classList.toggle('timed', m > 0); tmSizes(slide, M, m);
+  // the words are in the longer part of the bar; the date goes when even that is too short
+  pill.style.setProperty('--p', p.toFixed(4)); pill.classList.toggle('go', m > 0); pill.classList.toggle('far', p > .5);
+  say.innerHTML = m ? `${tmWhen(m)}<span>, ${dateAt(m)}</span>` : TM_REST + TM_GO; pill.classList.toggle('tight', false); if (m) pill.classList.toggle('tight', say.offsetWidth > Math.max(p, 1 - p) * (pill.clientWidth - 52) - 18);
+  sl.setAttribute('aria-valuetext', `${m ? tmWhen(m) : 'Today'}: ${a} ${b}${up ? `. ${tmNeeds(M, m)}` : ''}`);
   document.querySelectorAll('#homeMore .hfish > :not(.addt) small').forEach((e, i) => { if (M.gs[i]) e.textContent = fl(M.gs[i].at(m)); });
   const job = $('tmJob'); if (job) { if (job._was === undefined) job._was = job.innerHTML; job.innerHTML = up ? `${fp(up.l, up.w)}, ${fl(up.h * 2.54)} high` : job._was; }
 }
-function tmEnter(still) {
-  const slide = $('homeTanks').children[homeIndex()], tank = slide.querySelector('.ltank'), stage = tank.querySelector('.hstage'), gs = TMW.gs, gt = slide.querySelector('.gt');
-  const rest = new Map([...stage.children].map(c => [c.dataset.k, {x: stage.offsetLeft + c.offsetLeft, y: stage.offsetTop + c.offsetTop, w: c.offsetWidth, bob: c.getAnimations()[0]}])), tall = tank.querySelector('.lkart').clientHeight;
-  slide.classList.add('timed'); $('tanksView').classList.add('timing');
-  tank.insertAdjacentHTML('beforeend', '<div class="tmbox" id="tm_tank" role="img"><i></i><div class="tmover" aria-hidden="true"></div></div><div class="tmrule" id="tm_rule"></div>');
-  const box = $('tm_tank'), dx = box.offsetLeft; rest.forEach(r => { r.x -= dx; }); let fit = gs.length;
-  const sizes = (m = tmM) => { gt.innerHTML = gs.slice(0, fit).map(g => `<span><b>${g.n > 1 ? g.n + ' &times; ' : ''}${esc(g.linked ? g.linked.name : g.sp.name)}</b> ${fl(g.at(m))}</span>`).join('') + (fit < gs.length ? `<span>+${gs.length - fit} more</span>` : ''); };
-  tmOn = {slide, tank, box, rest, sizes, sync: false, at: new Map()}; tmAt = 0; tmIn = 0; tmPalm = palmFor(0);
-  const far = TMW.horizon; sizes(far); while (fit > 1 && gt.scrollWidth > gt.clientWidth) { fit--; sizes(far); } sizes();   // as many as fit on the line, also once the numbers are at their longest
-  tmSlide(tank, -1, tall, still);
+function tmSizes(slide, M, m) {   // the line under the title: how long everybody is
+  const fit = slide._fit; slide.querySelector('.gt').innerHTML = M.gs.slice(0, fit).map(g => `<span><b>${g.n > 1 ? g.n + ' &times; ' : ''}${esc(g.linked ? g.linked.name : g.sp.name)}</b> <em>${fl(g.at(m))}</em></span>`).join('') + (fit < M.gs.length ? `<span>+${M.gs.length - fit} more</span>` : '');
 }
-function tmLeave(still) {
-  const o = tmOn; if (!o) return; const tall = o.tank.querySelector('.lkart').clientHeight; tmOn = null; cancelAnimationFrame(tmRaf); tmRaf = 0; tmAt = tmTo = tmIn = 0;
-  o.slide.classList.remove('timed'); $('tanksView').classList.remove('timing'); o.box.remove(); o.tank.querySelector('.tmrule').remove(); o.slide.querySelector('.gt').innerHTML = '';
-  if (o.tank.isConnected) tmSlide(o.tank, 1, tall, still);
+function tmFirst(slide, M) {   // a tank as it is today
+  const gt = slide.querySelector('.gt'), when = slide.querySelector('.hwhen'), w = Math.max(...[...when.children].map(e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().width; }));
+  slide._at = new Map(); slide._name = [when.offsetLeft + Math.min(w, when.clientWidth) + 12, when.offsetTop + when.offsetHeight + 2]; slide._fit = M.gs.length;
+  tmSizes(slide, M, M.horizon); while (slide._fit > 1 && gt.scrollWidth > gt.clientWidth) { slide._fit--; tmSizes(slide, M, M.horizon); } gt.classList.toggle('one', slide._fit === 1);   // as many as fit on the line, also once the numbers are at their longest
+  tmSizes(slide, M, 0); tmDraw(slide, M, 0, 0, palmFor(M, 0));
 }
-function tmSlide(tank, way, tall, still) {   // the line with the sizes and the ruler make the tank lower: its top edge and its sand slide there. tall: how high the drawing was
-  const art = tank.querySelector('.lkart'), d = parseFloat(getComputedStyle(tank).getPropertyValue('--drop')) || 0; lkDraw(art); if (still || calmMQ.matches || !tall) return;
-  const how = {duration: 240, easing: 'ease-out'}; art.style.transformOrigin = 'top';
-  tank.animate([{transform: `translateY(${way * d}px)`}, {transform: 'none'}], how); art.animate([{transform: `scaleY(${tall / art.clientHeight})`}, {transform: 'none'}], how);
-}
-function tmReset() {
-  tmStop(); cancelAnimationFrame(tmRaf); tmRaf = 0; const sl = $('tm_sl'), was = tmM; tmM = tmTo = tmAt = 0; if (tmOn) tmLeave(true);
-  if (!was || !sl) return;
-  sl.value = 0; const at = homeList.findIndex(x => x.M === TMW); if (at === homeIndex()) { tmWords(); return; }
-  const slide = $('homeTanks').children[at]; if (slide) slide.querySelectorAll('.lktitle > b').forEach((e, i) => { e.textContent = homeTitle(homeList[at])[i]; });   // swiped away from it
+function tmReset() {   // back to today
+  tmStop(); cancelAnimationFrame(tmRaf); tmRaf = 0; const was = tmM || tmAt || tmIn, sl = $('tm_sl'), slide = TMW && tmSlide(); tmM = tmTo = tmAt = tmIn = 0;
+  if (!was || !sl || !slide) return;
+  sl.value = 0; tmWords(); if (slide.clientWidth) tmDraw(slide, TMW, 0, 0, tmPalm = palmFor(TMW, 0));
 }
 // The picture follows the slider a moment behind it. Fish, tank, person and ruler all come from the one month on screen, so they always change size together.
 function tmGlide() {
   let last = performance.now();
   const step = now => {
-    if (!tmOn || !tmOn.box.isConnected || !tmOn.box.clientWidth) { tmRaf = 0; return; }
-    const dt = Math.min(50, Math.max(0, now - last)), to = palmFor(tmAt); tmAt += (tmTo - tmAt) * (1 - Math.exp(-dt / 70)); last = now;
-    tmPalm = to > tmPalm ? Math.min(to, tmPalm + dt / 180) : Math.max(to, tmPalm - dt / 180); tmIn = tmTo ? Math.min(1, tmIn + dt / 300) : Math.max(0, tmIn - dt / 300);
+    const slide = tmSlide(); if (!slide || !slide.clientWidth) { tmRaf = 0; return; }
+    const dt = Math.min(50, Math.max(0, now - last)), to = palmFor(TMW, tmAt), end = tmTo ? 1 : 0; tmAt += (tmTo - tmAt) * (1 - Math.exp(-dt / 70)); last = now;
+    tmPalm = to > tmPalm ? Math.min(to, tmPalm + dt / 180) : Math.max(to, tmPalm - dt / 180); tmIn = end ? Math.min(1, tmIn + dt / 300) : Math.max(0, tmIn - dt / 300);
     if (Math.abs(tmTo - tmAt) < .02) tmAt = tmTo;
-    if (!tmTo && !tmAt && !tmIn) { tmLeave(); return; }
-    const rest = tmTo && tmAt === tmTo && tmIn === 1 && tmPalm === palmFor(tmAt), busy = tmDraw(tmAt, true, dt); if (rest && !busy) tmDraw(tmAt); tmRaf = rest && !busy ? 0 : requestAnimationFrame(step);
+    const rest = tmAt === tmTo && tmIn === end && tmPalm === palmFor(TMW, tmAt), busy = tmDraw(slide, TMW, tmAt, tmIn, tmPalm, true, dt); if (rest && !busy) tmDraw(slide, TMW, tmAt, tmIn, tmPalm); tmRaf = rest && !busy ? 0 : requestAnimationFrame(step);
   };
   tmRaf = requestAnimationFrame(step);
 }
-function tmDraw(m, moving, dt = 0) {   // true while a fish is still swimming to another place
-  const M = TMW, {box, tank, rest, at} = tmOn, up = tankNeeded(M, m), seen = up || M.tank, e = tmIn * tmIn * (3 - 2 * tmIn), own = up && ownBox(M.tank, up, box.clientWidth, box.clientHeight), fade = Math.exp(-dt / 170); let busy = false;
-  tankToScale(box, seen, M.gs.map(g => ({sp: g.sp, Lcm: g.at(m), n: g.n, sex: g.sex})), own && !own.same ? own : null, (k, x, y, w) => {
+function tmDraw(slide, M, m, into, palm, moving, dt = 0) {   // true while a fish is still swimming to another place
+  const box = slide.querySelector('.tmbox'), W = box.clientWidth, H = box.clientHeight, T = M.tank, e = into * into * (3 - 2 * into), at = slide._at, fade = Math.exp(-dt / 170); let up = e ? tankNeeded(M, m) : null, busy = false;
+  if (up && e < 1) up = {l: T.l + (up.l - T.l) * e, w: T.w + (up.w - T.w) * e, h: T.h + (up.h - T.h) * e};   // too small today already: the first move of the slider zooms out to the tank they need
+  const seen = up || T, own = up && ownBox(T, up, W, H);
+  tankToScale(box, seen, M.gs.map(g => ({sp: g.sp, Lcm: g.at(m), n: g.n, sex: g.sex})), own && !own.same ? own : null, {name: up ? null : slide._name, head: palm < .5 && personAt(W, H, seen)}, (k, x, y, w) => {
     const p = at.get(k) || {x, y, dx: 0, dy: 0}, far = Math.hypot(x - p.x, y - p.y) > 7;   // a new place, for example up into the extra room: it swims there
     p.dx = moving ? p.dx * fade + (far ? p.x - x : 0) : 0; p.dy = moving ? p.dy * fade + (far ? p.y - y : 0) : 0; if (Math.hypot(p.dx, p.dy) < .6) p.dx = p.dy = 0; else busy = true;
-    p.x = x; p.y = y; at.set(k, p); x += p.dx; y += p.dy; const r = e < 1 && rest.get(k); return r ? [r.x + (x - r.x) * e, r.y + (y - r.y) * e, r.w + (w - r.w) * e] : [x, y, w];
+    p.x = x; p.y = y; at.set(k, p); return [x + p.dx, y + p.dy, w];
   });
-  if (!tmOn.sync) {   // keep bobbing where the big ones were
-    tmOn.sync = true; box.querySelectorAll('canvas.tsf').forEach(c => { const r = rest.get(c.dataset.k), a = c.getAnimations()[0]; if (r && r.bob && a && r.bob.currentTime !== null) a.currentTime = r.bob.currentTime - r.bob.effect.getComputedTiming().delay + a.effect.getComputedTiming().delay; });
-  }
-  tankLookIn(box, M.tank, up, up && tmNeeds(M, m)); $('tm_rule').innerHTML = lkRuler(seen.l * 2.54, moving); tank.style.setProperty('--in', e.toFixed(3)); return busy;
+  tankLookIn(box, T, up, up && tmNeeds(M, m), palm); slide.querySelector('.tmrule').innerHTML = lkRuler(seen.l * 2.54, moving); slide.classList.toggle('need', !!up); box.style.setProperty('--in', e.toFixed(3)); return busy;
 }
 const homeIndex = () => Math.max(0, homeList.findIndex(x => x.T.id === homeSel));
 const homeStep = () => { const t = $('homeTanks') ? $('homeTanks').children : []; return !t.length ? 0 : t.length > 1 ? t[1].offsetLeft - t[0].offsetLeft : t[0].offsetWidth; };

@@ -523,29 +523,6 @@ function habitBox(pic, title, text) {
   return `<div class="mini habit"><b>${title}</b><span class="hpic" aria-hidden="true">${pixelPic(HABIT_ART[pic] || HABIT_ART.water)}</span><em>${text}</em></div>`;
 }
 
-// The coming year as a line, with the fish itself drawn at now, 6 and 12 months, all to one scale (fry are drawn larger, or they would be specks). A species that has a
-// fry picture shows it for as long as the fish is that small.
-function lengthLine(f, F) {
-  const {A, sp, at, now} = F, W = 340, base = 212, x = m => 20 + m / 12 * 300, pic = [0, 6, 12];
-  // from today's logged or fitted length to the year's end without a step at the start
-  const a0 = at(0), end = Math.max(now, at(12)), L = m => at(12) - a0 > .001 ? now + (at(m) - a0) * (end - now) / (at(12) - a0) : now + (end - now) * m / 12;
-  const span = Math.max(end - now, end * .12), low = now - span * .17, y = cm => base - (cm - low) / (span * 1.17) * 118, steps = Array.from({length: 25}, (_, i) => i / 2);
-  const fish = pic.map(m => { const id = lookOf(sp, L(m), f.sex), b = spriteBox(id); return {m, id, cm: drawnCm(id, L(m)), r: b.h / b.w}; });
-  const scale = Math.min(104 / Math.max(...fish.map(p => p.cm)), 64 / Math.max(...fish.map(p => p.cm * p.r)), 300 / fish.reduce((t, p) => t + p.cm, 0));
-  fish.forEach(p => { p.w = Math.max(/^fry/.test(p.id) ? 38 : 18, p.cm * scale); p.h = p.w * p.r; });
-  const [first, mid, last] = fish;
-  first.x = 6; last.x = W - 6 - last.w; mid.x = Math.max(first.x + first.w + 6, Math.min(last.x - 6 - mid.w, x(6) - mid.w * .75));
-  // each one floats just above the line, and above its own length
-  fish.forEach(p => { p.y = Math.min(...steps.map(m => x(m) > p.x - 4 && x(m) < p.x + p.w + 4 ? y(L(m)) - 9 : base), p.m ? y(L(p.m)) - 25 : base) - p.h; });
-  const top = Math.min(...fish.map(p => p.y)) - 4, tag = (m, tx, ty, a) => `<text class="lv" x="${tx}" y="${ty.toFixed(1)}" text-anchor="${a}">${fl(L(m))}${/^fry/.test(fish[m / 6].id) ? ' fry' : ''}</text>`;
-  const img = p => { const w = Math.round(p.w * 2); return `<image href="${fishBitmap(p.id, w).toDataURL()}" x="${p.x.toFixed(1)}" y="${p.y.toFixed(1)}" width="${p.w.toFixed(1)}" height="${p.h.toFixed(1)}" preserveAspectRatio="none"/>`; };
-  return `<svg class="lenline" viewBox="0 ${top.toFixed(1)} ${W} ${(base + 24 - top).toFixed(1)}" role="img" aria-label="${pic.map(m => `${m ? `In ${m} months` : 'Now'} ${fl(L(m))}`).join('. ')}">
-    ${[0, 3, 6, 9, 12].map(m => `<path class="lg" d="M${x(m)} ${y(L(m)).toFixed(1)}V${base}"/>`).join('')}<path class="lb" d="M8 ${base}H${W - 8}"/>
-    <path class="ll" d="${steps.map((m, i) => (i ? 'L' : 'M') + x(m).toFixed(1) + ' ' + y(L(m)).toFixed(1)).join('')}"/>
-    ${[0, 3, 6, 9, 12].map(m => `<circle class="${m ? '' : 'now'}" cx="${x(m)}" cy="${y(L(m)).toFixed(1)}" r="${m % 12 ? 4 : 5.5}"/><text class="lm" x="${x(m)}" y="${base + 19}" text-anchor="middle">${m ? m + ' mo' : 'Now'}</text>`).join('')}
-    ${fish.map(img).join('')}${tag(0, x(0) + 11, y(L(0)) + 13, 'start')}${tag(6, x(6), y(L(6)) - 10, 'middle')}${tag(12, x(12) + 4, y(L(12)) - 11, 'end')}</svg>`;
-}
-
 function growthView(f, F) {
   const {A, sp, at, now, last, q, inf} = F, logs = f.measurements.slice().sort((a, b) => a.date < b.date ? 1 : -1), few = !allLogs && logs.length > 4;
   const months = Array.from({length: 12}, (_, i) => Math.max(0, at(i + 1) - at(i)));
@@ -563,9 +540,6 @@ function growthView(f, F) {
   if (F.need && q.p50 > 0 && !F.G) notes.push(`Upgrade date range: ${dateAt(q.p10)} to ${q.p90 >= inf ? 'later than ' + dateAt(240) : dateAt(q.p90)}.`);
   const due = addDays(isoDate(last ? last.date : f.acquired), 35), wait = Math.round((due - isoDate(todayISO())) / DAY);
   return `<div class="lkboxes">${lkBox('This month', '+' + fl(months[0]), `slowing to +${fl(months[11])} in a year`)}${lkBox('Next measurement', wait > 0 && !guessed(f) ? dateTxt(due, {month: 'short', day: 'numeric'}) : 'Now', wait > 0 && !guessed(f) ? `in ${daysTxt(wait)}, tap to log` : 'tap to log it', wait > 0 && !guessed(f) ? '' : 'o', 'toggleLog()')}</div>
-    <div class="card"><h2>Estimated length, next 12 months</h2><div class="bignum">${fl(now)} &rarr; ${fl(Math.max(now, at(12)))}</div>
-      ${lengthLine(f, F)}
-      <p class="hint">+${fl(months[0])} this month, slowing to +${fl(months[11])} by month 12.</p></div>
     ${logOpen ? logCard(f) : ''}
     <div class="card"><h2>Measurements</h2><table class="logtbl"><thead><tr><th>Date</th><th>${lenWord(sp)}</th><th></th></tr></thead><tbody>
       ${logs.slice(0, few ? 3 : logs.length).map(m => `<tr><td>${showDate(m.date)}</td><td>${fl(m.cm)}</td><td><button class="btn small danger" onclick="delMeasurement('${m.id}')">Delete</button></td></tr>`).join('')}

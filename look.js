@@ -32,6 +32,10 @@ function lkGravel(x0, w, b, h, k = 5) {   // sand with an uneven top edge, stand
   }
   return `<g shape-rendering="crispEdges">${d.map((p, i) => `<path class="gv${i}" d="${p}"/>`).join('')}</g>`;
 }
+function lkBed(W, y, h, k = 5) {   // and flat sand under it, h deep
+  const d = ['', '', '', '']; for (let j = 0; j < h / k; j++) for (let x = 0; x < W; x += k) d[Math.floor(lkR(x * 7 + j * 31) * 4)] += lkSq(x, y + j * k, k + .3);
+  return `<g shape-rendering="crispEdges">${d.map((p, i) => `<path class="gv${i}" d="${p}"/>`).join('')}</g>`;
+}
 const LK_ROCK = ['..kkkk...', '.kaaabk..', 'kaabbbbk.', 'kabbbbbbk', 'kbbbbbbbk'];
 function lkRock(x, b, k = 5) {
   const d = {k: '', a: '', b: ''}; LK_ROCK.forEach((q, j) => [...q].forEach((p, i) => { if (p !== '.') d[p] += lkSq(x + i * k, b - (5 - j) * k, k + .3); }));
@@ -54,9 +58,9 @@ function lkSurface(w, y, deep = 13) {   // the water's top, seen from a little a
 }
 
 const LK = {
-  // open glass tank under the hanging lamp
-  lamp(W, H) {
-    return `<rect class="lkw" y="25" width="${W}" height="${H - 25}"/>${lkPlants(W, H - 9, 5)}${lkGravel(0, W, H, 20)}${lkRock(W > 700 ? W * .165 : 78, H - 12)}${W > 700 ? lkRock(W * .74, H - 10) + lkRock(W * .765, H - 5, 6) : ''}${lkBeams(0, 25, W, H - 25)}${lkSurface(W, 27)}
+  // open glass tank under the hanging lamp. data-deep: how much more sand there is below the floor, for the slider on My tanks
+  lamp(W, H, {deep = 0}) {
+    H -= +deep; return `<rect class="lkw" y="25" width="${W}" height="${H - 25}"/>${lkPlants(W, H - 9, 5)}${lkGravel(0, W, H, 20)}${+deep ? lkBed(W, H, +deep) : ''}${lkRock(W > 700 ? W * .165 : 78, H - 12)}${W > 700 ? lkRock(W * .74, H - 10) + lkRock(W * .765, H - 5, 6) : ''}${lkBeams(0, 25, W, H - 25)}${lkSurface(W, 27)}
       ${lkBubbles(W > 700 ? [[W * .19, H * .45, 7], [W * .2, H * .38, 4], [W * .75, H * .25, 8], [W * .87, H * .55, 6]] : [[48, H * .37, 5], [56, H * .32, 3], [W - 30, H * .25, 7], [W - 44, H * .19, 4]])}${lkShine(W, H)}`;
   },
   // looking in: the back wall, both side walls and the sand running towards you. data-air: where the water line is, on Growth
@@ -97,7 +101,7 @@ const lkArt = (k, data = '') => `<div class="lkart" data-k="${k}" ${data} aria-h
 const lkRoom = (o, cls = '', label = '') => `<div class="lkroom ${cls}"${label ? ` role="img" aria-label="${label}"` : ''}>${lkArt('room', `data-o="${esc(JSON.stringify(o))}"`)}</div>`;
 function lkDraw(a, W = a.clientWidth, H = a.clientHeight) {
   if (!W || !H) return;
-  const key = [W, H, a.dataset.k, a.dataset.air, a.dataset.o].join(); if (a._key === key) return; a._key = key;
+  const key = [W, H, a.dataset.k, a.dataset.air, a.dataset.o, a.dataset.deep].join(); if (a._key === key) return; a._key = key;
   a.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${LK[a.dataset.k](W, H, a.dataset)}</svg>`;
 }
 const lkSeen = new ResizeObserver(list => list.forEach(e => { if (e.target.isConnected) lkDraw(e.target); else lkSeen.unobserve(e.target); }));
