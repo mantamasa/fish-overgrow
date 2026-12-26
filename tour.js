@@ -6,7 +6,8 @@ const TOUR = [
   {tab: 'tanks', demo: 'tm_sl', spot: '.tmsl', title: 'Watch them grow', text: () => 'Drag this to jump ahead in time! When your tank gets too small, you\'ll see how big the next one should be.'},
   {tab: 'tanks', deep: true, spot: '#homeMain .hjob', title: 'What to do next', text: () => 'Feeding time, water changes, a bigger tank: it\'s all here, the most urgent on top. All done? Just tap the button.'},
   {tab: 'buy', spot: '#pickName', title: 'Before you buy', text: () => `Spotted a cute fish at the shop? ${matchMedia('(pointer: fine)').matches ? 'Click' : 'Tap'} here to pick it.`},
-  {tab: 'buy', demo: 'br_sl', deep: true, spot: '#br_sand', title: 'See it all grown up', text: () => 'Drag the ruler and watch it grow! You\'ll see how big it really gets, and the tank it will need.'},
+  {tab: 'buy', demo: 'br_sl', spot: '.tmsl', title: 'See it all grown up', text: () => 'Drag this and watch it grow! You\'ll see how big it really gets, and the tank it will need.'},
+  {tab: 'buy', spot: '#buySize', title: 'Got a tank already?', text: () => `${matchMedia('(pointer: fine)').matches ? 'Click' : 'Tap'} here and pick it, or type its size. We'll tell you how long your new fish will fit in it.`},
   {tab: 'fish', spot: '.chip.add', title: 'My fish', text: () => 'Tap + to add your fish. We\'ll tell you how big it is now, and when it needs a bigger tank.'},
   {tab: 'fish', sub: 'growth', demo: 'grow', spot: '.subtabs .on', title: 'Growth', text: () => 'Watch your fish get bigger over time. If it pops out of the water, it\'s too big for its tank!'},
   {tab: 'breed', demo: 'days', spot: '.lkmon', title: 'Breeding', text: () => 'Got a pregnant fish? See when her babies are coming, and when they\'re big enough to join the big tank.'},
@@ -33,8 +34,8 @@ function tourOpen() {
     if (tour.hot.some(r => r && e.clientX >= r.x && e.clientX <= r.x + r.w && e.clientY >= r.y && e.clientY <= r.y + r.h)) tourGo('next');   // tapping the thing itself also goes on
   });
   el.addEventListener('pointerdown', e => { tour.grab = null; const sl = tourSlider(); if (!sl || e.target.closest('.tourbox')) return;   // a step with a slider: it can really be used
-    const r = sl.closest('.tmsl, .sand').getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
-    tourRest(); tour.grab = sl; const b = [...sl.closest('.tmsl, .sand').querySelectorAll('button')].find(b => { const q = b.getBoundingClientRect(); return e.clientX >= q.left && e.clientX <= q.right; }); if (b) b.click(); else { el.setPointerCapture(e.pointerId); tourDrag(e, true); } });
+    const r = sl.closest('.tmsl').getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+    tourRest(); tour.grab = sl; const b = [...sl.closest('.tmsl').querySelectorAll('button')].find(b => { const q = b.getBoundingClientRect(); return e.clientX >= q.left && e.clientX <= q.right; }); if (b) b.click(); else { el.setPointerCapture(e.pointerId); tourDrag(e, true); } });
   el.addEventListener('pointermove', e => tourDrag(e));
   ['pointerup', 'pointercancel'].forEach(k => el.addEventListener(k, () => { if (tour) tour.drag = false; }));
   let x0 = null, y0 = 0;
@@ -51,7 +52,7 @@ function tourDrag(e, start) {
 }
 // ----- The little shows: a hand drags the slider, the growth line draws itself, the days count up -----
 const tourSlider = () => { const s = tour && TOUR[tour.n]; return s && /_sl$/.test(s.demo || '') && !tour.pend ? $(s.demo) : null; };
-const tourKnob = sl => sl.closest('.sand') ? 8 : 23;   // half as wide as the knob
+const tourKnob = () => 23;   // half as wide as the knob
 function tourSet(sl, p) { const v = String(Math.round(Math.max(0, Math.min(1, p)) * sl.max)); if (sl.value !== v) { sl.value = v; sl.dispatchEvent(new Event('input')); } }
 const TOUR_HAND = ['....kk......', '...kwwk.....', '...kwwk.....', '...kwwk.....', '...kwwkkk...', '...kwwkwwkk.', '.kkkwwkwwkwk', 'kwwkwwwwwwwk', 'kwwwwwwwwwwk', '.kwwwwwwwwwk', '..kwwwwwwwwk', '..kwwwwwwwk.', '...kwwwwwwk.', '...kkkkkkkk.'];
 const tourHand = () => { const d = {k: '', w: ''}; TOUR_HAND.forEach((q, y) => [...q].forEach((c, x) => { if (c !== '.') d[c] += `M${x} ${y}h1.04v1.04h-1.04z`; })); return `<svg class="tourhand" viewBox="0 0 12.1 14.1" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0a2440" d="${d.k}"/><path fill="#fff" d="${d.w}"/></svg>`; };
@@ -76,7 +77,7 @@ function tourShow(n) {
     const step = () => { if (!on() || !b.isConnected) return; const p = Math.min(1, Math.max(0, performance.now() - t0) / Math.min(1800, 200 + to * 90)); b.textContent = Math.max(1, Math.round(to * (1 - (1 - p) ** 2))); t.show = p < 1 ? requestAnimationFrame(step) : 0; }; t.show = requestAnimationFrame(step); return;
   }
   const first = $(s.demo); if (!first || first.closest('.tmsl[hidden]')) return;
-  if (s.demo === 'br_sl') { const was = tkMem.tk, v = first.value; t.back = () => { tkMem.tk = was; const sl = $('br_sl'); if (sl) { sl.value = v; buyRoom(); } }; }   // your own spot on the ruler comes back afterwards
+  if (s.demo === 'br_sl') { tmStop(); const v = first.value; t.back = () => { const sl = $('br_sl'); if (sl && curTab === 'buy') { sl.value = v; tmRefresh(true); } }; }   // your own spot on the slider comes back afterwards
   if (calm) { tourSet(first, 1); return; }
   // the hand: comes in, presses, drags to the end, lets you look, and drags back. Twice, and it stays at the end
   const hand = t.el.querySelector('.tourhand'), T = [700, 300, 200, 4200, 1300, 900, 500], sum = T.reduce((a, b) => a + b, 0), t0 = performance.now(), ease = p => p < .5 ? 2 * p * p : 1 - (2 - 2 * p) ** 2 / 2; tourSet(first, 0); let y0 = null; tourFit(true);

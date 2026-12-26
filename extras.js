@@ -121,8 +121,8 @@ function wireMix(p) {
   mixPreview(p);
 }
 // On Before you buy: the fish being looked at, against each tank you already have.
-function mixBuy(sp, L0, n) {
-  const mine = ownTanks().filter(T => T.fish.length); if (!mine.length) return '';
+function mixBuy(sp, L0, n, into) {   // into: only that tank
+  const mine = (into ? [into] : ownTanks()).filter(T => T.fish.length); if (!mine.length) return '';
   const curve = makeCurve(sp, L0, SCEN.mid), me = {sp, n, name: `the ${sp.name}`, at: m => curve.at(m)};
   return `<div class="card mix"><h2>With the fish you have</h2>${mine.map(T => {
     const old = mixGroups(tankModel(T)), x = mixCheck([...old, me], me).list.find(y => mixAbout(y, me));
