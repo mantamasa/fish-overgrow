@@ -106,7 +106,7 @@ function fishFacts(f) {
 }
 
 // Feeding: a schedule in days (from the care notes unless changed) counted from the last "fed today".
-// With f.feedAuto the fish counts as fed on every feeding day, so nothing is ever overdue and Home does not ask.
+// With f.feedAuto the fish counts as fed on every feeding day, so nothing is ever overdue and My tanks does not ask.
 function feeding(f) {
   const care = CARE[f.speciesId], every = f.feedEvery !== undefined ? f.feedEvery : care.feed_every_days;
   const gone = f.lastFed ? Math.round((isoDate(todayISO()) - isoDate(f.lastFed)) / DAY) : null, auto = !!(f.feedAuto && every);
@@ -227,19 +227,6 @@ function slideHero(u) {
   const T = travel(fishFacts(curFish()));
   heroM = Math.abs(u - T.u0) < 12 ? 0 : uToM(Math.max(0, Math.min(1000, u)), T); drawHero();
 }
-// A little sea grass in the bottom corners of the tank, in the same size blocks as the fish.
-function drawWeeds(cv, width) {
-  const S = 4, room = Math.max(60, width - 26), w = Math.floor(room / S), h = 24;
-  cv.width = w; cv.height = h; cv.style.width = room + 'px'; cv.style.height = h * S + 'px';
-  const c = cv.getContext('2d');
-  [[2, 21, 2.4, TK_C.weedFar], [10, 8, .4, TK_C.weedFar], [w - 4, 16, 1.2, TK_C.weedFar], [6, 14, 1.6, TK_C.weed], [w - 9, 10, .6, TK_C.weed]].forEach(([x, tall, sway, cols]) => {
-    for (let y = 0; y < tall; y++) {   // two blocks wide, one at the tip, leaning more the higher it gets
-      const at = x + Math.round(Math.sin(y / 5.5 + sway) * y / tall * 2.4), thick = y > tall * .72 ? 1 : 2;
-      c.fillStyle = cols[Math.floor(y / 2) % 2]; c.fillRect(at, h - 1 - y, thick, 1);
-      if (cols[2] && thick === 2) { c.fillStyle = cols[2]; c.fillRect(at + 1, h - 1 - y, 1, 1); }
-    }
-  });
-}
 function drawHero() {
   const f = curFish(); if (!$('hero') || !f || !$('h_sl')) return;
   const F = fishFacts(f), T = travel(F), s = heroState(F, T), {A, sp} = F, Linf = Math.max(F.now, A.map.Linf);
@@ -349,13 +336,6 @@ function tankmates(f, F) {
   return `<div class="matesrow"><p class="tankmates"><b>${esc(F.link.T.name)}</b> &middot; ${others.length ? 'with ' + list : 'on its own'} &middot; <button type="button" class="linkbtn" onclick="openTank('${F.link.T.id}')">Open tank</button></p>${move('Move')}</div>`;
 }
 const tile = (label, pic, note, go) => `<${go ? `button type="button" onclick="${go}"` : 'div'} class="mini tile"><small>${label}</small><span class="tv">${pic}</span><em>${note}</em></${go ? 'button' : 'div'}>`;
-
-// The right-hand door of the cabinet: how long the tank still lasts.
-function upgradeDoor({need, q}, go = "setFishTab('tank')") {
-  const [label, big, note, cls] = !need ? ['Tank upgrade', 'Not needed', q.p10 < 1e8 ? 'but borderline' : 'big enough for life', ' calm'] : q.p50 <= 0 ? ['Upgrade tank', 'Now', 'already too small', ' now']
-    : ['Upgrade tank in', countdown(q.p50), `around ${dateAt(q.p50)}`, ''];
-  return `<button type="button" class="door up${cls}" onclick="${go}"><small>${label}</small><b>${big}</b><em>${note}</em>${icon('up')}</button>`;
-}
 
 // ----- The tank at the top of each of the four tabs -----
 function stepFish(d) {   // the arrows on the tank: the next fish, and round again at both ends
@@ -610,7 +590,7 @@ function careView(f, F) {
       <details class="fdset" ${feedOpen === null ? (feed.every ? '' : 'open') : feedOpen ? 'open' : ''} ontoggle="feedOpen = this.open"><summary><span><b>${feed.every ? `${FEED_EVERY.find(x => x[0] === feed.every)?.[1] || `Every ${feed.every} days`}, ${feed.auto ? 'logged for you' : 'remind me'}` : 'No schedule yet'}</b><small>${feed.every ? 'Change the schedule or how it is logged' : 'Choose how often to feed'}</small></span></summary>
       <div class="feedpick"><label for="st_feed">Schedule</label><select id="st_feed" onchange="setFeed(this.value)">${FEED_EVERY.map(([v, t]) => `<option value="${v}" ${String(feed.every || '') === String(v) ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
       <h3 class="fdh">Logging</h3><div class="subtabs two fdlog"><button type="button" class="${feed.auto ? '' : 'on'}" aria-pressed="${!feed.auto}" onclick="setFeedAuto(false)">Remind me</button><button type="button" class="${feed.auto ? 'on' : ''}" aria-pressed="${feed.auto}" onclick="setFeedAuto(true)">Log it for me</button></div>
-      <p class="hint">${feed.auto ? 'Counts as fed on every feeding day, so Home stops asking. Switch back if you start missing days.' : (feed.every ? 'Home and Overview show when feeding is due, and you tap once it is done.' : 'Pick a schedule and Home and Overview will show when feeding is due.') + ' Never miss a day, or use an auto feeder? Let the app log it.'}</p></details></div>
+      <p class="hint">${feed.auto ? 'Counts as fed on every feeding day, so My tanks stops asking. Switch back if you start missing days.' : (feed.every ? 'My tanks and Overview show when feeding is due, and you tap once it is done.' : 'Pick a schedule and My tanks and Overview will show when feeding is due.') + ' Never miss a day, or use an auto feeder? Let the app log it.'}</p></details></div>
     <h2 class="sect">Habits and setup</h2><div class="habits">${care.habits.map(h => habitBox(HABIT_PIC[h[0]], h[0], noteTxt(h[1]))).join('')}
       ${habitBox('temp', `${care.temp[0]}&ndash;${care.temp[1]} &deg;C`, 'Water temperature')}${habitBox('ph', `pH ${care.ph[0].toFixed(1)}&ndash;${care.ph[1].toFixed(1)}`, 'Water acidity')}</div>
     <p class="caresrc">Care notes: ${care.sources.map(s => `<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join(' &middot; ')}. Check them against your own fish.</p>`;

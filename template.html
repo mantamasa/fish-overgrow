@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-tab="home">
+<html lang="en" data-tab="tanks">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -141,12 +141,6 @@
   .linkbar select { width: auto; min-width: 150px; min-height: 36px; padding: 4px 32px 4px 10px; font-size: .9rem; }
   .linkbtn { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); text-decoration: underline; cursor: pointer; }
   .spcell { display: flex; align-items: center; gap: 12px; }
-  .movelist { display: grid; gap: 8px; margin-bottom: 16px; }
-  .moverow { display: flex; align-items: center; gap: 12px; padding: 8px 10px; background: var(--well); border-radius: 10px; }
-  .moverow canvas { flex: none; width: 52px; height: auto; image-rendering: pixelated; }
-  .moverow .spname { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-  .moverow .btn { flex: none; }
-  .orhead { margin: 0 0 10px; font-size: .9rem; }
   .tankmates { margin: 0 0 10px; color: var(--muted); font-size: .85rem; }
   .tankmates b { color: var(--ink); }
   .spcell canvas { flex: none; width: 60px; height: auto; image-rendering: pixelated; }
@@ -408,7 +402,7 @@
       <div class="seg" id="vunits" aria-label="Volume units"><button data-v="gal">gal</button><button data-v="L" class="on">L</button></div>
     </div>
   </header>
-  <nav class="tabs" id="tabs"><button data-t="buy">Before you buy</button><button data-t="fish">My fish</button><button data-t="home" class="on">Home</button><button data-t="tanks">My tanks</button><button data-t="breed">Breeding</button></nav>
+  <nav class="tabs" id="tabs"><button data-t="buy">Before you buy</button><button data-t="fish">My fish</button><button data-t="tanks" class="on">My tanks</button><button data-t="breed">Breeding</button></nav>
   </div>
   <nav class="iconbar" id="iconbar" aria-label="Pages"></nav>
   <button type="button" class="totop" id="toTop" aria-label="Back to top" onclick="toTop()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6M6 11.5 12 5.5l6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -429,9 +423,8 @@
   </div>
   </section>
 
-  <section id="homeView"></section>
+  <section id="tanksView"></section>
   <section id="fishView" class="hidden"></section>
-  <section id="tanksView" class="hidden"></section>
   <section id="breedView" class="hidden"></section>
   <section id="infoView" class="hidden"></section>
   <input type="file" id="importFile" aria-label="Exported data file" onchange="importData(this)" hidden>
@@ -2115,9 +2108,8 @@ function tkDims(tank) {   // "\u2248" marks a shape that was assumed from the vo
 // ---------- tab icons (pixel art, in the bar at the bottom on phones) ----------
 // One blue for all of them: each pixel colour is just a lighter or stronger shade of the button's colour.
 const ICON_SHADE = {f: 1, h: .6, k: 1, c: 1, r: 1, o: .9, d: .7, q: .7, n: .65, t: .5, y: .35, b: .18, p: .14, g: .4, w: .08};
-const TAB_WORDS = {fish: 'Fish', buy: 'Buy', home: 'Home', tanks: 'Tanks', breed: 'Breed'};   // short, to fit under the icons
+const TAB_WORDS = {fish: 'Fish', buy: 'Buy', tanks: 'Tanks', breed: 'Breed'};   // short, to fit under the icons
 const TAB_ICONS = {
-  home: ['.......kk.......', '......kook......', '.....kooook.....', '....kooooook....', '...kooooooook...', '..kooooooooook..', '.kkkooooooookkk.', '...koookkoook...', '...kook..kook...', '...kook..kook...', '...kkkk..kkkk...'],
   buy: [   // a tied bag of water with bubbles and a fish, as you carry one home from the shop
     '......kkkkkkkkkk......', '.....k..........k.....', '......k...kk...k......', '.......kk....kk.......',
     '........kkkkkk........', '.......k......k.......', '.....kk........kk.....', '...kk............kk...',
@@ -2161,7 +2153,6 @@ function init() {
     const v = parseFloat($('size').value);
     const nv = $('nf_size') ? parseFloat($('nf_size').value) : NaN;
     const lv = $('lg_size') ? parseFloat($('lg_size').value) : NaN;
-    const mv = $('mt_size') ? parseFloat($('mt_size').value) : NaN;
     const cd = ['nf', 'nt'].map(p => [p, readCustom(p)]);   // typed tank sizes, in inches, before the unit changes
     unit = u;
     const conv = x => unit === 'cm' ? +(x * 2.54).toFixed(1) : +(x / 2.54).toFixed(1);
@@ -2171,7 +2162,6 @@ function init() {
     renderFish();
     renderTanks();
     alsoUnits();
-    if ($('mt_size') && !isNaN(mv)) $('mt_size').value = conv(mv);
     if (!isNaN(nv) && $('nf_size')) $('nf_size').value = conv(nv);
     if (!isNaN(lv) && $('lg_size')) $('lg_size').value = conv(lv);
     cd.forEach(([p, c]) => { if (c && $(p + '_cl')) { if (!c.est) { $(p + '_cl').value = fromIn(c.l); $(p + '_cw').value = fromIn(c.w); $(p + '_ch').value = fromIn(c.h); } custVol(p); } });
@@ -2194,7 +2184,7 @@ function init() {
   $('iconbar').addEventListener('click', pickTab);
   $('tanksView').addEventListener('click', e => { const sp = e.target.closest('.ed'); if (sp) startEdit(sp); });
   $('tanksView').addEventListener('keydown', e => { const sp = e.target.closest && e.target.closest('.ed'); if (sp && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); startEdit(sp); } });
-  placeUnits('home');
+  placeUnits('tanks');
   // Saving one box can redraw the page just as you go on to the next box, which would lose the cursor. So it is put back in the box you went to.
   const boxes = 'input:not([type=hidden]), select, textarea, button'; let nextBox = null;
   document.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest(boxes); nextBox = b && b.tagName !== 'BUTTON' ? b.id : null; }, true);
@@ -2234,11 +2224,11 @@ matchMedia('(prefers-color-scheme: light)').addEventListener('change', e => {   
   if (!saved) redrawTheme(e.matches ? 'light' : 'dark');
 });
 
-// The unit switches sit beside the size boxes on Before you buy and My tanks, and in the header on the other tabs.
-const alsoUnits = () => { if (curTab === 'home') renderHome(); if (curTab === 'breed') renderBreeding(true); };
+// The unit switches sit beside the size boxes on Before you buy and Add a tank, and in the header on the other tabs.
+const alsoUnits = () => { if (curTab === 'breed') renderBreeding(true); };
 function placeUnits(tab) {   // everywhere else they are in Settings
   if ($('setPop')) return;   // Settings has them right now
-  const row = $('unitRow'), top = document.querySelector('.top'), to = tab === 'buy' ? $('unitSlot') : (tab === 'tanks' && $('tkUnits') && !$('tkUnits').closest('[hidden]') && $('tkUnits')) || top;
+  const row = $('unitRow'), top = document.querySelector('.top'), to = tab === 'buy' ? $('unitSlot') : (tab === 'tanks' && $('tkUnits')) || top;
   if (row.parentElement !== to) to.appendChild(row);
   row.classList.toggle('hidden', to === top);
 }
@@ -2667,8 +2657,8 @@ async function importData(input) {
   const n = addImported(d), say = (k, one, many) => k ? [`${k} ${k === 1 ? one : many}`] : [];
   const added = [...say(n.fish, 'fish entry', 'fish entries'), ...say(n.tanks, 'tank', 'tanks'), ...say(n.females, 'breeding entry', 'breeding entries')];
   const kept = [[KEY, DB.fish], [TKEY, TDB.tanks], [BKEY, BDB.females]].every(([k, l]) => { const own = l.filter(x => !isSample(x)); try { return !own.length || localStorage.getItem(k).includes(own[own.length - 1].id); } catch (e) { return false; } });
-  adding = addingTank = addingFemale = addingFry = false; homeSel = null; tkMem.tm = tkMem.fk = null;
-  showTab('home'); window.scrollTo(0, 0);
+  adding = addingTank = addingFemale = addingFry = false; homeSel = foldOpen = null; tmReset(); tkMem.fk = null;
+  showTab('tanks'); window.scrollTo(0, 0);
   const total = d.fish.length + d.tanks.length + d.females.length;
   alert((added.length ? `Added ${added.join(', ')}.` : total ? 'Everything in that file is already here, so nothing was added.' : 'There was nothing of yours in that file, so nothing was added.')
     + (d.bad ? ` ${d.bad} ${d.bad === 1 ? 'entry was' : 'entries were'} damaged or not known to this version, and left out.` : '')
@@ -2685,7 +2675,7 @@ function sampleFish() {   // an Asian arowana that has just reached 20 cm; it li
 // MY TANKS: several fish, possibly of different species, in one saved tank
 // =====================================================================
 const TKEY = 'fishgrow.tanks.v1';
-let TDB = { tanks: [], sel: null }, addingTank = false, TMW = null;
+let TDB = { tanks: [], sel: null }, addingTank = false;
 TDB = loadSaved(TKEY, 'tanks');
 function saveT() { try { localStorage.setItem(TKEY, JSON.stringify({...TDB, tanks: toStore(TDB.tanks)})); } catch (e) {} }
 const ownTanks = () => TDB.tanks.filter(t => !isSample(t));
@@ -2709,7 +2699,7 @@ function newTank(name, tank, custom) {
   TDB.tanks.push(T); return T;
 }
 function takeOut(fid) { ownTanks().forEach(t => { t.fish = t.fish.filter(e => e.fishId !== fid); }); }
-function putInTank(f, T) { takeOut(f.id); T.fish.push({ id: uid(), fishId: f.id }); TDB.sel = T.id; tkMem.tm = null; syncTanks(); }
+function putInTank(f, T) { takeOut(f.id); T.fish.push({ id: uid(), fishId: f.id }); TDB.sel = homeSel = T.id; syncTanks(); }   // My tanks opens on it next
 // A fish that was typed straight into a tank, before the two lists were joined, becomes a fish of yours.
 function fishFromEntry(e) {
   const sp = SP.find(s => s.id === e.speciesId); if (!sp) return null;
@@ -2741,21 +2731,13 @@ function setHome(v) {   // the "Which tank" menu on My fish
   else takeOut(f.id);
   tkMem.fk = null; save(); saveT(); renderFish();
 }
-function moveHere(fid) {   // the "Add here" buttons on My tanks
-  const f = DB.fish.find(x => x.id === fid); let T = TDB.tanks.find(x => x.id === TDB.sel); if (!f || !T) return;
-  if (isSample(T)) T = newTank(`${f.name} tank`, f.tank, f.custom);
-  putInTank(f, T); foldOpen = ownFish().some(x => !T.fish.some(e => e.fishId === x.id)) ? 'add' : null; save(); saveT(); renderTanks();   // stays open while there are more fish to move
-}
-function setFishLength(f, cm) {   // today's length, typed in the tank table, goes in the fish's log
+function setFishLength(f, cm) {   // today's length, typed in Fish details on My tanks, goes in the fish's log
   const today = todayISO(); if (realLength(f, cm, today)) return;
   f.measurements = f.measurements.filter(m => m.date !== today);
   if (today > f.acquired) f.measurements.push({ id: uid(), date: today, cm }); else f.startCm = cm;
   delete f.anchor;
 }
-function openTank(id, plan) {   // plan: go straight to what it says about upgrading
-  TDB.sel = id; addingTank = false; foldOpen = tkMem.tm = null; saveT(); showTab('tanks'); window.scrollTo(0, 0);
-  const says = plan && $('tanksView').querySelector('.bigup'); if (says) says.scrollIntoView({block: 'center'});
-}
+function openTank(id) { TDB.sel = homeSel = id; addingTank = false; foldOpen = null; tmReset(); saveT(); showTab('tanks'); window.scrollTo(0, 0); }
 function openFish(id) { DB.sel = id; adding = false; fishTab = 'home'; logOpen = false; tkMem.fk = null; save(); showTab('fish'); window.scrollTo(0, 0); }
 const toTop = () => window.scrollTo({top: 0, behavior: calmMQ.matches ? 'auto' : 'smooth'});
 let lastY = 0;
@@ -2791,25 +2773,25 @@ window.addEventListener('popstate', e => {
   if (t !== curTab) drop(curTab); if (!s.form) drop(t);   // Back also cancels a form
   showTab(t, true); window.scrollTo(0, s.y || 0);
 });
-let curTab = 'home';
+let curTab = 'tanks';   // the page the app opens on
 function showTab(t, back) {
   const isNew = !back && !infoOpen && t !== curTab, was = infoOpen ? null : curTab;
+  if (curTab === 'tanks' && t !== 'tanks') leaveTanks();
   leaveNo++; curTab = t; closeInfo(); if (isNew) pushStep();
   document.querySelectorAll('#tabs button, #iconbar button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
-  ['home', 'buy', 'fish', 'tanks', 'breed'].forEach(k => $(k + 'View').classList.toggle('hidden', k !== t));
+  ['buy', 'fish', 'tanks', 'breed'].forEach(k => $(k + 'View').classList.toggle('hidden', k !== t));
   document.documentElement.dataset.tab = t;
   placeUnits(t);
-  ({home: renderHome, buy: render, fish: renderFish, tanks: renderTanks, breed: renderBreeding})[t]();   // drawn now, because pictures are sized from what is on screen
+  ({buy: render, fish: renderFish, tanks: renderTanks, breed: renderBreeding})[t]();   // drawn now, because pictures are sized from what is on screen
   tankMove(was, t);
 }
-// Home, My fish and My tanks stay on the same tank when you go from one to another with the tab bar.
+// My fish and My tanks stay on the same tank when you go from one to the other with the tab bar.
 function followTank(to) {
   const from = curTab; if (from === to || adding || addingTank) return;
   const fish = ownFish().find(f => f.id === DB.sel), link = fish && fishLink(fish);
-  const at = from === 'home' ? homeList[homeSeen()].T.id : from === 'tanks' ? TDB.sel : from === 'fish' && fish ? (link ? link.T.id : 'f:' + fish.id) : null;
+  const at = from === 'tanks' ? homeList[homeSeen()].T.id : from === 'fish' && fish ? (link ? link.T.id : 'f:' + fish.id) : null;
   const T = ownTanks().find(t => t.id === at), lone = at && at.startsWith('f:') ? at.slice(2) : null; if (!T && !lone) return;
-  if (to === 'home') homeSel = at;
-  if (to === 'tanks' && T && TDB.sel !== at) { TDB.sel = at; foldOpen = tkMem.tm = null; saveT(); }
+  if (to === 'tanks' && homeSel !== at) { homeSel = at; foldOpen = null; }
   if (to === 'fish') {   // keep the fish you had open if it lives here, else the first one in this tank
     const here = lone ? [lone] : T.fish.map(e => e.fishId).filter(Boolean);
     if (here.length && !here.includes(DB.sel)) { DB.sel = here[0]; tkMem.fk = null; save(); }
@@ -2852,50 +2834,12 @@ function tankModel(T) {
   return {tank, gs, need, fits, fitsIn, lasts, outgrown, peak, rec, horizon};
 }
 
-function tmSetup(M) {
-  TMW = M;
-  const sl = $('tm_sl'); sl.min = 0; sl.max = M.horizon; sl.step = 1;
-  sl.value = Math.max(0, Math.min(M.horizon, tkMem.tm != null ? tkMem.tm : 12));
-  tmRefresh(true);
-}
-function tmMove(d) { const sl = $('tm_sl'), v = +sl.value; sl.value = v + d * (v + (d > 0 ? 0 : -1) < 12 ? 1 : 3); tkMem.tm = +sl.value; tmRefresh(); }
 // The tank everyone needs at month m, or null while they fit. It starts at the size of their own and grows bit by bit with them, so the picture zooms out smoothly.
 function tankNeeded(M, m) {
   if (M.fits(m)) return null;
   const T = M.tank, nd = M.need(m), l = Math.max(T.l, nd.l), w = Math.max(T.w, nd.w), short = Math.max(1, nd.vol / (T.gal * l * w / (T.l * T.w)));   // a longer or wider floor first, then more of everything
   const up = Math.min(Math.cbrt(short), Math.max(1, 48 / T.h)), out = Math.sqrt(short / up);   // no higher than 122 cm: you have to reach the bottom
   return {l: l * out, w: w * out, h: T.h * up};
-}
-function tmRefresh(still) {
-  const M = TMW, sl = $('tm_sl'); if (!M || !sl) return;
-  const m = parseFloat(sl.value), nd = M.need(m), ok = M.fits(m), share = nd.vol / M.tank.gal, ago = !m ? 'Today' : m === 12 ? 'In a year' : `In ${monthWords(m)}`, up = tankNeeded(M, m);
-  tmGlide(m, still === true);
-  lkFill(sl); $('tm_h').textContent = ago; $('tm_sl_t').textContent = (m ? dateAt(m) : 'Today') + (innerWidth < 380 && m ? '' : ', drag through time');
-  sl.setAttribute('aria-valuetext', ago);
-  $('tm_fit').className = 'lkpill ' + (ok ? 'b' : 'o'); $('tm_fit').textContent = ok ? 'Everyone fits' : 'Too crowded';
-  $('tm_vol').innerHTML = `<b${ok ? '' : ' class="over"'}>${volTxt(roundVol(nd.vol))}</b> <span>of ${volTxt(M.tank.gal)}</span><i class="${ok ? '' : 'over'}"><u style="width:${Math.min(100, share * 100).toFixed(1)}%"></u></i>${up ? `<small>${share <= 1 ? 'There is enough water, but they need more floor: a' : 'A'} tank of about ${fp(up.l, up.w)}, ${fl(up.h * 2.54)} high.</small>` : ''}`;
-  $('tm_lab').innerHTML = M.gs.map(g => `<span><b>${g.n > 1 ? g.n + ' &times; ' : ''}${esc(g.linked ? g.linked.name : g.sp.name)}</b> ${fl(g.at(m))}</span>`).join('');
-}
-// The picture follows the slider a moment behind it. Fish, tank, person and ruler all come from the one month on screen, so they always change size together.
-let tmAt = 0, tmTo = 0, tmRaf = 0, tmPalm = 0;   // tmPalm: 1 shows the hand, 0 the person, in between while one fades into the other
-const palmFor = m => (tankNeeded(TMW, m) || TMW.tank).l < 32 ? 1 : 0;
-function tmGlide(m, still) {
-  tmTo = m; if (still || calmMQ.matches) { cancelAnimationFrame(tmRaf); tmRaf = 0; tmAt = m; tmPalm = palmFor(m); tmDraw(m); return; }
-  if (tmRaf) return;
-  const box = $('tm_tank'); let last = performance.now();
-  const step = now => {
-    if (!box.isConnected || !box.clientWidth) { tmRaf = 0; tmAt = tmTo; return; }
-    const dt = Math.min(50, Math.max(0, now - last)), to = palmFor(tmAt); tmAt += (tmTo - tmAt) * (1 - Math.exp(-dt / 70)); last = now;
-    tmPalm = to > tmPalm ? Math.min(to, tmPalm + dt / 180) : Math.max(to, tmPalm - dt / 180);
-    if (Math.abs(tmTo - tmAt) < .02) tmAt = tmTo;
-    const rest = tmAt === tmTo && tmPalm === palmFor(tmAt); tmDraw(tmAt, !rest); tmRaf = rest ? 0 : requestAnimationFrame(step);
-  };
-  tmRaf = requestAnimationFrame(step);
-}
-function tmDraw(m, moving) {
-  const M = TMW, box = $('tm_tank'), up = tankNeeded(M, m), seen = up || M.tank;
-  tankToScale(box, seen, M.gs.map(g => ({sp: g.sp, Lcm: g.at(m), n: g.n, sex: g.sex})));
-  tankLookIn(box, M.tank, up); $('tm_rule').innerHTML = lkRuler(seen.l * 2.54, moving);
 }
 // Behind the glass of that tank: a 170 cm person looking in, or a hand if the tank is small. Both are to the ruler, except that the person stops growing in a short tank.
 // Once the fish need more, the picture is the tank they need, and their own is the white box in it.
@@ -2915,25 +2859,25 @@ function tankLookIn(box, own, up) {
   over.innerHTML = h;
   box.setAttribute('aria-label', `The fish drawn to the ruler, in ${up ? 'the tank they need, with this tank drawn inside it' : 'this tank'}`);
 }
-window.addEventListener('resize', () => { if (TMW && $('tm_tank') && $('tm_tank').clientWidth) tmRefresh(true); });
-// Every fish in the tank, as long as the ruler says it is. Up to 12 are drawn.
-function tankToScale(box, tank, groups) {
+// Every fish in the tank, as long as the ruler says it is. Up to 12 are drawn. from(key, x, y, w): where to draw one that is still on its way there
+function tankToScale(box, tank, groups, from) {
   const W = box.clientWidth, H = box.clientHeight; if (!W) return;
   const px = W / (tank.l * 2.54), top = W > 700 ? 34 : 26, room = H - top - (W > 700 ? 48 : 40), total = groups.reduce((a, g) => a + g.n, 0), CAP = 12;
   const n = groups.map(g => total > CAP ? Math.max(1, Math.floor(g.n * CAP / total)) : g.n), list = [];
-  for (let k = 0; list.length < CAP && n.some(v => v > k); k++) groups.forEach((g, i) => { if (k < n[i] && list.length < CAP) list.push({g, k}); });
+  for (let k = 0; list.length < CAP && n.some(v => v > k); k++) groups.forEach((g, i) => { if (k < n[i] && list.length < CAP) list.push({g, k, key: i + '-' + k}); });
   const cols = Math.max(1, Math.min(list.length, Math.round(Math.sqrt(list.length * W / Math.max(1, room))))), rows = Math.ceil(list.length / cols), els = [...box.querySelectorAll('canvas.tsf')];
   while (els.length < list.length) { const c = document.createElement('canvas'); c.className = 'lkf tsf bobs'; box.insertBefore(c, box.children[1]); els.push(c); }
   els.forEach((c, i) => {
     c.hidden = i >= list.length; if (c.hidden) return;
-    const {g, k} = list[i], id = lookOf(g.sp, g.Lcm, g.sex === 'mix' ? (k % 2 ? 'm' : 'f') : g.sex), b = spriteBox(id); let w = drawnCm(id, g.Lcm) * px, h = w * b.h / b.w; const f = Math.min(1, W * .95 / w, room * .98 / h); w *= f; h *= f;
+    const {g, k, key} = list[i], id = lookOf(g.sp, g.Lcm, g.sex === 'mix' ? (k % 2 ? 'm' : 'f') : g.sex), b = spriteBox(id); let w = drawnCm(id, g.Lcm) * px, h = w * b.h / b.w; const f = Math.min(1, W * .95 / w, room * .98 / h); w *= f; h *= f;
     const col = i % cols, row = Math.floor(i / cols), fx = list.length === 1 ? .5 : (col + .5 + (sprHash(i, 1, 4) - .5) * .5) / cols, fy = isDisc(g.sp) ? 1 : list.length === 1 ? .5 : (row + .5 + (sprHash(i, 2, 4) - .5) * .4) / rows;
+    let x = 12 + fx * Math.max(0, W - 24 - w), y = top + 6 + fy * Math.max(0, room - 6 - h); c.dataset.k = key; if (from) [x, y, w] = from(key, x, y, w);
     const bmp = fishBitmap(id, Math.max(3, Math.min(Math.round(w), b.w))); c.width = bmp.width; c.height = bmp.height; c.getContext('2d').drawImage(bmp, 0, 0);
-    c.style.cssText = `left:${(12 + fx * Math.max(0, W - 24 - w)).toFixed(1)}px;top:${(top + 6 + fy * Math.max(0, room - 6 - h)).toFixed(1)}px;width:${w.toFixed(1)}px;z-index:${Math.round(2000 - w)};animation-delay:${-(i % 5) * .8}s`;
+    c.style.cssText = `left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;width:${w.toFixed(1)}px;z-index:${Math.round(2000 - w)};animation-delay:${-(i % 5) * .8}s`;
   });
 }
 
-// ---------- the pictures in the four boxes on My tanks ----------
+// ---------- small pictures for a date, a length of time and a growth curve ----------
 function statSvg(cls, w, h, label, body) { return `<svg class="spic ${cls}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${body}</svg>`; }
 // a calendar page: the month on the band and the year below
 function statCalPic(band, body, label, tick, flip) {   // flip: the band at the bottom, the number above it
@@ -2951,132 +2895,54 @@ function statCurvePic(text) {   // your fish's curve against the species curve, 
   return statSvg('spcurve', 100, 64, text, `<path class="sketch" d="M6 4v54h90"/><path class="sketch" d="M8 56C24 26 50 14 92 9"/><path class="sketch dash" d="M8 56C30 38 56 30 92 27"/><text class="num" x="56" y="53">${text}</text>`);
 }
 
-// Three rows on My tanks that open when tapped, one at a time. What is typed in a closed row stays there.
-let foldOpen = null;   // 'add', 'water', 'set', '' for none; null: not chosen yet, so an empty tank starts with Add fish open
-const foldNow = T => foldOpen === null ? (T.fish.length ? '' : 'add') : foldOpen;
-function foldRow(T, k, pic, title, sub, body, cls) {
-  const on = foldNow(T) === k;
+// Rows at the bottom of My tanks that open when tapped, one at a time. What is typed in a closed row stays there.
+let foldOpen = null;   // 'fish', 'water' or 'set'
+function foldRow(k, pic, title, sub, body, cls) {
+  const on = foldOpen === k;
   return `<h2 class="foldh"><button type="button" class="foldrow" id="fold_${k}" aria-expanded="${on}" aria-controls="fb_${k}" onclick="tankFold('${k}')"><span class="qpic" aria-hidden="true">${pic}</span><span>${title}<small>${sub}</small></span><i aria-hidden="true"></i></button></h2><div class="fbody ${cls || ''}" id="fb_${k}"${on ? '' : ' hidden'}>${body}</div>`;
 }
 function tankFold(k) {
-  const row = $('fold_' + k), y = row.getBoundingClientRect().top; foldOpen = foldNow(curTank()) === k ? '' : k;
+  const row = $('fold_' + k), y = row.getBoundingClientRect().top; foldOpen = foldOpen === k ? null : k;
   $('tanksView').querySelectorAll('.foldrow').forEach(b => { const on = b.id === 'fold_' + foldOpen; b.setAttribute('aria-expanded', on); $(b.getAttribute('aria-controls')).hidden = !on; });
-  placeUnits('tanks'); window.scrollBy(0, row.getBoundingClientRect().top - y);   // the row you tapped stays under your finger
+  window.scrollBy(0, row.getBoundingClientRect().top - y);   // the row you tapped stays under your finger
 }
-function renderTanks() {
-  const v = $('tanksView'); if (!v) return;
-  settle(v);
-  const keep = {}; v.querySelectorAll('input,select').forEach(el => { if (el.id) keep[el.id] = el.value; });
-  syncTanks();
-  if (!TDB.tanks.length) TDB.tanks = [sampleTank()];
-  const T = TDB.tanks.find(x => x.id === TDB.sel) || TDB.tanks[0], only = !hasOwn(TDB.tanks);
-  TDB.sel = T.id;
-  const showForm = addingTank;
-  if (v.contains($('unitRow'))) document.querySelector('.top').appendChild($('unitRow'));   // lift the switches out before the screen is rebuilt, so they aren't thrown away
-  const unitSlot = `<div class="unitslot" id="tkUnits" style="grid-column: 1 / -1"><label>Units</label></div>`;
-  const putUnits = () => { if (!v.classList.contains('hidden')) placeUnits('tanks'); };
-  let h = showForm ? `<h1>My tanks</h1><p class="sub">Keep several fish, even different species, in one tank. Each tank is saved on this device and checked for space as the fish grow.</p>` : `<h1 class="vh">My tanks: ${esc(T.name)}</h1>`;
-  v.classList.toggle('plainpage', showForm);
-  if (!showForm) {
-    h += `<div class="tkhead bleed"><div class="lkchips"><div class="chips">${TDB.tanks.map(x => `<button type="button" class="chip${x.id === TDB.sel ? ' on' : ''}" aria-pressed="${x.id === TDB.sel}" aria-label="${esc(x.name)}" title="${esc(x.name)}" onclick="selectTank('${x.id}')">${esc(tankLid(x))}${isSample(x) ? SAMPLE_TAG : ''}</button>`).join('')}<button type="button" class="chip add" onclick="toggleAddTank()" aria-label="Add a tank">+</button></div></div><span class="tkdim">${esc(tn(tankFor(T)))}, ${esc(tkDims(tankFor(T)))}</span></div>`;
-  } else {
-    h += `<div class="card"><h2>Add a tank</h2><div class="grid">
-      ${unitSlot}
+function addTankPage() {   // the whole page while a tank is being added
+  return `<h1>My tanks</h1><p class="sub">Keep several fish, even different species, in one tank. Each tank is saved on this device and checked for space as the fish grow.</p>
+    <div class="card"><h2>Add a tank</h2><div class="grid">
+      <div class="unitslot" id="tkUnits" style="grid-column: 1 / -1"><label>Units</label></div>
       <div class="wide-m"><label for="nt_name">Name</label><input type="text" id="nt_name" maxlength="60" placeholder="e.g. Living room"></div>
       <div class="wide"><label for="nt_tank">Tank size</label><select id="nt_tank" onchange="tankPick('nt')">${tankOptions('')}</select></div>
       ${customDimsHTML('nt', null, '')}
       <div class="row" style="grid-column: 1 / -1"><button class="btn primary" onclick="addTank()">Save tank</button><button class="btn" onclick="toggleAddTank()">Cancel</button></div></div><div class="hint" id="nt_msg"></div></div>`;
-  }
-  if (addingTank) { v.innerHTML = h; putUnits(); restoreT(v, keep); return; }
-
-  const M = tankModel(T), {tank, gs} = M, total = gs.reduce((a, g) => a + g.n, 0), nd0 = gs.length ? M.need(0) : {vol: 0, l: 0, w: 0};
-  const recText = M.rec ? `a ${/ custom/.test(tn(M.rec)) ? tn(M.rec).replace(/ custom.*$/, ' custom') : tn(M.rec)} tank` : 'a custom tank or indoor pond';
-  const adults = `As adults they need about ${volTxt(roundVol(M.peak.vol))} and a ${fp(M.peak.l, M.peak.w)} base, so plan on ${recText}.`; let cls = 'ok', head, body = '';
-  if (!gs.length) { head = 'Add fish to see how well this tank holds them'; body = 'Open Add fish above to put the first one in.'; }
-  else if (!M.fits(0)) { cls = 'bad'; head = 'This tank is already too small'; body = `Today they need about ${volTxt(roundVol(nd0.vol))} and a ${fp(nd0.l, nd0.w)} base. ${adults}`; }
-  else if (M.outgrown !== null) { cls = 'warn'; head = `Bigger tank by ${dateAt(M.outgrown)}`; body = adults; }
-  else { head = 'Big enough for everyone as adults'; body = `Fully grown, the group needs about ${volTxt(roundVol(M.peak.vol))} of the tank's ${volTxt(tank.gal)}.`; }
-  const notes = gs.filter(g => g.n < g.sp.min_group_size).map(g => `&#9888; ${esc(g.sp.name)} does best in groups of ${g.sp.min_group_size}+ (you have ${g.n}).`);
+}
+function tankSays(T, M) {   // short lines under the fish of a tank: what they need grown up, who wants company, who else is in there
+  const {gs, tank} = M; if (!gs.length) return '';
+  const one = gs.length === 1 && gs[0].n === 1, needs = one ? 'it needs' : 'they need', now = M.need(0).vol / tank.gal, rec = M.rec && tn(M.rec);
+  const out = [M.outgrown === null ? `All grown up, ${needs} about ${volTxt(roundVol(M.peak.vol))} of the ${volTxt(tank.gal)} in here.` :
+    `All grown up, ${needs} about ${volTxt(roundVol(M.peak.vol))} and a ${fp(M.peak.l, M.peak.w)} base, so plan on ${rec ? `a ${/ custom/.test(rec) ? rec.replace(/ custom.*$/, ' custom') : rec} tank` : 'a custom tank or indoor pond'}.${now <= 1 ? ` Right now ${one ? 'it uses' : 'they use'} ${Math.round(now * 100)}% of the room.` : ''}`];
+  out.push(...gs.filter(g => g.n < g.sp.min_group_size).map(g => `&#9888; ${esc(g.sp.name)} does best in groups of ${g.sp.min_group_size}+ (you have ${g.n}).`));
+  const breed = BDB.females.filter(x => !isSample(x) && !x.fishId && x.tankId === T.id && LB.species.some(s => s.id === x.speciesId));
+  if (breed.length) out.push(`On Breeding in this tank: ${breed.map(x => `<button type="button" class="linkbtn" onclick="homeBreed('${x.id}')">${esc(x.name)}</button>`).join(', ')}. They are not counted in the space here.${breed.some(x => x.ask) ? ' Tap the name to say if she is already on My fish.' : ''}`);
+  return `<div class="hsays">${out.map(n => `<p class="hint">${n}</p>`).join('')}</div>`;
+}
+function tankRows(T, M) {
+  const gs = M.gs, rate = g => Math.max(0, g.linked ? fishFacts(g.linked).rate : g.at(1) - g.at(0));
   const ed = (g, k, txt) => `<span class="ed" tabindex="0" role="button" title="Tap to edit" data-id="${g.e.id}" data-k="${k}">${txt}</span>`;
-  const dims = tkDims(tank), spCount = new Set(gs.map(g => g.sp.id)).size;
-
-  const used = gs.length ? nd0.vol / tank.gal : 0, W = waterState(T);
-  h += `<div class="wtank bleed"><i class="wlid"></i><i class="lklight" aria-hidden="true"></i><div class="lk wide">${lkArt('wide')}<div class="hstage" id="th_fish" role="img" aria-label="The ${esc(tn(tank))} with its ${total} fish"></div>${murkLayer(T)}<span class="lkpill vol">${volTxt(tank.gal)}</span><div class="lkpills">${mixFlag(M)}</div>${shareBtn('tank', 'Share this tank', T.id)}</div><i class="lkbar"></i>
-    <div class="lkcab"><div class="lkboxes tk3b">${lkBox('Water change', !W.last ? 'Not set' : W.left < 0 ? 'Overdue' : W.left === 0 ? 'Today' : daysTxt(W.left), '', 'c', "tankOpen('water')")}${
-      !gs.length ? lkBox('First of all', 'Add a fish', '', 'c o', "tankOpen('add')") : M.outgrown === null ? lkBox('Bigger tank', 'Not needed', '', 'c') : lkBox(M.outgrown <= 0 ? 'Upgrade tank' : 'Upgrade tank in', M.outgrown <= 0 ? 'Now' : countdown(M.outgrown), '', 'c o', 'tankPeek()')}${
-      lkBox('Room used', used > 1 ? 'Over full' : Math.round(used * 100) + '%', '', 'c', gs.length ? 'tankToday()' : '')}</div></div></div>`;
-  if (only) h += `<p class="samplenote">This is a sample tank so you can look around. Add a fish to start your own. ${addHint('tank', 'toggleAddTank')}</p>`;
-  const here = new Set(T.fish.map(e => e.fishId)), others = ownFish().filter(f => !here.has(f.id));
-  const moveList = !others.length ? (ownFish().length ? '<p class="hint nomove">All your fish are already in this tank, so there are none to move here.</p>' : '') : `<div class="movelist">${others.map(f => {
-    const l = fishLink(f), sp = SP.find(s => s.id === f.speciesId);
-    return `<div class="moverow"><canvas class="rowfish" data-sp="${lookNow(f)}" aria-hidden="true"></canvas><div class="spname"><b>${esc(f.name)}</b><span class="foot">${esc(kindOf(sp, f.sex))} &middot; ${l ? 'in ' + esc(l.T.name) : 'not in a tank yet'}</span></div>` +
-      `<button type="button" class="btn small primary" onclick="moveHere('${f.id}')">${isSample(T) ? 'Make its tank' : l ? 'Move here' : 'Add here'}</button></div>`;
-  }).join('')}</div><h3 class="orhead">Or add a new fish</h3>`;
-  const addBody = `${moveList}<div class="grid">
-      ${unitSlot}
-      <div class="addhead"><div><label for="mt_name">Name (optional)</label><input type="text" id="mt_name" maxlength="60" placeholder="e.g. Rex"></div>${fishPicHTML('mt_species')}</div>
-      <div style="grid-column: 1 / -1"><label for="mt_species_q">Species</label>${comboHTML('mt_species', SP[0].id)}</div>
-      ${sexField('mt_sex')}
-      <div><label for="mt_count">How many</label><input type="number" id="mt_count" min="1" max="999" value="1"></div>
-      <div><label for="mt_size">Length now (${unit})</label><input type="number" id="mt_size" min="0.5" step="0.1"></div>
-      <div><label for="mt_date">Date you got them</label><input type="date" id="mt_date" max="${todayISO()}" value="${todayISO()}"></div>
-      <div class="mixslot" id="mt_mix"></div>
-      <div class="row" style="grid-column: 1 / -1"><button class="btn primary" onclick="addTankFish()">Add to tank</button></div></div><div class="hint" id="mt_msg"></div>`;
-  const setBody = `<div class="grid">
+  const fish = gs.map(g => `<div class="tkf"><div class="tkfh"><canvas class="rowfish" data-sp="${lookOf(g.sp, g.at(0), g.sex)}" aria-hidden="true"></canvas><div class="spname"><b>${esc(g.linked ? g.linked.name : g.sp.name)}</b><small>${g.linked ? `${SEXES[g.sex] ? ed(g, 'sex', esc(kindOf(g.sp, g.sex))) : esc(g.sp.name) + (hasSexes(g.sp.id) ? ' &middot; ' + ed(g, 'sex', 'Male or female?') : '')}` : `added ${showDate(g.e.added)}`}, +${fl(rate(g))} a month</small></div>${g.linked ? `<button type="button" class="btn small" onclick="moveAsk('${g.linked.id}', this)" aria-label="Move ${esc(g.linked.name)} to another tank">Move</button>` : ''}</div>
+      <div class="tkfd">${[['How many', 'count', g.n], [isDisc(g.sp) ? 'Width now' : 'Size now', 'size', fl(g.at(0))], ['Adult size', 'adult', fl(g.cur.Linf)], ['Age', 'age', fmtAge(g.cur.a0 + g.sp.t0 + g.m0 / 12).replace('about ', '')]].map(([l, k, x]) => `<div><small>${l}</small>${ed(g, k, x)}</div>`).join('')}</div>
+      <div class="tkfb">${g.linked ? `<button type="button" class="linkbtn" onclick="openFish('${g.linked.id}')">Open in My fish</button>${mumOf(g.linked.id) ? `<button type="button" class="linkbtn" onclick="homeBreed('${mumOf(g.linked.id).id}')">Breeding</button>` : ''}` : ''}<button type="button" class="linkbtn out" onclick="delTankFish('${g.e.id}')">${g.linked ? 'Take out' : 'Remove'}</button></div></div>`).join('')
+    + `<p class="hint">Tap any number to change it.${gs.some(g => g.linked) ? ' These are the same fish as on My fish, so a change shows in both. A fish you take out stays on My fish.' : ''}</p>`;
+  const set = `<div class="grid">
       <div class="wide-m"><label for="ts_name">Name</label><input type="text" id="ts_name" maxlength="60" value="${esc(T.name)}" onchange="updateTank('name', this.value)"></div>
       <div class="wide"><label for="ts_tank">Tank size</label><select id="ts_tank" onchange="settingsTank('tank', this.value)">${tankOptions(T.tank)}</select></div>
       ${customDimsHTML('ts', T.tank === CUSTOM ? T.custom : null, "saveCustom('tank')")}
-      ${only ? '' : `<div class="row" style="align-items:end"><button class="btn danger" onclick="delTank()">Delete this tank</button></div>`}</div>
+      ${isSample(T) ? '' : `<div class="row" style="align-items:end"><button class="btn danger" onclick="delTank()">Delete this tank</button></div>`}</div>
       <p class="hint">Data is saved only in this browser.</p>`;
-  h += `<div class="card folds">${foldRow(T, 'add', pixelPic(HABIT_ART.fish), 'Add fish', others.length ? 'Move one here, or add a new one' : 'Add a new fish to this tank', addBody)}${
-    foldRow(T, 'water', pixelPic(HABIT_ART.water), 'Water changes', waterLine(T), waterBody(T), 'water')}${
-    foldRow(T, 'set', pixelPic(HABIT_ART.space), 'Tank settings', 'Name and size', setBody)}</div>`;
-  if (T.sample && !only) h += `<div class="samplebar"><span>This is sample data that shows how My tanks works.</span><button class="btn small" onclick="delTank(true)">Remove sample</button></div>`;
-  const upCard = gs.length && cls !== 'ok' ? lkCard(head, body, 'tankPeek()', 'bigup') : `<div class="lkgo calm bigup"><span><b>${head}</b><small>${body}</small></span></div>`;
-  if (gs.length) h += `<div class="tkyear"><div class="yrbox"><div class="yrhead"><h2 id="tm_h" aria-live="polite">In a year</h2><span id="tm_fit" class="lkpill"></span></div>
-      <div class="yrtank"><div class="lk in" id="tm_tank" role="img" aria-label="The fish in this tank, drawn to the ruler">${lkArt('look')}<div class="tmover" aria-hidden="true"></div></div><div id="tm_rule"></div></div>${lkSlider('tm_sl', 'In a year', 'tm_prev', 'tm_next')}<div class="yrsizes" id="tm_lab"></div></div>
-    <div><div class="lkbox need"><small>Room needed by then</small><div id="tm_vol"></div></div>${upCard}</div></div>`;
-  else h += upCard;
-  const mix = mixCard(M), rate = g => Math.max(0, g.linked ? fishFacts(g.linked).rate : g.at(1) - g.at(0));
-  h += `<div class="tkduo"><div class="tkmix">${mix}</div><div class="card tkfish"><h2>Fish in this tank</h2>`;
-  if (gs.length) h += gs.map(g => `<div class="tkf"><div class="tkfh"><canvas class="rowfish" data-sp="${lookOf(g.sp, g.at(0), g.sex)}" aria-hidden="true"></canvas><div class="spname"><b>${esc(g.linked ? g.linked.name : g.sp.name)}</b><small>${g.linked ? `${SEXES[g.sex] ? ed(g, 'sex', esc(kindOf(g.sp, g.sex))) : esc(g.sp.name) + (hasSexes(g.sp.id) ? ' &middot; ' + ed(g, 'sex', 'Male or female?') : '')}` : `added ${showDate(g.e.added)}`}, +${fl(rate(g))} a month</small></div>${g.linked ? `<button type="button" class="btn small" onclick="moveAsk('${g.linked.id}', this)" aria-label="Move ${esc(g.linked.name)} to another tank">Move</button>` : ''}</div>
-      <div class="tkfd">${[['How many', 'count', g.n], [isDisc(g.sp) ? 'Width now' : 'Size now', 'size', fl(g.at(0))], ['Adult size', 'adult', fl(g.cur.Linf)], ['Age', 'age', fmtAge(g.cur.a0 + g.sp.t0 + g.m0 / 12).replace('about ', '')]].map(([l, k, x]) => `<div><small>${l}</small>${ed(g, k, x)}</div>`).join('')}</div>
-      <div class="tkfb">${g.linked ? `<button type="button" class="linkbtn" onclick="openFish('${g.linked.id}')">Open in My fish</button>${mumOf(g.linked.id) ? `<button type="button" class="linkbtn" onclick="homeBreed('${mumOf(g.linked.id).id}')">Breeding</button>` : ''}` : ''}<button type="button" class="linkbtn out" onclick="delTankFish('${g.e.id}')">${g.linked ? 'Take out' : 'Remove'}</button></div></div>`).join('');
-  else h += `<p class="hint" style="margin-top:0">No fish in this tank yet. Open Add fish above to add some.</p>`;
-  if (gs.length) notes.unshift('Tap or click any number to change it. Setting the size or age re-anchors that fish to today.');
-  if (gs.some(g => g.linked)) notes.unshift('These are the same fish as on My fish, so a change in either place shows in both. Taking a fish out keeps it in My fish.');
-  const breed = BDB.females.filter(x => !isSample(x) && !x.fishId && x.tankId === T.id && LB.species.some(s => s.id === x.speciesId));
-  if (breed.length) notes.unshift(`On Breeding in this tank: ${breed.map(x => `<button type="button" class="linkbtn" onclick="homeBreed('${x.id}')">${esc(x.name)}</button>`).join(', ')}. They are not counted in the space here.${breed.some(x => x.ask) ? ' Tap the name to say if she is already on My fish.' : ''}`);
-  h += notes.map(n => `<p class="hint insight">${n}</p>`).join('') + `</div></div>`;
-  v.innerHTML = h;
-  putUnits();
-  restoreT(v, keep);
-  showChip(v);
-  lkPaint(v); homeSwim($('th_fish'), M);
-  paintMix(v);
-  v.querySelectorAll('canvas.rowfish').forEach(c => { const bmp = fishBitmap(c.dataset.sp, 60); c.width = bmp.width; c.height = bmp.height; c.getContext('2d').drawImage(bmp, 0, 0); });
-  if (gs.length) { tkWireT(); tmSetup(M); }
+  return `<div class="card folds">${gs.length ? foldRow('fish', pixelPic(HABIT_ART.fish), 'Fish details', 'Change sizes, move or take out', fish, 'tkfish') : ''}${
+    foldRow('water', pixelPic(HABIT_ART.water), 'Water changes', waterLine(T), waterBody(T), 'water')}${
+    foldRow('set', pixelPic(HABIT_ART.space), 'Tank settings', `Name and size, ${esc(tkDims(tankFor(T)))}`, set)}</div>`;
 }
-function tankOpen(k) { if (foldNow(curTank()) !== k) tankFold(k); const r = $('fold_' + k); window.scrollBy({top: r.getBoundingClientRect().top - 90, behavior: calmMQ.matches ? 'auto' : 'smooth'}); }
-function tankPeek() {   // the orange box: show the tank at the moment it gets too small
-  const M = TMW; tkMem.tm = Math.min(M.horizon, Math.ceil(Math.max(0, M.outgrown))); tmSetup(M); $('tm_h').closest('.yrbox').scrollIntoView({block: 'center', behavior: calmMQ.matches ? 'auto' : 'smooth'});
-}
-function tankToday() { tkMem.tm = 0; tmSetup(TMW); $('tm_h').closest('.yrbox').scrollIntoView({block: 'center', behavior: calmMQ.matches ? 'auto' : 'smooth'}); }   // the Room used box: the tank as it is today
-function tkWireT() { $('tm_prev').onclick = () => tmMove(-1); $('tm_next').onclick = () => tmMove(1); $('tm_sl').addEventListener('input', () => { tkMem.tm = parseFloat($('tm_sl').value); tmRefresh(); }); }
-function restoreT(v, keep) {
-  Object.keys(keep).forEach(id => { const el = v.querySelector('#' + id); if (el && keep[id] !== '' && !/^(tankSel|ts_|wt_)|_q$/.test(id)) el.value = keep[id]; });
-  tankPick('nt');
-  const sp = v.querySelector('#mt_species');
-  if (sp) {
-    mountCombo(sp);
-    const defaults = () => { const s = SP.find(x => x.id === sp.value) || SP[0]; $('mt_size').value = unit === 'cm' ? s.sold_size_cm : +(s.sold_size_cm / 2.54).toFixed(1); $('mt_count').value = s.min_group_size; };
-    const label = () => { document.querySelector('label[for="mt_size"]').textContent = `${lenWord(SP.find(x => x.id === sp.value))} now (${unit})`; };
-    if (!$('mt_size').value) defaults(); label();
-    sp.addEventListener('change', () => { defaults(); label(); });
-    wireMix('mt');
-  }
-}
-// Tap or click a number in the fish table to edit it in place.
+// Tap or click a number in Fish details to edit it in place.
 function parseAge(t) {   // "7 months", "1.8 yr", "6 weeks", "10 days"; a bare number counts as months
   const m = String(t).toLowerCase().match(/([\d.]+)\s*([a-z]*)/); if (!m || !(parseFloat(m[1]) > 0)) return null;
   const n = parseFloat(m[1]), u = m[2];
@@ -3143,44 +3009,20 @@ function applyEdit(id, k, raw) {
   }
   renderTanks();
 }
-function toggleAddTank() { addingTank = !addingTank; formStep(); renderTanks(); }
-// On a phone, a swipe left or right goes to the next tank, and round again after the last. Not from inside an open form, or while a new fish's name is typed.
-wireSwipe('tanksView', {
-  ready: (v, el) => v.querySelector('.wtank') && TDB.tanks.length > 1 && !el.closest('.fbody') && !($('mt_name') && $('mt_name').value),
-  panes: v => [...v.children].filter(e => !e.matches('h1, .tkhead')),
-  step: go => { const n = TDB.tanks.length, i = TDB.tanks.findIndex(t => t.id === TDB.sel); selectTank(TDB.tanks[(i + go + n) % n].id); window.scrollTo(0, 0); }
-});
-function selectTank(id) { TDB.sel = id; foldOpen = tkMem.tm = null; saveT(); renderTanks(); }
+function toggleAddTank() { addingTank = !addingTank; formStep(); renderTanks(); window.scrollTo(0, 0); }
 function addTank() {
   const name = $('nt_name').value.trim() || 'My tank';
   const tank = $('nt_tank').value, custom = tank === CUSTOM ? readCustom('nt') : null;
   if (tank === CUSTOM && !custom) { $('nt_msg').textContent = 'Enter your tank\u2019s volume, or its length, width and height.'; return; }
   const T = { id: uid(), name, tank, ...(custom ? {custom} : {}), fish: [] };
   if (!hasOwn(TDB.tanks)) TDB.tanks = [];   // your first tank takes the sample's place
-  TDB.tanks.push(T); TDB.sel = T.id; addingTank = false; formStep(); foldOpen = tkMem.tm = null; saveT(); renderTanks(); window.scrollTo(0, 0);
-}
-function addTankFish() {
-  let T = TDB.tanks.find(x => x.id === TDB.sel); const msg = $('mt_msg');
-  const size = parseFloat($('mt_size').value), date = $('mt_date').value, count = fishCount($('mt_count').value);
-  if (!okLen(size)) { msg.textContent = tooLong(size) ? LONG_MSG : 'Enter how long they are now.'; return; }
-  if (!date || isoDate(date) > new Date()) { msg.textContent = 'Pick a date that is not in the future.'; return; }
-  const sp = SP.find(s => s.id === $('mt_species').value);
-  if (isSample(T)) T = newTank('My tank', T.tank, T.custom);
-  if (!hasOwn(DB.fish)) DB.fish = [];   // your first fish takes the sample's place
-  const f = { id: uid(), name: $('mt_name').value.trim() || freeName(sp.name), speciesId: sp.id, ...readSex('mt_sex', sp.id), acquired: date, startCm: toCm(size), tank: T.tank, count, measurements: [] };
-  DB.fish.push(f); DB.sel = f.id; putInTank(f, T); $('mt_name').value = '';
-  foldOpen = null; save(); saveT(); renderTanks(); window.scrollTo(0, 0); toast(`${f.name} added to ${T.name}`);   // folded again, with the fish in the tank at the top
+  TDB.tanks.push(T); TDB.sel = homeSel = T.id; addingTank = false; formStep(); foldOpen = null; saveT(); renderTanks(); window.scrollTo(0, 0);
 }
 function delTankFish(id) { const T = TDB.tanks.find(x => x.id === TDB.sel); T.fish = T.fish.filter(f => f.id !== id); saveT(); renderTanks(); }
 function updateTank(key, val) { const T = TDB.tanks.find(x => x.id === TDB.sel); T[key] = key === 'name' ? (val.trim() || 'My tank') : val; saveT(); renderTanks(); }
-function delTank(skipConfirm) {
-  const T = TDB.tanks.find(x => x.id === TDB.sel); if (!T) return;
-  if (!skipConfirm && !confirm(isSample(T) ? `Delete "${T.name}"?` : `Delete "${T.name}"? The fish in it stay in My fish.`)) return;
-  TDB.tanks = TDB.tanks.filter(x => x.id !== T.id); TDB.sel = TDB.tanks.length ? TDB.tanks[0].id : null; tkMem.tm = null; saveT(); renderTanks(); window.scrollTo(0, 0);
-}
-function tankLid(T) {   // a tank's name on the lid, shortened, but written out when another tank would look the same
-  const short = x => { const n = x.name.replace(' (sample data)', ''); return lidName(n.length > 7 && n.replace(/ tank\b/i, '') || n); };
-  return TDB.tanks.some(x => x !== T && short(x) === short(T)) ? T.name : short(T);
+function delTank() {
+  const T = curTank(); if (!T || !confirm(`Delete "${T.name}"? The fish in it stay in My fish.`)) return;
+  TDB.tanks = TDB.tanks.filter(x => x.id !== T.id); TDB.sel = TDB.tanks.length ? TDB.tanks[0].id : null; homeSel = foldOpen = null; saveT(); renderTanks(); window.scrollTo(0, 0);
 }
 function sampleTank() {
   const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -3191,7 +3033,7 @@ function sampleTank() {
     { id: uid(), speciesId: 'endlicheri-bichir', count: 1, startCm: 17, added: ago(0) }] };
 }
 
-phoneMQ.addEventListener('change', () => { render(); renderFish(); renderTanks(); });   // redraw charts and tables when crossing the phone breakpoint
+phoneMQ.addEventListener('change', () => { render(); renderFish(); });   // redraw charts and tables when crossing the phone breakpoint
 init();
 </script>
 <script>

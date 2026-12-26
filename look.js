@@ -58,11 +58,6 @@ const LK = {
     return `<rect class="lkw" y="25" width="${W}" height="${H - 25}"/>${lkPlants(W, H - 9, 5)}${lkGravel(0, W, H, 20)}${lkRock(W > 700 ? W * .165 : 78, H - 12)}${W > 700 ? lkRock(W * .74, H - 10) + lkRock(W * .765, H - 5, 6) : ''}${lkBeams(0, 25, W, H - 25)}${lkSurface(W, 27)}
       ${lkBubbles(W > 700 ? [[W * .19, H * .45, 7], [W * .2, H * .38, 4], [W * .75, H * .25, 8], [W * .87, H * .55, 6]] : [[48, H * .37, 5], [56, H * .32, 3], [W - 30, H * .25, 7], [W - 44, H * .19, 4]])}${lkShine(W, H)}`;
   },
-  // today's lidded tank, stretched from edge to edge
-  wide(W, H) {
-    return `<rect class="lkw" y="14" width="${W}" height="${H - 14}"/>${lkPlants(W, H - 8, 5)}${lkGravel(0, W, H, 20)}${lkRock(W > 700 ? W * .165 : W * .67, H - 10)}${W > 700 ? lkRock(W * .74, H - 10) + lkRock(W * .765, H - 5, 6) : ''}${lkBeams(0, 14, W, H - 14)}<rect y="13" width="${W}" height="3" fill="#e4f5ff" opacity=".9"/>
-      ${lkBubbles(W > 700 ? [[W * .19, H * .45, 7], [W * .2, H * .36, 4], [W * .75, H * .25, 8]] : [[40, H * .4, 5], [48, H * .34, 3], [W - 34, H * .3, 7]])}${lkShine(W, H)}`;
-  },
   // looking in: the back wall, both side walls and the sand running towards you. data-air: where the water line is, on Growth
   look(W, H, {air}) {
     const big = W > 700, b = big ? 70 : 34, t = big ? 34 : 26, fl = big ? 64 : 54, f = H - fl, id = 'lkl' + ++lkUid, k = 5, d = Array.from({length: Math.ceil(fl / k)}, () => ['', '', '', '']);
@@ -154,11 +149,11 @@ function setOpen(from) {
 }
 
 // ---------- going from one kind of tank to another: a fifth of a second of zoom, and the lamp turns into the lid or back ----------
-const TANK_KIND = {home: 'lamp', buy: 'lamp', tanks: 'wide', fish: 'look', breed: 'look'};
+const TANK_KIND = {buy: 'lamp', tanks: 'lamp', fish: 'look', breed: 'look'};
 let moveEnd = 0;
 function tankMove(from, to) {
   const a = TANK_KIND[from], b = TANK_KIND[to], all = ['tz-in', 'tz-out', 'tz-lid', 'tz-lamp']; if (!a || a === b || calmMQ.matches) return;
-  const v = $(to + 'View'), closer = a === 'lamp' || a === 'wide' && b === 'look';
+  const v = $(to + 'View'), closer = a === 'lamp';
   document.querySelectorAll('.tz-in, .tz-out').forEach(e => e.classList.remove(...all));
   v.classList.add(closer ? 'tz-in' : 'tz-out'); if (a === 'lamp') v.classList.add('tz-lid'); if (b === 'lamp') v.classList.add('tz-lamp');
   clearTimeout(moveEnd); moveEnd = setTimeout(() => v.classList.remove(...all), 260);
@@ -167,16 +162,16 @@ function tankMove(from, to) {
 let leaveNo = 0;
 function tankLeave(to, go) {
   const a = TANK_KIND[curTab], b = TANK_KIND[to]; if (infoOpen || a === b || calmMQ.matches) return go();
-  const n = ++leaveNo, closer = a === 'lamp' || a === 'wide' && b === 'look', tank = [...$(curTab + 'View').querySelectorAll('.ltank, .lk:not(#tm_tank)')].find(e => { const r = e.getBoundingClientRect(); return r.right > 1 && r.left < innerWidth - 1 && r.bottom > 0; });
+  const n = ++leaveNo, closer = a === 'lamp', tank = [...$(curTab + 'View').querySelectorAll('.ltank, .lk')].find(e => { const r = e.getBoundingClientRect(); return r.right > 1 && r.left < innerWidth - 1 && r.bottom > 0; });
   document.querySelectorAll('#tabs button, #iconbar button').forEach(e => e.classList.toggle('on', e.dataset.t === to));
   const move = tank && tank.animate([{transform: 'none'}, {transform: `scale(${closer ? 1.1 : .92})`}], {duration: 150, easing: 'ease-in', fill: 'forwards'});
   let done = false; const next = () => { if (done) return; done = true; if (n === leaveNo) go(); if (move) move.cancel(); };
   requestAnimationFrame(() => setTimeout(next)); setTimeout(next, 80);   // the second one is for when the browser is slow to give a frame
 }
-// My tanks and Breeding are worked out once in the background after the first page is up, so the first visit is as quick as the next.
+// Breeding is worked out once in the background after the first page is up, so the first visit is as quick as the next.
 addEventListener('load', () => {
   const idle = window.requestIdleCallback || (f => setTimeout(f, 50));
-  const jobs = [['tanks', () => renderTanks()], ['breed', () => renderBreeding()], ['', () => ['look', 'wide', 'lamp'].forEach(k => LK[k](360, 380, {}))]];
+  const jobs = [['breed', () => renderBreeding()], ['', () => ['look', 'lamp'].forEach(k => LK[k](360, 380, {}))]];
   const next = () => { const j = jobs.shift(); if (!j) return; if (!j[0] || j[0] !== curTab && !$(j[0] + 'View').firstElementChild) j[1](); idle(next); };
   setTimeout(() => idle(next), 600);
 });

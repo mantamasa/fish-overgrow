@@ -33,7 +33,7 @@
   main > section { position: relative; max-width: none !important; }
   main > section > *:not(.bleed), main > .foot, main > .sitefoot { width: calc(100% - 28px); max-width: var(--col, 640px); margin-left: auto; margin-right: auto; box-sizing: border-box; }
   .bleed { width: 100%; max-width: none; margin-left: 0; margin-right: 0; }
-  #homeView { --col: 1300px; } #buyView { --col: 1240px; } #tanksView { --col: 1240px; } #fishView, #breedView { --col: 1240px; } #infoView { --col: 760px; }
+  #buyView { --col: 1240px; } #tanksView { --col: 1240px; } #fishView, #breedView { --col: 1240px; } #infoView { --col: 760px; }
 
   /* ----- the menu ----- */
   .menubar .logo svg { display: block; }
@@ -61,7 +61,7 @@
     .menubar { position: absolute; z-index: 20; top: 0; left: 0; right: 0; height: 0; }
     .top { display: block; } .top > .row, .menubar .themebtn, .brand small, .bname { display: none; }
     .brand { position: absolute; left: 16px; top: 24px; margin: 0; } .brand .logo { width: 30px; height: 24px; background: none; border: 0; box-shadow: none; } .brand .logo svg { width: 30px; height: 24px; }
-    html:not([data-tab="home"]) .brand { display: none; } html[data-tab="info"] .brand { display: flex; }
+    html:not([data-tab="tanks"]) .brand { display: none; } html[data-tab="info"] .brand { display: flex; }
     .setbtn { position: absolute; right: 12px; top: 15px; }
     #plusBtn { display: none; }
     #infoView, .plainpage { padding-top: 74px; }
@@ -210,25 +210,32 @@
   .sheet, .dock { border: 1.5px solid var(--cabl) !important; background: var(--door) !important; color: var(--ink) !important; box-shadow: none !important; } .dock { border-radius: 20px; } .sheet small, .dock small { color: var(--soft) !important; }
   .lklidrow { z-index: 4; } .lklight { z-index: 5; }
 
-  /* ----- Home ----- */
-  #homeView .htanks { gap: 0; align-items: flex-start; } .hslide { flex: 0 0 100%; min-width: 0; scroll-snap-align: center; scroll-snap-stop: always; }
-  .hslide .lktitle { min-height: 104px; } .hslide .ltank { height: 430px; } #homeView .lklamp { --ch: 78px; }
+  /* ----- My tanks ----- */
+  #tanksView { --drop: 36px; } #tanksView .htanks { gap: 0; align-items: flex-start; } .hslide { flex: 0 0 100%; min-width: 0; scroll-snap-align: center; scroll-snap-stop: always; }
+  .hslide .lktitle { min-height: 104px; } .hslide .ltank { height: 384px; } #tanksView .lklamp { --ch: 78px; }
+  /* looking ahead: a line with the sizes, the tank to the ruler, and the ruler along its front */
+  .gt { display: none; } .timed .gt { display: flex; justify-content: center; gap: 15px; overflow: hidden; margin: 9px 4px 0; color: var(--soft); font-size: 1rem; font-weight: 600; line-height: 1.3; white-space: nowrap; } .lktitle .gt b { display: inline; color: var(--ink); font-size: 1rem; letter-spacing: 0; }
+  .timed .lktitle { min-height: calc(104px + var(--drop)); } .timed .ltank { margin-bottom: calc(-1 * var(--drop)) !important; } .timing .lklamp { --ch: calc(78px + var(--drop)) !important; }
+  .timed :is(.hwhen, .sharebtn, .tmurk) { display: none; } .timed .hstage { visibility: hidden; } .hslide.timed .lkart { bottom: calc(48px + var(--drop)); }
+  .tmbox { position: absolute; z-index: 3; left: 0; right: 0; top: 0; bottom: calc(48px + var(--drop)); isolation: isolate; } .tmbox .tmwho { transform: translateY(16px); } .tmbox .tmdim { z-index: 0; opacity: .4; } .tmover, .tmrule { opacity: var(--in, 0); }
+  .tmrule { position: absolute; z-index: 4; left: 0; right: 0; bottom: var(--drop); height: 48px; background: var(--frameh); }
   .htanks .hwhen { position: absolute; z-index: 2; left: 18px; right: 60px; top: 42px; text-shadow: 0 1px 5px #04203c; } .htanks .hwhen b { display: block; font-size: 1.06rem; } .htanks .hwhen small { display: block; font-size: .88rem; font-weight: 600; opacity: .9; }
-  .htanks .hstage { position: absolute; left: 0; right: 0; top: 96px; bottom: 74px; height: auto; } .hstage canvas { z-index: 1; image-rendering: pixelated; animation: lkbob 4.2s steps(6) infinite; }
+  .htanks .hstage { position: absolute; left: 0; right: 0; top: 82px; bottom: 34px; height: auto; } .hstage canvas { z-index: 1; image-rendering: pixelated; animation: lkbob 4.2s steps(6) infinite; }
   @media (prefers-reduced-motion: reduce) { .hstage canvas { animation: none; } }
-  .ltank .tmurk { position: absolute; inset: 25px 0 0; z-index: 2; pointer-events: none; } .ltank .sharebtn { position: absolute; z-index: 4; right: 14px; bottom: 26px; } .hslide .ltank .sharebtn { bottom: 62px; }
-  /* the panel that slides up over the tank: tank names, jobs along a line, the fish, your tanks */
+  .ltank .tmurk { position: absolute; inset: 25px 0 0; z-index: 2; pointer-events: none; } .ltank .sharebtn { position: absolute; z-index: 4; right: 14px; bottom: 26px; } .hslide .ltank .sharebtn { bottom: 28px; }
+  /* the panel that slides up over the tank: the slider, tank names, jobs along a line, the fish, who gets along, details */
   .hslide .ltank { border-bottom: 0; border-radius: 4px 4px 0 0; }
-  .hpanel { position: relative; z-index: 4; box-sizing: border-box; margin-top: -46px; padding: 14px 14px 6px; border-radius: 26px 26px 0 0; background: var(--bg); box-shadow: 0 -14px 22px -10px #0007; }
-  .htabs { position: relative; display: flex; gap: 7px; margin: 0 -14px; padding: 4px 14px 10px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; } .htabs::-webkit-scrollbar { display: none; } .htabs:empty { display: none; }
+  .hpanel { position: relative; z-index: 4; box-sizing: border-box; margin-top: -14px; padding: 12px 14px 6px; border-radius: 22px 22px 0 0; background: var(--bg); box-shadow: 0 -14px 22px -10px #0007; }
+  .hpanel > .lksl { height: 52px; margin: 0 0 8px; padding: 0 5px; gap: 9px; } .hpanel > .lksl > button { position: relative; width: 40px; height: 40px; } .hpanel > .lksl > button::after { content: ''; position: absolute; inset: -6px; } .hpanel .lkslm b { font-size: .95rem; line-height: 1.25; } .hpanel .lkslm input[type=range] { height: 24px; } .hpanel > .lksl[hidden] { display: none; }
+  .htabs { position: relative; display: flex; gap: 7px; margin: 0 -14px; padding: 4px 14px 10px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; } .htabs::-webkit-scrollbar { display: none; }
   .htabs button { position: relative; flex: none; display: flex; align-items: center; gap: 6px; max-width: 70vw; padding: 3px 11px; border: 1.5px solid var(--cabl); border-radius: 99px; background: var(--door); color: var(--soft); font: 800 1rem/1.4 var(--font); cursor: pointer; } .htabs button::after { content: ''; position: absolute; inset: -8px -4px; }
   .htabs button:first-child { margin-left: auto; } .htabs button:last-child { margin-right: auto; }   /* in the middle while they fit */
-  .htabs span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .htabs i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--or); } .htabs .on { border-color: transparent; background: var(--pill); color: var(--pillink); } .htabs .on i { display: none; }
+  .htabs span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .htabs i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--or); } .htabs .on { border-color: transparent; background: var(--pill); color: var(--pillink); } .htabs .on i { display: none; } .htabs .tadd { padding: 3px 12px; color: var(--acc); font-size: 1.15rem; line-height: 1.2; }
   .hday { margin: 12px 0 4px 62px; color: var(--soft); font-size: .95rem; font-weight: 800; line-height: 1.3; } .hday:first-child { margin-top: 4px; } .hday.now { color: var(--ortxt); }
   .hpic2 { position: relative; flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--chip); } .hpic2 svg { display: block; width: 30px; height: 30px; }
   .hjob { position: relative; display: flex; align-items: center; gap: 14px; padding: 7px 0; } .hjob::before { content: ''; position: absolute; left: 22px; top: 0; bottom: 0; width: 2.5px; background: var(--track); }
-  .hbox, .htrow { box-sizing: border-box; min-width: 0; border: 1.5px solid var(--cabl); border-radius: 20px; background: var(--door); color: var(--ink); } .hbox { flex: 1; display: flex; align-items: center; gap: 10px; min-height: 62px; padding: 9px 10px 9px 14px; }
-  .hbox .tx, .htrow .tx { flex: 1; min-width: 0; overflow-wrap: anywhere; } .hbox b, .htrow b { display: block; font-size: 1.04rem; font-weight: 800; line-height: 1.25; } .hbox small, .htrow small { display: block; color: var(--soft); font-size: .9rem; font-weight: 600; line-height: 1.35; }
+  .hbox { box-sizing: border-box; min-width: 0; border: 1.5px solid var(--cabl); border-radius: 20px; background: var(--door); color: var(--ink); } .hbox { flex: 1; display: flex; align-items: center; gap: 10px; min-height: 62px; padding: 9px 10px 9px 14px; }
+  .hbox .tx { flex: 1; min-width: 0; overflow-wrap: anywhere; } .hbox b { display: block; font-size: 1.04rem; font-weight: 800; line-height: 1.25; } .hbox small { display: block; color: var(--soft); font-size: .9rem; font-weight: 600; line-height: 1.35; }
   .hbox .do { position: relative; flex: none; min-height: 40px; padding: 5px 15px; border: 1.5px solid var(--join); border-radius: 99px; background: none; color: var(--ink); font: 800 .95rem var(--font); cursor: pointer; } .hbox .do::after { content: ''; position: absolute; inset: -5px; } .hot .do { border-color: transparent; background: var(--pill); color: var(--pillink); }
   .hjob.big .hbox { border-color: transparent; background: var(--org); color: var(--orink); } .hjob.big small { color: inherit; } .hjob.big .do { border-color: transparent; background: #fff; color: var(--goarr); }
   .hnone { margin: 14px 0 4px; color: var(--soft); text-align: center; }
@@ -238,17 +245,18 @@
   .hsq { position: relative; box-sizing: border-box; display: grid; place-items: center; height: 77px; margin-bottom: 6px; border: 1.5px solid var(--cabl); border-radius: 18px; background: var(--water); } .hsq canvas { image-rendering: pixelated; } .hsq i { position: absolute; right: 5px; bottom: 5px; padding: 0 6px; border-radius: 99px; background: #04203cb0; color: #fff; font-size: .8rem; font-style: normal; font-weight: 800; }
   .hfish b { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 1rem; line-height: 1.25; overflow-wrap: anywhere; } .hfish small { display: block; color: var(--soft); font-size: .88rem; font-weight: 700; line-height: 1.5; }
   .hfish .addt { position: sticky; right: 0; z-index: 2; flex-basis: 98px; width: 98px; max-width: 141px; padding: 0 14px 0 7px; background: linear-gradient(90deg, transparent, var(--bg) 9px); } .addt .hsq { border: 2px dashed var(--join); background: var(--door); color: var(--acc); font-size: 2rem; font-weight: 700; } .hfish .addt b { color: var(--acc); }   /* stays put while the fish slide past */
-  .htlist { display: grid; gap: 9px; } .htrow { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 14px; font-family: var(--font); text-align: left; cursor: pointer; }
-  .hfit { flex: none; padding: 4px 12px; border-radius: 99px; background: var(--pill); color: var(--pillink); font-size: .9rem; font-weight: 800; } .hfit.late { background: var(--or); color: var(--orink); }
+  .hsays { margin: 14px 4px 0; } p.hsays, .hsays .hint { color: var(--soft); font-size: .92rem; } #homeMore .tkmix { margin-top: 16px; } #homeRows { margin-top: 14px; } #homeRows .card { margin: 0; }
   .hpanel .samplenote { margin: 4px 4px 10px; } .hpanel .samplenote.moved { margin: 22px auto 10px; }
-  @media (max-width: 350px) { .htrow { gap: 9px; padding: 10px; } .hfit { padding: 4px 9px; font-size: .82rem; } .hbox .do { padding: 5px 12px; } }
+  @media (max-width: 350px) { .hbox .do { padding: 5px 12px; } }
   @media (min-width: 641px) {
-    .hslide .lktitle { min-height: 92px; } #homeView .lklamp { --ch: 64px; } .hslide .ltank { height: clamp(430px, calc(100vh - 400px), 560px); margin: 0 4px; }
-    .htanks .hwhen { left: 34px; top: 50px; } .htanks .hwhen b { font-size: 1.35rem; } .htanks .hwhen small { font-size: 1rem; } .htanks .hstage { left: 60px; right: 60px; top: 84px; bottom: 80px; }
-    .hslide .ltank .sharebtn { right: 26px; bottom: 68px; }
-    .hpanel { padding: 16px max(24px, calc((100% - 1240px) / 2)) 10px; border-radius: 30px 30px 0 0; } .htabs { flex-wrap: wrap; justify-content: center; margin: 0; padding: 4px 0 10px; } .htabs button:first-child { margin-left: 0; } .htabs button:last-child { margin-right: 0; } .htabs button { max-width: 260px; }
+    .hslide .lktitle { min-height: 92px; } #tanksView .lklamp { --ch: 64px; } #tanksView { --drop: 32px; --th: clamp(380px, calc(100vh - 430px), 540px); } .hslide .ltank { height: var(--th); margin: 0 4px; }
+    .timed .lktitle { min-height: calc(92px + var(--drop)); } .timing .lklamp { --ch: calc(64px + var(--drop)) !important; } .timed .gt { gap: 24px; margin-top: 7px; font-size: 1.05rem; } .lktitle .gt b { font-size: 1.05rem; }
+    .tmbox, .tmrule { left: max(0px, calc((100% - 1180px) / 2)); right: max(0px, calc((100% - 1180px) / 2)); } .tmbox::before, .tmbox::after { content: ''; position: absolute; top: 0; bottom: -48px; width: 50vw; background: var(--bg); opacity: calc(var(--in, 0) * .8); } .tmbox::before { right: 100%; } .tmbox::after { left: 100%; }
+    .htanks .hwhen { left: 34px; top: 50px; } .htanks .hwhen b { font-size: 1.35rem; } .htanks .hwhen small { font-size: 1rem; } .htanks .hstage { left: 60px; right: 60px; top: 84px; bottom: 44px; }
+    .hslide .ltank .sharebtn { right: 26px; bottom: 32px; }
+    .hpanel { padding: 14px max(24px, calc((100% - 1240px) / 2)) 10px; } .hpanel > .lksl { max-width: 720px; height: 58px; margin: 0 auto 10px; padding: 0 7px; gap: 14px; } .hpanel > .lksl > button { width: 44px; height: 44px; } .hpanel .lkslm b { font-size: 1.02rem; } .htabs { flex-wrap: wrap; justify-content: center; margin: 0; padding: 4px 0 10px; } .htabs button:first-child { margin-left: 0; } .htabs button:last-child { margin-right: 0; } .htabs button { max-width: 260px; }
     .hfish { flex-wrap: wrap; gap: 12px 9px; margin: 0; padding: 0; overflow: visible; } .hfish > *, .hfish .addt { flex: 0 0 80px; width: 80px; } .hsq { height: 80px; } .hfish .addt { position: static; padding: 0; background: none; }
-    .htrow:hover, .hbox .do:hover { border-color: var(--acc); }
+    .hbox .do:hover { border-color: var(--acc); }
   }
   @media (min-width: 900px) { .hgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 0 34px; align-items: start; } #homeMore .sechead:first-child { margin-top: 6px; } }
   :root[data-theme="light"] .hpanel { box-shadow: 0 -14px 22px -12px #0b3a6a59; }
@@ -256,41 +264,29 @@
   @media (min-width: 641px) { .lktitle { padding: 44px 20px 0; } .lktitle b.w2 { margin-left: .12em; } }
   @media (max-width: 350px) { .lktitle b.w2 { font-size: 1.28rem; line-height: 1.3; } }
 
-  /* ----- My tanks ----- */
-  .tkhead { display: flex; align-items: center; gap: 14px; height: 72px; padding: 0 62px 0 12px; } .tkhead .chips { margin: 0; padding: 0; } .tkhead .chip { background: var(--door); border: 1.5px solid var(--cabl); } .tkhead .chip.on { background: var(--pill); color: var(--pillink); border-color: transparent; font-size: 1rem; } .tkhead .chip.add { padding: 0; min-width: 44px; color: var(--acc); font-size: 1.5rem; } .tkdim { display: none; }
-  .wlid { position: relative; z-index: 3; display: block; height: 14px; border-radius: 9px 9px 3px 3px; background: var(--hood); box-shadow: inset 0 1.5px 0 #ffffff38, 0 5px 12px #04152a66; }
-  .lk.wide { height: 300px; background: var(--water); } .lk.wide::before, .lk.wide::after { content: ''; position: absolute; z-index: 3; top: 0; bottom: 0; width: 9px; pointer-events: none; background: linear-gradient(90deg, #ffffff3d, #ffffff14 60%, #ffffff8c 88%, #ffffff20); } .lk.wide::before { left: 0; } .lk.wide::after { right: 0; transform: scaleX(-1); }
-  .lk.wide .hstage { position: absolute; left: 12px; right: 12px; top: 52px; bottom: 28px; } .lk.wide .hstage canvas { position: absolute; } .lk.wide .vol { position: absolute; z-index: 2; left: 20px; top: 24px; } .lk.wide .lkpills { top: 24px; right: 20px; } .lk.wide .sharebtn { right: 18px; bottom: 24px; }
-  .wtank .lkcab { padding: 14px 14px 2px; margin-bottom: 14px; } .tk3b { --n: 3; max-width: 1240px; margin-left: auto; margin-right: auto; }
+  /* ----- My tanks: the picture to the ruler, and the rows at the bottom ----- */
   .folds { padding: 4px 14px !important; }
-  .yrhead { display: flex; align-items: center; justify-content: space-between; margin: 4px 4px 10px; } .yrhead h2 { margin: 0; color: var(--ink); font-size: 1.3rem; font-weight: 800; letter-spacing: -.01em; text-transform: none; }
-  .yrtank { overflow: hidden; border-radius: 16px; margin-bottom: 12px; } .yrtank .lk.in { height: 236px; isolation: isolate; } .yrtank .lk.in::before, .yrtank .lk.in::after { width: 5px; } .tsf { position: absolute; } .tsf[hidden] { display: none; }
-  .yrsizes { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 6px 14px; color: var(--soft); font-size: .92rem; } .yrsizes b { color: var(--ink); }
+  .tsf { position: absolute; } .tsf[hidden] { display: none; }
   .tmover { position: static; } .tmover > * { position: absolute; pointer-events: none; } .tmwho { inset: 0; z-index: 1; opacity: .5; fill: #8fc6ee; } :root[data-theme="light"] .tmwho { opacity: .62; fill: #d9effd; }
   .tmdim { inset: 0; z-index: 2; fill: #04101f; opacity: .5; } .tmown { z-index: 3; border: 2.5px solid #eaf6ff; border-radius: 4px; box-shadow: 0 0 0 1px #0a2c5088; } .tmneed { z-index: 3; inset: 3px; border: 2.5px dashed var(--or); border-radius: 13px; }
   .tmtag { z-index: 2100; left: 14px; top: 14px; padding: 2px 9px; border-radius: 99px; background: var(--or); color: var(--orink); font: 800 .8rem/1.5 var(--font); white-space: nowrap; } .tmtag.own { top: auto; bottom: 13px; background: #eaf6ff; color: #0a2440; }
-  .tkyear .need { margin-bottom: 12px; } .need #tm_vol { color: var(--soft); font-weight: 600; } .need b { display: inline; } .need b.over { color: var(--ortxt); } .need #tm_vol > i { display: block; height: 9px; margin-top: 9px; border-radius: 5px; background: var(--track); overflow: hidden; } .need u { display: block; height: 100%; border-radius: 5px; background: var(--acc); } .need i.over u { background: var(--or); } .need #tm_vol small { margin-top: 7px; font-size: .84rem; }
   .tkf { padding: 14px 0; border-top: 1px solid var(--line); } .tkf:first-of-type { border-top: 0; padding-top: 2px; } .tkfh { display: flex; align-items: center; gap: 12px; } .tkfh canvas { flex: none; width: 60px; height: auto; image-rendering: pixelated; } .tkfh .spname { flex: 1; min-width: 0; } .tkfh b { display: block; font-size: 1.08rem; line-height: 1.3; } .tkfh small { color: var(--soft); font-size: .9rem; }
   .tkfd { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 6px 10px; margin: 10px 2px 4px; } .tkfd small { display: block; color: var(--soft); font-size: .84rem; } .tkfd .ed { font-weight: 800; }
   .tkfb { display: flex; gap: 18px; margin: 4px 2px 0; font-size: .92rem; } .tkfb .linkbtn { min-height: 34px; } .tkfb .out { margin-left: auto; color: var(--soft); }
   @media (min-width: 641px) {
-    .tkhead { height: 64px; padding: 0 clamp(12px, 2.2vw, 30px); } .tkdim { display: block; margin-left: auto; color: var(--soft); font-weight: 700; } .lk.wide { height: 372px; } .lk.wide .hstage { left: 60px; right: 60px; top: 50px; bottom: 34px; } .lk.wide .vol { left: 30px; top: 30px; } .lk.wide .lkpills { right: 30px; top: 30px; } .lk.wide .sharebtn { right: 30px; bottom: 34px; } .wtank .lkcab { padding: 18px 30px 6px; }
     .folds { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 24px; } .folds .foldh { order: 1; border: 0 !important; } .folds .fbody { order: 2; grid-column: 1 / -1; }
-    .tkyear { display: grid; grid-template-columns: 1.7fr 1fr; gap: 16px; align-items: end; margin-bottom: 6px; } .yrtank .lk.in { height: 330px; } .yrsizes { margin-bottom: 12px; } .tkyear > div:last-child { align-self: start; margin-top: 46px; }
-    .tkduo { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; } .tkduo:has(.tkmix:empty) { grid-template-columns: 1fr; }
   }
-  @media (min-width: 641px) and (max-width: 900px) { .tkyear, .tkduo { display: block; } .tkyear > div:last-child { margin-top: 0; } .folds { display: block; } }
-  .tk3b .lkbox small { font-size: .82rem; letter-spacing: -.01em; } .tkfh small { line-height: 1.35; } .tkfh .spname { line-height: 1.35; }
-  @media (min-width: 641px) { .tk3b .lkbox small { font-size: .95rem; } .tkduo:has(.tkmix:empty) .tkmix { display: none; } }
+  @media (min-width: 641px) and (max-width: 900px) { .folds { display: block; } }
+  .tkfh small { line-height: 1.35; } .tkfh .spname { line-height: 1.35; }
   @media (max-width: 640px) { .lkrule .nr { display: none; } } .tkmix:empty { display: none; }
-  @media (max-width: 350px) { .tkfd { font-size: .92rem; } .tkfd > div { white-space: nowrap; } .tkfd small { font-size: .74rem; } .tk3b { gap: 6px; } }
+  @media (max-width: 350px) { .tkfd { font-size: .92rem; } .tkfd > div { white-space: nowrap; } .tkfd small { font-size: .74rem; } }
 
   /* ----- moving between the kinds of tank ----- */
   main { overflow-x: clip; }
-  .tz-in .lk:not(#tm_tank), .tz-in .ltank { animation: tzin .2s ease-out; } .tz-out .lk:not(#tm_tank), .tz-out .ltank { animation: tzout .2s ease-out; }
+  .tz-in .lk, .tz-in .ltank { animation: tzin .2s ease-out; } .tz-out .lk, .tz-out .ltank { animation: tzout .2s ease-out; }
   @keyframes tzin { from { transform: scale(.84); opacity: .35; } } @keyframes tzout { from { transform: scale(1.2); opacity: .35; } }
   .tz-lid .lklidrow { animation: tzlid .2s ease-out; } @keyframes tzlid { from { clip-path: inset(11px 24% 44px round 9px); } to { clip-path: inset(0 0 0 round 0); } }
-  .tz-lid .wlid { animation: tzlid2 .2s ease-out; } .tz-lid .lklight { animation: tzlid2 .2s ease-out; } @keyframes tzlid2 { from { transform: translateY(-58px) scaleX(.55); } }
+  .tz-lid .lklight { animation: tzlid2 .2s ease-out; } @keyframes tzlid2 { from { transform: translateY(-58px) scaleX(.55); } }
   .tz-lamp .lklamp .bar { animation: tzbar .2s ease-out; } .tz-lamp .lklamp .glow { animation: tzglow .2s ease-out; } .tz-lamp .lklamp .cone { animation: tzcone .2s ease-out; }
   @keyframes tzbar { from { top: 76px; width: 100%; margin-left: -50%; height: 26px; } } @keyframes tzglow { from { top: 102px; width: 88%; margin-left: -44%; } } @keyframes tzcone { from { opacity: 0; } }
 
@@ -355,7 +351,6 @@
   }
   :root[data-theme="light"] .btn.primary { background: var(--pill); color: var(--pillink); }
   .bychart { display: flex; flex-direction: column; } .bychart .gchart { margin: auto 0; }
-  @media (max-width: 350px) { .tk3b .lkbox { padding: 10px 4px; } .tk3b .lkbox small { font-size: .72rem; white-space: nowrap; } .tk3b .lkbox b { font-size: 1.06rem; white-space: nowrap; } }
   @media (min-width: 641px) and (max-width: 1000px) { .bbox.small { right: 11%; width: 190px; height: 160px; } .mumtank .fishmid { right: 26%; left: 60px; top: 140px; } }
   h2, .fdscroll h3, .fdh, .sbtitle { color: var(--ink); font-size: 1.16rem; letter-spacing: -.01em; text-transform: none; } .fdscroll h3, .fdh { font-size: 1rem; }
   #infoView > .infoback { display: block; width: fit-content; margin: 0 0 14px max(14px, calc((100% - 760px) / 2)); }
@@ -364,7 +359,6 @@
     .plusfan { top: 10px; right: 104px; bottom: auto; } .plusfan .fab { position: static; order: -1; width: 48px; height: 48px; margin-right: 6px; }
   }
   .tz-lid .subtabs { animation: tzfade .2s ease-out; } @keyframes tzfade { from { opacity: 0; } }
-  .moverow :is(b, small), .moverow .spname { line-height: 1.35; } .moverow small { display: block; }
   label, th, .ul, .stat .l, .tcard dt, .mini.tile > small { letter-spacing: 0; text-transform: none; } .plusov label { font-size: .9rem; }
 
   @media (min-width: 641px) and (max-width: 1000px) { #fishView .lkchips { flex-basis: 22vw; } }
@@ -373,7 +367,7 @@
   @media (min-width: 641px) and (max-height: 520px) {
     .buyfish { transform: scale(.72) translateY(-14px); }
     .menubar { position: relative; } .mumtank .fishmid { top: 62px; } .mstat { bottom: 34px; }
-    #buyView .ltank { height: 262px; } .hslide .ltank { height: 300px; } .htanks .hstage { top: 34px; bottom: 60px; left: 150px; } .lk.wide { height: 262px; } .lk.in, .lk.in.scale { height: 290px; } .yrtank .lk.in { height: 262px; }
+    #buyView .ltank { height: 262px; } #tanksView { --th: 264px; } .htanks .hstage { top: 34px; bottom: 26px; left: 150px; } .lk.in, .lk.in.scale { height: 290px; }
     .fishmid { top: 14px; transform: scale(.72); } .fishmid.low { top: 34px; } .bbox { transform: translateX(-50%) scale(.76); transform-origin: 50% 0; } .bbox.small { transform: scale(.76); transform-origin: 100% 0; }
   }
 

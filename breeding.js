@@ -597,7 +597,7 @@ function addFemale() {
   const f = {id: uid(), name, speciesId, tankId: pick ? '' : $('bn_tank').value, births: birth && birth <= todayISO() ? [{id: uid(), date: birth, count: null}] : [], obs: []};
   const mated = $('bn_mated').value; if (mated && mated <= todayISO() && !layers(lbSpecies(speciesId))) f.mated = mated;
   if (!hasOwn(BDB.females)) BDB.females = [];   // your first female takes the sample's place
-  linkMum(f, pick, isNaN(size) ? 0 : toCm(size)); BDB.females.push(f); BDB.sel = f.id; addingFemale = false; formStep(); save(); saveT(); saveB(); renderBreeding(false); window.scrollTo(0, 0);
+  linkMum(f, pick, isNaN(size) ? 0 : toCm(size)); BDB.females.push(f); BDB.sel = f.id; homeSel = f.tankId || 'f:' + f.fishId; addingFemale = false; formStep(); save(); saveT(); saveB(); renderBreeding(false); window.scrollTo(0, 0);
   toast(`${f.name} is on My fish${f.tankId ? ' and in ' + bTankName(f.tankId) : ''} too`);
 }
 function addCheck() {

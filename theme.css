@@ -112,6 +112,7 @@
   .plusrow :checked ~ i::after { content: ''; width: 5px; height: 10px; border: solid var(--accent-ink); border-width: 0 2.5px 2.5px 0; transform: translateY(-1px) rotate(45deg); }
   .plusrow:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: -4px; } .plusrow.off { opacity: .6; cursor: default; }
   .plusmore { flex: none; margin-top: 12px; }
+  .plusnew { flex: none; width: 100%; min-height: 50px; margin-top: 12px; font-size: 1.02rem; } .plusor { flex: none; margin: 14px 2px 8px; color: var(--soft); font-size: .95rem; font-weight: 700; }
   .plusgo { flex: none; display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; margin-top: 14px; } .plusgo .btn { min-height: 48px; font-size: 1rem; }
   @media (max-width: 640px) { #plusBtn, .plusfan .fab { display: none; } .plusfan { right: 16px; bottom: calc(80px + env(safe-area-inset-bottom)); } }
   @media (max-height: 460px) { .plusfan { grid-template-columns: auto auto; } }
@@ -199,14 +200,14 @@
   .foldrow > i { width: 9px; height: 9px; margin: 0 4px; border: solid var(--muted); border-width: 0 2.5px 2.5px 0; transform: translateY(-3px) rotate(45deg); }
   .foldrow[aria-expanded="true"] > i { border-color: var(--accent); transform: translateY(2px) rotate(225deg); }
   .qpic { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--chip); color: var(--icon); } .qpic svg { width: 29px; height: 29px; }
-  .fbody { padding: 4px 16px 18px; } .fbody .nomove { margin: 0 0 14px; }
+  .fbody { padding: 4px 16px 18px; }
   .matesrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 4px 12px; } .matesrow .tankmates { flex: 1; min-width: 0; margin: 0; } .matesrow .btn { flex: none; min-height: 40px; padding-left: 20px; padding-right: 20px; }
   .mumline:empty { display: none; } .mumline, .mumask, .samplenote { overflow-wrap: anywhere; } .mumask h2 { margin-bottom: 2px; }
   .livesin h2 { margin-bottom: 6px; } .livesin .matesrow { margin: 0; }
   .rowbtns { display: inline-flex; gap: 8px; } .rowbtns .btn { white-space: nowrap; }
   @media (min-width: 641px) and (max-width: 860px) { .rowbtns { flex-direction: column; } }
   @media (max-width: 640px) { .rowbtns { display: flex; width: 100%; } .rowbtns .btn { flex: 1; min-height: 42px; } table.resp td[data-label=""]::before { content: none; } }
-  .fpane { display: flow-root; } .fpane, #breedView, #tanksView { touch-action: pan-y pinch-zoom; }
+  .fpane { display: flow-root; } .fpane, #breedView { touch-action: pan-y pinch-zoom; }
   .swiping { overflow-x: hidden; }
   .fromright { animation: fpane .24s ease-out; --from: 44px; }
   .fromleft { animation: fpane .24s ease-out; --from: -44px; }
@@ -282,7 +283,6 @@
   .intank + .timebar { margin-top: 16px; }
 
   /* Home: tanks to swipe through, and what is going on in the one in view */
-  #homeView { max-width: 640px; margin: 0 auto; }
   .htanks { display: flex; gap: 16px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
   .htanks::-webkit-scrollbar { display: none; }
   .htanks.drag { scroll-snap-type: none; }
@@ -301,7 +301,6 @@
   .sechead span, .sechead button { min-width: 0; overflow: hidden; padding: 0; border: 0; background: none; color: var(--muted); font: 800 .8rem var(--font); text-overflow: ellipsis; white-space: nowrap; }
   .sechead button { color: var(--accent); cursor: pointer; }
   @media (min-width: 900px) {
-    #homeView { max-width: 1000px; }
   }
 
   /* the same window on Breeding: no tank around it, nothing to drag, and three figures along the bottom */
@@ -634,7 +633,6 @@
   .mx.bad em { background: #ffa995; } .mx.warn em { background: #ffd08f; }
   .mxh { overflow-wrap: anywhere; margin: 14px 0 0; font-size: .82rem; font-weight: 800; color: var(--muted); } .mxh + .mx { padding-top: 6px; }
   .card.mix h2 { margin-bottom: 2px; }
-  .mixflag { margin-top: 8px; padding: 4px 12px; border: 0; border-radius: 999px; background: #ffd08f; color: var(--dk); font: 800 .76rem var(--font); cursor: pointer; } .mixflag.bad { background: #ffa995; }
   .card.mix > .hint { margin: 6px 0 0; }
   .mixslot { grid-column: 1 / -1; width: 100%; } .mixslot:empty { display: none; }
   .mixslot .mix { padding: 2px 14px; border: 1px solid var(--line-hi); border-radius: 18px; }

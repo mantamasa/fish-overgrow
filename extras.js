@@ -4,7 +4,7 @@
 // =====================================================================
 
 // ----- Male or female -----
-// Only for species whose females have a drawing of their own. Kept on the fish itself, so My fish, My tanks and Home all show the same.
+// Only for species whose females have a drawing of their own. Kept on the fish itself, so My fish and My tanks show the same.
 const SEXES = {m: 'Male', f: 'Female', mix: 'Both'};
 // The species name of one particular fish, with its sign: "Guppy \u2640". \u00a0 keeps the sign on the same line, \ufe0e stops phones turning it into an emoji.
 const SEX_SIGN = {m: '\u2642\ufe0e', f: '\u2640\ufe0e', mix: '\u2642\ufe0e\u2640\ufe0e'};
@@ -94,10 +94,6 @@ const mixRow = x => `<div class="mx ${x.lvl}"><span class="mxp">${mixPic(x.a)}${
 function paintMix(root) {
   root.querySelectorAll('canvas.mixfish').forEach(c => { const b = fishBitmap(c.dataset.sp, 50); c.width = b.width; c.height = b.height; c.getContext('2d').drawImage(b, 0, 0); });
 }
-function mixFlag(M) {   // a short word at the top of the page, which jumps down to the reasons
-  const w = mixCheck(mixGroups(M)).worst; if (w !== 'bad' && w !== 'warn') return '';
-  return `<button type="button" class="mixflag ${w}" onclick="$('mixcard').scrollIntoView({block: 'center'})">${w === 'bad' ? 'Not safe together' : 'Watch these fish'} &darr;</button>`;
-}
 function mixCard(M) {   // on My tanks; nothing to say about one kind of fish on its own, except bettas
   const gs = mixGroups(M), r = mixCheck(gs); if (!gs.length || (r.kinds < 2 && !r.list.length)) return '';
   const fine = `<div class="mx ok"><span class="mxp">${mixPic(gs[0])}${mixPic(gs.find(g => g.sp.id !== gs[0].sp.id) || gs[0])}</span><span class="mxt"><em>${LEVELS.ok}</em><b>No known problems between these</b><small>Still watch them for a few days whenever you add someone new.</small></span></div>`;
@@ -105,12 +101,12 @@ function mixCard(M) {   // on My tanks; nothing to say about one kind of fish on
     <p class="hint">${r.water} A rough guide from the care pages, by size and species. Every fish has its own temper.</p></div>`;
 }
 // While adding a fish: how it would get on with the ones already in the chosen tank.
-function mixPreview(p) {   // p: 'mt' on My tanks, 'nf' on My fish
+function mixPreview(p) {   // p: 'nf' on My fish
   const box = $(p + '_mix'), pick = $(p + '_species'); if (!box || !pick) return;
   const sp = SP.find(s => s.id === pick.value), wrap = $(p + '_sex_wrap'); if (!sp) return;
   if (wrap) wrap.hidden = !hasSexes(sp.id);
   if (!mixTouched && pick.value === SP[0].id) { box.innerHTML = ''; return; }   // nothing picked yet: no warnings about the species the form starts with
-  const v = p === 'nf' ? $('nf_tank').value : '', T = p === 'mt' ? TDB.tanks.find(t => t.id === TDB.sel) : v.startsWith('t:') ? TDB.tanks.find(t => t.id === v.slice(2)) : null;
+  const v = p === 'nf' ? $('nf_tank').value : '', T = v.startsWith('t:') ? TDB.tanks.find(t => t.id === v.slice(2)) : null;
   const size = parseFloat($(p + '_size').value), cm = okLen(size) ? toCm(size) : sp.sold_size_cm, curve = makeCurve(sp, cm, SCEN.mid), n = fishCount($(p + '_count').value);
   const sex = readSex(p + '_sex', sp.id), me = {sp, n, name: `the new ${kindOf(sp, sex.sex)}`, at: m => curve.at(m), ...sex};
   const mates = T && !isSample(T) ? mixGroups(tankModel(T)) : [], r = mixCheck([...mates, me], me);
@@ -183,7 +179,7 @@ function addWater() {
 }
 function delWater(id) { const T = curTank(); T.water = T.water.filter(w => w.id !== id); saveT(); renderTanks(); }
 function setWaterEvery(v) { curTank().waterEvery = +v; saveT(); renderTanks(); }
-function homeWater(id) {   // the button on Home: today's change, the usual amount, and the water clears as you watch
+function homeWater(id) {   // the button on My tanks: today's change, the usual amount, and the water clears as you watch
   const T = TDB.tanks.find(t => t.id === id); if (!T) return;
   logWater(T, todayISO(), waterPct(T)); homeDetails();
   const layer = document.querySelectorAll('#homeTanks > .hslide')[homeIndex()].querySelector('.tmurk'); if (layer) layer.style.opacity = 0;
@@ -214,8 +210,8 @@ function plusShut() {
 }
 // The fish you are looking at, if any: it is already ticked when the question comes up.
 function plusHere() {
-  const T = curTab === 'home' ? ownTanks().find(t => t.id === homeSel) : curTab === 'tanks' ? ownTanks().find(t => t.id === TDB.sel) : null;
-  const f = curTab === 'fish' ? ownFish().find(x => x.id === DB.sel) : curTab === 'breed' ? ownFish().find(x => x.id === (curFemale() || {}).fishId) : T && T.fish.length === 1 ? ownFish().find(x => x.id === T.fish[0].fishId) : null, l = !T && f && fishLink(f);
+  const T = curTab === 'tanks' ? ownTanks().find(t => t.id === homeSel) : null, lone = curTab === 'tanks' && String(homeSel).startsWith('f:') ? homeSel.slice(2) : null;
+  const f = lone ? ownFish().find(x => x.id === lone) : curTab === 'fish' ? ownFish().find(x => x.id === DB.sel) : curTab === 'breed' ? ownFish().find(x => x.id === (curFemale() || {}).fishId) : T && T.fish.length === 1 ? ownFish().find(x => x.id === T.fish[0].fishId) : null, l = !T && f && fishLink(f);
   return {f: f ? f.id : '', T: T ? T.id : l ? l.T.id : ''};
 }
 const lastLength = f => f.measurements.slice().sort((a, b) => a.date < b.date ? 1 : -1)[0] || {date: f.acquired, cm: f.startCm};
@@ -267,9 +263,19 @@ function moveAsk(fid, btn) {
     <div class="plusgo"><button type="button" class="btn" onclick="plusShut()">Cancel</button><button type="submit" class="btn primary" id="pl_go">${from ? 'Move' : 'Save'}</button></div></form>`;
   plusPicked(); $('plusov').firstElementChild.focus({preventScroll: true});
 }
+// The Add square on My tanks: a new fish, or some of the ones you have already?
+function homeAddAsk(tid, btn) {
+  const T = ownTanks().find(t => t.id === tid), others = T ? ownFish().filter(f => (fishLink(f) || {}).T !== T) : []; if (!others.length) { homeAdd(tid); return; }
+  if ($('plusov')) return;
+  plusMenu(); plusFrom = btn;
+  $('plusov').innerHTML = `<form class="sharedlg plusdlg" role="dialog" aria-modal="true" aria-labelledby="pl_h" tabindex="-1" data-job="into" data-tank="${T.id}" novalidate onsubmit="plusSave(event)"><h2 id="pl_h">Add fish to ${esc(T.name)}</h2>
+    <button type="button" class="btn primary plusnew" onclick="plusShut(); homeAdd('${T.id}')">+ A new fish</button><p class="plusor">Or move one you have</p><div class="pluslist">${others.map(f => { const l = fishLink(f); return `<label class="plusrow"><input type="checkbox" name="pl_pick" value="${f.id}" onchange="plusPicked()">${smallFish(lookNow(f), 44)}<span><b>${esc(f.name)}</b><small>${l ? 'in ' + esc(l.T.name) : 'not in a tank yet'}</small></span><i aria-hidden="true"></i></label>`; }).join('')}</div><div class="hint" id="pl_msg" role="status"></div>
+    <div class="plusgo"><button type="button" class="btn" onclick="plusShut()">Cancel</button><button type="submit" class="btn primary" id="pl_go">Move here</button></div></form>`;
+  const dlg = $('plusov').firstElementChild; paintChipFish(dlg); plusPicked(); dlg.focus({preventScroll: true});
+}
 function moveSave(fid, tid) {
-  const f = DB.fish.find(x => x.id === fid), here = curTab === 'tanks' ? TDB.sel : null, was = fishLink(f), T = tid === '__new' ? newTank(`${f.name} tank`, f.tank, f.custom) : TDB.tanks.find(t => t.id === tid);
-  putInTank(f, T); if (here) TDB.sel = here; tkMem.fk = null; save(); saveT();   // you stay on the tank you were looking at
+  const f = DB.fish.find(x => x.id === fid), here = curTab === 'tanks' && homeSel !== 'f:' + fid ? homeSel : null, was = fishLink(f), T = tid === '__new' ? newTank(`${f.name} tank`, f.tank, f.custom) : TDB.tanks.find(t => t.id === tid);
+  putInTank(f, T); if (here) homeSel = here; tkMem.fk = null; save(); saveT();   // you stay on the tank you were looking at, unless this was the fish without one
   return `${f.name} ${was ? 'moved to' : 'is now in'} ${T.name}`;
 }
 const plusPicks = () => [...document.querySelectorAll('#plusov input:checked')].map(x => x.value);
@@ -286,6 +292,10 @@ function plusSave(e) {
   e.preventDefault(); const job = $('plusov').firstElementChild.dataset.job, ids = plusPicks(), fid = $('plusov').firstElementChild.dataset.fish; if (!ids.length) return; let said;
   if (![fid, ...ids].every(id => !id || id === '__new' || DB.fish.concat(TDB.tanks).some(x => x.id === id))) { plusShut(); return; }   // deleted in the meantime
   if (job === 'move') said = moveSave(fid, ids[0]);
+  else if (job === 'into') {
+    const T = TDB.tanks.find(t => t.id === $('plusov').firstElementChild.dataset.tank), go = DB.fish.filter(f => ids.includes(f.id)); if (!T) { plusShut(); return; }
+    go.forEach(f => putInTank(f, T)); tkMem.fk = null; save(); saveT(); said = go.length > 1 ? `${go.length} fish are now in ${T.name}` : `${go[0].name} is now in ${T.name}`;
+  }
   else if (job === 'fed') {
     const fed = DB.fish.filter(f => ids.includes(f.id)); fed.forEach(f => { f.lastFed = todayISO(); }); save();
     said = fed.length > 1 ? `${fed.length} fish marked as fed` : `${fed[0].name} marked as fed`;
@@ -297,7 +307,7 @@ function plusSave(e) {
     const T = TDB.tanks.find(t => t.id === ids[0]); logWater(T, todayISO(), +$('pl_pct').value); said = `Water change saved for ${T.name}`;
   }
   plusShut(); toast(said);
-  if (curTab === 'home') renderHome(); else if (curTab === 'fish') renderFish(); else if (curTab === 'tanks') renderTanks(); else if (curTab === 'breed') renderBreeding();
+  if (curTab === 'fish') renderFish(); else if (curTab === 'tanks') renderTanks(); else if (curTab === 'breed') renderBreeding();
 }
 
 // ----- Share cards: a picture of a fish, a tank or a brood to send to friends -----
