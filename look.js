@@ -23,10 +23,11 @@ function lkPlants(w, b, k, o = 1) {   // clumps at both ends; a wide tank gets m
     : [[w * .12, 15, 2, 1], [w * .86, 18, 2, -1], [w * .055, 20, 1, 1], [w * .93, 13, 1, -1]];
   return `<g shape-rendering="crispEdges" opacity="${o}">${at.map(([x, h, c, d]) => lkWeed(x, b, n(h), c === 1 ? 'wd1' : 'wd2', d, k)).join('')}</g>`;
 }
+const lkSandTop = (x, h, k = 5) => k * (Math.floor(h / k) - (lkR(x + 7) > .62 ? 1 : 0) + (Math.sin(x / 46) > .5 ? 1 : 0));   // how high the sand is at the column that starts at x
 function lkGravel(x0, w, b, h, k = 5) {   // sand with an uneven top edge, standing on y = b
   const d = ['', '', '', ''];
   for (let x = 0; x < w; x += k) {
-    const n = Math.floor(h / k) - (lkR(x + 7) > .62 ? 1 : 0) + (Math.sin(x / 46) > .5 ? 1 : 0);
+    const n = lkSandTop(x, h, k) / k;
     for (let j = 0; j < n; j++) d[Math.floor(lkR(x * 3 + j * 17) * 4)] += lkSq(x0 + x, b - (j + 1) * k, k + .3);
   }
   return `<g shape-rendering="crispEdges">${d.map((p, i) => `<path class="gv${i}" d="${p}"/>`).join('')}</g>`;

@@ -2844,37 +2844,71 @@ function tankNeeded(M, m) {
 // Behind the glass of that tank: a 170 cm person looking in, or a hand if the tank is small. Both are to the ruler, except that the person stops growing in a short tank.
 // Once the fish need more, the picture is the tank they need, and their own is the white box in it.
 const PERSON_PATH = 'M-12.500 -157A12.500 12.500 0 1 0 12.500 -157A12.500 12.500 0 1 0 -12.500 -157ZM-17 -141H17A14 14 0 0 1 31 -127V-83A5 5 0 0 1 21 -83V-127H16.500V-5A6.500 6.500 0 0 1 2.200 -5V-76H-2.200V-5A6.500 6.500 0 0 1 -16.500 -5V-127H-21V-83A5 5 0 0 1 -31 -83V-127A14 14 0 0 1 -17 -141Z';
-function tankLookIn(box, own, up) {
+function tankLookIn(box, own, up, say) {
   const W = box.clientWidth, H = box.clientHeight, over = box.querySelector('.tmover'); if (!W) return;
-  const t2 = up || own, cm = t2.l * 2.54, big = W > 700, b = big ? 70 : 34, t = big ? 34 : 26, f = H - (big ? 64 : 54), px = W / cm * .92, part = (a, z) => Math.max(0, Math.min(1, (cm - a) / (z - a)));
+  const t2 = up || own, cm = t2.l * 2.54, big = W > 700, b = big ? 70 : 34, t = big ? 34 : 26, f = H - 20, px = W / cm * .92, part = (a, z) => Math.max(0, Math.min(1, (cm - a) / (z - a)));
   const palm = tmPalm; let who = '';
   if (palm) { const [vx, vy, , vh] = SCALE_REF.hand.vb, k = Math.min(px * 19, (f - t) * .9) / vh; who += `<path opacity="${palm.toFixed(2)}" transform="translate(${W * .7} ${t + (f - t - vh * k) * .6}) scale(${k}) translate(${-vx - 92} ${-vy})" d="${HAND_PATH}"/>`; }
   if (palm < 1) { const u = Math.min(px, (f - t) / 108), top = Math.max(f - (87 + 24 * part(220, 300)) * u, t + 13 * u + 16); who += `<path opacity="${(1 - palm).toFixed(2)}" transform="translate(${W * (.7 + .055 * part(130, 230))} ${top + 157 * u}) scale(${u})" d="${PERSON_PATH}"/>`; }
-  let h = `<svg class="tmwho" width="${W}" height="${H}"><clipPath id="tmwall"><path d="M${b} ${t}H${W - b}V${f}H${b}Z"/></clipPath><g clip-path="url(#tmwall)">${who}</g></svg>`;
+  // the sand is in front of them: cut along its uneven top, so the legs go down behind it
+  const art = box.parentElement.querySelector('.lkart'), off = art ? box.offsetLeft - art.offsetLeft : 0; let sand = '';
+  for (let x = Math.floor((off + W - b) / 5) * 5; x > off + b - 5; x -= 5) sand += `V${H - lkSandTop(x, 20)}H${Math.max(b, x - off)}`;
+  let h = `<svg class="tmwho" width="${W}" height="${H}"><clipPath id="tmwall"><path d="M${b} ${t}H${W - b}${sand}Z"/></clipPath><g clip-path="url(#tmwall)">${who}</g></svg>`;
   if (up) {
-    const same = up.l < own.l * 1.02 && up.h < own.h * 1.02 && up.w > own.w * 1.02, w = Math.min(W - 14, W * own.l / up.l), hh = Math.min(H - 12, (H - 26) * Math.min(1, own.h / up.h)), x = (W - w) / 2, y = H - hh;
-    if (!same) h += `<svg class="tmdim" width="${W}" height="${H}"><path fill-rule="evenodd" d="M0 0H${W}V${H}H0ZM${x} ${y}h${w}v${hh}h${-w}Z"/></svg><i class="tmown" style="left:${x}px;top:${y}px;width:${w}px;height:${hh - 5}px"></i><b class="tmtag own" style="left:${x + 9}px">Your tank</b>`;
-    h += `<i class="tmneed"></i><b class="tmtag">${same ? 'They need it wider, front to back' : 'The tank they need'}</b>`;
+    const o = ownBox(own, up, W, H);
+    if (!o.same) h += `<svg class="tmdim" width="${W}" height="${H}"><path fill-rule="evenodd" d="M0 0H${W}V${H}H0ZM${o.x} ${o.y}h${o.w}v${o.h}h${-o.w}Z"/></svg><i class="tmown" style="left:${o.x}px;top:${o.y}px;width:${o.w}px;height:${o.h - 5}px"></i><b class="tmtag own" style="left:${o.x + 9}px">Your tank</b>`;
+    h += `<i class="tmneed"></i><b class="tmtag">${say}</b>`;
   }
   over.innerHTML = h;
   box.setAttribute('aria-label', `The fish drawn to the ruler, in ${up ? 'the tank they need, with this tank drawn inside it' : 'this tank'}`);
 }
-// Every fish in the tank, as long as the ruler says it is. Up to 12 are drawn. from(key, x, y, w): where to draw one that is still on its way there
-function tankToScale(box, tank, groups, from) {
+// Where their own tank is drawn inside the one they need. same: just as long and high, only not wide enough front to back
+function ownBox(own, up, W, H) {
+  const w = Math.min(W - 14, W * own.l / up.l), h = Math.min(H - 12, (H - 26) * Math.min(1, own.h / up.h));
+  return {same: up.l < own.l * 1.02 && up.h < own.h * 1.02 && up.w > own.w * 1.02, x: (W - w) / 2, y: H - h, w, h};
+}
+// Every fish in the tank, as long as the ruler says it is. Up to 12 are drawn. o: the outline of their own tank, if it is in the picture. place(key, x, y, w): the last word on where one goes, for a fish that is still on its way
+function tankToScale(box, tank, groups, o, place) {
   const W = box.clientWidth, H = box.clientHeight; if (!W) return;
   const px = W / (tank.l * 2.54), top = W > 700 ? 34 : 26, room = H - top - (W > 700 ? 48 : 40), total = groups.reduce((a, g) => a + g.n, 0), CAP = 12;
   const n = groups.map(g => total > CAP ? Math.max(1, Math.floor(g.n * CAP / total)) : g.n), list = [];
   for (let k = 0; list.length < CAP && n.some(v => v > k); k++) groups.forEach((g, i) => { if (k < n[i] && list.length < CAP) list.push({g, k, key: i + '-' + k}); });
-  const cols = Math.max(1, Math.min(list.length, Math.round(Math.sqrt(list.length * W / Math.max(1, room))))), rows = Math.ceil(list.length / cols), els = [...box.querySelectorAll('canvas.tsf')];
+  list.forEach((f, i) => {
+    f.id = lookOf(f.g.sp, f.g.Lcm, f.g.sex === 'mix' ? (f.k % 2 ? 'm' : 'f') : f.g.sex); f.b = spriteBox(f.id); f.i = i; f.disc = isDisc(f.g.sp);
+    const w = drawnCm(f.id, f.g.Lcm) * px, h = w * f.b.h / f.b.w, fit = Math.min(1, W * .95 / w, room * .98 / h); f.w = w * fit; f.h = h * fit;
+  });
+  tankSpots(list, W, H, top, o);
+  const els = [...box.querySelectorAll('canvas.tsf')];
   while (els.length < list.length) { const c = document.createElement('canvas'); c.className = 'lkf tsf bobs'; box.insertBefore(c, box.children[1]); els.push(c); }
   els.forEach((c, i) => {
     c.hidden = i >= list.length; if (c.hidden) return;
-    const {g, k, key} = list[i], id = lookOf(g.sp, g.Lcm, g.sex === 'mix' ? (k % 2 ? 'm' : 'f') : g.sex), b = spriteBox(id); let w = drawnCm(id, g.Lcm) * px, h = w * b.h / b.w; const f = Math.min(1, W * .95 / w, room * .98 / h); w *= f; h *= f;
-    const col = i % cols, row = Math.floor(i / cols), fx = list.length === 1 ? .5 : (col + .5 + (sprHash(i, 1, 4) - .5) * .5) / cols, fy = isDisc(g.sp) ? 1 : list.length === 1 ? .5 : (row + .5 + (sprHash(i, 2, 4) - .5) * .4) / rows;
-    let x = 12 + fx * Math.max(0, W - 24 - w), y = top + 6 + fy * Math.max(0, room - 6 - h); c.dataset.k = key; if (from) [x, y, w] = from(key, x, y, w);
-    const bmp = fishBitmap(id, Math.max(3, Math.min(Math.round(w), b.w))); c.width = bmp.width; c.height = bmp.height; c.getContext('2d').drawImage(bmp, 0, 0);
+    const f = list[i]; let {x, y, w} = f; c.dataset.k = f.key; if (place) [x, y, w] = place(f.key, x, y, w);
+    const bmp = fishBitmap(f.id, Math.max(3, Math.min(Math.round(w), f.b.w))); c.width = bmp.width; c.height = bmp.height; c.getContext('2d').drawImage(bmp, 0, 0);
     c.style.cssText = `left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;width:${w.toFixed(1)}px;z-index:${Math.round(2000 - w)};animation-delay:${-(i % 5) * .8}s`;
   });
+}
+// Gives every fish its place: in rows, clear of each other, and never on the outline of their own tank. A fish is either inside it, or up in the extra room above it.
+// The kinds that get biggest go up there first (always in that order, so they do not keep swapping places), as many as that room is a share of the whole. A fish that is longer than the tank lies across it.
+function tankSpots(list, W, H, top, o) {
+  const floor = H - (H < 230 ? 24 : 42), gap = 8, flat = list.filter(f => f.disc), swim = list.filter(f => !f.disc), hs = (f, s) => sprHash(f.i, s, 4);
+  const inn = o ? {x: o.x + 8, y: Math.max(o.y, top) + 8, w: o.w - 16} : {x: 12, y: top + 6, w: W - 24}, up = [], sum = L => L.reduce((a, f) => a + f.w, 0) + gap * (L.length - 1);
+  flat.forEach((f, i) => { const [x, w] = f.w > inn.w ? [8, W - 16] : [inn.x, inn.w]; f.x = x + (flat.length > 1 ? i / (flat.length - 1) : .4) * Math.max(0, w - f.w); f.y = floor - f.h; });   // rays lie on the sand
+  const low = flat.length ? Math.max(...flat.map(f => f.h)) : 0, tallest = Math.max(0, ...swim.map(f => f.h)), end = floor - inn.y - low > tallest + gap ? floor - low - 4 : floor;
+  const y0 = top + 4, y1 = o ? o.y - 7 : 0, left = L => y1 - Math.max(...L.map(f => f.h)) >= top + 18 ? 12 : W > 700 ? 230 : 172;   // clear of the label in the corner
+  const can = f => o && f.h <= y1 - y0 && sum([...up, f]) <= W - 12 - left([...up, f]), lift = f => { up.push(f); rest.splice(rest.indexOf(f), 1); };
+  let rest = swim.slice().sort((a, b) => b.g.sp.L_inf_cm - a.g.sp.L_inf_cm || a.i - b.i); rest.forEach((f, i) => { f.rank = i; }); const share = o ? Math.round(swim.length * Math.max(0, o.y - top) / (floor - top)) : 0;
+  rest.slice().forEach(f => { if ((f.w > inn.w || up.length < share) && can(f)) lift(f); });
+  // rows: back and forth in a set order, so they stay put while they grow; or each fish into the emptiest row, if that is what it takes to fit
+  const pack = (R, set) => { const rows = Array.from({length: R}, () => ({f: [], w: -gap, h: 0})); rest.forEach(f => { const q = f.rank % (2 * R), r = set ? rows[q < R ? q : 2 * R - 1 - q] : rows.reduce((a, b) => b.w < a.w ? b : a); r.f.push(f); r.w += f.w + gap; r.h = Math.max(r.h, f.h); }); return rows.filter(r => r.f.length); };
+  const over = rows => Math.max(0, ...rows.map(r => r.w - inn.w)) / inn.w + Math.max(0, rows.reduce((a, r) => a + r.h + 4, 0) - (end - inn.y)) / (end - inn.y);
+  const best = () => { const n = rest.length, nice = n < 2 ? 1 : n < 5 ? 2 : 3; return Array.from({length: n}, (_, i) => i + 1).sort((a, b) => Math.abs(a - nice) - Math.abs(b - nice)).flatMap(R => [pack(R, true), pack(R)]).reduce((a, r) => !a || over(r) < over(a) - .001 ? r : a, null); };
+  let rows = best(); while (rows && over(rows) > .001) { const f = rest.find(can); if (!f) break; lift(f); rows = best(); }   // too full inside: one more goes up
+  const line = (L, x, w) => { const free = w - sum(L), g = [...L.map(f => .5 + hs(f, 1)), .9], all = g.reduce((a, b) => a + b, 0); if (free < 0) { const each = L.length > 1 ? free / (L.length - 1) : free; let at = L.length > 1 ? x : x + free / 2; L.forEach(f => { f.x = at; at += f.w + gap + each; }); return; }
+    let at = x; L.forEach((f, i) => { at += free * g[i] / all; f.x = at; at += f.w + gap; }); };
+  if (up.length) { const x = left(up); up.sort((a, b) => a.i - b.i); line(up, x, W - 12 - x); up.forEach(f => { const y = x === 12 ? top + 18 : y0; f.y = y + (y1 - f.h - y) * (.35 + .5 * hs(f, 2)); }); }
+  if (!rows) return;
+  rows.reverse(); const free = (end - inn.y - rows.reduce((a, r) => a + r.h, 0)) / rows.length; let y = inn.y;
+  rows.forEach(r => { r.f.sort((a, b) => a.i - b.i); line(r.f, inn.x, inn.w); r.f.forEach(f => { f.y = y + (r.h - f.h) / 2 + free * (.3 + .4 * hs(f, 2)); }); y += r.h + free; });
 }
 
 // ---------- small pictures for a date, a length of time and a growth curve ----------
