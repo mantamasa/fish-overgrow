@@ -460,7 +460,7 @@ function tankView(f, F) {
   let T = Math.min(120, Math.max(24, Math.ceil(m90 * 1.15 / 6) * 6));
   const ends = P.steps.map(s => s.end).filter(e => e != null);
   if (ends.length) T = Math.min(120, Math.max(T, Math.ceil(Math.max(...ends) * 1.2 / 6) * 6));
-  const graph = `<div class="card"><h2>How fast it grows <small>${lenWord(F.sp)} in ${unit}</small></h2>${chart(P, plan.sp, T, 'Now', true)}<p class="hint">The pale band shows slower to faster growth.</p></div>`;
+  const graph = `<div class="card"><h2>How fast it grows</h2>${chart(P, plan.sp, T, 'Now', true)}<p class="hint">The pale band shows slower to faster growth.</p></div>`;
   const tanks = `<div class="bytanks"><h2>Your tanks, in order</h2>${fishTimelineRows(f, plan)}
       <p class="hint">Each fish is drawn at the size it will be when that tank is outgrown.${F.G ? ` The graph and the later steps are sized for ${esc(f.name)} alone.` : ''}</p></div>`;
 

@@ -3626,7 +3626,7 @@ function buyTop(sp, L0, P, tag, O, n, mega, T) {
 function buyWords() {   // what the slider changes in words: the size under the name, and the pill itself
   const {P, sp, n} = BUY, M = TMW, sl = $('br_sl'), m = tmM, end = m === +sl.max, len = P.mid.at(m), up = m ? tankNeeded(M, m) : null, it = n > 1 ? 'them' : 'it', B = M.buy;
   const size = fl(len).replace('.0 ', ' '), then = !m ? `when you buy ${it}` : end ? `${len / P.mid.Linf > .97 ? '' : 'almost '}full grown` : B.mates ? up ? `and ${B.at} is too small` : 'and everyone still fits' : up ? `too big for ${B.at}` : `still fit${n > 1 ? '' : 's'} ${B.at}`;
-  tkMem.tk = end ? null : m; $('buySlide').querySelector('.gt').innerHTML = `<span><b>${size}</b> ${isDisc(sp) ? 'wide, ' : ''}${then}</span>`;
+  tkMem.tk = end ? null : m; $('buySlide').querySelector('.gt').innerHTML = `<span><b>${size}</b>${isDisc(sp) ? ' wide' : ''}${m ? ',' : ''} ${then}</span>`;
   tmPill(sl, m, !m ? `Drag to see ${it} grow${TM_GO}` : end ? `<i class="back">${TM_GO}</i>Drag back to the day you buy ${it}` : `${tmWhen(m)}<span>, ${dateAt(m)}</span>`);
   sl.setAttribute('aria-valuetext', `${m ? tmWhen(m) : 'The day you buy ' + it}: ${size.replace('&nbsp;', ' ')} ${then}${up ? `. ${buyNeeds(M, m)}` : ''}`); $('buySlide').querySelector('.tmbox').setAttribute('aria-label', `${n > 1 ? n + ' ' : ''}${sp.name}, ${size}, in a ${volTxt(M.tank.gal)} tank`);
 }
@@ -3713,7 +3713,7 @@ function render() {
     ${beyond ? megaCard(n, O && O.mates, {gal: needGal, cost: upgradeCost ? usd(upgradeCost) + '+' : 'Custom built', weight: vunit === 'L' ? `${(needGal * L_PER_GAL / 1000).toFixed(1)} tonnes` : `${(Math.round(needGal * 8.34 / 100) * 100).toLocaleString('en-US')} lb`}) : `<div class="lkgo bynote ${say[2] || ''}"><span><b>${say[0]}</b><small>${say[1]}</small></span></div>`}
     <div class="bytanks"><h2>Your tanks, in order</h2>${tankSteps(upCtx)}
       <p class="hint">${O ? O.mates ? 'The bigger tanks have room for the fish you have too. ' : '' : P.steps.length > 1 ? 'The first tank is a suggested starter. You can skip it and buy the last one straight away. ' : ''}Fish are drawn at the size they will be when you outgrow that tank.</p></div>
-    <div class="card bychart"><h2>How fast it grows <small>${lenWord(sp)} in ${unit}</small></h2>${chart(P, sp, T, 'Buy')}<p class="hint">The pale band shows slower to faster growth.</p></div>
+    <div class="card bychart"><h2>How fast it grows</h2>${chart(P, sp, T, 'Buy')}<p class="hint">The pale band shows slower to faster growth.</p></div>
     <div class="card notes byabout"><h2>About this species</h2><p class="sci">${esc(sciShort(sp))}</p>
       <p>${noteTxt(sp.notes)}</p>
       <dl class="byfacts">${fact(isDisc(sp) ? 'Adult width' : 'Adult size', `${fl(P.slow.Linf).replace(/ (cm|in)$/, '')} to ${fl(P.fast.Linf)}`)}${fact('Nearly full size', m90 < 1 ? 'about there now' : `${dateAt(m90 * 0.75)} to ${dateAt(m90 * 1.4)}`)}${fact('Age when you buy it', fmtAge(ageNowYrs))}${fact('Tanks, rough', upgradeCost ? `${usd(upgradeCost)}${beyond ? '+' : ''} in all` : beyond ? 'custom built' : 'none to buy')}${fact('Behavior', sp.behavior_type)}</dl>
@@ -3753,12 +3753,12 @@ function xStep(T) { return T <= 36 ? 6 : (phoneMQ.matches && T > 72 ? 24 : 12); 
 
 // How long the fish gets over time. A dashed line shows where each tank is full.
 function chart(P, sp, T, first = 'Buy', wide = false) {
-  const phone = phoneMQ.matches, W = phone ? 350 : wide ? 1180 : 620, H = phone ? 236 : wide ? 340 : 410, fs = phone ? 12.5 : 15, ml = phone ? 34 : 48, mr = phone ? 12 : 22, mt = 18, mb = 32, pw = W - ml - mr, ph = H - mt - mb;
+  const phone = phoneMQ.matches, W = phone ? 350 : wide ? 1180 : 620, H = phone ? 250 : wide ? 356 : 426, fs = phone ? 12.5 : 15, ml = phone ? 34 : 48, mr = phone ? 12 : 22, mt = phone ? 32 : 34, mb = 32, pw = W - ml - mr, ph = H - mt - mb;
   const top = Math.max(P.fast.at(T), P.mid.at(T)) * 1.04, x = m => ml + m / T * pw, y = cm => mt + ph - cm / top * ph, len = cm => unit === 'cm' ? cm : cm / 2.54, num = cm => +(len(cm) < 20 ? len(cm).toFixed(1) : Math.round(len(cm)));
   const pts = c => Array.from({length: 121}, (_, i) => `${x(i * T / 120).toFixed(1)} ${y(c.at(i * T / 120)).toFixed(1)}`), mid = 'M' + pts(P.mid).join('L'), band = 'M' + pts(P.fast).join('L') + 'L' + pts(P.slow).reverse().join('L') + 'Z';
   const txt = (X, Y, s, cls, a) => `<text x="${X.toFixed(1)}" y="${Y.toFixed(1)}" text-anchor="${a}" font-size="${fs}" class="${cls}">${s}</text>`, used = [];
   const free = Y => used.every(u => Math.abs(u - Y) > fs * 1.15) && used.push(Y), at = cm => { if (free(y(cm))) return txt(ml - 8, y(cm) + fs * .35, num(cm), 'gx', 'end'); return ''; };
-  const full = P.steps.filter(s => !s.beyond && s.end !== null && s.end > 0 && s.end <= T); let g = at(0), prev = 1e9;
+  const full = P.steps.filter(s => !s.beyond && s.end !== null && s.end > 0 && s.end <= T); let g = txt(0, fs, `${lenWord(sp)} in ${unit}`, 'gx', 'start') + at(0), prev = 1e9;
   full.forEach(s => { const Y = y(P.mid.at(s.end)); let ty = Y - 7; if (prev - ty < fs * 1.1) ty = prev - fs * 1.15; prev = ty;
     g += at(P.mid.at(s.end)) + `<path class="gf" d="M${ml} ${Y.toFixed(1)}H${W - mr}"/>` + txt(W - mr, ty, `${shortTn(s.tank)} is full`, 'gl', 'end'); });
   g += at(P.mid.at(T)); if (!full.length) g += at(P.mid.at(T) / 2);
@@ -3876,7 +3876,7 @@ function workOut(f) {
 }
 
 function fishChart(A) {
-  const {W, H, ml, mr, fs} = chartDims(), mt = 18, mb = 38;
+  const {W, H: h, ml, mr, fs} = chartDims(), H = h + 14, mt = 32, mb = 38;
   const pw = W - ml - mr, ph = H - mt - mb;
   const eNowM = A.eNow * 12;
   let T = Math.max(24, eNowM + 12);
@@ -3899,7 +3899,7 @@ function fishChart(A) {
     const cm = maxCm / 5 * i;
     g += `<line x1="${ml}" x2="${W - mr}" y1="${y(cm)}" y2="${y(cm)}" stroke="var(--line)"/><text x="${ml - 8}" y="${y(cm) + 4}" text-anchor="end" font-size="${fs}" fill="var(--muted)">${Math.round(cm * us)}</text>`;
   }
-  g += `<text x="12" y="${mt + ph / 2}" font-size="${fs}" fill="var(--muted)" transform="rotate(-90 12 ${mt + ph / 2})" text-anchor="middle">${lenWord(A.sp)} (${unit})</text>`;
+  g += `<text x="0" y="${fs}" font-size="${fs}" fill="var(--muted)">${lenWord(A.sp)} in ${unit}</text>`;
   const xs = xStep(T);
   for (let m = 0; m <= T; m += xs) g += `<text x="${x(m)}" y="${H - 14}" text-anchor="middle" font-size="${fs}" fill="var(--muted)">${m === 0 ? 'Got it' : (m % 12 === 0 ? m / 12 + ' yr' : m + ' mo')}</text>`;
   // tank limit
@@ -4376,7 +4376,7 @@ function tankView(f, F) {
   let T = Math.min(120, Math.max(24, Math.ceil(m90 * 1.15 / 6) * 6));
   const ends = P.steps.map(s => s.end).filter(e => e != null);
   if (ends.length) T = Math.min(120, Math.max(T, Math.ceil(Math.max(...ends) * 1.2 / 6) * 6));
-  const graph = `<div class="card"><h2>How fast it grows <small>${lenWord(F.sp)} in ${unit}</small></h2>${chart(P, plan.sp, T, 'Now', true)}<p class="hint">The pale band shows slower to faster growth.</p></div>`;
+  const graph = `<div class="card"><h2>How fast it grows</h2>${chart(P, plan.sp, T, 'Now', true)}<p class="hint">The pale band shows slower to faster growth.</p></div>`;
   const tanks = `<div class="bytanks"><h2>Your tanks, in order</h2>${fishTimelineRows(f, plan)}
       <p class="hint">Each fish is drawn at the size it will be when that tank is outgrown.${F.G ? ` The graph and the later steps are sized for ${esc(f.name)} alone.` : ''}</p></div>`;
 
