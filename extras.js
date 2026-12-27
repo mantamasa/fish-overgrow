@@ -189,14 +189,16 @@ function homeWater(id) {   // the button on My tanks: today's change, the usual 
   const layer = document.querySelectorAll('#homeTanks > .hslide')[homeIndex()].querySelector('.tmurk'); if (layer) layer.style.opacity = 0;
 }
 
-// ----- The Log button (in the bottom bar on phones, floating on wider screens): log something from any page. First what, then which fish or tank. -----
+// ----- The Log button (in the bottom bar on phones, floating on wider screens): log something from any page, or add a fish or a tank. First what, then which fish or tank. -----
 const PLUS_X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
-const PLUS_JOBS = [['water', 'Water change'], ['length', 'Log a length'], ['fed', 'Mark as fed']];
-const plusPic = k => `<span class="qpic" aria-hidden="true">${pixelPic(HABIT_ART[{water: 'water', length: 'space', fed: 'meal'}[k]])}</span>`;
+const PLUS_JOBS = [['tank', 'Add new tank'], ['add', 'Add new fish'], ['water', 'Water change'], ['length', 'Log a length'], ['fed', 'Mark as fed']];
+HABIT_ART.newfish = ['............nn..', '............nn..', '..........nnnnnn', '..........nnnnnn', '.....kkk....nn..', '....koook...nn..', 'kk..koooookk....', 'kokkooooooook...', 'kooooooooowkok..', '.kooooooooooyk..', 'kooooooooooook..', 'kokkooooooook...', 'kk..kkoookkk....', '......kkk.......', '................', '................'];
+HABIT_ART.newtank = ['............nn..', '............nn..', '..........nnnnnn', '..........nnnnnn', '............nn..', '............nn..', 'kkkkkkkkkkkkkk..', 'kggggggggggggk..', 'kBBBBBBBBBBBBk..', 'kbbobboooobbbk..', 'kbboooooowobbk..', 'knbobboooobbbk..', 'knbbbbbbbbbbbk..', 'ksssSsssSssssk..', 'kkkkkkkkkkkkkk..', '................'];
+const plusPic = k => `<span class="qpic" aria-hidden="true">${pixelPic(HABIT_ART[{tank: 'newtank', add: 'newfish', water: 'water', length: 'space', fed: 'meal'}[k]])}</span>`;
 function plusMenu() {
   if ($('plusov')) return;
   const ov = document.createElement('div'); ov.className = 'shareov plusov'; ov.id = 'plusov';
-  ov.innerHTML = `<div class="plusfan" role="dialog" aria-modal="true" aria-label="Log something" tabindex="-1">${PLUS_JOBS.map(([k, t]) => `<button type="button" onclick="plusAsk('${k}')">${t}${plusPic(k)}</button>`).join('')}<button type="button" class="fab" onclick="plusShut()" aria-label="Close">${PLUS_X}</button></div>`;
+  ov.innerHTML = `<div class="plusfan" role="dialog" aria-modal="true" aria-label="Log or add something" tabindex="-1">${PLUS_JOBS.map(([k, t]) => `<button type="button" onclick="plusAsk('${k}')">${t}${plusPic(k)}</button>`).join('')}<button type="button" class="fab" onclick="plusShut()" aria-label="Close">${PLUS_X}</button></div>`;
   ov.addEventListener('click', e => { if (e.target === ov) plusShut(); });
   ov.addEventListener('keydown', e => {
     if (e.key === 'Escape') { e.preventDefault(); plusShut(); }
@@ -226,6 +228,11 @@ function plusAsk(job) {
   if (job === 'add') {
     const same = curTab === 'fish', was = adding; plusShut();
     if (!same || !was) homeAdd(here.T); if (same && !was) formStep();
+    window.scrollTo(0, 0); return;
+  }
+  if (job === 'tank') {
+    const same = curTab === 'tanks', was = addingTank; plusShut(); addingTank = true;
+    if (!same) showTab('tanks'); else if (!was) { formStep(); renderTanks(); }
     window.scrollTo(0, 0); return;
   }
   let title, rows, extra = '', go;

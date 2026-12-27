@@ -87,6 +87,7 @@
   .lkdim { stroke: var(--soft); stroke-width: 1.5; fill: none; } .lkdimt { fill: var(--soft); font: 800 14px var(--font); text-anchor: middle; }
   .lkroom { position: relative; height: 150px; border-radius: 18px; overflow: hidden; background: var(--rm); } .lkroom .lkart > svg > svg { background: var(--w1); }
 
+  .fstage { touch-action: pan-y pinch-zoom; }
   /* the strip of light under a lid */
   .lklight { position: relative; z-index: 4; display: block; height: 0; }
   .lklight::after { content: ''; position: absolute; left: 28px; right: 28px; top: 0; height: 6px; border-radius: 0 0 6px 6px; background: #fff6df; box-shadow: 0 3px 16px 3px #ffeec199; }
@@ -151,6 +152,11 @@
 
   /* settings */
   .setrow { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 14px; padding: 14px 0; border-top: 1px solid var(--line); font-weight: 700; } .setrow span small { display: block; color: var(--muted); font-weight: 600; font-size: .84rem; }
+  .langbtn { display: inline-flex; align-items: center; gap: 8px; } .langbtn .ic, .langbtn > svg:last-child { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; } .langbtn[aria-expanded="true"] > svg:last-child { transform: rotate(180deg); }
+  .flag { font: normal 1.25rem/1 "Apple Color Emoji", "Noto Color Emoji", "Segoe UI Emoji", sans-serif; } svg.flag { width: 24px; height: 16px; border-radius: 3px; box-shadow: 0 0 0 1px #0003; }
+  .langs { flex: 1 0 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .langs[hidden] { display: none; }
+  .langs button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 6px 8px; border: 1.5px solid var(--cabl); border-radius: 14px; background: var(--door); color: var(--ink); font: 800 .95rem var(--font); cursor: pointer; } .langs button.on { border-color: var(--acc); box-shadow: inset 0 0 0 1px var(--acc); }
+  .langs button:disabled { cursor: default; color: var(--soft); background: none; } .langs button:disabled .flag { filter: grayscale(.7); opacity: .65; } .langs small { grid-column: 1 / -1; color: var(--muted); font-size: .84rem; font-weight: 600; }
   .setrow .row { display: flex; flex-wrap: wrap; gap: 8px; width: auto; } .setrow .seg button { min-height: 40px; padding: 6px 14px; font-size: .92rem; } .setdlg .pickhead { margin-bottom: 6px; }
 
   @media (min-width: 641px) {

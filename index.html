@@ -524,7 +524,7 @@
   #infoView:not(.hidden) ~ #plusBtn { display: none; } body:has(#plusov) #plusBtn { visibility: hidden; }
   .plusfan { position: absolute; right: 24px; bottom: 92px; display: grid; justify-items: end; gap: 10px; outline: none; }
   .plusfan > button:not(.fab) { display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 4px 5px 4px 20px; border: 1px solid var(--line-hi); border-radius: 999px; background: var(--card); color: var(--ink); font: 800 1rem var(--font); box-shadow: 0 6px 18px rgba(0,10,25,.3); cursor: pointer; animation: plusup .2s ease both; }
-  .plusfan > button:nth-child(1) { animation-delay: .09s; } .plusfan > button:nth-child(2) { animation-delay: .06s; } .plusfan > button:nth-child(3) { animation-delay: .03s; }
+  .plusfan > button:nth-child(1) { animation-delay: .12s; } .plusfan > button:nth-child(2) { animation-delay: .09s; } .plusfan > button:nth-child(3) { animation-delay: .06s; } .plusfan > button:nth-child(4) { animation-delay: .03s; }
   @keyframes plusup { from { opacity: 0; transform: translateY(16px); } }
   .plusdlg h2 { margin: 2px 0 12px; } .plusdlg > .hint { margin: 8px 2px 0; } .plusdlg > .hint:empty { display: none; }
   .pluslist { display: grid; gap: 8px; min-height: 76px; overflow-y: auto; overscroll-behavior: contain; }
@@ -636,7 +636,7 @@
   .swiping { overflow-x: hidden; }
   .fromright { animation: fpane .24s ease-out; --from: 44px; }
   .fromleft { animation: fpane .24s ease-out; --from: -44px; }
-  @keyframes fpane { from { transform: translateX(var(--from)); opacity: .3; } }
+  @keyframes fpane { from { translate: var(--from); opacity: .3; } }
   @media (prefers-reduced-motion: reduce) { .fromright, .fromleft { animation: none !important; } }
   .subtabs.two { grid-template-columns: 1fr 1fr; }
   .subtabs button { border: 0; border-radius: 999px; background: transparent; color: var(--muted); padding: 8px 4px; min-height: 38px; font: 800 .85rem var(--font); cursor: pointer; }
@@ -1209,6 +1209,7 @@
   .lkdim { stroke: var(--soft); stroke-width: 1.5; fill: none; } .lkdimt { fill: var(--soft); font: 800 14px var(--font); text-anchor: middle; }
   .lkroom { position: relative; height: 150px; border-radius: 18px; overflow: hidden; background: var(--rm); } .lkroom .lkart > svg > svg { background: var(--w1); }
 
+  .fstage { touch-action: pan-y pinch-zoom; }
   /* the strip of light under a lid */
   .lklight { position: relative; z-index: 4; display: block; height: 0; }
   .lklight::after { content: ''; position: absolute; left: 28px; right: 28px; top: 0; height: 6px; border-radius: 0 0 6px 6px; background: #fff6df; box-shadow: 0 3px 16px 3px #ffeec199; }
@@ -1273,6 +1274,11 @@
 
   /* settings */
   .setrow { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 14px; padding: 14px 0; border-top: 1px solid var(--line); font-weight: 700; } .setrow span small { display: block; color: var(--muted); font-weight: 600; font-size: .84rem; }
+  .langbtn { display: inline-flex; align-items: center; gap: 8px; } .langbtn .ic, .langbtn > svg:last-child { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; } .langbtn[aria-expanded="true"] > svg:last-child { transform: rotate(180deg); }
+  .flag { font: normal 1.25rem/1 "Apple Color Emoji", "Noto Color Emoji", "Segoe UI Emoji", sans-serif; } svg.flag { width: 24px; height: 16px; border-radius: 3px; box-shadow: 0 0 0 1px #0003; }
+  .langs { flex: 1 0 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .langs[hidden] { display: none; }
+  .langs button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 6px 8px; border: 1.5px solid var(--cabl); border-radius: 14px; background: var(--door); color: var(--ink); font: 800 .95rem var(--font); cursor: pointer; } .langs button.on { border-color: var(--acc); box-shadow: inset 0 0 0 1px var(--acc); }
+  .langs button:disabled { cursor: default; color: var(--soft); background: none; } .langs button:disabled .flag { filter: grayscale(.7); opacity: .65; } .langs small { grid-column: 1 / -1; color: var(--muted); font-size: .84rem; font-weight: 600; }
   .setrow .row { display: flex; flex-wrap: wrap; gap: 8px; width: auto; } .setrow .seg button { min-height: 40px; padding: 6px 14px; font-size: .92rem; } .setdlg .pickhead { margin-bottom: 6px; }
 
   @media (min-width: 641px) {
@@ -3933,13 +3939,15 @@ window.addEventListener('scroll', () => {
 // Swiping sideways goes to the next tab, and round again from the last to the first. Things that slide themselves
 // (the time slider, the fish row, the row of tanks) keep their own drag, and a half-typed length is never swiped away.
 // ready(view, what was touched): may a swipe start here. panes(view): what moves with the finger. step(1 or -1): go to the next or the one before.
-function wireSwipe(id, {ready, panes, step}) {
-  const v = $(id), root = document.documentElement; let s = null, moved = [];
+// With more than one kind of swipe on a page, the first that is ready takes it.
+function wireSwipe(id, ...kinds) {
+  let {panes, step} = kinds[0]; const v = $(id), root = document.documentElement; let s = null, moved = [];
   const slides = el => { for (; el && el !== v; el = el.parentElement) if (el.matches('input, select, textarea, .timebar, .tmsl') || (el.scrollWidth > el.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(el).overflowX))) return true; return false; };
-  const drop = () => { moved.forEach(p => { p.style.transform = p.style.opacity = ''; }); root.classList.remove('swiping'); s = null; moved = []; };
+  const drop = () => { moved.forEach(p => { p.style.translate = p.style.opacity = ''; }); root.classList.remove('swiping'); s = null; moved = []; };
   v.addEventListener('touchstart', e => {
     drop(); const t = e.touches[0];
-    if (e.touches.length > 1 || t.clientX < 20 || t.clientX > innerWidth - 20 || !ready(v, e.target) || slides(e.target)) return;   // the screen's edges belong to the phone's own back swipe
+    if (e.touches.length > 1 || t.clientX < 20 || t.clientX > innerWidth - 20 || slides(e.target)) return;   // the screen's edges belong to the phone's own back swipe
+    const kind = kinds.find(k => k.ready(v, e.target)); if (!kind) return; ({panes, step} = kind);
     s = {x: t.clientX, y: t.clientY, dx: 0, t: e.timeStamp, on: false};
   }, {passive: true});
   v.addEventListener('touchmove', e => {
@@ -3952,7 +3960,7 @@ function wireSwipe(id, {ready, panes, step}) {
     }
     if (e.cancelable) e.preventDefault();
     s.dx = dx;
-    if (!calmMQ.matches) moved.forEach(p => { p.style.transform = `translateX(${dx * .35}px)`; p.style.opacity = 1 - Math.min(.5, Math.abs(dx) / 500); });
+    if (!calmMQ.matches) moved.forEach(p => { p.style.translate = `${dx * .35}px`; p.style.opacity = 1 - Math.min(.5, Math.abs(dx) / 500); });
   }, {passive: false});
   v.addEventListener('touchend', e => {
     if (!s || !s.on) return drop();
@@ -4204,13 +4212,18 @@ function wireHero() {
     pillWire(sl, () => slideHero(+sl.value));
     sl.addEventListener('keydown', e => { const d = {ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1}[e.key]; if (d) { e.preventDefault(); moveHero(d); } });   // a month at a time, not a thousandth of the bar
   } else { sl.addEventListener('input', () => slideHero(+sl.value)); $('h_prev').onclick = () => moveHero(-1); $('h_next').onclick = () => moveHero(1); }
-  // with a mouse the tank itself can be dragged too; a finger on it swipes to the next tab
+  // with a mouse the tank itself can be dragged too; a finger on it swipes to the next fish
   hero.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button === 0 && !e.target.closest('button, .tmsl')) { from = {x: e.clientX, u: +sl.value}; hero.setPointerCapture(e.pointerId); } });
   hero.addEventListener('pointermove', e => { if (from && Math.abs(e.clientX - from.x) > 4) slideHero(from.u + (e.clientX - from.x) * 1000 / hero.clientWidth); });
   ['pointerup', 'pointercancel'].forEach(k => hero.addEventListener(k, () => { from = null; }));
 }
-wireSwipe('fishView', {
-  ready: v => v.querySelector('.fpane') && !($('lg_size') && $('lg_size').value),
+const noLength = () => !($('lg_size') && $('lg_size').value);
+wireSwipe('fishView', {   // in the tank: the next fish, and round again at both ends. The tank stays, the fish and the words about it move
+  ready: (v, at) => DB.fish.length > 1 && at.closest('#hero') && noLength(),
+  panes: v => v.querySelectorAll('#hero > :not(.lkart, .lkarr, .tmsl, .sharebtn, .tmurk)'),
+  step: go => { const n = DB.fish.length; selectFish(DB.fish[(DB.fish.findIndex(x => x.id === DB.sel) + go + n) % n].id); }
+}, {   // anywhere else: the next tab
+  ready: v => v.querySelector('.fpane') && noLength(),
   panes: v => v.querySelectorAll('.fpane'),
   step: go => { const n = FISH_TABS.length, i = FISH_TABS.findIndex(x => x[0] === fishTab); setFishTab(FISH_TABS[(i + go + n) % n][0]); }
 });
@@ -4756,14 +4769,16 @@ function homeWater(id) {   // the button on My tanks: today's change, the usual 
   const layer = document.querySelectorAll('#homeTanks > .hslide')[homeIndex()].querySelector('.tmurk'); if (layer) layer.style.opacity = 0;
 }
 
-// ----- The Log button (in the bottom bar on phones, floating on wider screens): log something from any page. First what, then which fish or tank. -----
+// ----- The Log button (in the bottom bar on phones, floating on wider screens): log something from any page, or add a fish or a tank. First what, then which fish or tank. -----
 const PLUS_X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
-const PLUS_JOBS = [['water', 'Water change'], ['length', 'Log a length'], ['fed', 'Mark as fed']];
-const plusPic = k => `<span class="qpic" aria-hidden="true">${pixelPic(HABIT_ART[{water: 'water', length: 'space', fed: 'meal'}[k]])}</span>`;
+const PLUS_JOBS = [['tank', 'Add new tank'], ['add', 'Add new fish'], ['water', 'Water change'], ['length', 'Log a length'], ['fed', 'Mark as fed']];
+HABIT_ART.newfish = ['............nn..', '............nn..', '..........nnnnnn', '..........nnnnnn', '.....kkk....nn..', '....koook...nn..', 'kk..koooookk....', 'kokkooooooook...', 'kooooooooowkok..', '.kooooooooooyk..', 'kooooooooooook..', 'kokkooooooook...', 'kk..kkoookkk....', '......kkk.......', '................', '................'];
+HABIT_ART.newtank = ['............nn..', '............nn..', '..........nnnnnn', '..........nnnnnn', '............nn..', '............nn..', 'kkkkkkkkkkkkkk..', 'kggggggggggggk..', 'kBBBBBBBBBBBBk..', 'kbbobboooobbbk..', 'kbboooooowobbk..', 'knbobboooobbbk..', 'knbbbbbbbbbbbk..', 'ksssSsssSssssk..', 'kkkkkkkkkkkkkk..', '................'];
+const plusPic = k => `<span class="qpic" aria-hidden="true">${pixelPic(HABIT_ART[{tank: 'newtank', add: 'newfish', water: 'water', length: 'space', fed: 'meal'}[k]])}</span>`;
 function plusMenu() {
   if ($('plusov')) return;
   const ov = document.createElement('div'); ov.className = 'shareov plusov'; ov.id = 'plusov';
-  ov.innerHTML = `<div class="plusfan" role="dialog" aria-modal="true" aria-label="Log something" tabindex="-1">${PLUS_JOBS.map(([k, t]) => `<button type="button" onclick="plusAsk('${k}')">${t}${plusPic(k)}</button>`).join('')}<button type="button" class="fab" onclick="plusShut()" aria-label="Close">${PLUS_X}</button></div>`;
+  ov.innerHTML = `<div class="plusfan" role="dialog" aria-modal="true" aria-label="Log or add something" tabindex="-1">${PLUS_JOBS.map(([k, t]) => `<button type="button" onclick="plusAsk('${k}')">${t}${plusPic(k)}</button>`).join('')}<button type="button" class="fab" onclick="plusShut()" aria-label="Close">${PLUS_X}</button></div>`;
   ov.addEventListener('click', e => { if (e.target === ov) plusShut(); });
   ov.addEventListener('keydown', e => {
     if (e.key === 'Escape') { e.preventDefault(); plusShut(); }
@@ -4793,6 +4808,11 @@ function plusAsk(job) {
   if (job === 'add') {
     const same = curTab === 'fish', was = adding; plusShut();
     if (!same || !was) homeAdd(here.T); if (same && !was) formStep();
+    window.scrollTo(0, 0); return;
+  }
+  if (job === 'tank') {
+    const same = curTab === 'tanks', was = addingTank; plusShut(); addingTank = true;
+    if (!same) showTab('tanks'); else if (!was) { formStep(); renderTanks(); }
     window.scrollTo(0, 0); return;
   }
   let title, rows, extra = '', go;
@@ -5331,13 +5351,36 @@ const lkCard = (title, sub, go, cls = '') => `<button type="button" class="lkgo 
 const lkLid = (chips, mid = '', right = '') => `<div class="lklidrow bleed"><div class="lkchips">${chips}</div>${mid}<div class="lkright">${right}</div></div><i class="lklight bleed" aria-hidden="true"></i>`;
 const lkLamp = () => `<div class="lklamp bleed" aria-hidden="true"><i class="cone"></i><i class="bar"></i><i class="glow"></i></div>`;
 
-// ---------- settings: light or dark, and the units ----------
+// ---------- settings: light or dark, the units and the language ----------
+// Flags are emoji. Windows has no flag emoji (it shows two letters), so there they are small drawings.
+const FLAG_ART = (() => {
+  const star = (x, y, r) => `<path d="M${Array.from({length: 10}, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .4 : r; return `${(x + Math.cos(a) * q).toFixed(2)} ${(y + Math.sin(a) * q).toFixed(2)}`; }).join('L')}Z" fill="#ffde00"/>`, all = c => `<path fill="${c}" d="M0 0h30v20H0z"/>`;
+  return {
+    GB: all('#012169') + '<path d="M0 0l30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0l30 20M30 0L0 20" stroke="#c8102e" stroke-width="1.6"/><path d="M15 0v20M0 10h30" stroke="#fff" stroke-width="6.600"/><path d="M15 0v20M0 10h30" stroke="#c8102e" stroke-width="4"/>',
+    ID: all('#fff') + '<path fill="#ce1126" d="M0 0h30v10H0z"/>',
+    TH: all('#a51931') + '<path fill="#f4f5f8" d="M0 3.330h30v13.340H0z"/><path fill="#2d2a4a" d="M0 6.670h30v6.660H0z"/>',
+    CN: all('#ee1c25') + star(5, 5.200, 3.200) + star(10.200, 2, 1.200) + star(12.300, 4.200, 1.200) + star(12.300, 7.200, 1.200) + star(10.200, 9.300, 1.200),
+    HK: all('#de2910') + [0, 72, 144, 216, 288].map(a => `<ellipse cx="15" cy="6.300" rx="1.900" ry="3.300" fill="#fff" transform="rotate(${a} 15 10)"/>`).join('')
+  };
+})();
+const flagEmoji = cc => String.fromCodePoint(...[...cc].map(c => 0x1F1A5 + c.charCodeAt(0)));
+let flagsOk = null;
+function flag(cc) {
+  if (flagsOk === null) {   // a real flag has colours, two letters do not
+    const c = document.createElement('canvas').getContext('2d', {willReadFrequently: true}); c.canvas.width = c.canvas.height = 24; c.font = '18px sans-serif'; c.textBaseline = 'top'; c.fillText(flagEmoji('ID'), 0, 2);
+    const d = c.getImageData(0, 0, 24, 24).data; flagsOk = false; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 99 && d[i] - d[i + 2] > 60) { flagsOk = true; break; }
+  }
+  return flagsOk ? `<i class="flag" aria-hidden="true">${flagEmoji(cc)}</i>` : `<svg class="flag" viewBox="0 0 30 20" aria-hidden="true">${FLAG_ART[cc]}</svg>`;
+}
+const LANGS = [['GB', 'ENG', 'English'], ['ID', 'IDN', 'Indonesian'], ['TH', 'THA', 'Thai'], ['CN', 'CHN', 'Mandarin'], ['HK', 'HKG', 'Cantonese']];   // only English is ready; the rest are shown greyed out
 function setOpen(from) {
   if ($('setPop')) return;
   const box = document.createElement('div'), dark = () => document.documentElement.dataset.theme !== 'light'; box.className = 'shareov'; box.id = 'setPop';
   box.innerHTML = `<div class="sharedlg setdlg" role="dialog" aria-modal="true" aria-labelledby="setH" tabindex="-1"><div class="pickhead"><h2 id="setH">Settings</h2><button type="button" class="btn" id="setX">Done</button></div>
     <div class="setrow"><span>Light or dark</span><div class="seg" id="setTheme"><button type="button" data-m="dark">Dark</button><button type="button" data-m="light">Light</button></div></div>
     <div class="setrow"><span>Length and volume</span><div id="setUnits"></div></div>
+    <div class="setrow"><span>Language</span><button type="button" class="btn small langbtn" id="setLang" aria-expanded="false" aria-controls="langList" aria-label="Language: ${LANGS[0][2]}">${flag(LANGS[0][0])}${LANGS[0][1]}${icon('down')}</button>
+      <div class="langs" id="langList" hidden>${LANGS.map(([cc, code, name], i) => `<button type="button" class="${i ? '' : 'on'}" ${i ? 'disabled' : 'aria-pressed="true"'} aria-label="${name}${i ? ', coming soon' : ''}" title="${name}">${flag(cc)}${code}</button>`).join('')}<small>More languages are coming soon</small></div></div>
     <div class="setrow data"><span>Your data<small>Saved only in this browser</small></span><div class="row">${dataButtons()}</div></div>
     <div class="setrow"><span>New here?<small>See what each page is for</small></span><button type="button" class="btn small" id="setTour">Show the tour</button></div></div>`;
   document.body.appendChild(box);
@@ -5346,9 +5389,12 @@ function setOpen(from) {
   const shut = () => { document.querySelector('.top').appendChild(row); row.classList.toggle('hidden', wasHidden); box.remove(); placeUnits(curTab); document.removeEventListener('keydown', key); if (from && from.isConnected) from.focus({preventScroll: true}); };
   const close = () => { shut(); popDone(); }, key = e => {
     if (e.key === 'Escape') { close(); return; } if (e.key !== 'Tab') return;
-    const f = [...box.querySelectorAll('button')].filter(b => b.offsetParent), i = f.indexOf(document.activeElement); if (e.shiftKey ? i <= 0 : i === f.length - 1) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); }
+    const f = [...box.querySelectorAll('button:not(:disabled)')].filter(b => b.offsetParent), i = f.indexOf(document.activeElement); if (e.shiftKey ? i <= 0 : i === f.length - 1) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); }
   };
   $('setX').addEventListener('click', close); box.addEventListener('click', e => { if (e.target === box) close(); });
+  const langs = show => { $('langList').hidden = !show; $('setLang').setAttribute('aria-expanded', show); };
+  $('setLang').addEventListener('click', () => { langs($('langList').hidden); if (!$('langList').hidden) $('langList').scrollIntoView({block: 'nearest'}); });
+  $('langList').addEventListener('click', e => { if (e.target.closest('button:not(:disabled)')) { langs(false); $('setLang').focus({preventScroll: true}); } });
   $('setTour').addEventListener('click', () => { from = null; close(); tourOpen(); });
   $('setTheme').addEventListener('click', e => { const m = e.target.dataset.m; if (m && (m === 'dark') !== dark()) { toggleTheme(); mark(); } });
   document.addEventListener('keydown', key); popOpened(shut); box.firstChild.focus({preventScroll: true});
@@ -7007,10 +7053,10 @@ const TOUR = [
   {tab: 'buy', spot: '#pickName', title: 'Before you buy', text: () => `Spotted a cute fish at the shop? ${matchMedia('(pointer: fine)').matches ? 'Click' : 'Tap'} here to pick it.`},
   {tab: 'buy', demo: 'br_sl', spot: '.tmsl', title: 'See it all grown up', text: () => 'Drag this and watch it grow! You\'ll see how big it really gets, and the tank it will need.'},
   {tab: 'buy', spot: '#buySize', title: 'Got a tank already?', text: () => `${matchMedia('(pointer: fine)').matches ? 'Click' : 'Tap'} here and pick it, or type its size. We'll tell you how long your new fish will fit in it.`},
-  {tab: 'fish', spot: '.chip.add', title: 'My fish', text: () => 'Tap + to add your fish. We\'ll tell you how big it is now, and when it needs a bigger tank.'},
+  {tab: 'fish', spot: '.chip.add', title: 'My fish', text: () => 'Tap + to add your fish. We\'ll tell you how big it is now, and when it needs a bigger tank.' + (phoneMQ.matches ? ' Got more than one? Swipe the tank to see the next.' : '')},
   {tab: 'fish', sub: 'growth', demo: 'grow', spot: '.subtabs .on', title: 'Growth', text: () => 'Watch your fish get bigger over time. If it pops out of the water, it\'s too big for its tank!'},
   {tab: 'breed', demo: 'days', spot: '.lkmon', title: 'Breeding', text: () => 'Got a pregnant fish? See when her babies are coming, and when they\'re big enough to join the big tank. Tap the babies to see them up close.'},
-  {tab: 'tanks', at: () => phoneMQ.matches ? $('logBtn') : $('plusBtn'), title: 'Log', text: () => 'Fed your fish? Changed the water? Save it here. Measure your fish now and then too, so our guesses get better.'},
+  {tab: 'tanks', at: () => phoneMQ.matches ? $('logBtn') : $('plusBtn'), title: 'Log', text: () => 'Fed your fish? Changed the water? Save it here. Measure your fish now and then too, so our guesses get better. Got a new fish or tank? Add it here.'},
   {tab: 'tanks', at: () => [...document.querySelectorAll('.setbtn, [onclick*="setOpen"]')].find(tourVis), title: 'Settings', text: () => 'Dark or light, cm or inches, litres or gallons: you pick! You can watch this tour again here too.'}];
 const tourVis = e => e && e.getClientRects().length > 0;
 let tour = null;   // while it is open: {el, n, from, y, pend, now, raf, last}

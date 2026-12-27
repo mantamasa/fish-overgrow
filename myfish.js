@@ -24,13 +24,15 @@ window.addEventListener('scroll', () => {
 // Swiping sideways goes to the next tab, and round again from the last to the first. Things that slide themselves
 // (the time slider, the fish row, the row of tanks) keep their own drag, and a half-typed length is never swiped away.
 // ready(view, what was touched): may a swipe start here. panes(view): what moves with the finger. step(1 or -1): go to the next or the one before.
-function wireSwipe(id, {ready, panes, step}) {
-  const v = $(id), root = document.documentElement; let s = null, moved = [];
+// With more than one kind of swipe on a page, the first that is ready takes it.
+function wireSwipe(id, ...kinds) {
+  let {panes, step} = kinds[0]; const v = $(id), root = document.documentElement; let s = null, moved = [];
   const slides = el => { for (; el && el !== v; el = el.parentElement) if (el.matches('input, select, textarea, .timebar, .tmsl') || (el.scrollWidth > el.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(el).overflowX))) return true; return false; };
-  const drop = () => { moved.forEach(p => { p.style.transform = p.style.opacity = ''; }); root.classList.remove('swiping'); s = null; moved = []; };
+  const drop = () => { moved.forEach(p => { p.style.translate = p.style.opacity = ''; }); root.classList.remove('swiping'); s = null; moved = []; };
   v.addEventListener('touchstart', e => {
     drop(); const t = e.touches[0];
-    if (e.touches.length > 1 || t.clientX < 20 || t.clientX > innerWidth - 20 || !ready(v, e.target) || slides(e.target)) return;   // the screen's edges belong to the phone's own back swipe
+    if (e.touches.length > 1 || t.clientX < 20 || t.clientX > innerWidth - 20 || slides(e.target)) return;   // the screen's edges belong to the phone's own back swipe
+    const kind = kinds.find(k => k.ready(v, e.target)); if (!kind) return; ({panes, step} = kind);
     s = {x: t.clientX, y: t.clientY, dx: 0, t: e.timeStamp, on: false};
   }, {passive: true});
   v.addEventListener('touchmove', e => {
@@ -43,7 +45,7 @@ function wireSwipe(id, {ready, panes, step}) {
     }
     if (e.cancelable) e.preventDefault();
     s.dx = dx;
-    if (!calmMQ.matches) moved.forEach(p => { p.style.transform = `translateX(${dx * .35}px)`; p.style.opacity = 1 - Math.min(.5, Math.abs(dx) / 500); });
+    if (!calmMQ.matches) moved.forEach(p => { p.style.translate = `${dx * .35}px`; p.style.opacity = 1 - Math.min(.5, Math.abs(dx) / 500); });
   }, {passive: false});
   v.addEventListener('touchend', e => {
     if (!s || !s.on) return drop();
@@ -295,13 +297,18 @@ function wireHero() {
     pillWire(sl, () => slideHero(+sl.value));
     sl.addEventListener('keydown', e => { const d = {ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1}[e.key]; if (d) { e.preventDefault(); moveHero(d); } });   // a month at a time, not a thousandth of the bar
   } else { sl.addEventListener('input', () => slideHero(+sl.value)); $('h_prev').onclick = () => moveHero(-1); $('h_next').onclick = () => moveHero(1); }
-  // with a mouse the tank itself can be dragged too; a finger on it swipes to the next tab
+  // with a mouse the tank itself can be dragged too; a finger on it swipes to the next fish
   hero.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button === 0 && !e.target.closest('button, .tmsl')) { from = {x: e.clientX, u: +sl.value}; hero.setPointerCapture(e.pointerId); } });
   hero.addEventListener('pointermove', e => { if (from && Math.abs(e.clientX - from.x) > 4) slideHero(from.u + (e.clientX - from.x) * 1000 / hero.clientWidth); });
   ['pointerup', 'pointercancel'].forEach(k => hero.addEventListener(k, () => { from = null; }));
 }
-wireSwipe('fishView', {
-  ready: v => v.querySelector('.fpane') && !($('lg_size') && $('lg_size').value),
+const noLength = () => !($('lg_size') && $('lg_size').value);
+wireSwipe('fishView', {   // in the tank: the next fish, and round again at both ends. The tank stays, the fish and the words about it move
+  ready: (v, at) => DB.fish.length > 1 && at.closest('#hero') && noLength(),
+  panes: v => v.querySelectorAll('#hero > :not(.lkart, .lkarr, .tmsl, .sharebtn, .tmurk)'),
+  step: go => { const n = DB.fish.length; selectFish(DB.fish[(DB.fish.findIndex(x => x.id === DB.sel) + go + n) % n].id); }
+}, {   // anywhere else: the next tab
+  ready: v => v.querySelector('.fpane') && noLength(),
   panes: v => v.querySelectorAll('.fpane'),
   step: go => { const n = FISH_TABS.length, i = FISH_TABS.findIndex(x => x[0] === fishTab); setFishTab(FISH_TABS[(i + go + n) % n][0]); }
 });

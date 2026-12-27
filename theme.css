@@ -99,7 +99,7 @@
   #infoView:not(.hidden) ~ #plusBtn { display: none; } body:has(#plusov) #plusBtn { visibility: hidden; }
   .plusfan { position: absolute; right: 24px; bottom: 92px; display: grid; justify-items: end; gap: 10px; outline: none; }
   .plusfan > button:not(.fab) { display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 4px 5px 4px 20px; border: 1px solid var(--line-hi); border-radius: 999px; background: var(--card); color: var(--ink); font: 800 1rem var(--font); box-shadow: 0 6px 18px rgba(0,10,25,.3); cursor: pointer; animation: plusup .2s ease both; }
-  .plusfan > button:nth-child(1) { animation-delay: .09s; } .plusfan > button:nth-child(2) { animation-delay: .06s; } .plusfan > button:nth-child(3) { animation-delay: .03s; }
+  .plusfan > button:nth-child(1) { animation-delay: .12s; } .plusfan > button:nth-child(2) { animation-delay: .09s; } .plusfan > button:nth-child(3) { animation-delay: .06s; } .plusfan > button:nth-child(4) { animation-delay: .03s; }
   @keyframes plusup { from { opacity: 0; transform: translateY(16px); } }
   .plusdlg h2 { margin: 2px 0 12px; } .plusdlg > .hint { margin: 8px 2px 0; } .plusdlg > .hint:empty { display: none; }
   .pluslist { display: grid; gap: 8px; min-height: 76px; overflow-y: auto; overscroll-behavior: contain; }
@@ -211,7 +211,7 @@
   .swiping { overflow-x: hidden; }
   .fromright { animation: fpane .24s ease-out; --from: 44px; }
   .fromleft { animation: fpane .24s ease-out; --from: -44px; }
-  @keyframes fpane { from { transform: translateX(var(--from)); opacity: .3; } }
+  @keyframes fpane { from { translate: var(--from); opacity: .3; } }
   @media (prefers-reduced-motion: reduce) { .fromright, .fromleft { animation: none !important; } }
   .subtabs.two { grid-template-columns: 1fr 1fr; }
   .subtabs button { border: 0; border-radius: 999px; background: transparent; color: var(--muted); padding: 8px 4px; min-height: 38px; font: 800 .85rem var(--font); cursor: pointer; }
