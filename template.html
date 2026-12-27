@@ -2307,7 +2307,9 @@ function buyAsk(btn) {
   buyAskPick(); const dlg = $('plusov').firstElementChild, on = dlg.querySelector('input:checked'); dlg.focus({preventScroll: true}); if (on) on.closest('.plusrow').scrollIntoView({block: 'nearest'});
 }
 function buyAskPick(e) { if (!BUY) return;   // the size boxes open with "My own size", and say at once how long such a tank would last
-  const own = $('plusov').querySelector('[name=pl_pick]:checked').value === 'c', c = own && readCustom('by'); $('by_cust').hidden = !own;
+  const own = $('plusov').querySelector('[name=pl_pick]:checked').value === 'c';
+  if (own && tour && ['l', 'w', 'h', 'vol'].every(k => !$('by_c' + k).value)) { const q = buildPlan(BUY.sp, BUY.P.mid.at(0), BUY.n).steps[0].tank; ['l', 'w', 'h'].forEach(k => { $('by_c' + k).value = fromIn(q[k]); }); custVol('by'); }   // in the tour: a size to start from
+  const c = own && readCustom('by'); $('by_cust').hidden = !own;
   $('pl_msg').innerHTML = c ? `<b>${buyLasts(customTank(c))}${BUY.n > 1 ? ' with these fish' : ' with this fish'}.</b>` : ''; if (own && e && e.target.name === 'pl_pick') $('by_cust').scrollIntoView({block: 'nearest'});
 }
 function buyTankSave(e) {
@@ -2667,7 +2669,7 @@ function readExport(raw, saved) {   // saved: this browser's own data, so specie
     const births = list(f.births).filter(b => date(b.date)).map(b => { const L = lengths(b.lengths); return {id: id(b.id), date: b.date, ...(text(b.name, 60, '') ? {name: text(b.name, 60, '')} : {}), count: num(b.count, 0, 1e5), ...(L.length ? {lengths: L} : {})}; });
     if (f.fryOnly && !births.length) { out.bad++; return; }
     out.females.push({id: id(f.id), name: text(f.name, 80, 'My fish'), speciesId: f.speciesId, tankId: f.tankId ? id(f.tankId) : '', ...(f.fryOnly ? {fryOnly: true} : f.fishId === null ? {fishId: null} : f.fishId ? {fishId: id(f.fishId), ...(num(f.guess, .1, 1000) ? {guess: f.guess} : {})} : f.ask === true ? {ask: true} : {}), births,
-      obs: list(f.obs).filter(o => date(o.date) && num(o.belly, 1, 5)).map(o => ({id: id(o.id), date: o.date, belly: Math.round(o.belly), temp: num(o.temp, 10, 35), behaviour: BEHAVIOUR.filter(b => Array.isArray(o.behaviour) && o.behaviour.includes(b)), note: text(o.note, 2000, '')})),
+      obs: list(f.obs).filter(o => date(o.date) && num(o.belly, 1, 5)).map(o => ({id: id(o.id), date: o.date, ...(o.after === true ? {after: true} : {}), belly: Math.round(o.belly), temp: num(o.temp, 10, 35), behaviour: BEHAVIOUR.filter(b => Array.isArray(o.behaviour) && o.behaviour.includes(b)), note: text(o.note, 2000, '')})),
       ...(date(f.mated) ? {mated: f.mated} : {}), ...(num(f.bigCm, .5, 1000) ? {bigCm: f.bigCm} : {})});
   });
   out.sel = raw.sel;

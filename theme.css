@@ -600,7 +600,7 @@
   .mixslot { grid-column: 1 / -1; width: 100%; } .mixslot:empty { display: none; }
   .mixslot .mix { padding: 2px 14px; border: 1px solid var(--line-hi); border-radius: 18px; }
   .intank > .hwhen, .intank > .hpills { z-index: 3; }
-  .intank > i.tmurk { z-index: 2; left: 13px; right: 13px; top: 24px; bottom: 103px; transition: opacity 1.8s ease; background:
+  i.tmurk { transition: opacity 1.8s ease; background:
     radial-gradient(circle at 18% 30%, rgba(40,46,14,.4) 0 1.5px, transparent 2.5px) 0 0 / 97px 131px, radial-gradient(circle at 70% 64%, rgba(40,46,14,.34) 0 1px, transparent 2px) 0 0 / 61px 83px, radial-gradient(circle at 44% 12%, rgba(40,46,14,.36) 0 1.5px, transparent 2.5px) 0 0 / 139px 73px, linear-gradient(180deg, rgba(120,132,58,.36), rgba(82,92,28,.6)); }
   .intank .tlamp { z-index: 3; }
   .wtop { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
@@ -626,7 +626,7 @@
   }
   #toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 120; max-width: calc(100vw - 32px); padding: 11px 20px; border-radius: 999px; background: var(--strong); color: #fff; font: 800 .88rem var(--font); text-align: center; box-shadow: 0 8px 24px rgba(0,20,40,.4); opacity: 0; transform: translate(-50%, 12px); pointer-events: none; transition: opacity .25s, transform .25s; }
   #toast.on { opacity: 1; transform: translate(-50%, 0); }
-  @media (prefers-reduced-motion: reduce) { .intank > i.tmurk, #toast { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { i.tmurk, #toast { transition: none; } }
   @media (max-width: 359px) {
     .sharebtn { width: 40px; height: 40px; } .mum .hpills { right: 62px; }
     .top .brand .bname b { font-size: .84rem; } .top .brand .logo { width: 35px; height: 28px; } .door { padding-left: 11px; padding-right: 9px; } .door b { font-size: 1.15rem; }

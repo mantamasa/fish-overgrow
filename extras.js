@@ -292,7 +292,10 @@ const plusPicks = () => [...document.querySelectorAll('#plusov input:checked')].
 function plusPicked() {   // the button and the box below the list follow what is ticked
   const job = $('plusov').firstElementChild.dataset.job, ids = plusPicks(); $('pl_go').disabled = !ids.length; $('pl_msg').textContent = '';
   if (job === 'fed') $('pl_go').textContent = ids.length > 1 ? `Mark ${ids.length} as fed` : 'Mark as fed';
-  if (job === 'length' && ids.length) $('pl_len').textContent = `${lenWord(plusSp(ids[0]))} today (${unit})`;
+  if (job === 'length' && ids.length) {
+    $('pl_len').textContent = `${lenWord(plusSp(ids[0]))} today (${unit})`; const x = $('pl_size');
+    if (tour && (!x.value || x.value === x.dataset.ex)) x.value = x.dataset.ex = tourLen(fishFacts(DB.fish.find(f => f.id === ids[0])).now);   // in the tour: about what it is now
+  }
   if (job === 'water' && ids.length) {
     const p = waterPct(TDB.tanks.find(t => t.id === ids[0])), s = $('pl_pct');
     if (![...s.options].some(o => +o.value === p)) s.add(new Option(`About ${p}%`, p)); s.value = p;

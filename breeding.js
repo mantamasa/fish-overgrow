@@ -260,7 +260,11 @@ const warmArt = c => lkWater((c - 10) / 25), fryArt = m => lkSide(m.now / m.sp.a
 // A tap on a box goes to where its number is filled in. The date of a brood is kept on the Fry page.
 function boxEdit(id) {
   if (!$(id) && breedTab === 'preg') breedHop('fry');
-  const e = $(id); if (!e) return;
+  const e = $(id), f = curFemale(); if (!e) return;
+  if (id === 'bb_count' && f.births.length) { $('bb_date').value = byDate(f.births).pop().date; birthPick(); }   // the last birth, so its number can be changed
+  if (id === 'bo_belly' || id === 'bo_temp') {   // start from what was last logged
+    const L = byDate(f.obs), t = L.filter(o => o.temp != null).pop(); const c = L[L.length - 1], last = byDate(f.births).pop(); if (c && (!last || c.after || c.date > last.date)) $('bo_belly').value = c.belly; else if (last) $('bo_belly').value = 1; if (t && $('bo_temp').value === '') $('bo_temp').value = t.temp;
+  }
   e.scrollIntoView({block: 'center'}); e.focus({preventScroll: true});
   const at = e.parentElement; at.classList.remove('here'); void at.offsetWidth; at.classList.add('here');
 }
@@ -268,7 +272,7 @@ const breedBoxes = list => `<div class="lkboxes" style="--n:3">${list.map(([k, v
 // The female: days since her last birth, where she is in the cycle, and what was seen at the last check. Returns the tank and the boxes below it.
 function motherHero(f, p) {
   const today = isoDate(todayISO()), births = byDate(f.births), last = births[births.length - 1], checks = byDate(f.obs);
-  const chk = checks[checks.length - 1], now = checks.filter(o => !last || o.date > last.date).pop();   // latest check since that birth
+  const chk = checks[checks.length - 1], now = checks.filter(o => !last || o.date > last.date || o.after && o.date === last.date).pop();   // latest check since that birth
   const since = last ? daysBetween(isoDate(last.date), today) : null;
   const toStart = p.why ? null : daysBetween(today, p.start), toEnd = p.why ? null : daysBetween(today, p.end);
   const status = p.why ? (now && now.belly < 2 ? 'Not showing yet' : 'No prediction yet') : toEnd < 0 ? 'Overdue' : toStart <= 0 ? 'Any day now'
@@ -376,7 +380,7 @@ function spawnView(f) {
     breedBoxes([['Spawns', 0, '', 'bb_date'], ['Water', `${sp.temp_c[0]}&ndash;${sp.temp_c[1]} &deg;C`, warmArt((sp.temp_c[0] + sp.temp_c[1]) / 2)], ['pH', `${sp.ph[0].toFixed(1)}&ndash;${sp.ph[1].toFixed(1)}`, lkWater((sp.ph[0] + sp.ph[1]) / 2 / 14)]])];
   let h = boxes + (spawns.length ? spawnCard(sp, spawns[0], f.fryOnly) + spawnSteps(sp, spawns[0], f.fryOnly) : `<div class="card empty">No spawns yet. Log one when you see eggs in the bubble nest.</div>`);
   if (!f.fryOnly) h += `<div class="card"><h2>Log a spawn</h2><div class="grid">
-    <div><label for="bb_date">Date of the eggs</label><input type="date" id="bb_date" max="${todayISO()}" value="${todayISO()}"></div>
+    <div><label for="bb_date">Date of the eggs</label><input type="date" id="bb_date" max="${todayISO()}" value="${todayISO()}" onchange="birthPick()"></div>
     <div><label for="bb_count">About how many fry (optional)</label><input type="number" id="bb_count" min="0" step="1"></div>
     <div class="row" style="grid-column: 1 / -1"><button class="btn primary" onclick="addBirth()">Save spawn</button></div></div><div class="hint" id="bb_msg"></div></div>`;
   spawns.slice(0, 4).forEach(b => h += broodCard(b, fryModel(f, b), `${f.fryOnly ? 'Hatched' : 'Spawn on'} ${showDate(b.date)}`, true, f.fryOnly ? '' : `<div class="row fishfoot"><button class="btn small danger" onclick="delEntry('births','${b.id}')">Delete this spawn</button></div>`));
@@ -485,7 +489,7 @@ function pregnancyView(f) {
     <div style="grid-column: 1 / -1"><label for="bo_note">Note (optional)</label><input type="text" id="bo_note" maxlength="200"></div>
     <div class="row" style="grid-column: 1 / -1"><button class="btn primary" onclick="addCheck()">Save check</button></div></div><div class="hint" id="bo_msg"></div></div>`;
   h += `<div class="card"><h2>Log a birth</h2><div class="grid">
-    <div><label for="bb_date">Date she gave birth</label><input type="date" id="bb_date" max="${todayISO()}" value="${todayISO()}"></div>
+    <div><label for="bb_date">Date she gave birth</label><input type="date" id="bb_date" max="${todayISO()}" value="${todayISO()}" onchange="birthPick()"></div>
     <div><label for="bb_count">About how many fry (optional)</label><input type="number" id="bb_count" min="0" step="1"></div>
     <div class="row" style="grid-column: 1 / -1"><button class="btn primary" onclick="addBirth()">Save birth</button></div></div><div class="hint" id="bb_msg"></div></div>`;
   h += dropWorking(p);
@@ -653,13 +657,18 @@ function addCheck() {
   const f = curFemale(), date = $('bo_date').value, raw = $('bo_temp').value, temp = raw === '' ? null : parseFloat(raw);
   if (!date || date > todayISO()) { $('bo_msg').textContent = 'Pick a date that is not in the future.'; return; }
   if (temp !== null && !(temp >= 10 && temp <= 35)) { $('bo_msg').textContent = 'Enter the temperature in \u00b0C, between 10 and 35.'; return; }
-  f.obs.push({id: uid(), date, belly: +$('bo_belly').value, temp, behaviour: BEHAVIOUR.filter((b, i) => $('bo_b' + i).checked), note: $('bo_note').value.trim()});
+  f.obs.push({id: uid(), date, ...(f.births.some(b => b.date === date) ? {after: true} : {}), belly: +$('bo_belly').value, temp, behaviour: BEHAVIOUR.filter((b, i) => $('bo_b' + i).checked), note: $('bo_note').value.trim()});   // after: she had already given birth that day
   saveB(); renderBreeding(false);
+}
+function birthPick() {   // a date that is already logged: show its number, so saving changes it
+  const f = curFemale(), date = $('bb_date').value, was = f.births.find(b => b.date === date), word = layers(lbSpecies(f.speciesId)) ? 'spawn' : 'birth';
+  if (was) { $('bb_count').value = was.count == null ? '' : was.count; $('bb_msg').textContent = `This is the ${word} you logged on ${plain(showDate(date))}. Change the number and save. For a new ${word}, pick another date.`; }
+  else { if ($('bb_msg').textContent) $('bb_count').value = ''; $('bb_msg').textContent = ''; }
 }
 function addBirth() {
   const f = curFemale(), date = $('bb_date').value, n = parseInt($('bb_count').value, 10);
   if (!date || date > todayISO()) { $('bb_msg').textContent = 'Pick a date that is not in the future.'; return; }
-  if (f.births.some(b => b.date === date)) { $('bb_msg').textContent = 'A birth is already logged on that date.'; return; }
+  const was = f.births.find(b => b.date === date); if (was) { was.count = n >= 0 ? Math.min(n, 9999) : null; saveB(); renderBreeding(false); toast(was.count === null ? 'Saved without a number' : `Changed to ${was.count} fry`); return; }
   f.births.push({id: uid(), date, count: n >= 0 ? Math.min(n, 9999) : null});
   saveB(); renderBreeding(false);
 }

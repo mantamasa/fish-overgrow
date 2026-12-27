@@ -401,6 +401,7 @@
   /* ----- the welcome and the tour ----- */
   .tour { position: fixed; inset: 0; z-index: 110; pointer-events: none; } .tour[hidden] { display: none; }
   .tourblock { position: absolute; inset: 0; pointer-events: auto; touch-action: none; overscroll-behavior: contain; } .tourbox { pointer-events: auto; }
+  .tourhint { margin: 0 0 14px; padding: 10px 14px; border-radius: 14px; background: color-mix(in srgb, var(--or) 18%, transparent); color: var(--ink); font-size: 1rem; line-height: 1.4; } .tourtap { outline: 3px solid var(--or); outline-offset: 3px; animation: tourring 1.6s ease-in-out infinite; }
   #tourpill { position: fixed; z-index: 90; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom)); display: flex; transform: translateX(-50%); overflow: hidden; border-radius: 99px; background: var(--or); box-shadow: 0 4px 16px #0006; } #tourpill button { min-height: 46px; padding: 0 6px 0 20px; border: 0; background: none; color: var(--orink); font: 800 1rem var(--font); white-space: nowrap; cursor: pointer; } #tourpill .x { min-width: 46px; padding: 0 8px 2px 4px; font-size: 1.4rem; }
   .tourdim { position: absolute; inset: 0; width: 100%; height: 100%; } .tourdim .d { fill: var(--scrim); }
   .tourring { position: absolute; box-sizing: border-box; border: 3px solid var(--or); border-radius: 20px; opacity: 0; pointer-events: none; animation: tourring 1.6s ease-in-out infinite; }
@@ -424,7 +425,7 @@
   @media (max-width: 400px) { .tourgo { gap: 8px; } .tourgo .btn { min-width: 80px; } }
   @media (max-width: 350px) { .tourgo { gap: 6px; } .tourgo .btn { min-width: 76px; padding: 9px 10px; } .tourdots { gap: 4px; } .tourdots i { width: 6px; height: 6px; } .tourdots i.on { width: 14px; } }
   @media (max-height: 520px) { .tour.mid .tourtank { display: none; } .tourbox { width: min(360px, calc(100% - 20px)); padding: 12px 16px 14px; } .tourbox p { font-size: .95rem; margin-bottom: 10px; } .tourgo .btn { min-height: 44px; } }
-  @media (prefers-reduced-motion: reduce) { .tourring, .tourfish, .tourtank span { animation: none; } .tourtank .a { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .tourring, .tourtap, .tourfish, .tourtank span { animation: none; } .tourtank .a { display: none; } }
 
   /* ---------- phones, where everything is drawn at 80% (see the top of template.html): what you can tap is bigger than what you see ---------- */
   :where(html.small) :where(.iconbar button:not(.lognav), .subtabs button, .seg button, .chip, .setbtn, .lkic, .lksl > button, button.linkbtn, .btn.small, .askq, .pmrow button, .dkgo, .dock .plus.fed) { position: relative; }   /* :where, so a button with a place of its own keeps it */
