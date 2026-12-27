@@ -2085,5 +2085,77 @@
    ]
   ],
   "sometimes": []
+ },
+ "fei-feng": {
+  "temp": [
+   23,
+   29
+  ],
+  "ph": [
+   5.5,
+   7.2
+  ],
+  "feed_every_days": null,
+  "feed_note": "The sources give no schedule. Set one that suits your fish.",
+  "foods": [
+   "Algae wafers",
+   "Spinach",
+   "Lettuce",
+   "Cucumber",
+   "Courgette"
+  ],
+  "avoid": [],
+  "habits": [
+   [
+    "Never just two",
+    "Hard on its own kind. Keep one, or six or more in a very large tank"
+   ],
+   [
+    "Jumper",
+    "A very good jumper. Needs a tight lid"
+   ],
+   [
+    "Sucks on slime",
+    "May suck the slime coat of slow or flat fish, like rays and bichirs, above all when hungry"
+   ],
+   [
+    "Eats plants",
+    "Eats most soft plants. Tough ones like Java fern may last"
+   ],
+   [
+    "Big space",
+    "At least 150 x 60 cm for one adult"
+   ],
+   [
+    "Water changes",
+    "Small and regular, in a tank that has been running for a while"
+   ]
+  ],
+  "sources": [
+   [
+    "Seriously Fish",
+    "https://www.seriouslyfish.com/species/semaprochilodus-insignis"
+   ],
+   [
+    "Fishkeeper",
+    "https://www.fishkeeper.co.uk/fish/freshwater/characins/flagtail-prochilodus"
+   ],
+   [
+    "Guidarium: silver",
+    "https://guidarium.com/fishes/silver-prochilodus"
+   ],
+   [
+    "Guidarium: flagtail",
+    "https://guidarium.com/fishes/flagtail-prochilodus"
+   ],
+   [
+    "Quality Marine",
+    "https://www.qualitymarine.com/news/the-redfin-flagtail-prochilodus-semaprochilodus-taeniurus/"
+   ]
+  ],
+  "sometimes": [
+   "Bloodworms",
+   "Daphnia"
+  ]
  }
 }

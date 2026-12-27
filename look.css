@@ -182,7 +182,7 @@
   #fishView > .subtabs button { min-height: 40px; font-size: .94rem; }
   .fsub { margin: 0 4px 12px; color: var(--soft); font-size: .95rem; } .fsub b { color: var(--ink); }
   .fishmid { position: absolute; z-index: 1; left: 34px; right: 34px; top: 108px; height: 190px; display: grid; place-items: center; } .fishmid canvas { image-rendering: pixelated; }
-  .scale .lkf { position: absolute; z-index: 1; } .scale .lkf[hidden], .lktag[hidden] { display: none; } .scale .sadult { opacity: .3; filter: grayscale(.6) brightness(1.3); } .scale .stoday { opacity: .85; } .scale .lkmon b { font-size: 2.5rem; }
+  .scale .lkf { position: absolute; z-index: 1; } .scale .lkf[hidden], .lktag[hidden] { display: none; } .scale .sadult { position: absolute; z-index: 1; overflow: visible; pointer-events: none; } .scale .sadult[hidden], .sown_t[hidden] { display: none; } .sadult path { fill: none; stroke: #ffffffb8; stroke-width: 2; stroke-linecap: square; vector-effect: non-scaling-stroke; } .scover > * { position: absolute; pointer-events: none; } .scale .tmown { z-index: 1; opacity: var(--in, 0); box-shadow: 0 0 0 1px #0a2c5088, 0 0 0 3000px #04101f66; } .lk.scale .sown_t { position: absolute; z-index: 2; bottom: auto; opacity: var(--in, 0); pointer-events: none; } .scale .stoday { opacity: .85; } .scale .lkmon b { font-size: 2.5rem; }
   .crumb { position: absolute; z-index: 1; left: var(--x); top: var(--y); width: 20px; animation: crumb 5s linear infinite; } .crumb svg, .crumb canvas { display: block; width: 100%; height: auto; }
   @keyframes crumb { 0% { transform: translateY(-46px); opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } 100% { transform: translateY(70px); opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { .crumb { animation: none; } }
@@ -195,7 +195,7 @@
   .mates { display: flex; align-items: center; gap: 14px; padding: 12px 15px !important; }
   .mates b { display: block; font-size: 1.1rem; line-height: 1.3; } .mates small { color: var(--soft); font-size: .92rem; font-weight: 600; } .mates > div { flex: 1; min-width: 0; } .mpics { flex: none; display: grid; gap: 4px; } .mates .btn { flex: none; }
   .vscurve svg { flex: none; width: 84px; height: auto; }
-  .scsay { margin: 0 4px 14px; } .scale .tmwho { position: absolute; z-index: 0; left: 0; top: 0; pointer-events: none; }
+  .scsay { margin: 0 4px 14px; } .lk.in > .tmwho { position: absolute; z-index: 0; left: 0; top: 0; pointer-events: none; }
   .scnote { margin: 0 0 12px; padding: 10px 15px; border: 1.5px solid var(--or); border-radius: 16px; font-size: .94rem; } .scnote b { color: var(--ortxt); } .scnote[hidden] { display: none; }
   @media (min-width: 641px) {
     #fishView > .subtabs { position: absolute; z-index: 6; top: 9px; left: 50%; width: min(460px, 44vw); margin: 0; transform: translateX(-50%); box-shadow: none; } #fishView > .subtabs button { min-height: 36px; }
@@ -228,6 +228,8 @@
   /* a line with everybody's size, and the tank to the ruler along its front */
   .gt { display: flex; justify-content: center; gap: 15px; overflow: hidden; margin: 9px 4px 0; color: var(--soft); font-size: 1rem; font-weight: 600; line-height: 1.3; white-space: nowrap; } .gt span { flex: none; } .gt em { font-style: normal; } .lktitle .gt b { display: inline; color: var(--ink); font-size: 1rem; letter-spacing: 0; }
   .gt.one span:first-child { flex: 0 1 auto; display: flex; gap: .3em; min-width: 0; } .gt.one b { overflow: hidden; text-overflow: ellipsis; }
+  html input.namein.namein { position: absolute; z-index: 5; box-sizing: border-box; height: 32px; min-height: 0; margin: 0; padding: 0 7px; border: 2px solid var(--acc); border-radius: 9px; background: var(--bg); color: var(--ink); font: 800 1rem var(--font); -moz-appearance: textfield; appearance: textfield; outline: none; pointer-events: auto; } .namein.namein.namein::-webkit-inner-spin-button { display: none; }
+  @media (hover: hover) and (pointer: fine) { #tanksView .hslide:not(.need) .hwhen > :is(b, small) { width: fit-content; pointer-events: auto; border-radius: 6px; } #tanksView .hslide:not(.need) .hwhen > :is(b, small):hover { background: #0a244070; box-shadow: 0 0 0 5px #0a244070; cursor: text; } }
   .hslide .lkart { bottom: 62px; } .timed :is(.sharebtn, .tmurk) { display: none; }
   .tmbox { position: absolute; z-index: 3; left: 0; right: 0; top: 0; bottom: var(--up); isolation: isolate; } .tmdim, .tmown, .tmneed, .tmtag { opacity: var(--in, 0); } .tmbox .tmdim { z-index: 0; opacity: calc(.4 * var(--in, 0)); }
   .tmrule { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; height: 62px; background: var(--frameh); }
@@ -417,6 +419,14 @@
     .menubar.wide .nvf { display: grid; place-items: center; } .menubar.wide .nvh:not(:has(.nvf)) .nvt { padding-left: var(--c1); } .menubar.wide .nvt { padding: 0 10px 0 0; text-align: left; } .menubar.wide .nvt b { font-size: 1rem; } .menubar.wide .nvt em { display: block; margin-left: 8px; color: var(--soft); font: 700 .84rem var(--font); white-space: nowrap; } .menubar.wide .todo .nvt em { color: var(--ortxt); }
     .nvs { display: flex; align-items: center; width: 100%; height: 34px; padding: 0; border-radius: 11px; text-align: left; } .nvs canvas { flex: none; display: block; margin: 0 calc((var(--c1) - 38px) / 2); image-rendering: pixelated; } .nvs span, .nvs small { display: none; } .nvs.on { background: color-mix(in srgb, var(--ink) 17%, transparent); }
     .menubar.wide .nvs span { display: block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .menubar.wide .nvs small { display: block; flex: none; margin-left: 7px; padding-right: 10px; color: var(--soft); font-size: .84rem; }
+    /* dragging a fish: a grip while pointing at it, the box it would land in, and a line where it lands */
+    .nvs { position: relative; touch-action: pan-y; user-select: none; -webkit-user-select: none; } .menubar.wide .nvs[data-f]:hover::after { content: ''; flex: none; width: 10px; height: 16px; margin: 0 10px 0 auto; background: radial-gradient(circle, var(--soft) 1.5px, #0000 2px) 0 0 / 5px 5.33px; }
+    .menubar.wide .nvs[data-f]:hover small { padding-right: 0; } .nvs.lifted { opacity: .35; } .nvg.drop { background: color-mix(in srgb, var(--acc) 22%, transparent); box-shadow: inset 0 0 0 2px var(--acc); }
+    .navtanks { position: relative; } .menubar.wide .mv .nvt em { order: 1; } .menubar.wide .mv .nvt:hover::after { content: ''; flex: none; width: 10px; height: 16px; margin-left: 6px; background: radial-gradient(circle, var(--soft) 1.5px, #0000 2px) 0 0 / 5px 5.33px; } .nvg.lifted { opacity: .4; } .nvg.just { animation: nvjust 1.1s ease-out; } .nvghost i { flex: none; } .nvghost i svg { display: block; width: 24px; height: auto; }
+    .nvline { position: absolute; z-index: 2; left: 9px; right: 9px; height: 3px; border-radius: 3px; background: var(--or); pointer-events: none; } .nvline::before { content: ''; position: absolute; left: -3px; top: -3px; width: 9px; height: 9px; border-radius: 9px; background: inherit; }
+    .nvs.just { animation: nvjust 1.1s ease-out; } @keyframes nvjust { 0%, 35% { background: color-mix(in srgb, var(--or) 45%, transparent); } }
+    .nvghost { position: fixed; z-index: 130; left: 0; top: 0; display: flex; align-items: center; gap: 9px; max-width: 230px; height: 38px; padding: 0 14px 0 10px; border-radius: 12px; background: var(--strong); color: #fff; font: 800 .97rem var(--font); box-shadow: 0 10px 26px #0008; pointer-events: none; } .nvghost canvas { flex: none; image-rendering: pixelated; } .nvghost b { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .nvghost small { flex: none; font-size: .84rem; }
+    .nvdrag, .nvdrag * { cursor: grabbing !important; user-select: none !important; } .nvdrag .nvs:hover::after { display: none; } .nvdrag :is(.nvs, .nvt, .nvf, .nva):hover:not(.on) { background: none; }
     .navtanks .nva { display: block; width: 100%; height: 30px; padding: 0; border-radius: 11px; color: var(--acc); font-weight: 800; } .nva i { font-size: .82rem; font-style: normal; } .nva span { display: none; } .menubar.wide .nva { padding-left: 14px; text-align: left; } .menubar.wide .nva i { display: none; } .menubar.wide .nva span { display: inline; }
 
     .menubar .menuright { order: 2; flex: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; } .menubar #plusBtn { height: 52px; margin-bottom: 4px; } .menubar #plusBtn svg { width: 22px; height: 22px; }
@@ -432,7 +442,7 @@
   }
   @media (min-width: 1100px) and (min-height: 521px) and (max-width: 1290px) { .spl .lkpills { flex-direction: column; } }   /* a narrow tank: the labels go under each other, away from the age */
   @media (min-width: 1100px) and (min-height: 521px) and (max-height: 720px) { .menubar { padding-top: 8px; padding-bottom: 6px; } .menubar .brand { margin-bottom: 4px; } .menubar .tabs button { height: 44px; gap: 1px; font-size: .76rem; } .menubar .tabs button svg { height: 21px; } .menubar #plusBtn { height: 44px; gap: 1px; } .menubar :is(.themebtn, .setbtn) { height: 28px; } .navtanks { margin: 5px 0; } }
-  @media (prefers-reduced-motion: reduce) { .menubar { transition: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .menubar { transition: none !important; } .nvs.just { animation: none; } }
 
   /* ----- computers: the tank in the middle, a panel with what you can do on the right (look.js: sideMQ) ----- */
   @media (min-width: 1100px) and (min-height: 521px) {

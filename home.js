@@ -13,9 +13,10 @@ function homeTanks() {
   const loose = ownFish().filter(f => !fishLink(f)).map(f => ({id: 'f:' + f.id, name: `${f.name}'s tank`, tank: f.tank, custom: f.custom, loose: true, fish: [{id: f.id, fishId: f.id}]}));
   let list = ownTanks().concat(loose);
   if (!list.length) { if (!TDB.tanks.length) TDB.tanks = [sampleTank()]; list = TDB.tanks.slice(); }
-  const rank = M => !M.gs.length ? 1e7 : M.outgrown === null ? 1e6 : M.outgrown;
-  return list.map(T => ({T, M: tankModel(T)})).sort((a, b) => rank(a.M) - rank(b.M));
+  const all = list.map(T => { const M = tankModel(T); return {T, M, G: growOn(M, M.horizon)}; });
+  return TDB.byHand ? all : all.sort((a, b) => homeRank(a.M) - homeRank(b.M));   // the first to outgrow in front, until you put them in an order yourself
 }
+const homeRank = M => !M.gs.length ? 1e7 : M.outgrown === null ? 1e6 : M.outgrown;
 const homeFish = M => M.gs.map(g => g.linked).filter(Boolean);
 const homeUntil = m => { const d = new Date(); d.setDate(d.getDate() + m * 30.44); return d; };
 // Months until this tank is too small, or null for never. A fish on its own has a finer estimate, the one My fish shows.
@@ -75,14 +76,14 @@ const homeLine = jobs => jobs.map((x, i) => { const d = homeDay(x); return `${i 
 function homeTitle({T, M}, m = 0) {   // the words under the lamp; m: months ahead on the slider
   const n = homeCount(M), lasts = homeLasts({T, M});
   if (m && lasts !== null && lasts <= 0 || m && !M.fits(m)) return [lasts !== null && lasts <= 0 ? 'Too small already,' : 'Too small,', 'time for a bigger tank'];
-  if (m) return [n === 1 ? 'Your fish still fits' : 'Everyone still fits', tmWhen(m).replace('I', 'i')];
+  if (m) return [n === 1 ? 'Your fish still fits' : 'Everyone still fits', m >= M.horizon ? 'when full grown' : tmSay(M, m).replace('I', 'i')];
   return !n ? ['An empty tank', 'ready for fish'] : lasts === null ? ['Everyone fits', 'for life'] : lasts <= 0 ? ['Too small already,', 'time for a bigger tank'] : [n === 1 ? 'Your fish fits' : 'Everyone fits', `until ${dateTxt(homeUntil(lasts), {month: 'long', year: 'numeric'})}`];
 }
 const homeCount = M => M.gs.reduce((a, g) => a + g.n, 0);
 function homeSlide(x, i) {
   const {T, M} = x, [a, b] = homeTitle(x);
   return `<div class="hslide" role="group" aria-label="${esc(T.name)}, tank ${i + 1} of ${homeList.length}"><div class="lktitle"><b>${a}</b> <b class="w2">${b}</b><p class="gt" aria-hidden="true"></p></div>
-    <div class="ltank">${lkArt('lamp', 'data-deep="54"')}<div class="tmbox" data-u="${i}" role="img"><i></i><div class="tmover" aria-hidden="true"></div><div class="hwhen"><b>${esc(T.name.replace(' (sample data)', ''))}${isSample(T) ? SAMPLE_TAG : ''}</b><small>${volTxt(M.tank.gal)}${T.id === homeFirst && homeList.length > 1 && M.outgrown > 0 ? ', first to outgrow' : ''}</small></div></div>${murkLayer(T)}${shareBtn('tank', 'Share this tank', T.id)}<div class="tmrule"></div></div></div>`;
+    <div class="ltank">${lkArt('lamp', 'data-deep="54"')}<div class="tmbox" data-u="${i}" role="img"><i></i><div class="tmover" aria-hidden="true"></div><div class="hwhen"${isSample(T) || !sideMQ.matches ? '' : ' title="Double-click to change"'}><b>${esc(T.name.replace(' (sample data)', ''))}${isSample(T) ? SAMPLE_TAG : ''}</b><small>${volTxt(M.tank.gal)}${T.id === homeFirst && homeList.length > 1 && M.outgrown > 0 ? ', first to outgrow' : ''}</small></div></div>${murkLayer(T)}${shareBtn('tank', 'Share this tank', T.id)}<div class="tmrule"></div></div></div>`;
 }
 // ----- Everything under the tank, for the one in view -----
 // The names of your tanks, thin enough for a few side by side, and a + for another one. A dot: something to do there today.
@@ -101,12 +102,12 @@ let homeSides = null, homeShown = null;   // the tank the panel was last drawn f
 function homeDetails() {
   const i = homeIndex(), {T, M} = homeList[i], jobs = homeAgenda(homeList[i]), mine = homeFish(M), row = document.querySelector('#homeMore .hfish'), left = row && homeShown === T.id ? row.scrollLeft : 0;
   if (homeShown !== T.id) {   // another tank: back to today
-    tmReset(); TMW = M; const sl = $('tm_sl'); sl.min = 0; sl.max = M.horizon; sl.step = 1; sl.value = 0; tmWords(); sl.parentElement.hidden = !M.gs.length;
+    tmReset(); TMW = homeList[i].G; const sl = $('tm_sl'); sl.min = 0; sl.max = M.horizon; sl.step = 1; sl.value = 0; tmWords(); sl.parentElement.hidden = !M.gs.length;
     if (!T.loose && TDB.sel !== T.id) { TDB.sel = T.id; saveT(); }
     if (row) foldOpen = null;
   }
   const wide = homeWide.matches, cards = M.gs.map(g => {
-    const f = g.linked, now = g.at(0), name = esc(f ? f.name : g.sp.name), inner = `<span class="hsq">${smallFish(lookOf(g.sp, now, g.sex), 62)}${g.n > 1 ? `<i>&times;${g.n}</i>` : ''}</span><b>${name}</b><small>${fl(now)}</small>`;
+    const f = g.linked, now = g.at(0), name = esc(f ? f.name : g.sp.name), inner = `<span class="hsq">${smallFish(iconOf(g.sp, now, g.sex), 62)}${g.n > 1 ? `<i>&times;${g.n}</i>` : ''}</span><b>${name}</b><small>${fl(now)}</small>`;
     return f ? `<button type="button" onclick="openFish('${f.id}')">${inner}</button>` : `<div>${inner}</div>`;
   }).join('');
   homeTabs(); homeTabOn(i, homeShown !== T.id && !row); navSoon();
@@ -137,8 +138,8 @@ function renderTanks() {
     v.innerHTML = addTankPage(); placeUnits('tanks'); typed.forEach(([id, x]) => { if ($(id)) $(id).value = x; }); tankPick('nt'); return;
   }
   const was = homeList.map(x => x.T.id), sel = homeSel, m = tmM, at = x => (was.indexOf(x.T.id) + 1) || 999; tmReset();
-  homeList = homeTanks(); homeSel = sel; homeFirst = homeList[0].T.id;
-  if (homeStay) homeList.sort((a, b) => at(a) - at(b));
+  homeList = homeTanks(); homeSel = sel; homeFirst = homeList.reduce((a, b) => homeRank(b.M) < homeRank(a.M) ? b : a).T.id;
+  if (homeStay && !TDB.byHand) homeList.sort((a, b) => at(a) - at(b));
   const lone = String(homeSel).startsWith('f:') && DB.fish.find(f => f.id === homeSel.slice(2)), link = lone && fishLink(lone); if (link) homeSel = link.T.id;   // it has a tank now
   if (!homeList.some(x => x.T.id === homeSel)) homeSel = homeList[0].T.id;
   const sample = isSample(homeList[0].T);
@@ -154,7 +155,7 @@ function renderTanks() {
     ${note}
     <div class="hgrid"><div><div id="homeMain" aria-live="polite"></div><div id="homeRoom"></div>${homeWide.matches ? '<div id="homeRows"></div>' : ''}</div><div><div id="homeMore"></div></div></div>${homeWide.matches ? '' : '<div id="homeRows"></div>'}
     ${moved}</div>`;
-  lkPaint(v); homeList.forEach(({M}, i) => tmFirst($('homeTanks').children[i], M));
+  lkPaint(v); homeList.forEach(({G}, i) => tmFirst($('homeTanks').children[i], G));
   homeShown = null; homeDetails();
   homeWire(); tmWire(); homeStay = true;
   if (m && sel === homeSel && TMW.gs.length) { $('tm_sl').value = Math.min(m, TMW.horizon); tmRefresh(true); }   // something was changed while looking ahead: stay there
@@ -166,11 +167,16 @@ function leaveTanks() { tmReset(); homeStay = false; homeSides = null; }   // th
 // Before you buy has the same tank and slider for the fish in the shop: tmBar and tmSlide are the ones of the page that is open.
 // Every tank is drawn right to its ruler, from today on. Moving the slider makes the fish grow, and once they need more room the picture zooms out to the tank they need.
 const TM_REST = 'Drag to see them grow';
+// The slider ends with everyone full grown. Growing gets very slow by then, so the last tenth of the slider goes through those years faster and faster. to(m): the real month for a place on the slider.
+function growOn(M, T) {
+  const k = T * .9, far = Math.max(T, ...M.gs.map(g => (-Math.log(.005) / g.cur.k - g.cur.a0) * 12 - g.m0)), to = m => m <= k ? m : m >= T ? 1200 : k + (far - k) * ((m - k) / (T - k)) ** 2;
+  return {...M, horizon: T, to, gs: M.gs.map(g => ({...g, at: m => g.at(to(m))})), need: m => M.need(to(m)), fits: m => M.fits(Math.min(HORIZON_MONTHS, to(m)))};
+}
 const tmBar = () => $(curTab === 'buy' ? 'br_sl' : 'tm_sl');
 let TMW = null, tmM = 0;   // the tank in view as tankModel gives it; months ahead on the slider, 0 is today
 let tmAt = 0, tmTo = 0, tmIn = 0, tmRaf = 0, tmPalm = 0, tmAuto = 0;   // tmAt: the month on screen, a moment behind the slider. tmIn: 0 shows their own tank, 1 the one they need. tmPalm: 1 shows the hand, 0 the person
 const palmFor = (M, m) => (m && tankNeeded(M, m) || M.tank).l < 32 ? 1 : 0;
-const tmSlide = () => { if (curTab === 'buy') return $('buySlide'); const i = homeList.findIndex(x => x.M === TMW), t = $('homeTanks'); return i < 0 || !t ? null : t.children[i]; };   // the slide of the tank the slider is for
+const tmSlide = () => { if (curTab === 'buy') return $('buySlide'); const i = homeList.findIndex(x => x.G === TMW), t = $('homeTanks'); return i < 0 || !t ? null : t.children[i]; };   // the slide of the tank the slider is for
 // The pill is as wide as the tank, so a thumb often lands on it just to scroll the page. Only a tap or a move sideways counts; a browser's own slider would jump there at once.
 const tmWire = () => pillWire(tmBar(), tmRefresh, tmStop);
 function pillWire(sl, moved, touched = () => {}) {   // the long pill in the sand: moved after every change, touched when somebody takes hold of it
@@ -206,14 +212,14 @@ function tmRefresh(still) {
   if (still === true || calmMQ.matches) { cancelAnimationFrame(tmRaf); tmRaf = 0; tmAt = tmM; tmIn = tmM ? 1 : 0; tmPalm = palmFor(TMW, tmM); tmDraw(tmSlide(), TMW, tmM, tmIn, tmPalm); return; }
   if (!tmRaf) tmGlide();
 }
-const tmWhen = m => m === 12 ? 'In a year' : `In ${monthWords(m)}`;
+const tmWhen = m => m === 12 ? 'In a year' : `In ${monthWords(m)}`, tmSay = (M, m) => m >= M.horizon ? 'Full grown' : tmWhen(Math.round(M.to(m)));
 const tmNeeds = (M, m) => { const need = M.need(m).vol, own = M.tank, up = tankNeeded(M, m), one = homeCount(M) === 1; return `${one ? 'It needs' : 'They need'} ${need > own.gal ? volTxt(roundVol(need)) : ownBox(own, up, 1000, 1000).same ? 'a wider tank' : 'a longer tank'}`; };   // on the orange label
 function tmWords() {   // everything on the page that says how it will be by then
-  const x = homeList.find(x => x.M === TMW), M = TMW, sl = $('tm_sl'), slide = tmSlide(), m = tmM, up = m ? tankNeeded(M, m) : null, [a, b] = homeTitle(x, m);
+  const x = {T: homeList.find(x => x.G === TMW).T, M: TMW}, M = TMW, sl = $('tm_sl'), slide = tmSlide(), m = tmM, up = m ? tankNeeded(M, m) : null, [a, b] = homeTitle(x, m);
   const t = slide.querySelectorAll('.lktitle > b'); t[0].textContent = a; t[1].textContent = b;
   slide.classList.toggle('timed', m > 0); tmSizes(slide, M, m);
-  tmPill(sl, m, m ? `${tmWhen(m)}<span>, ${dateAt(m)}</span>` : TM_REST + TM_GO);
-  sl.setAttribute('aria-valuetext', `${m ? tmWhen(m) : 'Today'}: ${a} ${b}${up ? `. ${tmNeeds(M, m)}` : ''}`);
+  tmPill(sl, m, !m ? TM_REST + TM_GO : m >= M.horizon ? 'Full grown' : `${tmSay(M, m)}<span>, ${dateAt(M.to(m))}</span>`);
+  sl.setAttribute('aria-valuetext', `${m ? tmSay(M, m) : 'Today'}: ${a} ${b}${up ? `. ${tmNeeds(M, m)}` : ''}`);
   document.querySelectorAll('#homeMore .hfish > :not(.addt) small').forEach((e, i) => { if (M.gs[i]) e.textContent = fl(M.gs[i].at(m)); });
   const job = $('tmJob'); if (job) { if (job._was === undefined) job._was = job.innerHTML; job.innerHTML = up ? `${fp(up.l, up.w)}, ${fl(up.h * 2.54)} high` : job._was; }
 }
@@ -277,7 +283,7 @@ function homeWire() {
   }, {passive: true});
   ['touchstart', 'pointerdown', 'wheel'].forEach(k => box.addEventListener(k, () => { homeGoing = false; }, {passive: true}));
   // touch swipes scroll by themselves; this lets a mouse drag too
-  box.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button === 0 && !e.target.closest('button')) { drag = {x: e.clientX, left: box.scrollLeft, i: homeIndex()}; box.classList.add('drag'); box.setPointerCapture(e.pointerId); } });
+  box.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button === 0 && !e.target.closest('button, .hwhen')) { drag = {x: e.clientX, left: box.scrollLeft, i: homeIndex()}; box.classList.add('drag'); box.setPointerCapture(e.pointerId); } });
   box.addEventListener('pointermove', e => { if (drag) box.scrollLeft = drag.left - (e.clientX - drag.x); });
   ['pointerup', 'pointercancel'].forEach(k => box.addEventListener(k, e => {
     if (!drag) return;

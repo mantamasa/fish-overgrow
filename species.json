@@ -2,7 +2,7 @@
     "_meta":  {
                   "units":  "L_inf_cm and sold_size_cm in centimetres; k per year; t0 in years",
                   "model":  "L(t) = L_inf * (1 - exp(-k * (t - t0)))",
-                  "status":  "Checked 2026-12-18. L_inf/k/t0 remain my estimates except the common pleco, which is now anchored on three wild Pterygoplichthys studies (L_inf 39-45, K 0.34-0.48). FishBase has VB parameters only for Florida gar (wild). Bichir, clown loach, oscar and red tail catfish have no growth data beyond anecdotes. The small fish added 2026-12-21 use rough growth values; see each entry's notes. Nine large fish added 2026-12-22: tiger shovelnose and silver arowana values are anchored on wild studies, koi loosely on wild common carp, the rest are estimates. Six fish added 2026-12-26: the paddlefish, sterlet, alligator gar and arapaima lean on wild fish, the two snakeheads on keepers and size at maturity. See each species' fishbase and sources fields.",
+                  "status":  "Checked 2026-12-18. L_inf/k/t0 remain my estimates except the common pleco, which is now anchored on three wild Pterygoplichthys studies (L_inf 39-45, K 0.34-0.48). FishBase has VB parameters only for Florida gar (wild). Bichir, clown loach, oscar and red tail catfish have no growth data beyond anecdotes. The small fish added 2026-12-21 use rough growth values; see each entry's notes. Nine large fish added 2026-12-22: tiger shovelnose and silver arowana values are anchored on wild studies, koi loosely on wild common carp, the rest are estimates. Six fish added 2026-12-26: the paddlefish, sterlet, alligator gar and arapaima lean on wild fish, the two snakeheads on keepers and size at maturity. Fei feng added 2026-12-27: sizes from Seriously Fish and FishBase, growth speed is an estimate. See each species' fishbase and sources fields.",
                   "behavior_types":  [
                                          "active",
                                          "bottom",
@@ -1796,8 +1796,9 @@
  "behavior_type": "surface",
  "growth_speed": "fast",
  "confidence": "low",
- "notes": "One of the biggest freshwater fish in North America. The growth curve is fitted to three wild sizes from Texas: about 91 cm at 2.5 years, 122 cm at 5 and 213 cm at 40. The first year varies a lot: Seriously Fish says 25 to 30 cm, while wild ones in Texas can pass 70 cm by their first winter. Some keepers say tank fish stop near 90 to 120 cm. The biggest on record is about 257 cm, and it can live 50 years or more. The size when sold is an estimate. Young ones look different: slim and gold, with a needle snout and a row of black spots. The app draws that look up to 45 cm. Indonesia bans keeping and selling it.",
+ "notes": "One of the biggest freshwater fish in North America. The growth curve is fitted to three wild sizes from Texas: about 91 cm at 2.5 years, 122 cm at 5 and 213 cm at 40. The first year varies a lot: Seriously Fish says 25 to 30 cm, while wild ones in Texas can pass 70 cm by their first winter. Some keepers say tank fish stop near 90 to 120 cm. The biggest on record is about 257 cm, and it can live 50 years or more. The size when sold is an estimate. Young ones look different: slim and gold, with a needle snout and a row of black spots. The app uses that look for all small pictures, and in the big tank views up to 45 cm. Indonesia bans keeping and selling it.",
   "young_until_cm": 45,
+  "young_icon": true,
  "fishbase": {
   "vb_growth": "none",
   "max_length_cm": 260,
@@ -1901,6 +1902,75 @@
    "title": "Indonesia: Permen KP 19/2020",
    "url": "https://peraturan.bpk.go.id/Download/151860/Permen%20KKP%20Nomor%2019%20tahun%202020.pdf",
    "quality": "on the banned list"
+  }
+ ]
+},
+{
+ "id": "fei-feng",
+ "name": "Fei feng",
+ "scientific_name": "Semaprochilodus spp.",
+ "scientific_aliases": [
+  "Semaprochilodus taeniurus",
+  "Semaprochilodus insignis",
+  "Feifeng",
+  "Ikan fei feng",
+  "Flagtail prochilodus",
+  "Silver prochilodus",
+  "Kissing prochilodus",
+  "Flagtail",
+  "Flag tail",
+  "Jaraqui"
+ ],
+ "L_inf_cm": 33,
+ "k": 0.6,
+ "t0": -0.1,
+ "sold_size_cm": 7,
+ "typical_adult_cm_captive": "28-35",
+ "length_multiplier": 4.5,
+ "width_multiplier": 1.8,
+ "min_group_size": 1,
+ "behavior_type": "active",
+ "growth_speed": "medium-fast",
+ "confidence": "low",
+ "notes": "Covers two fish that look almost the same and are both sold as fei feng: taeniurus (about 30 cm) and insignis (about 35 cm). Young ones of both have small dark spots on the side. The spots fade with age in insignis and stay in taeniurus. No study of its growth was found, so the speed is an estimate: one keeper's fish went from about 6 cm to 18 cm in 11 months.",
+ "fishbase": {
+  "vb_growth": "none",
+  "max_length_cm": 29.5,
+  "length_type": "SL",
+  "common_length_cm": null,
+  "speccode": 25658,
+  "note": "Semaprochilodus insignis, females. S. taeniurus (speccode 11898) reaches 27.2 cm SL. No growth parameters listed for either."
+ },
+ "sources": [
+  {
+   "title": "Seriously Fish: Semaprochilodus insignis",
+   "url": "https://www.seriouslyfish.com/species/semaprochilodus-insignis",
+   "quality": "max 35 cm SL, tank at least 150 x 60 x 60 cm, water, food, tankmates, how to tell the two apart"
+  },
+  {
+   "title": "FishBase: Semaprochilodus taeniurus",
+   "url": "https://www.fishbase.se/summary/Semaprochilodus-taeniurus.html",
+   "quality": "max 27.2 cm SL"
+  },
+  {
+   "title": "FishBase: Semaprochilodus insignis",
+   "url": "https://www.fishbase.se/summary/Semaprochilodus-insignis.html",
+   "quality": "max 29.5 cm SL (females)"
+  },
+  {
+   "title": "Guidarium: Silver prochilodus",
+   "url": "https://guidarium.com/fishes/silver-prochilodus",
+   "quality": "taeniurus, plans for 30 cm; sold as fei feng; partly estimates"
+  },
+  {
+   "title": "Guidarium: Flagtail prochilodus",
+   "url": "https://guidarium.com/fishes/flagtail-prochilodus",
+   "quality": "insignis, plans for 35 cm; sold as fei feng; partly estimates"
+  },
+  {
+   "title": "MonsterFishKeepers: flag tail",
+   "url": "https://www.monsterfishkeepers.com/forums/threads/are-semaprochilodus-taeniurus-flag-tail-right-for-me.264677",
+   "quality": "one keeper's report: about 2.5 inches to 7 inches in 11 months"
   }
  ]
 }

@@ -626,6 +626,7 @@
   }
   #toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 120; max-width: calc(100vw - 32px); padding: 11px 20px; border-radius: 999px; background: var(--strong); color: #fff; font: 800 .88rem var(--font); text-align: center; box-shadow: 0 8px 24px rgba(0,20,40,.4); opacity: 0; transform: translate(-50%, 12px); pointer-events: none; transition: opacity .25s, transform .25s; }
   #toast.on { opacity: 1; transform: translate(-50%, 0); }
+  #toast.act { display: flex; align-items: center; gap: 14px; padding: 7px 8px 7px 20px; } #toast.act.on { pointer-events: auto; } #toast button { flex: none; min-height: 34px; padding: 0 16px; border: 0; border-radius: 999px; background: #fff; color: #0a2440; font: inherit; cursor: pointer; }
   @media (prefers-reduced-motion: reduce) { i.tmurk, #toast { transition: none; } }
   @media (max-width: 359px) {
     .sharebtn { width: 40px; height: 40px; } .mum .hpills { right: 62px; }

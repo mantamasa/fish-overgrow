@@ -248,21 +248,22 @@ let navUp = false, navHTML = '', navLit = null, navRaf = 0, navTimer = 0; const 
 const navSoon = () => { if (!navRaf) navRaf = requestAnimationFrame(() => { navRaf = 0; navDraw(); }); };
 const navBar = () => document.querySelector('.menubar');
 function navWide(on) {
-  clearTimeout(navTimer); navUp = on && sideMQ.matches && !navMQ.matches && !tour; navBar().classList.toggle('open', navUp); navBar().classList.toggle('wide', navUp || navMQ.matches && sideMQ.matches);
+  clearTimeout(navTimer); if (navEdit && navEdit.nav) on = true; navUp = on && sideMQ.matches && !navMQ.matches && !tour; navBar().classList.toggle('open', navUp); navBar().classList.toggle('wide', navUp || navMQ.matches && sideMQ.matches);
   $('navMore').setAttribute('aria-expanded', navUp);
 }
 function navDraw() {
+  if (navDrag || navEdit) return;   // it is drawn again after the drop, or once the box is closed
   const box = $('navTanks'); if (navUp && (navMQ.matches || !sideMQ.matches)) navUp = false; navWide(navUp);
   if (!sideMQ.matches) { if (navHTML) box.innerHTML = navHTML = ''; return; }
-  const at = id => { const i = homeList.findIndex(x => x.T.id === id); return i < 0 ? 999 : i; }, list = homeTanks().sort((a, b) => at(a.T.id) - at(b.T.id)), tanks = list.filter(x => !x.T.loose), loose = list.filter(x => x.T.loose);   // in the order My tanks has them
+  const at = id => { const i = homeList.findIndex(x => x.T.id === id); return i < 0 ? 999 : i; }, list = TDB.byHand ? homeTanks() : homeTanks().sort((a, b) => at(a.T.id) - at(b.T.id)), tanks = list.filter(x => !x.T.loose), own = ownFish(), nth = x => own.findIndex(f => 'f:' + f.id === x.T.id), loose = list.filter(x => x.T.loose).sort((a, b) => nth(a) - nth(b));   // in the order My tanks has them; the ones without a tank in the order you gave them
   const page = infoOpen ? '' : curTab, mine = page === 'fish' && !adding ? DB.sel : null, link = mine && fishLink(DB.fish.find(f => f.id === mine) || {}), here = page === 'tanks' && !addingTank ? homeSel : link ? link.T.id : null;
   const many = list.reduce((n, x) => n + x.M.gs.length, 0) > 8;   // then only the tank you are in shows its fish
   const row = (g, T) => {
     const f = g.linked || (isSample(T) && DB.fish.find(x => isSample(x) && x.speciesId === g.sp.id)), name = esc(g.linked ? g.linked.name : g.sp.name), on = f && f.id === mine;
-    return `<button type="button" class="nvs${on ? ' on' : ''}"${on ? ' aria-current="true"' : ''} title="${name}" data-k="${f ? f.id : T.id + g.sp.id}" onclick="${f ? `navFish('${f.id}')` : `navTank('${T.id}')`}">${smallFish(lookOf(g.sp, g.at(0), g.sex), 38)}<span>${name}</span>${g.n > 1 ? `<small>&times;${g.n}</small>` : ''}</button>`; };
+    return `<button type="button" class="nvs${on ? ' on' : ''}"${on ? ' aria-current="true"' : ''} aria-label="${name}${g.n > 1 ? `, ${g.n}` : ''}" title="${name}${g.linked && !isSample(f) ? '&#10;Drag to move it, double-click to rename it' : ''}"${g.linked && !isSample(f) ? ` data-f="${f.id}"` : ''} data-k="${f ? f.id : T.id + g.sp.id}" onclick="${f ? `navFish('${f.id}')` : `navTank('${T.id}')`}">${smallFish(iconOf(g.sp, g.at(0), g.sex), 38)}<span>${name}</span>${g.n > 1 ? `<small>&times;${g.n}</small>` : ''}</button>`; };
   const group = (id, name, xs, go) => {
     const todo = xs.reduce((n, x) => n + homeAgenda(x).filter(a => a.word && !a.anyTank).length, 0), on = xs.some(x => x.T.id === here), fish = xs.flatMap(x => x.M.gs.map(g => row(g, x.T))), up = !fish.length || (id in navFolds ? navFolds[id] : !many || on || xs.some(x => x.M.gs.some(g => g.linked && g.linked.id === mine)));
-    return `<div class="nvg${todo ? ' todo' : ''}${on && page === 'tanks' ? ' on' : ''}"><div class="nvh">${fish.length ? `<button type="button" class="nvf" data-k="f${id}" aria-expanded="${up}" aria-label="${up ? 'Hide' : 'Show'} the fish in ${name}" onclick="navFold('${id}', ${!up})">${icon('down')}</button>` : ''}<button type="button" class="nvt" data-k="t${id}"${on && page === 'tanks' ? ' aria-current="true"' : ''} title="${name}" onclick="${go}"><b>${name}</b><em>${todo ? `${todo} to do` : xs.length === 1 && !xs[0].T.loose ? volTxt(xs[0].M.tank.gal) : ''}</em></button></div>${up ? fish.join('') : ''}</div>`; };
+    const own = id !== 'loose' && !isSample(xs[0].T); return `<div class="nvg${own && tanks.length > 1 ? ' mv' : ''}${todo ? ' todo' : ''}${on && page === 'tanks' ? ' on' : ''}" data-g="${id}"><div class="nvh">${fish.length ? `<button type="button" class="nvf" data-k="f${id}" aria-expanded="${up}" aria-label="${up ? 'Hide' : 'Show'} the fish in ${name}" onclick="navFold('${id}', ${!up})">${icon('down')}</button>` : ''}<button type="button" class="nvt" data-k="t${id}"${on && page === 'tanks' ? ' aria-current="true"' : ''} title="${name}${own ? `&#10;${tanks.length > 1 ? 'Drag to change the order, double' : 'Double'}-click the name or the size to change it` : ''}" onclick="${go}"><b>${name}</b><em>${todo ? `${todo} to do` : xs.length === 1 && !xs[0].T.loose ? volTxt(xs[0].M.tank.gal) : ''}</em></button></div>${up ? fish.join('') : ''}</div>`; };
   const html = `<h2 class="nvhead">Your tanks</h2>${tanks.map(x => group(x.T.id, esc(x.T.name.replace(' (sample data)', '')), [x], `navTank('${x.T.id}')`)).join('')}${loose.length ? group('loose', 'No tank yet', loose, `navTank('${loose[0].T.id}')`) : ''}
     <button type="button" class="nva" id="navAddFish" onclick="navAdd('add')" aria-label="Add a fish"><i aria-hidden="true">+ Fish</i><span aria-hidden="true">+ Add a fish</span></button><button type="button" class="nva" id="navAddTank" onclick="navAdd('tank')" aria-label="Add a tank"><i aria-hidden="true">+ Tank</i><span aria-hidden="true">+ Add a tank</span></button>`;
   if (html === navHTML) return;
@@ -270,6 +271,128 @@ function navDraw() {
   const lit = box.querySelector('.nvs.on, .nvg.on'), who = lit && page + (mine || here); if (lit && who !== navLit) { const a = lit.getBoundingClientRect(), b = box.getBoundingClientRect(), d = a.top < b.top + 9 ? a.top - b.top - 40 : a.bottom > b.bottom - 14 ? Math.min(a.top - b.top - 9, a.bottom - b.bottom + 20) : 0; box.scrollTop += d; } navLit = who;   // bring the one you picked into view
   if (k) { const e = $(k) || [...box.querySelectorAll('[data-k]')].find(x => x.dataset.k === k); if (e) e.focus({preventScroll: true}); }   // these are rebuilt, so keep keyboard focus in place
 }
+// ----- Dragging a fish with the mouse: to another tank, out of its tank, or up and down its own list -----
+let navDrag = null;   // {fid or tid, to, before} while a fish or a tank is being carried
+function navPut(fid, to, before) {   // to: a tank's id, or 'loose'. before: the fish it lands above; nothing means last
+  const f = DB.fish.find(x => x.id === fid), link = f && fishLink(f), T = TDB.tanks.find(t => t.id === to); if (!f || !T && to !== 'loose') return false;
+  const e = link ? link.e : {id: uid(), fishId: fid}, spot = DB.fish.indexOf(f); takeOut(fid);
+  let ids = T ? T.fish.map(x => x.fishId) : ownFish().filter(x => x !== f && !fishLink(x)).map(x => x.id), i = before ? ids.indexOf(before) : -1; if (i < 0) i = ids.length;
+  if (T) T.fish.splice(i, 0, e); ids.splice(i, 0, fid);
+  // My fish goes through them in the same order: next to its new neighbour, and this group sorted like its list
+  const all = DB.fish.filter(x => x !== f), at = id => all.findIndex(x => x.id === id); all.splice(i + 1 < ids.length ? at(ids[i + 1]) : i ? at(ids[i - 1]) + 1 : spot, 0, f);
+  const mine = ids.map(id => all.find(x => x.id === id)); let k = 0; DB.fish = all.map(x => mine.includes(x) ? mine[k++] : x);
+  return true;
+}
+function navMoved(fid) {   // save, and show it on the page that is open
+  syncTanks(); tkMem.fk = null; save(); saveT();
+  if (!infoOpen && !formOpen(curTab)) { if (curTab === 'fish') renderFish(); else if (curTab === 'tanks') renderTanks(); else if (curTab === 'breed' && mumOf(fid)) renderBreeding(); }
+  navHTML = ''; navDraw(); const row = [...document.querySelectorAll('#navTanks .nvs')].find(b => b.dataset.f === fid); if (row) row.classList.add('just');
+}
+function navDrop(fid, to, before) {
+  const f = DB.fish.find(x => x.id === fid), link = f && fishLink(f), from = link ? link.T.id : 'loose'; if (!f) return;
+  const mates = (link ? link.T.fish.map(e => e.fishId) : ownFish().filter(x => !fishLink(x)).map(x => x.id)), next = mates[mates.indexOf(fid) + 1] || null; if (from === to && next === before) return;
+  const was = {order: DB.fish.map(x => x.id), tank: f.tank, custom: f.custom && {...f.custom}, home: homeSel, sel: TDB.sel};
+  if (!navPut(fid, to, before)) return;
+  if (from !== to && to !== 'loose' && (curTab !== 'tanks' || homeSel === 'f:' + fid)) homeSel = TDB.sel = to;   // like the Move button: on My tanks you stay on the tank you were looking at
+  navMoved(fid); if (from === to) return;
+  const T = TDB.tanks.find(t => t.id === to), now = homeSel;
+  toast(T ? `${f.name} ${link ? 'moved to' : 'is now in'} ${T.name}` : `${f.name} is not in a tank now`, 'Undo', () => {
+    if (!navPut(fid, from, next)) { toast('That tank or fish is gone'); return; }
+    const at = x => { const i = was.order.indexOf(x.id); return i < 0 ? 1e9 : i; }; DB.fish.sort((a, b) => at(a) - at(b));
+    if (from === 'loose') { f.tank = was.tank; if (was.custom) f.custom = was.custom; else delete f.custom; }
+    if (homeSel === now) { homeSel = was.home; TDB.sel = was.sel; }
+    navMoved(fid); toast(`${f.name} is back where it was`);
+  });
+}
+// A tank goes up or down the list, with its fish. From then on My tanks keeps your order.
+function navTankDrop(tid, before) {
+  const ids = [...document.querySelectorAll('#navTanks .nvg.mv')].map(g => g.dataset.g), i = ids.indexOf(tid), T = TDB.tanks.find(t => t.id === tid); if (i < 0 || !T || (ids[i + 1] || null) === (before || null)) return;
+  const was = {tanks: TDB.tanks.map(t => t.id), hand: TDB.byHand, home: homeList.map(x => x.T.id)}, put = list => (a, b) => { const p = x => { const k = list.indexOf(x); return k < 0 ? 1e6 : k; }; return p(a) - p(b); };
+  ids.splice(i, 1); ids.splice(before ? ids.indexOf(before) : ids.length, 0, tid);
+  TDB.tanks.sort((a, b) => put(ids)(a.id, b.id)); TDB.byHand = true; editDone(); const g = [...document.querySelectorAll('#navTanks .nvg')].find(x => x.dataset.g === tid); if (g) g.classList.add('just');
+  toast(`${T.name} moved`, 'Undo', () => { TDB.tanks.sort((a, b) => put(was.tanks)(a.id, b.id)); if (was.hand) TDB.byHand = true; else delete TDB.byHand; homeList.sort((a, b) => put(was.home)(a.T.id, b.T.id)); editDone(); toast(`${T.name} is back where it was`); });
+}
+// ----- Double-click a name or a tank size to change it on the spot, in this menu or in the corner of the big tank on My tanks -----
+let navEdit = null, navHit = null;   // navEdit: the box that is open. navHit: what the first of the two clicks was on, because that click may have moved the list
+function editDone() {   // save, and show it on the page that is open
+  syncTanks(); tkMem.fk = null; save(); saveT(); if (!infoOpen && !formOpen(curTab)) ({buy: render, fish: renderFish, tanks: renderTanks, breed: renderBreeding})[curTab](); navHTML = ''; navDraw();
+}
+function editTankSize(id, v) {
+  const f = id.startsWith('f:') && DB.fish.find(x => x.id === id.slice(2)), o = f || TDB.tanks.find(t => t.id === id), gal = toGal(parseFloat(v)); if (!o || volTxt(gal) === volTxt(tankFor(o).gal)) return;
+  if (!(gal >= 1 && gal <= 20000)) { toast(`Type a size from ${volTxt(1)} to ${volTxt(20000)}`); return; }
+  const was = {tank: o.tank, custom: o.custom}, t = LADDER.find(x => volTxt(x.gal) === volTxt(gal)); if (t) o.tank = t.label; else { o.tank = CUSTOM; o.custom = shapeFromVol(gal); }   // a standard tank, or a normal shape for that volume
+  editDone(); toast(`${o.name}${f ? "'s tank" : ''} is now ${volTxt(tankFor(o).gal)}`, 'Undo', () => { o.tank = was.tank; if (was.custom) o.custom = was.custom; else delete o.custom; editDone(); });
+}
+function editName(o, v) { v = v.trim(); if (!v || v === o.name) return; o.name = v; editDone(); }
+function editOpen({fid, tid, size}, el, host) {   // el: the words the box goes over; host: what it scrolls along with
+  const f = fid && DB.fish.find(x => x.id === fid), T = tid && (TDB.tanks.find(t => t.id === tid) || (homeList.find(x => x.T.id === tid) || {}).T), o = f || T; if (!o || !el || navEdit || isSample(o) || !size && T && T.loose) return;
+  const a = el.getBoundingClientRect(), b = host.getBoundingClientRect(), s = getComputedStyle(el), i = document.createElement('input'), w = size ? 96 : !host.id ? Math.max(200, a.width + 40) : Math.max(a.width + 12, fid ? b.right - a.left - 14 : 0);
+  i.className = 'namein'; i.type = size ? 'number' : 'text'; if (size) { i.min = 1; i.step = 'any'; } else i.maxLength = 60; i.value = size ? fromGal(tankFor(o).gal) : o.name; i.setAttribute('aria-label', size ? `Size of ${o.name} (${vunit})` : `Name of ${o.name}`);
+  i.style.cssText = `left:${(size && host.id ? a.right - 88 : a.left - 8) - b.left + host.scrollLeft}px;top:${a.top + a.height / 2 - 16 - b.top + host.scrollTop}px;width:${w}px;font-size:${s.fontSize}`;
+  let done = false; const end = ok => { if (done) return; done = true; const v = i.value; navEdit = null; i.remove(); if (ok) size ? editTankSize(tid, v) : editName(o, v); navSoon(); if (!navBar().matches(':hover')) navWide(false); };
+  navEdit = {nav: !!host.id}; host.append(i); i.focus({preventScroll: true}); i.select();
+  i.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') end(true); else if (e.key === 'Escape') { e.preventDefault(); end(false); } }); i.addEventListener('blur', () => end(true)); ['pointerdown', 'click', 'dblclick'].forEach(t => i.addEventListener(t, e => e.stopPropagation()));
+}
+function navEditAt(hit) {
+  navDraw(); const box = $('navTanks'), row = [...box.querySelectorAll(hit.fid ? '.nvs' : '.nvg')].find(x => (hit.fid ? x.dataset.f : x.dataset.g) === (hit.fid || hit.tid)); if (row) editOpen(hit, row.querySelector(hit.fid ? 'span' : hit.size ? '.nvt em' : '.nvt b'), box);
+}
+const navWhat = (t, x) => { const f = t.closest('.nvs[data-f]'), g = t.closest('.nvg'), h = t.closest('.nvt'); return f ? {fid: f.dataset.f} : h && g.dataset.g !== 'loose' ? {tid: g.dataset.g, size: x > h.querySelector('b').getBoundingClientRect().right} : null; };
+$('navTanks').addEventListener('click', e => {
+  if (e.pointerType && e.pointerType !== 'mouse' || tour || !e.detail) return;
+  if (e.detail === 1) { navHit = navWhat(e.target, e.clientX); return; }
+  e.stopPropagation(); e.preventDefault(); if (e.detail === 2 && navHit) navEditAt(navHit);
+}, true);
+$('navTanks').addEventListener('keydown', e => { const hit = e.key === 'F2' && navWhat(e.target, 0); if (hit) { e.preventDefault(); navEditAt(hit); } });
+$('tanksView').addEventListener('dblclick', e => {   // the name and the size in the corner of the big tank
+  const el = e.target.closest('.hwhen b, .hwhen small'), i = el && [...$('homeTanks').children].indexOf(el.closest('.hslide')); if (el && !tour && homeList[i]) editOpen({tid: homeList[i].T.id, size: el.tagName === 'SMALL'}, el, el.parentElement);
+});
+$('navTanks').addEventListener('pointerdown', e => {   // only on the fish's own row, or on the name of a tank
+  const row = e.target.closest('.nvs[data-f], .nvg.mv .nvt'); if (!row || e.button || e.pointerType === 'touch' || tour || navDrag || navEdit) return;
+  const box = $('navTanks'), bar = navBar(), fid = row.dataset.f, tid = fid ? null : row.closest('.nvg').dataset.g, x0 = e.clientX, y0 = e.clientY, stop = new AbortController(), on = (t, fn) => window.addEventListener(t, fn, {capture: true, signal: stop.signal});
+  let x = x0, y = y0, ghost = null, raf = 0;
+  const line = document.createElement('i'); line.className = 'nvline';
+  const begin = () => {
+    if (!row.isConnected) { stop.abort(); return; }
+    navDrag = {fid, tid, to: null, before: null}; if (!navMQ.matches) navWide(true); try { row.setPointerCapture(e.pointerId); } catch (x) {}
+    if (fid && !box.querySelector('[data-g="loose"]')) $('navAddFish').insertAdjacentHTML('beforebegin', '<div class="nvg" data-g="loose"><div class="nvh"><button type="button" class="nvt" tabindex="-1"><b>No tank yet</b><em></em></button></div></div>');   // somewhere to take it out to
+    ghost = document.createElement('div'); ghost.className = 'nvghost'; const pic = row.querySelector('canvas'), c = document.createElement(fid ? 'canvas' : 'i'); if (fid) { c.width = pic.width; c.height = pic.height; c.getContext('2d').drawImage(pic, 0, 0); } else c.innerHTML = pixIcon(TAB_ICONS.tanks);
+    ghost.append(c, Object.assign(document.createElement('b'), {textContent: row.querySelector(fid ? 'span' : 'b').textContent})); const n = row.querySelector('small'); if (n) ghost.append(n.cloneNode(true)); document.body.append(ghost);
+    (fid ? row : row.closest('.nvg')).classList.add('lifted'); document.documentElement.classList.add('nvdrag'); tick();
+  };
+  const aim = () => {
+    const B = bar.getBoundingClientRect(), V = box.getBoundingClientRect(); if (tid) {   // between two tanks
+      const all = [...box.querySelectorAll('.nvg.mv')], at = g => g.getBoundingClientRect(), inn = x >= B.left && x <= B.right && y >= V.top && y <= V.bottom, before = all.find(g => g.dataset.g !== tid && y < at(g).top + at(g).height / 2);
+      navDrag.to = inn ? 'tanks' : null; navDrag.before = before ? before.dataset.g : null; if (!inn) { line.remove(); return; } if (line.parentNode !== box) box.append(line); line.style.top = `${(before ? at(before).top - 3 : at(all[all.length - 1]).bottom + 3) - V.top + box.scrollTop - 1.5}px`; return;
+    }
+    const hit = x >= B.left && x <= B.right && y >= V.top && y <= V.bottom ? [...box.querySelectorAll('.nvg')].find(g => { const r = g.getBoundingClientRect(); return y >= r.top - 3 && y <= r.bottom + 3; }) : null;
+    box.querySelectorAll('.nvg').forEach(g => g.classList.toggle('drop', g === hit)); let before = null, lineAt = null;
+    if (hit) {
+      const rows = [...hit.querySelectorAll('.nvs')], h = hit.getBoundingClientRect(), mid = r => { const b = r.getBoundingClientRect(); return b.top + b.height / 2; };
+      before = rows.find(r => r !== row && y < mid(r)) || null;
+      if (rows.length) lineAt = (before ? before.getBoundingClientRect().top - 1.5 : rows[rows.length - 1].getBoundingClientRect().bottom + 1) - h.top;
+    }
+    if (lineAt === null) line.remove(); else { if (line.parentNode !== hit) hit.prepend(line); line.style.top = `${lineAt - 1.5}px`; }
+    navDrag.to = hit ? hit.dataset.g : null; navDrag.before = before && before.dataset.f;
+  };
+  const tick = () => {   // near the top or bottom of a long list it scrolls along
+    const V = box.getBoundingClientRect(), up = V.top + 34 - y, down = y - V.bottom + 34; if (up > 0 && y > V.top - 40) box.scrollTop -= Math.min(9, up / 4); else if (down > 0 && y < V.bottom + 40) box.scrollTop += Math.min(9, down / 4);
+    ghost.style.transform = `translate(${x + 10}px, ${y - 19}px)`; aim(); raf = requestAnimationFrame(tick);
+  };
+  const end = drop => {
+    if (!ghost) { stop.abort(); return; }
+    cancelAnimationFrame(raf); if (drop) aim(); const {to, before} = navDrag; navDrag = null; ghost.remove(); ghost = null; line.remove(); document.documentElement.classList.remove('nvdrag'); navHTML = '';
+    if (drop && to) tid ? navTankDrop(tid, before) : navDrop(fid, to, before); navDraw();
+  };
+  let carried = false;
+  on('pointermove', ev => { x = ev.clientX; y = ev.clientY; if (!carried && Math.hypot(x - x0, y - y0) > 5) { carried = true; begin(); } });
+  on('pointerup', ev => {
+    x = ev.clientX; y = ev.clientY; end(true); stop.abort(); if (!carried) return;
+    const no = c => { c.stopPropagation(); c.preventDefault(); }; window.addEventListener('click', no, true); setTimeout(() => window.removeEventListener('click', no, true), 0);   // letting go is not a click
+  });
+  on('pointercancel', () => { end(false); stop.abort(); });
+  on('blur', ev => { if (ev.target === window) { end(false); stop.abort(); } });
+  on('keydown', ev => { if (ghost && ev.key === 'Escape') { ev.stopPropagation(); ev.preventDefault(); end(false); } });
+});
 function navFold(id, up) { navFolds[id] = up; navDraw(); }
 function navAdd(job) { navWide(false); plusAsk(job); }
 function navFish(id) { if (curTab === 'fish' && !infoOpen && !adding) selectFish(id); else tankLeave('fish', () => openFish(id)); }

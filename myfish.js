@@ -229,13 +229,7 @@ function drawHero() {
   Object.keys(words).forEach(k => { if ($(k)) $(k).textContent = words[k]; });
   const fill = document.querySelector('#fishView .lenbox .boxart g'); if (fill) fill.style.transform = `translateX(${lkAcross(s.cm / Linf).toFixed(1)}px)`;
   if (fishTab === 'tank') drawScale(f, F, s, Linf);
-  else {   // the fish grows with time: widest at adult size
-    const box = spriteBox(lookOf(sp, 1e6, f.sex)), stage = $('h_stage'), W = stage.clientWidth || 320, maxW = Math.min(W * .97, 760, (stage.clientHeight || 190) * box.w / box.h);
-    const w = Math.round(maxW * (.36 + .64 * Math.sqrt(Math.min(1, s.cm / Linf))));
-    const look = lookOf(sp, s.cm, f.sex), own = spriteBox(look);   // fry until it has grown out of looking like one, so it changes as you drag
-    const cv = $('h_fish'), bmp = fishBitmap(look, w < own.w ? w : own.w);
-    cv.width = bmp.width; cv.height = bmp.height; cv.getContext('2d').drawImage(bmp, 0, 0); cv.style.width = w + 'px';
-  }
+  else drawPortrait(f, F, s, Linf);
   $('hero').querySelector('.tmurk').style.opacity = s.m === 0 && F.link ? waterState(F.link.T).murk : 0;   // cloudy water is about today only
   // the time control
   const u = Math.round(mToU(s.m, T)), sl = $('h_sl');
@@ -248,30 +242,78 @@ function drawHero() {
   }
   $('hero').setAttribute('aria-label', `${f.name}, ${s.label.toLowerCase()}, ${fl(s.cm)} long`);
 }
-// The Tank tab: the fish in its own tank, as long as the ruler says it is. The size today and the adult size are there to compare.
-// Behind the glass the same person or hand looks in as on My tanks. Left of the middle: the words are in the corner, the adult size is on the right.
-function heroWho(box, W, H, tank) {
-  const big = W > 700, b = big ? 70 : 34, t = big ? 34 : 26, f = H - (big ? 64 : 54), palm = palmFor({tank}, 0), x = Math.max(W * (big ? .32 : .42), (big ? 235 : 190) + 13 * personAt(W, f + 20, tank).u), svg = box.querySelector('.tmwho');
-  svg.setAttribute('width', W); svg.setAttribute('height', H); svg.innerHTML = `<clipPath id="herowall"><path d="M${b} ${t}H${W - b}V${f}H${b}Z"/></clipPath><g clip-path="url(#herowall)">${whoLooks(W, f, tank, palm, x)}</g>`;
+// Behind the glass, right to the scale of the fish: a hand (palm 1) or a person (palm 0), and a bit of both in between. x: the middle, px: pixels per cm, y0: the head stays below this.
+function heroWho(box, body) {
+  const W = box.clientWidth, H = box.clientHeight, big = W > 700, b = big ? 70 : 34, t = big ? 34 : 26, f = H - (big ? 64 : 54), svg = box.querySelector('.tmwho');
+  svg.setAttribute('width', W); svg.setAttribute('height', H); svg.innerHTML = `<clipPath id="herowall"><path d="M${b} ${t}H${W - b}V${f}H${b}Z"/></clipPath><g clip-path="url(#herowall)">${body(W, H, t, f)}</g>`;
 }
+// The Overview: the fish beside a hand, or a person once it is big. Both are to the same scale, and the picture zooms out as the fish grows.
+function drawPortrait(f, F, s, Linf) {
+  const {sp} = F, look = lookOf(sp, s.cm, f.sex), own = spriteBox(look), cm = drawnCm(look, s.cm), hero = $('hero'), W = hero.clientWidth || 360, H = hero.clientHeight || 372, big = W > 700, foot = H - (big ? 64 : 54), y0 = big ? 100 : 114;
+  const wide = Math.min(W - 24, big ? W * .8 : W, 900), A = Math.min(foot - y0, 380) / 42, part = px => Math.max(0, Math.min(1, (px / A - 1) / .25)), beside = Math.min(10, 3 + cm * .7);   // beside: how far the hand sticks out past the fish, in cm
+  const palm = part(wide / (cm + beside)), room = beside + 12 * (1 - palm), stage = $('h_stage').clientHeight || 190;
+  const px = Math.max(36 / cm, Math.min(wide / (cm + room), 1.4 * Math.min(foot - 30, 380) / 17.5, 760 / cm, stage * own.w / own.h / cm)), w = Math.round(px * cm), all = px * (cm + room), left = (W - all) / 2;
+  const cv = $('h_fish'), bmp = fishBitmap(look, w < own.w ? w : own.w);
+  cv.width = bmp.width; cv.height = bmp.height; cv.getContext('2d').drawImage(bmp, 0, 0); cv.style.cssText = `width:${w}px;position:relative;left:${(left + w / 2 - W / 2).toFixed(1)}px`;
+  heroWho(hero, (W, H, t, f) => {
+    const u = px * .92, end = left + all, mid = $('h_stage').offsetTop + stage / 2, [vx, vy, vw, vh] = SCALE_REF.hand.vb, h = u * 19, k = h / vh, top = h > f - y0 ? Math.max(t + 14, f - h) : Math.max(y0, Math.min(f - h - 4, mid - h * .5)), head = Math.max(f - 100 * u, y0 + 12.5 * u);
+    return (palm ? `<path opacity="${palm.toFixed(2)}" transform="translate(${(end - vw * k).toFixed(1)} ${top.toFixed(1)}) scale(${k.toFixed(4)}) translate(${-vx} ${-vy})" d="${HAND_PATH}"/>` : '') + (palm < 1 ? `<path opacity="${(1 - palm).toFixed(2)}" transform="translate(${(end - 31 * u).toFixed(1)} ${(head + 157 * u).toFixed(1)}) scale(${u.toFixed(3)})" d="${PERSON_PATH}"/>` : '');
+  });
+}
+// A fish as an outline: a thin line around its pixels, without the gaps inside.
+const fishLines = {};
+function fishLine(id) {
+  if (fishLines[id]) return fishLines[id];
+  const b = spriteBox(id), g = spriteGrid(id), out = new Set(), key = (x, y) => y * 1000 + x, todo = [[-1, -1]];   // out: everything around the fish
+  while (todo.length) { const [x, y] = todo.pop(); if (x < -1 || y < -1 || x > b.w || y > b.h || out.has(key(x, y)) || (g[b.y + y] || [])[b.x + x] && x >= 0 && y >= 0 && x < b.w && y < b.h) continue; out.add(key(x, y)); todo.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]); }
+  const o = (x, y) => out.has(key(x, y)); let d = '';
+  for (let y = 0; y <= b.h; y++) for (let x = 0; x < b.w; x++) if (o(x, y) !== o(x, y - 1)) { const a = x; while (x + 1 < b.w && o(x + 1, y) !== o(x + 1, y - 1)) x++; d += `M${a} ${y}H${x + 1}`; }
+  for (let x = 0; x <= b.w; x++) for (let y = 0; y < b.h; y++) if (o(x, y) !== o(x - 1, y)) { const a = y; while (y + 1 < b.h && o(x, y + 1) !== o(x - 1, y + 1)) y++; d += `M${x} ${a}V${y + 1}`; }
+  return fishLines[id] = d;
+}
+// The Tank tab: the fish in its own tank, as long as the ruler says it is, inside the outline of its adult size.
+// Once it needs more room the picture zooms out to the tank it needs, like on My tanks: its own tank is the white box, with the fish as it is today in it.
+let SC = null, scRaf = 0;   // SC: what is on screen (cm: the fish, l w h: the tank, in: how much of the zoomed-out look, x y: where the fish is) and where it is going (to)
 function drawScale(f, F, s, Linf) {
-  const {A, sp, G} = F, box = $('hero'), W = box.clientWidth, H = box.clientHeight; if (!W) return;
-  heroWho(box, W, H, A.tank); const px = W / (A.tank.l * 2.54), low = W > 700 ? 76 : 66, top = W > 700 ? 34 : 26, room = H - low - top;
-  const put = (cls, cm, x, y, tag) => {   // x: middle, y: middle, both as shares of the tank
-    const el = box.querySelector('.' + cls), lab = box.querySelector('.' + cls + '_t'), id = lookOf(sp, cm, f.sex), b = spriteBox(id); let w = drawnCm(id, cm) * px, h = w * b.h / b.w;
-    const k = Math.min(1, W * .97 / w, room * .98 / h); w *= k; h *= k;
-    const left = Math.max(4, Math.min(W - w - 4, x * W - w / 2)), up = Math.max(top, Math.min(H - low - h, top + y * room - h / 2)), bmp = fishBitmap(id, Math.max(3, Math.min(Math.round(w), b.w)));
-    el.width = bmp.width; el.height = bmp.height; el.getContext('2d').drawImage(bmp, 0, 0); el.style.cssText = `left:${left}px;top:${up}px;width:${w}px`; el.hidden = false;
-    if (lab) { lab.textContent = tag; lab.hidden = false; const lw = lab.offsetWidth; lab.style.left = Math.max(12, Math.min(W - lw - 12, cls === 'sadult' ? left + w * .62 - lw / 2 : left + w / 2 - lw / 2)) + 'px'; lab.style.top = (cls === 'sadult' ? Math.max(top + 96, up - 21) : Math.min(H - low - 18, up + h + 3)) + 'px'; }
-  };
-  const hide = cls => box.querySelectorAll(`.${cls}, .${cls}_t`).forEach(e => { e.hidden = true; }), away = Math.abs(s.cm / F.now - 1) > .06, small = s.cm / Linf < .9;
-  put('sfish', s.cm, away && s.cm < F.now ? .62 : .56, .36);
-  if (away) put('stoday', F.now, .17, .66, `Today, ${fl(F.now)}`); else hide('stoday');
-  if (small) put('sadult', Linf, W > 700 ? .76 : .66, .8, `Adult, ${fl(Linf)}`); else hide('sadult');
-  const ahead = Math.max(0, s.m), fits = G ? G.fits(ahead) : adequate(A.tank, s.cm, f.count, sp), up = nextTankAt(F, f, s);
+  const {A, sp, G} = F, box = $('hero'); if (!box.clientWidth) return;
+  const M = G || tankModel({tank: f.tank, custom: f.custom, fish: [{id: f.id, fishId: f.id}]}), m = s.cm >= Linf && s.m > 0 ? 1200 : Math.max(0, s.m), fits = M.fits(Math.min(m, HORIZON_MONTHS)), up = m && !fits ? tankNeeded(M, m) : null, seen = up || M.tank;   // 1200 months: everybody full grown
+  const fresh = !SC || SC.box !== box, to = {cm: s.cm, l: seen.l, w: seen.w, h: seen.h, in: up ? 1 : 0, palm: seen.l < 32 ? 1 : 0};
+  if (fresh) SC = {box, ...to, x: null, y: null}; Object.assign(SC, {to, f, F, s, sp, Linf, T: M.tank});
+  if (fresh || calmMQ.matches) { Object.assign(SC, to, {x: null}); cancelAnimationFrame(scRaf); scRaf = 0; scalePic(); }
+  else if (!scRaf) { let last = performance.now(); const step = now => { if (!SC.box.isConnected || !SC.box.clientWidth) { scRaf = 0; SC = null; return; } const dt = Math.min(50, Math.max(0, now - last)); last = now; scRaf = scalePic(dt) ? requestAnimationFrame(step) : 0; }; scRaf = requestAnimationFrame(step); }
+  const next = nextTankAt(F, f, {...s, m: m || s.m});
   $('fk_fit').className = 'lkpill ' + (fits ? 'b' : 'o');
-  $('fk_fit').textContent = fits ? (s.m === 0 ? 'Fits today' : 'Still fits') : (s.m === 0 ? 'Tank too small' : 'Tank too small by then');
-  const line = $('fk_up'); line.hidden = fits || s.m <= 0; if (!line.hidden) line.innerHTML = `<b>Too small by then.</b> It would need ${up.custom ? 'a custom tank or pond of about ' : 'at least '}${volTxt(up.custom ? roundVol(up.gal) : up.gal)}, ${fp(up.l, up.w).replace(/ /g, '\u00a0')}.`;
+  $('fk_fit').textContent = fits ? (s.m === 0 ? 'Fits today' : 'Still fits') : m ? tmNeeds(M, m) : 'Tank too small';
+  const line = $('fk_up'); line.hidden = fits || !m; if (!line.hidden) line.innerHTML = `<b>${tmNeeds(M, m)} by then.</b> ${next.custom ? `No standard tank is that big. Plan a custom tank or pond, at least ${fp(next.l, next.w).replace(/ /g, '\u00a0')}.` : `A ${volTxt(next.gal)} tank, ${fp(next.l, next.w).replace(/ /g, '\u00a0')}, leaves some room to grow.`}`;
+}
+function scalePic(dt = 0) {   // one picture, a moment behind the slider. True while something is still moving
+  const {box, to, f, F, s, sp, Linf, T} = SC, W = box.clientWidth, H = box.clientHeight, big = W > 700, floor = H - (big ? 64 : 54), top = big ? 34 : 26, words = big ? 132 : 104, k = dt ? 1 - Math.exp(-dt / 80) : 1; let busy = false;
+  ['cm', 'l', 'w', 'h', 'in'].forEach(q => { SC[q] += (to[q] - SC[q]) * k; if (Math.abs(to[q] - SC[q]) < Math.max(.004, to[q] * .0015)) SC[q] = to[q]; else busy = true; });
+  if (SC.palm !== to.palm) { SC.palm = dt ? to.palm > SC.palm ? Math.min(1, SC.palm + dt / 180) : Math.max(0, SC.palm - dt / 180) : to.palm; busy = true; }
+  const seen = {l: SC.l, w: SC.w, h: SC.h}, px = W / (seen.l * 2.54), o0 = SC.in ? ownBox(T, seen, W, floor + 4) : null, own = o0 && !o0.same ? o0 : null;
+  heroWho(box, (W, H, t, f) => whoLooks(W, f, seen, SC.palm)); box.style.setProperty('--in', SC.in.toFixed(3));
+  box.querySelector('.scover').innerHTML = own ? `<i class="tmown" style="left:${own.x}px;top:${own.y}px;width:${own.w}px;height:${own.h - 5}px"></i>` : '';
+  const size = (id, cm, w1, h1) => { const b = spriteBox(id), w = drawnCm(id, cm) * px, h = w * b.h / b.w, q = Math.min(1, w1 / w, h1 / h); return {id, b, w: w * q, h: h * q, cut: q < 1}; };
+  const put = (cls, z, x, y) => { const el = box.querySelector('.' + cls), bmp = fishBitmap(z.id, Math.max(3, Math.min(Math.round(z.w), z.b.w))); el.width = bmp.width; el.height = bmp.height; el.getContext('2d').drawImage(bmp, 0, 0); el.style.cssText = `left:${(x - z.w / 2).toFixed(1)}px;top:${(y - z.h / 2).toFixed(1)}px;width:${z.w.toFixed(1)}px`; el.hidden = false; };
+  const say = (cls, text, x, y) => { const e = box.querySelector('.' + cls); e.hidden = !text; if (!text) return; if (e.textContent !== text) e.textContent = text; const w = e.offsetWidth; e.style.left = Math.max(12, Math.min(W - w - 12, x - w / 2)) + 'px'; e.style.top = y + 'px'; };
+  // the fish itself: in the open water, clear of its old tank where there is room for that
+  const me = size(lookOf(sp, SC.cm, f.sex), SC.cm, W * .95, (floor - top) * .97), free = own && own.y - words > me.h + 10, aside = own && own.x > me.w + 26;
+  const cap = v => Math.max(me.h > floor - words ? top + me.h / 2 : words + me.h / 2, Math.min(floor - 4 - me.h / 2, v)), x1 = aside ? Math.max(me.w / 2 + 8, Math.min(own.x - 12 - me.w / 2, Math.max(own.x / 2, me.w / 2 + (big ? 84 : 58)))) : W * .5, y1 = cap(free && !aside ? (words + own.y) / 2 - 4 : words + (floor - words) * .46);
+  if (SC.x === null) { SC.x = x1; SC.y = y1; } SC.x += (x1 - SC.x) * k; SC.y += (y1 - SC.y) * k; if (Math.hypot(x1 - SC.x, y1 - SC.y) < .6) { SC.x = x1; SC.y = y1; } else busy = true;
+  put('sfish', me, SC.x, SC.y);
+  // its adult size around it, as long as it is not there yet
+  const line = box.querySelector('.sadult'), z = size(lookOf(sp, Linf, f.sex), Linf, W * .93, floor - words - 24), grown = SC.cm / Linf >= .93 || me.w > z.w * .9; line.toggleAttribute('hidden', grown);
+  if (!grown) { const x = Math.max(z.w / 2 + W * .03, Math.min(W * .97 - z.w / 2, SC.x)), y = Math.max(words + 22 + z.h / 2, Math.min(floor - 3 - z.h / 2, SC.y));
+    line.setAttribute('viewBox', `0 0 ${z.b.w} ${z.b.h}`); line.style.cssText = `left:${(x - z.w / 2).toFixed(1)}px;top:${(y - z.h / 2).toFixed(1)}px;width:${z.w.toFixed(1)}px;height:${z.h.toFixed(1)}px`; if (line._id !== z.id) { line._id = z.id; line.innerHTML = `<path d="${fishLine(z.id)}"/>`; }
+    say('sadult_t', `Adult, ${fl(Linf)}${z.cut && drawnCm(z.id, Linf) * px > W ? ', longer than this tank' : ''}`, x, y - z.h / 2 - 23);
+  } else say('sadult_t', '');
+  // and as it is today: in its own tank once that is the smaller one
+  const away = Math.abs(SC.cm / F.now - 1) > .06, now = away ? size(lookOf(sp, F.now, f.sex), F.now, own ? Math.min(W * .5, own.w - 16) : W * .5, Math.min((floor - words) * .5, own ? own.h - 14 : 1e4)) : null, tag = box.querySelector('.sown_t'); tag.hidden = !own;
+  const out = own && (own.h < 74 || own.w < tag.offsetWidth + 20 || now && own.h < now.h + 50), x0 = own ? own.x + 10 : 16;   // out: no room in the box for the name of the tank, so it goes above it
+  if (own) { tag.style.left = `${out ? Math.max(12, Math.min(W - tag.offsetWidth - 12, own.x + own.w / 2 - tag.offsetWidth / 2)) : own.x + 9}px`; tag.style.top = `${out ? own.y - 30 : floor - 33}px`; }
+  if (now) { const y = floor - now.h / 2 - (own ? out ? 9 : 42 : 12); put('stoday', now, x0 + now.w / 2, y); const e = box.querySelector('.stoday_t'); say('stoday_t', `Today, ${fl(F.now)}`, 0, y - 11); e.style.left = `${x0 + now.w + 8}px`; if (own && x0 + now.w + 14 + e.offsetWidth > own.x + own.w) e.hidden = true; } else { box.querySelector('.stoday').hidden = true; say('stoday_t', ''); }
+  const rule = $('fstage').querySelector('.lkrule'); if (rule) rule.outerHTML = lkRuler(seen.l * 2.54, busy);
+  return busy;
 }
 // The tank to move up to at this moment: the smallest bigger one that still fits a few months on, else a custom one for the adult.
 function nextTankAt(F, f, s) {
@@ -303,7 +345,7 @@ function wireHero() {
 const noLength = () => !($('lg_size') && $('lg_size').value);
 wireSwipe('fishView', {   // in the tank: the next fish, and round again at both ends. The tank stays, the fish and the words about it move
   ready: (v, at) => DB.fish.length > 1 && at.closest('#hero') && noLength(),
-  panes: v => v.querySelectorAll('#hero > :not(.lkart, .tmwho, .lkarr, .tmsl, .sharebtn, .tmurk)'),
+  panes: v => v.querySelectorAll('#hero > :not(.lkart, .tmwho, .scover, .lkarr, .tmsl, .sharebtn, .tmurk)'),
   step: go => { const n = DB.fish.length; selectFish(DB.fish[(DB.fish.findIndex(x => x.id === DB.sel) + go + n) % n].id); }
 }, {   // anywhere else: the next tab
   ready: v => v.querySelector('.fpane') && noLength(),
@@ -350,13 +392,13 @@ function stepFish(d) {   // the arrows on the tank: the next fish, and round aga
 const fishArrows = () => DB.fish.length < 2 ? '' : `<button type="button" class="lkarr l" onclick="stepFish(-1)" aria-label="Previous fish">${icon('back')}</button><button type="button" class="lkarr r" onclick="stepFish(1)" aria-label="Next fish">${icon('next')}</button>`;
 function fishStage(f, F) {
   const murk = murkLayer(F.link && F.link.T), end = `${fishArrows()}</div>`;
-  if (fishTab === 'tank') return `<div class="lk in scale" id="hero" role="group">${lkArt('look')}<svg class="tmwho" aria-hidden="true"></svg><canvas class="lkf sadult" hidden></canvas><canvas class="lkf stoday" hidden></canvas><canvas class="lkf sfish bobs"></canvas>${murk}
-      <div class="lkmon sm"><small id="h_unit"></small><b id="h_age"></b></div><div class="lkpills"><span class="lkpill" id="fk_fit"></span></div><span class="lktag sadult_t" hidden></span><span class="lktag stoday_t" hidden></span>${tmSlider('h_sl', 'Drag to see it grow')}${end}${lkRuler(F.A.tank.l * 2.54)}`;
+  if (fishTab === 'tank') return `<div class="lk in scale" id="hero" role="group">${lkArt('look')}<svg class="tmwho" aria-hidden="true"></svg><div class="scover" aria-hidden="true"></div><svg class="sadult" aria-hidden="true" hidden></svg><canvas class="lkf stoday" hidden></canvas><canvas class="lkf sfish bobs"></canvas>${murk}
+      <div class="lkmon sm"><small id="h_unit"></small><b id="h_age"></b></div><div class="lkpills"><span class="lkpill" id="fk_fit"></span></div><span class="lktag sadult_t" hidden></span><span class="lktag stoday_t" hidden></span><b class="tmtag own sown_t" hidden>${F.link ? esc(F.link.T.name) : 'Its tank'}, ${volTxt(F.A.tank.gal)}</b>${tmSlider('h_sl', 'Drag to see it grow')}${end}${lkRuler(F.A.tank.l * 2.54)}`;
   if (fishTab === 'growth') return growStage(f, F, murk + end);
   if (fishTab === 'care') { const d = feeding(f), foods = d.care.foods.slice(0, 3), id = lookOf(F.sp, F.now, f.sex), big = document.documentElement.clientWidth > 640, b = spriteBox(id), w = Math.min(big ? 380 : 215, (big ? 210 : 150) * b.w / b.h);
     return `<div class="lk in feedtank" id="hero" role="group" aria-label="${esc(f.name)} at feeding time">${lkArt('look')}${[...foods, ...foods, ...foods].slice(0, 7).map((x, i) => `<i class="crumb" style="--x:${[52, 64, 45, 73, 58, 39, 68][i]}%;--y:${[17, 26, 33, 38, 47, 50, 11][i]}%;animation-delay:${-i * .7}s">${pixelPic(FOOD_ART[foodPic(x)])}</i>`).join('')}
       <div class="fishmid low">${lkFish(id, w, 'bobs')}</div>${murk}<div class="lkmon sm"><small>${d.auto ? 'Fed for you' : 'Next feed'}</small><b>${d.next}</b></div><div class="lkpills"><span class="lkpill">${d.rule[0].toUpperCase() + d.rule.slice(1)}</span>${f.lastFed && !d.auto ? `<span class="lkpill b">${d.since === 0 ? 'Fed today' : `Last fed ${d.since === 1 ? 'yesterday' : daysTxt(d.since) + ' ago'}`}</span>` : ''}</div>${end}`; }
-  return `<div class="lk in" id="hero" role="group">${lkArt('look')}<div class="fishmid" id="h_stage"><canvas id="h_fish" class="bobs" aria-hidden="true"></canvas></div>${murk}
+  return `<div class="lk in" id="hero" role="group">${lkArt('look')}<svg class="tmwho" aria-hidden="true"></svg><div class="fishmid" id="h_stage"><canvas id="h_fish" class="bobs" aria-hidden="true"></canvas></div>${murk}
       <div class="lkmon"><small id="h_unit"></small><b id="h_age"></b></div><div class="lkpills"><span class="lkpill" id="h_like"></span><span class="lkpill b" id="h_pace"></span></div>${shareBtn('fish', 'Share a growth card')}${phoneMQ.matches ? '' : tmSlider('h_sl', 'Drag to see it grow')}${end}`;
 }
 // Growth: the water line stands for the longest the fish can be in its tank, so you see it come out of the water.
@@ -402,7 +444,7 @@ function sampleHome(f) {   // the sample fish belongs in the sample tank, so bot
 }
 function sampleMates(f) {
   const {T, M} = homeTanks()[0], rest = M.gs.filter(g => g.sp.id !== f.speciesId); if (!isSample(T) || rest.length === M.gs.length) return '';
-  return `<div class="card mates"><span class="mpics" aria-hidden="true">${rest.slice(0, 2).map(g => smallFish(lookOf(g.sp, g.at(0), g.sex), 42)).join('')}</span><div><b>Lives with ${rest.map(g => esc(g.sp.name)).join(' and ')}</b><small>In ${esc(T.name.replace(' (sample data)', ''))}, ${volTxt(M.tank.gal)}</small></div><button type="button" class="btn small" onclick="showTab('tanks')">See tank</button></div>`;
+  return `<div class="card mates"><span class="mpics" aria-hidden="true">${rest.slice(0, 2).map(g => smallFish(iconOf(g.sp, g.at(0), g.sex), 42)).join('')}</span><div><b>Lives with ${rest.map(g => esc(g.sp.name)).join(' and ')}</b><small>In ${esc(T.name.replace(' (sample data)', ''))}, ${volTxt(M.tank.gal)}</small></div><button type="button" class="btn small" onclick="showTab('tanks')">See tank</button></div>`;
 }
 
 // The plan for a fish you already have: it starts in its current tank and follows the fitted growth.
@@ -431,7 +473,7 @@ function tankView(f, F) {
   const by = q.p50 <= 0 ? 'now' : `by ${dateAt(q.p50)}`, next = P.steps.find(s => !s.own);   // the button names the tank that comes next in the list
   const move = !need ? `<div class="lkgo calm"><span><b>No bigger tank needed</b><small>${q.p10 < F.inf ? 'Borderline for an adult, so keep an eye on it' : `${volTxt(A.tank.gal)} is big enough for life`}</small></span></div>`
     : next && !next.beyond ? lkCard(`Move up to ${volTxt(next.tank.gal).replace(' ', '&nbsp;')}`, `${fp(next.tank.l, next.tank.w)}, ${by}`, 'showTanks()') : lkCard('Plan a custom tank or pond', `At least ${megaShape(P, plan.mega) ? fp(plan.mega.l, plan.mega.w) : volTxt(plan.mega.gal)} for life, needed ${by}`, 'showTanks()');
-  const top = `<div class="tktop"><p class="scnote" id="fk_up" aria-live="polite" hidden></p>${move}<p class="hint scsay">${F.link ? esc(F.link.T.name) + ', ' : ''}${esc(tn(A.tank))}, ${esc(tkDims(A.tank))}. The fish is drawn to the ruler.</p></div>`;
+  const top = `<div class="tktop"><p class="scnote" id="fk_up" aria-live="polite" hidden></p>${move}<p class="hint scsay">${F.link ? esc(F.link.T.name) + ', ' : ''}${esc(tn(A.tank))}, ${esc(tkDims(A.tank))}. The fish is drawn to the ruler. Drag the slider to see the tank it will need.</p></div>`;
 
   const tanks = `<div class="bytanks" id="fishtanks"><h2>Your tanks, in order</h2>${fishTimelineRows(f, plan)}
       <p class="hint">Each fish is drawn at the size it will be when that tank is outgrown.${F.G ? ' The bigger tanks have room for everyone it lives with.' : ''}${f.speciesId === 'red-tail-catfish' ? ` For one adult, Seriously Fish says about ${volTxt(10368 / L_PER_GAL)}.` : ''}</p></div>`;
@@ -485,7 +527,7 @@ const HABIT_ART = {
   peace: ['................', '..kkkk....kkkk..', '.kpppp.k.kppppk.', 'kpwwpppkppppppk.', 'kpwppppppppppppk', 'kppppppppppppppk', 'kpppppppppppppPk', '.kppppppppppPPk.', '..kpppppppppPk..', '...kpppppppPk...', '....kpppppPk....', '.....kpppPk.....', '......kpPk......', '.......kk.......', '................', '................'],
 };
 // which picture goes with each habit in care.json
-const HABIT_PIC = {'Venomous tail': 'sting', 'Sharp sides': 'saw', 'Heater guard': 'heater', 'Needs papers': 'papers', 'Territorial': 'alone', 'Swallows gravel': 'rocks', 'Smooth floor': 'rocks', 'Sandy floor': 'rocks', 'Eats small fish': 'meal', 'Eats tiny fish': 'meal', 'Eats most things': 'meal', 'Greedy': 'meal', 'Eats fry': 'meal', 'Messy eater': 'filter', 'Messy': 'filter', 'Breaks heaters': 'heater', 'Escape artist': 'lid', 'Jumper': 'lid', 'Floor space first': 'space', 'Long tank': 'space', 'Grows large': 'space', 'Big space': 'space', 'Very active': 'space', 'Likes cover': 'wood', 'Plenty of cover': 'wood', 'Hides': 'wood', 'Air breather': 'bubbles', 'Bubble nests': 'bubbles', 'Night feeder': 'moon', 'Dim light': 'moon', 'Shady spots': 'moon', 'Shade': 'moon', 'Eats snails': 'snail', 'May nip fins': 'nip', 'Upsets shy fish': 'nip', 'Males chase': 'nip', 'Males compete': 'nip', 'Nippy tankmates': 'nip', 'More females': 'nip', 'Digs': 'dig', 'Clean water': 'water', 'Water changes': 'water', 'Hard water': 'water', 'Cool water': 'temp', 'Gentle flow': 'flow', 'Breeds readily': 'fry', 'Likes greens': 'plant', 'Surface cover': 'plant', 'Planted tank': 'plant', 'Keep alone': 'alone', 'Keep one': 'alone', 'Never just two': 'nip', 'Small groups': 'peace', 'Small mouth': 'meal', 'Dyed fish': 'papers', 'Eats plants': 'plant', 'Tall tank': 'space', 'Not with guppies': 'alone', 'Small jars': 'jar', 'Peaceful': 'peace', 'Always swimming': 'space', 'Needs oxygen': 'bubbles', 'Keep weed out': 'plant', 'Careful with medicine': 'jar', 'Cool winter': 'temp', 'Check the law': 'papers'};
+const HABIT_PIC = {'Venomous tail': 'sting', 'Sharp sides': 'saw', 'Heater guard': 'heater', 'Needs papers': 'papers', 'Territorial': 'alone', 'Swallows gravel': 'rocks', 'Smooth floor': 'rocks', 'Sandy floor': 'rocks', 'Eats small fish': 'meal', 'Eats tiny fish': 'meal', 'Eats most things': 'meal', 'Greedy': 'meal', 'Eats fry': 'meal', 'Messy eater': 'filter', 'Messy': 'filter', 'Breaks heaters': 'heater', 'Escape artist': 'lid', 'Jumper': 'lid', 'Floor space first': 'space', 'Long tank': 'space', 'Grows large': 'space', 'Big space': 'space', 'Very active': 'space', 'Likes cover': 'wood', 'Plenty of cover': 'wood', 'Hides': 'wood', 'Air breather': 'bubbles', 'Bubble nests': 'bubbles', 'Night feeder': 'moon', 'Dim light': 'moon', 'Shady spots': 'moon', 'Shade': 'moon', 'Eats snails': 'snail', 'May nip fins': 'nip', 'Upsets shy fish': 'nip', 'Males chase': 'nip', 'Males compete': 'nip', 'Nippy tankmates': 'nip', 'More females': 'nip', 'Digs': 'dig', 'Clean water': 'water', 'Water changes': 'water', 'Hard water': 'water', 'Cool water': 'temp', 'Gentle flow': 'flow', 'Breeds readily': 'fry', 'Likes greens': 'plant', 'Surface cover': 'plant', 'Planted tank': 'plant', 'Keep alone': 'alone', 'Keep one': 'alone', 'Never just two': 'nip', 'Sucks on slime': 'nip', 'Small groups': 'peace', 'Small mouth': 'meal', 'Dyed fish': 'papers', 'Eats plants': 'plant', 'Tall tank': 'space', 'Not with guppies': 'alone', 'Small jars': 'jar', 'Peaceful': 'peace', 'Always swimming': 'space', 'Needs oxygen': 'bubbles', 'Keep weed out': 'plant', 'Careful with medicine': 'jar', 'Cool winter': 'temp', 'Check the law': 'papers'};
 // foods, in the same 16 x 16 pixel art; the first pattern that fits a food's name picks its picture
 const FOOD_ART = {
   flakes: ['................', '................', '..kkkk.....kk...', '.krrrrk...kyyk..', '.krrrrrk.kyyyyk.', '..krrrrkkyyyyk..', '...kkkkkkkyyk...', '......knnkkk....', '.....knnnnk.kkk.', '.....knnnnkkoook', '....kkknnkkooook', '..kkyykkk.kooook', '.kyyyyyk..koook.', '.kyyyyyk...kkk..', '..kyykk.........', '...kk...........'],

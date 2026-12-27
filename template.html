@@ -734,7 +734,7 @@ function pickModal() {
 function renderPick(q) {
   const r = searchSpecies(q, pickState.hidden.pickList), cur = pickState.hidden.value;
   $('pick_grid').innerHTML = r.hits.length
-    ? r.hits.map(s => `<button type="button" class="pickcard" data-id="${s.id}" aria-pressed="${s.id === cur}"><span class="pickpic"><canvas data-sp="${s.pic || s.id}"></canvas></span><span class="pn">${hilite(s.name, r.toks)}</span><span class="ps">${hilite(sciShort(s), r.toks)}</span><span class="pa">Grows to about ${fl(s.L_inf_cm)}</span></button>`).join('')
+    ? r.hits.map(s => `<button type="button" class="pickcard" data-id="${s.id}" aria-pressed="${s.id === cur}"><span class="pickpic"><canvas data-sp="${s.pic || iconOf(s, 1e6, '')}"></canvas></span><span class="pn">${hilite(s.name, r.toks)}</span><span class="ps">${hilite(sciShort(s), r.toks)}</span><span class="pa">Grows to about ${fl(s.L_inf_cm)}</span></button>`).join('')
     : `<p class="hint pnone">No species match &ldquo;${esc(q.trim())}&rdquo;.</p>`;
   $('pick_grid').querySelectorAll('canvas[data-sp]').forEach(cv => {   // each sprite cropped to its own pixels
     const id = cv.dataset.sp, b = spriteBox(id), src = document.createElement('canvas'); paintFish(src, id);
@@ -789,7 +789,7 @@ function mountCombo(hidden, list) {   // list: offer only these species (Breedin
   const open = () => openPicker(hidden, input);
   const pic = document.querySelector(`[data-pick="${hidden.id}"]`), sex = $(hidden.id.replace('species', 'sex'));
   if (pic) {
-    const show = () => { const s = (list || SP).find(x => x.id === hidden.value) || (list || SP)[0]; paintPic(pic, s.pic || lookOf(s, 1e6, sex ? sex.value : '')); pic.querySelector('.cap').textContent = sciShort(s); };
+    const show = () => { const s = (list || SP).find(x => x.id === hidden.value) || (list || SP)[0]; paintPic(pic, s.pic || iconOf(s, 1e6, sex ? sex.value : '')); pic.querySelector('.cap').textContent = sciShort(s); };
     pic.addEventListener('click', () => openPicker(hidden, input, pic)); hidden.addEventListener('change', show); if (sex) sex.addEventListener('change', show); show();
   }
   input.addEventListener('click', open);
@@ -1985,6 +1985,34 @@ const FISH_SPRITES = {
       sprLine(set, [[58,16],[59,17]], '#e0b89a');
     }
   },
+  'fei-feng': {   // after photos: silver scales, a black curve behind a warm orange cheek, a tall swept-back fin, red belly fins, and a yellow forked tail with black stripes
+    x0: 15, x1: 58, cy: 16,
+    prof: [[15,1.8,1.8],[18,2.2,2.2],[23,4.2,3.6],[29,6.4,6],[35,8,7.8],[40,8.2,8],[45,6.9,7],[49,5.2,5.4],[53,3.4,3.7],[56,1.9,2.2],[58,.8,1.2]],
+    cols: ['#7f8c98', '#b9c4c9', '#eef0e8'], cut: [.3, .7],
+    pat: (x, y, t) => {
+      if (x > 44 + (y - 16) * (y - 16) / 14) return t < .3 ? '#b98a5e' : t < .62 ? (sprHash(x, y, 601) > .6 ? '#f0c48c' : '#e6b077') : '#f3e6cc';   // warm head
+      if ((x + 2 * (y % 2)) % 4 === 0) return t < .3 ? '#65717d' : t < .75 ? '#94a2ab' : '#cdd4d2';                        // rows of scales
+      return t < .3 && sprHash(x, y, 602) > .8 ? '#c9bf98' : null;                                                         // a few golden glints
+    },
+    back: (() => {
+      const band = (x, y) => { const d = Math.abs(y - 16) + (x >> 2); return d % 4 < 2 ? '#1b1712' : '#f5bd3c'; };
+      return [
+        {p: [[16,15],[11,10],[5,5],[1,3],[2,8],[6,13],[9,16],[6,19],[2,24],[1,28],[5,27],[11,22],[16,17]], c: '#f5bd3c', e: '#7a4f12', pat: band},   // striped flag of a tail
+        {p: [[40,9],[36,5],[31,1],[28,0],[29,4],[30,9]], c: '#a7b0b4', e: '#5d676f', pat: (x, y) => (x + y) % 3 === 0 ? '#d9dcd6' : null},             // tall back fin
+        {p: [[23,13],[20,10],[18,10],[19,13]], c: '#aeb6b8', e: '#6a747b'},                                                                              // small second fin
+        {p: [[28,20],[23,26],[18,28],[20,20]], c: '#f0b23c', e: '#6b4511', pat: (x, y) => (x + y) % 4 < 2 ? '#241c12' : null},           // striped fin near the tail
+        {p: [[40,22],[37,25],[32,29],[29,29],[33,22]], c: '#e0562f', e: '#8a2a15', pat: (x, y) => (x + y) % 3 === 0 ? '#f4855a' : null}];                        // red belly fin
+    })(),
+    front: [{p: [[46,19],[41,23],[39,22],[44,18]], c: '#dfd6bd', e: '#8f8a78'}],
+    detail: ({set}) => {
+      sprLine(set, [[47,10],[46,11],[45,12],[45,13],[44,14],[44,15],[44,16],[44,17],[44,18],[45,19],[45,20],[46,21]], '#1d2228');   // black curve behind the cheek
+      sprLine(set, [[46,12],[45,14],[45,15],[45,16],[45,17]], '#1d2228');
+      sprLine(set, [[47,13],[48,13],[47,14],[48,14],[47,15],[49,12]], '#e2703a');
+      sprLine(set, [[51,13],[52,13],[50,14],[50,15],[51,16],[52,16],[53,14],[53,15]], '#f6d98a');
+      sprEye(set, 51, 14, 2, null);
+      sprLine(set, [[58,16],[57,17],[56,17]], '#a4553a');   // thick lips
+    }
+  },
   'tinfoil-barb': {   // after photos: deep diamond-shaped silver body, red fins, black tip on the back fin and black lines in the tail
     x0: 13, x1: 57, cy: 15,
     prof: [[13,1.8,1.8],[17,2.6,2.8],[23,5.4,5.2],[30,8.6,7.8],[36,10,8.8],[41,9,8.4],[47,6.2,6.4],[52,4,4],[57,1,1]],
@@ -2076,7 +2104,9 @@ const lookOf = (sp, cm, sex = sp.sex) => cm < sp.young_until_cm ? sp.id + '-youn
 // Rays are measured across the disc, and their tail comes on top of that: drawnCm is how long the whole drawing is.
 const drawnCm = (id, cm) => cm * ((FISH_SPRITES[id] || {}).span || 1);
 const isDisc = sp => !!sp && sp.measure === 'disc', lenWord = sp => isDisc(sp) ? 'Disc width' : 'Length';
-const lookNow = f => { const sp = SP.find(s => s.id === f.speciesId); return sp.fry_until_cm || sp.young_until_cm ? lookOf(sp, fishNow(analyse(f)), f.sex) : sp.id; };   // a fish of yours, as it is today
+// Small pictures: menus, lists and cards. A fish with "young_icon" keeps its young look there at any size; the big tank views use lookOf.
+const iconOf = (sp, cm, sex = sp.sex) => sp.young_icon ? sp.id + '-young' : lookOf(sp, cm, sex);
+const lookNow = f => { const sp = SP.find(s => s.id === f.speciesId); return sp.fry_until_cm || sp.young_until_cm ? iconOf(sp, fishNow(analyse(f)), f.sex) : sp.id; };   // a fish of yours, as it is today
 const bitmaps = {};   // drawn once for each size, then only copied from
 const fishBitmap = (id, fw) => bitmaps[id + '|' + fw] || (bitmaps[id + '|' + fw] = drawBitmap(id, fw));
 function drawBitmap(id, fw) {
@@ -2268,8 +2298,8 @@ const TANK_SIZE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 4.5
 function buyTop(sp, L0, P, tag, O, n, mega, T) {
   const f = P.steps[0], more = P.steps.filter(s => !s.beyond && !s.own).length, beyond = P.steps.some(s => s.beyond), full = Math.max(0, (-Math.log(.1) / P.mid.k - P.mid.a0) * 12), fig = (cls, pic, v, l) => `<div class="lkfig ${cls}">${icon(pic)}<b>${v}</b><small>${l}</small></div>`;
   const me = {id: 'buy', speciesId: sp.id, startCm: L0, count: n, added: todayISO()}, k = 1.02, big = {tank: CUSTOM, custom: {l: mega.l * k, w: mega.w * k, h: mega.h * k}};
-  const M = tankModel({...(O ? O.T || {tank: CUSTOM, custom: BT.c} : f.beyond ? big : {tank: f.tank.label}), fish: [me, ...(O && O.T ? O.T.fish : [])]}), mates = O && O.M ? O.M.gs : [], vol = volTxt(!O && f.beyond ? mega.gal : M.tank.gal);
-  M.buy = {tag: `${O ? O.T ? esc(O.name) : 'Your tank' : 'First tank'}, ${vol}`, at: O && O.T ? esc(O.name) : vol, mates: mates.length};
+  let M = tankModel({...(O ? O.T || {tank: CUSTOM, custom: BT.c} : f.beyond ? big : {tank: f.tank.label}), fish: [me, ...(O && O.T ? O.T.fish : [])]}), mates = O && O.M ? O.M.gs : [], vol = volTxt(!O && f.beyond ? mega.gal : M.tank.gal);
+  M = growOn(M, T); M.buy = {tag: `${O ? O.T ? esc(O.name) : 'Your tank' : 'First tank'}, ${vol}`, at: O && O.T ? esc(O.name) : vol, mates: mates.length};
   $('buyTop').innerHTML = `${lkLamp()}<div class="tmwrap"><div class="hslide" id="buySlide"><div class="lktitle"><button type="button" class="pickname${sp.name.length > 17 ? ' long' : ''}" id="pickName" aria-haspopup="dialog" onclick="openPicker($('species'), $('species_q'), this)"><b>${esc(sp.name)}${icon('down')}</b><small>${matchMedia('(pointer: fine)').matches ? 'Click' : 'Tap'} to pick another fish</small></button><p class="gt"></p></div>
     <div class="ltank">${lkArt('lamp', 'data-deep="54"')}<div class="tmbox" data-u="b" role="img" onclick="$('pickName').click()"><i></i><div class="tmover" aria-hidden="true"></div><div class="hwhen"><b>${O && O.T ? esc(O.name) : vol}</b><small>${O ? O.T ? vol + (mates.length ? `, with ${homeNames(mates.map(g => ({name: g.linked ? g.linked.name : g.sp.name})))}` : '') : 'your tank' : f.beyond ? 'the tank it needs' : 'your first tank'}</small></div><span class="shopfish" aria-hidden="true" hidden></span></div>
       <span class="lkpill ${tag[0]}">${tag[1]}</span><button type="button" class="sharebtn sizebtn${O ? ' set' : ''}" id="buySize" aria-haspopup="dialog" aria-label="${O ? `Your tank: ${O.T ? esc(O.name) : vol}. Change it` : 'Set your tank size'}" title="Your tank size" onclick="buyAsk(this)">${TANK_SIZE}</button><div class="tmrule"></div></div></div>${tmSlider('br_sl', n > 1 ? 'Drag to see them grow' : 'Drag to see it grow')}</div>
@@ -2280,16 +2310,16 @@ function buyTop(sp, L0, P, tag, O, n, mega, T) {
   else { sl.value = tkMem.tk == null ? T : Math.min(T, tkMem.tk); tmRefresh(true); }
 }
 function buyWords() {   // what the slider changes in words: the size under the name, and the pill itself
-  const {P, sp, n} = BUY, M = TMW, sl = $('br_sl'), m = tmM, end = m === +sl.max, len = P.mid.at(m), up = m ? tankNeeded(M, m) : null, it = n > 1 ? 'them' : 'it', B = M.buy;
-  const size = fl(len).replace('.0 ', ' '), then = !m ? `when you buy ${it}` : end ? `${len / P.mid.Linf > .97 ? '' : 'almost '}full grown` : B.mates ? up ? `and ${B.at} is too small` : 'and everyone still fits' : up ? `too big for ${B.at}` : `still fit${n > 1 ? '' : 's'} ${B.at}`;
+  const {P, sp, n} = BUY, M = TMW, sl = $('br_sl'), m = tmM, end = m === +sl.max, len = P.mid.at(M.to(m)), up = m ? tankNeeded(M, m) : null, it = n > 1 ? 'them' : 'it', B = M.buy;
+  const size = fl(len).replace('.0 ', ' '), then = !m ? `when you buy ${it}` : end ? 'full grown' : B.mates ? up ? `and ${B.at} is too small` : 'and everyone still fits' : up ? `too big for ${B.at}` : `still fit${n > 1 ? '' : 's'} ${B.at}`;
   tkMem.tk = end ? null : m; $('buySlide').querySelector('.gt').innerHTML = `<span><b>${size}</b>${isDisc(sp) ? ' wide' : ''}${m ? ',' : ''} ${then}</span>`;
-  tmPill(sl, m, !m ? `Drag to see ${it} grow${TM_GO}` : end ? `<i class="back">${TM_GO}</i>Drag back to the day you buy ${it}` : `${tmWhen(m)}<span>, ${dateAt(m)}</span>`);
-  sl.setAttribute('aria-valuetext', `${m ? tmWhen(m) : 'The day you buy ' + it}: ${size.replace('&nbsp;', ' ')} ${then}${up ? `. ${buyNeeds(M, m)}` : ''}`); $('buySlide').querySelector('.tmbox').setAttribute('aria-label', `${n > 1 ? n + ' ' : ''}${sp.name}, ${size}, in a ${volTxt(M.tank.gal)} tank`);
+  tmPill(sl, m, !m ? `Drag to see ${it} grow${TM_GO}` : end ? `<i class="back">${TM_GO}</i>Drag back to the day you buy ${it}` : `${tmSay(M, m)}<span>, ${dateAt(M.to(m))}</span>`);
+  sl.setAttribute('aria-valuetext', `${m ? tmSay(M, m) : 'The day you buy ' + it}: ${size.replace('&nbsp;', ' ')} ${then}${up ? `. ${buyNeeds(M, m)}` : ''}`); $('buySlide').querySelector('.tmbox').setAttribute('aria-label', `${n > 1 ? n + ' ' : ''}${sp.name}, ${size}, in a ${volTxt(M.tank.gal)} tank`);
 }
 const buyNeeds = (M, m) => tmNeeds(M, m).replace(/^(It needs|They need) (?=\d)/, 'At least ');
 // Once it is grown and standing still: the size it had in the shop, to the same ruler, where there is room for it.
 function buyShop(slide, M, m, seen, own, moving) {
-  const el = slide.querySelector('.shopfish'), {P, sp} = BUY, cm = P.mid.at(0); el.hidden = true; if (moving || m < +$('br_sl').max || M.buy.mates || cm > P.mid.at(m) * .85) return;
+  const el = slide.querySelector('.shopfish'), {P, sp} = BUY, cm = P.mid.at(0); el.hidden = true; if (moving || m < +$('br_sl').max || M.buy.mates || cm > P.mid.Linf * .85) return;
   const box = slide.querySelector('.tmbox'), W = box.clientWidth, H = box.clientHeight, id = lookOf(sp, cm); el.hidden = false; el.innerHTML = `${lkFish(id, Math.max(14, drawnCm(id, cm) * W / (seen.l * 2.54)))}<b>${fl(cm).replace('.0 ', ' ')} in the shop</b>`; lkFishes(el);
   const w = el.offsetWidth, h = el.offsetHeight, fish = [...box.querySelectorAll('canvas.tsf')].filter(c => !c.hidden).map(c => [c.offsetLeft, c.offsetTop, c.offsetWidth, c.offsetHeight]), free = ([x, y]) => x >= 8 && x + w <= W - 74 && y > 60 && fish.every(f => x + w + 6 < f[0] || x > f[0] + f[2] + 6 || y + h + 4 < f[1] || y > f[1] + f[3] + 4);
   const at = (own && own.h > 104 && own.w > w + 20 ? [[own.x + 10, H - 46 - h]] : own ? [[own.x + own.w + 14, H - 30 - h], [own.x - w - 14, H - 30 - h]] : [[W * .3, H - 34 - h], [W * .08, H - 34 - h], [W * .5, H - 34 - h]]).find(free);
@@ -2406,7 +2436,7 @@ function tankSteps(c) {
   const S = c.P.steps, V = stageW(), side = sideW() > 0, gap = side ? 34 : 54, col = (Math.min(1240, V - (side ? 44 : 48)) - (S.length - 1) * gap) / S.length, row = side ? col > 186 : V > 1000, tk = s => s.beyond ? c.mega : s.tank, room = row ? col - (side ? 34 : 46) : Math.min(620, V - 114);
   const px = Math.min(room / Math.max(...S.map(s => tk(s).l)), (row ? 130 : 96) / Math.max(...S.map(s => tk(s).h)));
   return `<ol class="bsts${row ? ' row' : ''}${row && side ? ' tight' : ''}">${S.map((s, i) => {
-    const t = tk(s), fin = !s.beyond && s.end === null, cm = s.beyond || fin ? c.mid.Linf : c.P.mid.at(s.end), id = lookOf(c.sp, cm), b = spriteBox(id), w = t.l * px, h = t.h * px, many = Math.min(4, c.n), rows = many > 2 ? 2 : 1;
+    const t = tk(s), fin = !s.beyond && s.end === null, cm = s.beyond || fin ? c.mid.Linf : c.P.mid.at(s.end), id = iconOf(c.sp, cm), b = spriteBox(id), w = t.l * px, h = t.h * px, many = Math.min(4, c.n), rows = many > 2 ? 2 : 1;
     let fw = Math.min(w * (many > 1 ? .56 : .92), drawnCm(id, cm) / 2.54 * px); fw = Math.max(9, Math.min(fw, (h * .82 / (rows > 1 ? 1.6 : 1)) * b.w / b.h));
     const fish = Array.from({length: many}, (_, k) => lkFish(id, fw, '', `left:${((many === 1 ? .52 : k % 2 ? .72 : .29) * w - fw / 2).toFixed(1)}px;top:${((rows > 1 ? (k < 2 ? .3 : .68) : .46) * h - fw * b.h / b.w / 2).toFixed(1)}px`)).join('');
     const name = s.beyond ? `${megaShape(c.P, c.mega) || volTxt(c.mega.gal)} megatank or pond` : s.name || s.pick ? `${s.name ? esc(s.name) + ', ' : ''}${volTxt(t.gal)}` : tn(t).replace(' custom / indoor pond', ' custom or pond').replace(/ \(.*/, ''), sub = s.beyond ? fp(c.mega.l, c.mega.w) : `${fp(t.l, t.w)}, ${s.pick ? 'the size you picked' : s.own ? 'already yours' : 'about ' + usd(t.cost)}`;
@@ -2641,7 +2671,7 @@ function delFish(skipConfirm) {
 }
 function exportData() {
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify({...DB, fish: toStore(DB.fish), tanks: toStore(TDB.tanks), females: toStore(BDB.females)}, null, 2)], {type: 'application/json'}));
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({...DB, fish: toStore(DB.fish), tanks: toStore(TDB.tanks), females: toStore(BDB.females), ...(TDB.byHand ? {byHand: true} : {})}, null, 2)], {type: 'application/json'}));
   a.download = 'fish-growth-data.json'; a.click();
 }
 // ---------- Bringing an exported file back in ----------
@@ -2684,7 +2714,7 @@ function readExport(raw, saved) {   // saved: this browser's own data, so specie
       obs: list(f.obs).filter(o => date(o.date) && num(o.belly, 1, 5)).map(o => ({id: id(o.id), date: o.date, ...(o.after === true ? {after: true} : {}), belly: Math.round(o.belly), temp: num(o.temp, 10, 35), behaviour: BEHAVIOUR.filter(b => Array.isArray(o.behaviour) && o.behaviour.includes(b)), note: text(o.note, 2000, '')})),
       ...(date(f.mated) ? {mated: f.mated} : {}), ...(num(f.bigCm, .5, 1000) ? {bigCm: f.bigCm} : {})});
   });
-  out.sel = raw.sel;
+  out.sel = raw.sel; if (raw.byHand === true) out.byHand = true;
   return out;
 }
 // Read what this browser saved, with the same checks, so one damaged entry can't stop the whole app from opening.
@@ -2695,13 +2725,14 @@ function loadSaved(key, field) {
   try { d = JSON.parse(raw); } catch (e) {}
   const had = d && Array.isArray(d[field]) ? d[field] : null, good = had ? readExport({[field]: had}, true)[field] : [];
   if (!had || good.length < had.filter(x => !(x && isSample(x))).length) try { localStorage.setItem(key + '.damaged', raw); } catch (e) {}
-  return {[field]: good, sel: d && typeof d.sel === 'string' ? d.sel : null};
+  return {[field]: good, sel: d && typeof d.sel === 'string' ? d.sel : null, ...(d && d.byHand === true ? {byHand: true} : {})};   // byHand: the tanks are in an order you chose
 }
 DB = loadSaved(KEY, 'fish');
 function addImported(d) {   // returns how many of each were new
   const n = {fish: 0, tanks: 0, females: 0}, fresh = new Set();
   const add = (db, key, x) => { if (db[key].some(y => y.id === x.id)) return false; if (!hasOwn(db[key])) db[key] = []; db[key].push(x); n[key]++; return true; };
   d.fish.forEach(f => { if (add(DB, 'fish', f)) fresh.add(f.id); });
+  if (d.byHand && !hasOwn(TDB.tanks)) TDB.byHand = true;
   const homeless = e => e.fishId ? fresh.has(e.fishId) : true;   // a fish that was already here stays in the tank it is in
   d.tanks.forEach(t => {
     const here = TDB.tanks.find(x => x.id === t.id);
@@ -3049,7 +3080,7 @@ function tankSays(T, M, card) {   // short lines under the fish of a tank: what 
 function tankRows(T, M) {
   const gs = M.gs, rate = g => Math.max(0, g.linked ? fishFacts(g.linked).rate : g.at(1) - g.at(0));
   const ed = (g, k, txt) => `<span class="ed" tabindex="0" role="button" title="${clk('Tap to edit')}" data-id="${g.e.id}" data-k="${k}">${txt}</span>`;
-  const fish = gs.map(g => `<div class="tkf"><div class="tkfh"><canvas class="rowfish" data-sp="${lookOf(g.sp, g.at(0), g.sex)}" aria-hidden="true"></canvas><div class="spname"><b>${esc(g.linked ? g.linked.name : g.sp.name)}</b><small>${g.linked ? `${SEXES[g.sex] ? ed(g, 'sex', esc(kindOf(g.sp, g.sex))) : esc(g.sp.name) + (hasSexes(g.sp.id) ? ' &middot; ' + ed(g, 'sex', 'Male or female?') : '')}` : `added ${showDate(g.e.added)}`}, +${fl(rate(g))} a month</small></div>${g.linked ? `<button type="button" class="btn small" onclick="moveAsk('${g.linked.id}', this)" aria-label="Move ${esc(g.linked.name)} to another tank">Move</button>` : ''}</div>
+  const fish = gs.map(g => `<div class="tkf"><div class="tkfh"><canvas class="rowfish" data-sp="${iconOf(g.sp, g.at(0), g.sex)}" aria-hidden="true"></canvas><div class="spname"><b>${esc(g.linked ? g.linked.name : g.sp.name)}</b><small>${g.linked ? `${SEXES[g.sex] ? ed(g, 'sex', esc(kindOf(g.sp, g.sex))) : esc(g.sp.name) + (hasSexes(g.sp.id) ? ' &middot; ' + ed(g, 'sex', 'Male or female?') : '')}` : `added ${showDate(g.e.added)}`}, +${fl(rate(g))} a month</small></div>${g.linked ? `<button type="button" class="btn small" onclick="moveAsk('${g.linked.id}', this)" aria-label="Move ${esc(g.linked.name)} to another tank">Move</button>` : ''}</div>
       <div class="tkfd">${[['How many', 'count', g.n], [isDisc(g.sp) ? 'Width now' : 'Size now', 'size', fl(g.at(0))], ['Adult size', 'adult', fl(g.cur.Linf)], ['Age', 'age', fmtAge(g.cur.a0 + g.sp.t0 + g.m0 / 12).replace('about ', '')]].map(([l, k, x]) => `<div><small>${l}</small>${ed(g, k, x)}</div>`).join('')}</div>
       <div class="tkfb">${g.linked ? `<button type="button" class="linkbtn" onclick="openFish('${g.linked.id}')">Open in My fish</button>${mumOf(g.linked.id) ? `<button type="button" class="linkbtn" onclick="homeBreed('${mumOf(g.linked.id).id}')">Breeding</button>` : ''}` : ''}<button type="button" class="linkbtn out" onclick="delTankFish('${g.e.id}')">${g.linked ? 'Take out' : 'Remove'}</button></div></div>`).join('')
     + `<p class="hint">${clk('Tap any number to change it.')}${gs.some(g => g.linked) ? ' These are the same fish as on My fish, so a change shows in both. A fish you take out stays on My fish.' : ''}</p>`;
