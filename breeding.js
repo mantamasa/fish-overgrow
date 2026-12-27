@@ -568,7 +568,7 @@ function renderBreeding(keepTyped = true) {
   }
   v.innerHTML = h;
   if (!showForm && sideMQ.matches) breedSide(v);
-  paintChipFish(v); sideNames(v);
+  paintChipFish(v); sideNames(v); navSoon();
   lkPaint(v);
   showChip(v);
   Object.entries(keep).forEach(([id, val]) => { const el = $(id); if (el && id !== 'bs_name' && id !== 'bs_count' && id !== 'bs_tank' && id !== 'bs_mated' && id !== 'bs_born' && id !== 'fr_big') { if (el.type === 'checkbox') el.checked = val; else el.value = val; } });

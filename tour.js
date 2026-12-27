@@ -9,7 +9,7 @@ const TOUR = [
   {tab: 'buy', spot: '#pickName', live: true, title: 'Before you buy', text: () => `Spotted a cute fish at the shop? ${matchMedia('(pointer: fine)').matches ? 'Click' : 'Tap'} here to pick it.`},
   {tab: 'buy', demo: 'br_sl', spot: '.tmsl', live: true, title: 'See it all grown up', text: () => 'Your turn: drag this and watch it grow! You\'ll see how big it really gets, and the tank it will need.'},
   {tab: 'buy', spot: '#buySize', live: true, title: 'Got a tank already?', text: () => `${matchMedia('(pointer: fine)').matches ? 'Click' : 'Tap'} here and pick it, or type its size. We'll tell you how long your new fish will fit in it.`},
-  {tab: 'fish', spot: '.chip.add', live: () => DB.fish.length > 1 ? '.chip.add, #hero' : '.chip.add', title: 'My fish', text: () => clk('Tap') + ' + to add your fish. We\'ll tell you how big it is now, and when it needs a bigger tank.' + (phoneMQ.matches ? ' Got more than one? Swipe the tank to see the next.' : '')},
+  {tab: 'fish', spot: '.chip.add', menu: '#navAddFish', live: () => DB.fish.length > 1 ? '.chip.add, #hero' : '.chip.add', title: 'My fish', text: () => (sideMQ.matches ? 'Click here to add your fish. All your tanks and fish stay in this menu, so you can jump to any of them.' : clk('Tap') + ' + to add your fish.') + ' We\'ll tell you how big it is now, and when it needs a bigger tank.' + (phoneMQ.matches ? ' Got more than one? Swipe the tank to see the next.' : '')},
   {tab: 'breed', demo: 'days', spot: '.lkmon', live: '.bhop, .lkarr', title: 'Breeding', text: () => 'Got a pregnant fish? See when her babies are coming, and when they\'re big enough to join the big tank. ' + clk('Tap') + ' the babies to see them up close. You can give each group a name.'},
   {tab: 'tanks', at: () => phoneMQ.matches ? $('logBtn') : $('plusBtn'), live: true, title: 'Log', text: () => 'Fed your fish? Changed the water? Open this to save it. Measure your fish now and then too, so our guesses get better. Got a new fish or tank? Add it here.'},
   {tab: 'tanks', at: () => [...document.querySelectorAll('.setbtn, [onclick*="setOpen"]')].find(tourVis), live: true, title: 'Settings', text: () => 'Dark or light, cm or inches, litres or gallons: open it and pick! You can watch this tour again here too.'}];
@@ -109,7 +109,7 @@ function tourCover(rects) {
   b.style.clipPath = `path("${d || 'M0 0'}")`;
 }
 const tourLive = () => { const s = tour && TOUR[tour.n]; if (!s || !s.live || tour.pend) return []; const q = typeof s.live === 'function' ? s.live() : s.live, v = $(s.tab + 'View');
-  return (q === true ? [s.at ? s.at() : v.querySelector(s.spot)] : [...v.querySelectorAll(q)]).filter(tourVis); };
+  return (q === true ? [s.at ? s.at() : v.querySelector(s.spot)] : [...v.querySelectorAll(q), ...(s.menu ? [document.querySelector(s.menu)] : [])]).filter(tourVis); };
 // ----- The little shows: a hand drags the slider, the growth line draws itself, the days count up -----
 const tourKnob = () => 23;   // half as wide as the knob
 function tourSet(sl, p) { const v = String(Math.round(Math.max(0, Math.min(1, p)) * sl.max)); if (sl.value !== v) { sl.value = v; sl.dispatchEvent(new Event('input')); } }
@@ -220,28 +220,30 @@ function tourFit(glide) {
   const at = (e, p = 0) => { if (!tourVis(e)) return null; let r = e.getBoundingClientRect(); if (e.matches('.lktitle, .lkmon')) { const range = document.createRange(), walk = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), all = []; while (walk.nextNode()) if (walk.currentNode.data.trim()) { range.selectNodeContents(walk.currentNode); all.push(range.getBoundingClientRect()); }
       const x = Math.min(...all.map(b => b.left)), y = Math.min(...all.map(b => b.top)); r = {x, y, width: Math.max(...all.map(b => b.right)) - x, height: Math.max(...all.map(b => b.bottom)) - y}; p += 5; }   /* just the words, not the room around them */
     return {x: r.x - p, y: r.y - p, w: r.width + 2 * p, h: r.height + 2 * p}; };
-  const navE = document.querySelector(`${phone ? '#iconbar' : '#tabs'} [data-t="${s.tab}"]`), bar = at(phone ? $('iconbar') : document.querySelector('.menubar'));
+  const navE = document.querySelector(`${phone ? '#iconbar' : '#tabs'} [data-t="${s.tab}"]`), bar = at(phone ? $('iconbar') : document.querySelector('.menubar')), left = !phone && sideMQ.matches, x0 = left ? bar.w : 0;   // left: the menu is a strip on the left
   let nav = s.at ? null : at(navE, 3);
   const deep = s.deep && v.querySelector(s.spot), low = deep && s.demo && H < 521 && !phone, side = deep && !phone && !low && deep.getBoundingClientRect().left > box.offsetWidth + 50;   // low: a phone on its side, the card goes above it. side: room for the card on its left
   const over = deep ? deep.getBoundingClientRect().bottom + (low ? 14 : side ? 40 : box.offsetHeight + 40) - (phone ? bar.y : H) : 0;
   if (over > 0) { window.scrollTo(0, over); nav = at(navE, 3); }   // further down the page: bring it just above the card
-  const base = window.scrollY, tank = s.at ? null : at([...v.querySelectorAll('.ltank, .lk')].find(tourVis)), about = s.at ? s.at() : v.querySelector(s.spot);
+  const base = window.scrollY, tank = s.at ? null : at([...v.querySelectorAll('.ltank, .lk')].find(tourVis)), inMenu = left && !!(s.menu || s.at), about = s.at ? s.at() : inMenu ? document.querySelector(s.menu) : v.querySelector(s.spot);
   const spot = at(about, 5);
   v.classList.add(...zoom);
   let page = null;
-  if (tank) { const top = phone ? 0 : bar.y + bar.h; page = {x: 0, y: top, w: W, h: Math.max(tank.y + tank.h, spot ? spot.y + spot.h + 5 : 0) - top}; }
-  const raise = up => { const was = window.scrollY; window.scrollTo(0, was + up); up = window.scrollY - was; spot.y -= up; if (nav) nav = at(navE, 3); if (page) { const end = page.y + page.h - up; page.y = Math.max(0, phone ? 0 : at(document.querySelector('.menubar')).y + bar.h, 0); page.h = end - page.y; } };   // the menu may move along or stay
-  if (spot && spot.y + spot.h > H - 8 && spot.y + spot.h - H < 200) raise(Math.ceil(spot.y + spot.h - H + 10));   // a low screen
+  if (tank) { const top = phone || left ? 0 : bar.y + bar.h; page = {x: x0, y: top, w: W - x0, h: Math.max(tank.y + tank.h, spot && !inMenu ? spot.y + spot.h + 5 : 0) - top}; }
+  const raise = up => { const was = window.scrollY; window.scrollTo(0, was + up); up = window.scrollY - was; spot.y -= up; if (nav) nav = at(navE, 3); if (page) { const end = page.y + page.h - up; page.y = Math.max(0, phone || left ? 0 : at(document.querySelector('.menubar')).y + bar.h, 0); page.h = end - page.y; } };   // the menu may move along or stay
+  if (spot && !inMenu && spot.y + spot.h > H - 8 && spot.y + spot.h - H < 200) raise(Math.ceil(spot.y + spot.h - H + 10));   // a low screen
   // the card: just above the menu on a phone, at the bottom on a computer, and next to the button when that is in the top corner
-  const target = s.at ? spot : nav, corner = s.at && !phone, bh = box.offsetHeight, bw = box.offsetWidth;
-  let y = phone ? bar.y - bh - 16 : corner && spot ? spot.y + spot.h + 16 : H - bh - 24, x = corner && spot ? Math.min(W - bw - 16, spot.x + spot.w / 2 - bw / 2) : H < 521 && !phone ? W - bw - 16 : (W - bw) / 2;
+  const target = s.at ? spot : nav, corner = s.at && !phone || inMenu, bh = box.offsetHeight, bw = box.offsetWidth;
+  let y = phone ? bar.y - bh - 16 : corner && spot ? spot.y + spot.h + 16 : H - bh - 24, x = corner && spot ? Math.min(W - bw - 16, spot.x + spot.w / 2 - bw / 2) : H < 521 && !phone ? W - bw - 16 : x0 + (W - x0 - bw) / 2;
+  if (inMenu && spot) { x = spot.x + spot.w + 24; y = Math.min(H - bh - 16, spot.y + spot.h / 2 - bh / 2); }   // next to the button in the menu
   if (side) x = spot.x - bw - 24;
   if (spot && !corner && y < spot.y + spot.h + 6 && y + bh > spot.y - 6 && x < spot.x + spot.w && x + bw > spot.x) {   // never on top of what it is about: move the page up a little, or else the card
     const up = Math.ceil(spot.y + spot.h + 12 - y);
     if (!low && up <= (s.tab === 'tanks' ? 240 : 140) && window.scrollY === base) raise(up); else y = spot.y - bh - 14;
   }
   y = Math.max(8, y); box.style.left = x + 'px'; box.style.top = y + 'px';
-  const down = phone && target && target.y > y + bh - 4 && target.y - y - bh < 40; if (target && (down || corner)) { box.dataset.arr = down ? 'down' : 'up'; box.style.setProperty('--ax', Math.max(24, Math.min(bw - 24, target.x + target.w / 2 - x)) + 'px'); }
+  const down = phone && target && target.y > y + bh - 4 && target.y - y - bh < 40; if (inMenu && spot) { box.dataset.arr = 'left'; box.style.setProperty('--ay', Math.max(24, Math.min(bh - 24, spot.y + spot.h / 2 - y)) + 'px'); }
+  else if (target && (down || corner)) { box.dataset.arr = down ? 'down' : 'up'; box.style.setProperty('--ax', Math.max(24, Math.min(bw - 24, target.x + target.w / 2 - x)) + 'px'); }
   t.hot = [nav, s.live ? null : spot]; tourMove([page, nav, spot], glide);
   tourCover(tourLive().map(e => { const r = e.getBoundingClientRect(); return {x: r.x, y: r.y, w: r.width, h: r.height}; }));
 }

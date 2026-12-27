@@ -85,7 +85,7 @@ const refsPage = () => `<h1 tabindex="-1">References</h1>${thanksCard()}<p class
 function openInfo(id) {
   if (!infoOpen) infoFrom = window.scrollY;
   leaveNo++;   // a tab tapped just before no longer opens on top of this
-  infoOpen = id; document.documentElement.dataset.tab = 'info';
+  infoOpen = id; document.documentElement.dataset.tab = 'info'; navSoon();
   document.querySelectorAll('#tabs button, #iconbar button').forEach(b => b.classList.remove('on'));
   ['buy', 'fish', 'tanks', 'breed'].forEach(k => $(k + 'View').classList.add('hidden'));
   $('unitRow').classList.add('hidden');

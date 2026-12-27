@@ -1100,7 +1100,7 @@
     --or: #ff9a3d; --org: linear-gradient(100deg, #f8a85f, #ee7f2c); --orink: #331500; --ortxt: #ffb066; --goarr: #c9601a;
     --hood: linear-gradient(#142338, #0a1423); --lampbar: linear-gradient(#2f4b6c, #1a3049); --frame: linear-gradient(90deg, #0a1420, #22384f 45%, #0d1a29); --frameh: linear-gradient(#2a435e, #0f1d2d);
     --cabn: linear-gradient(#13243a, #0b1626 70%); --cabl: #ffffff1c; --door: #0e1e32; --gline: rgba(169, 216, 255, .55); --glassl: #6fa8d8a0;
-    --join: #6fa3d0; --barq: linear-gradient(#46739b, #335a80); --barnow: linear-gradient(#a8dbff, #4aa3ee); --baror: linear-gradient(#ffb566, #ee7f2c); --conea: .3; --coneb: .05; --title2: #ffe3b0; --good: #7fd489; --menu: linear-gradient(#0f1c2e, #0a1423); --sqb: #ffffff14;
+    --join: #6fa3d0; --barq: linear-gradient(#46739b, #335a80); --barnow: linear-gradient(#a8dbff, #4aa3ee); --baror: linear-gradient(#ffb566, #ee7f2c); --conea: .3; --coneb: .05; --title2: #ffe3b0; --good: #7fd489; --menu: linear-gradient(#0f1c2e, #0a1423); --menua: #0f1c2e; --menub: #081220; --sqb: #ffffff14;
     --bg: #09121f; --bg-top: #0a1629; --card: #0e1e32; --card-hi: #1a3049; --chip: #1a3049; --line-hi: #2f4b6c; --hair: #ffffff1c; --nav-bg: #0a1626; --icon: #8ea6c0;
   }
   :root[data-theme="light"] {
@@ -1111,7 +1111,7 @@
     --or: #ee8a3c; --ortxt: #b9560f;
     --hood: linear-gradient(#fff, #dbeaf6); --lampbar: linear-gradient(#fff, #cfe1f0); --frame: linear-gradient(90deg, #b9d3e8, #fff 45%, #cfe1f0); --frameh: linear-gradient(#fff, #cfe1f0);
     --cabn: linear-gradient(#fff, #e6f2fb 75%); --cabl: #1d5a8a2e; --door: #f8fcff; --gline: rgba(255, 255, 255, .95); --glassl: #7db4dc;
-    --join: #5b93bd; --barq: linear-gradient(#bfe0f8, #86bff0); --barnow: linear-gradient(#3d9be6, #1272bd); --conea: .75; --coneb: .25; --title2: #24527c; --good: #3f9141; --menu: linear-gradient(#fff, #eef6fc); --sqb: #1272bd17;
+    --join: #5b93bd; --barq: linear-gradient(#bfe0f8, #86bff0); --barnow: linear-gradient(#3d9be6, #1272bd); --conea: .75; --coneb: .25; --title2: #24527c; --good: #3f9141; --menu: linear-gradient(#fff, #eef6fc); --menua: #fff; --menub: #e6f2fb; --sqb: #1272bd17;
     --bg: #eaf4fc; --bg-top: #dff0fc; --card: #fff; --card-hi: #e2f1fc; --chip: #d5ecfc; --line-hi: #b5d4eb; --hair: #1d5a8a2e; --nav-bg: #fff; --icon: #6a87a1;
   }
   body { background: linear-gradient(var(--bg-top), transparent 460px) no-repeat, var(--bg); }
@@ -1144,7 +1144,8 @@
     main > .foot { margin-top: 40px; }
     .iconbar { display: none; }
   }
-  @media (min-width: 641px) and (max-width: 1120px) { .tabs button svg { display: none; } .tabs button { padding: 0 12px; } .bname { display: none; } }
+  .tabs button i, .themebtn span, .setbtn span, .navtanks, .navmore { display: none; }
+  @media (min-width: 641px) and (max-width: 1099px) { .tabs button svg { display: none; } .tabs button { padding: 0 12px; } .bname { display: none; } }
   @media (min-width: 641px) and (max-width: 800px) { .tabs button { padding: 0 9px; font-size: .86rem; } .menubar { gap: 6px; } .menuright { gap: 5px; } .menubar .themebtn { display: none; } #plusBtn { padding: 0 12px; } .brand { flex: none; } }
   @media (max-width: 640px) {
     main { padding: 0 0 calc(92px + env(safe-area-inset-bottom)); }
@@ -1481,10 +1482,52 @@
 
   @media (min-width: 641px) and (max-width: 1000px) { #fishView .lkchips { flex-basis: calc(22vw - 52px); } .lklidrow .chip .stag { display: none; } }   /* no room for the tag here; the line under the tank says it is a sample */
 
-  /* ----- computers: the tank on the left, a panel with what you can do on the right (look.js: sideMQ) ----- */
+  /* ----- computers: the menu on the left (look.js: navDraw). A slim strip; .wide is with names: always on a big screen, else while you point at it (.open) ----- */
+  :root { --mw: 0px; }
   @media (min-width: 1100px) and (min-height: 521px) {
-    .sp { --sw: clamp(372px, 28.5vw, 470px); position: relative; display: grid; grid-template-columns: minmax(0, 1fr) var(--sw); align-items: start; min-height: calc(100vh - 68px); background: linear-gradient(var(--cabl), var(--cabl)) right var(--sw) top / 1px 100% no-repeat, linear-gradient(color-mix(in srgb, var(--door) 45%, var(--bg)) 0 0) right / var(--sw) 100% no-repeat; }
-    .sp.low { min-height: calc(100vh - 132px); }
+    :root { --mw: 84px; --c1: 66px; } main { padding-left: var(--mw); }
+    .menubar { position: fixed; z-index: 45; left: 0; top: 0; bottom: 0; flex-direction: column; align-items: stretch; gap: 0; box-sizing: border-box; width: var(--mw); height: auto; padding: 12px 9px; overflow: hidden; background: linear-gradient(var(--menua), var(--menub)); box-shadow: 1px 0 0 var(--cabl); transition: width .16s ease-out; }
+    .menubar.wide { width: 248px; } .menubar.open { box-shadow: 1px 0 0 var(--cabl), 14px 0 40px #0009; }
+    .menubar .brand { flex: none; gap: 0; min-width: 0; height: 44px; margin: 0 0 8px; } .menubar .brand .logo { display: grid; place-items: center; width: var(--c1); height: 36px; } .menubar .brand .logo svg { width: 45px; height: 36px; } .menubar .bname { display: none; } .menubar.wide .bname { display: flex; }
+    .menubar .tabs { display: flex; flex-direction: column; gap: 3px; padding: 0; border: 0; border-radius: 0; background: none; }
+    .menubar .tabs [data-t="fish"] { order: 1; } .menubar .tabs [data-t="breed"] { order: 2; } .menubar .tabs [data-t="buy"] { order: 3; }
+    .menubar .tabs button, .menubar #plusBtn { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; width: 100%; height: 54px; min-height: 0; padding: 0; border-radius: 15px; font-size: .8rem; font-weight: 800; line-height: 1.1; }
+    .menubar .tabs button svg { display: block; width: 28px; height: 24px; } .menubar .tabs button span { display: none; } .menubar .tabs button i { display: block; font-style: normal; }
+    .menubar.wide .tabs button, .menubar.wide #plusBtn { flex-direction: row; justify-content: flex-start; gap: 0; font-size: 1rem; } .menubar.wide .tabs button svg, .menubar.wide #plusBtn svg { flex: none; margin: 0 calc((var(--c1) - 28px) / 2); } .menubar.wide #plusBtn svg { margin: 0 calc((var(--c1) - 22px) / 2); } .menubar.wide .tabs button span { display: block; } .menubar.wide .tabs button i { display: none; }
+    .menubar .tabs button:not(.on):hover, .nvs:not(.on):hover, .nvt:hover, .nvf:hover, .nva:hover { background: color-mix(in srgb, var(--ink) 9%, transparent); }
+    .menubar button:focus-visible { outline: 2.5px solid var(--acc); outline-offset: -3px; }
+
+    .navtanks { order: 1; display: block; flex: 1 1 0; min-height: 0; margin: 9px 0; padding: 9px 0 0; border-top: 1px solid var(--cabl); overflow: hidden auto; scrollbar-width: none; -webkit-mask: linear-gradient(#0000, #000 9px calc(100% - 14px), #0000); mask: linear-gradient(#0000, #000 9px calc(100% - 14px), #0000); } .navtanks::-webkit-scrollbar { display: none; }
+    .nvhead { display: none; margin: 0 0 6px 12px; color: var(--soft); font: 800 .84rem var(--font); }
+    .navtanks button { border: 0; background: none; color: var(--ink); font: 700 .97rem var(--font); cursor: pointer; }
+    .nvg { position: relative; margin: 0 0 6px; border-radius: 14px; background: color-mix(in srgb, var(--ink) 6%, transparent); overflow: hidden; } .nvg.on { box-shadow: inset 0 0 0 2px var(--join); }
+    .nvh { display: flex; } .nvf { display: none; flex: none; width: var(--c1); height: 28px; padding: 0; color: var(--soft) !important; } .nvf svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; } .nvf[aria-expanded="false"] svg { transform: rotate(-90deg); }
+    .nvt { flex: 1; display: flex; align-items: center; min-width: 0; height: 28px; padding: 0 5px; } .nvt b { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: .76rem; font-weight: 800; } .nvt em { display: none; }
+    .menubar:not(.wide) .todo .nvh::after { content: ''; position: absolute; right: 4px; top: 4px; width: 9px; height: 9px; border-radius: 9px; background: var(--or); } .menubar:not(.wide) .todo .nvt { padding-right: 14px; }
+    .menubar.wide .nvf { display: grid; place-items: center; } .menubar.wide .nvh:not(:has(.nvf)) .nvt { padding-left: var(--c1); } .menubar.wide .nvt { padding: 0 10px 0 0; text-align: left; } .menubar.wide .nvt b { font-size: 1rem; } .menubar.wide .nvt em { display: block; margin-left: 8px; color: var(--soft); font: 700 .84rem var(--font); white-space: nowrap; } .menubar.wide .todo .nvt em { color: var(--ortxt); }
+    .nvs { display: flex; align-items: center; width: 100%; height: 34px; padding: 0; border-radius: 11px; text-align: left; } .nvs canvas { flex: none; display: block; margin: 0 calc((var(--c1) - 38px) / 2); image-rendering: pixelated; } .nvs span, .nvs small { display: none; } .nvs.on { background: color-mix(in srgb, var(--ink) 17%, transparent); }
+    .menubar.wide .nvs span { display: block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .menubar.wide .nvs small { display: block; flex: none; margin-left: 7px; padding-right: 10px; color: var(--soft); font-size: .84rem; }
+    .navtanks .nva { display: block; width: 100%; height: 30px; padding: 0; border-radius: 11px; color: var(--acc); font-weight: 800; } .nva i { font-size: .82rem; font-style: normal; } .nva span { display: none; } .menubar.wide .nva { padding-left: 14px; text-align: left; } .menubar.wide .nva i { display: none; } .menubar.wide .nva span { display: inline; }
+
+    .menubar .menuright { order: 2; flex: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; } .menubar #plusBtn { height: 52px; margin-bottom: 4px; } .menubar #plusBtn svg { width: 22px; height: 22px; }
+    .menubar :is(.themebtn, .setbtn) { display: flex; align-items: center; width: 100%; height: 34px; border-radius: 12px; background: none; color: var(--soft); font: 700 .95rem var(--font); } .menubar :is(.themebtn, .setbtn):hover { background: color-mix(in srgb, var(--ink) 9%, transparent); } .menubar :is(.themebtn, .setbtn) svg { flex: none; width: 21px; height: 21px; margin: 0 calc((var(--c1) - 21px) / 2); } .menubar.wide :is(.themebtn, .setbtn) span { display: block; }
+    .totop { left: calc(var(--mw) + 24px); } #toast { left: calc(50% + var(--mw) / 2); }
+    .plusfan { left: calc(var(--mw) + 14px); right: auto; top: auto; bottom: 14px; justify-items: start; } .plusfan .fab { order: 1; margin: 0; }
+  }
+  @media (min-width: 1100px) and (min-height: 521px) and (hover: none) and (max-width: 1599px) { .navmore { flex: none; display: grid; place-items: center; order: -1; width: var(--c1); height: 38px; padding: 0; border: 0; border-radius: 12px; background: none; color: var(--soft); cursor: pointer; } .navmore svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; } }
+  @media (min-width: 1600px) and (min-height: 521px) {
+    :root { --mw: 248px; --c1: 48px; } .menubar { padding: 16px 14px 14px; } .menubar .brand { margin-bottom: 14px; } .menubar .brand .logo { margin-right: 8px; } .menubar .tabs button { height: 44px; } .nvhead { display: block; } .navtanks { margin: 14px 0 10px; padding-top: 14px; }
+    .nvf, .nvt { height: 36px; } .nvf { width: 36px; } .menubar.wide .nvh:not(:has(.nvf)) .nvt { padding-left: 14px; } .nvs { --c1: 58px; width: calc(100% - 12px); margin: 0 6px 3px; } .nvs:last-child { margin-bottom: 7px; } .nvs canvas { margin-left: 14px; margin-right: 10px; } .navtanks .nva { height: 34px; }
+    .menubar .menuright { grid-template-columns: 1fr 1fr; gap: 8px; } .menubar #plusBtn { grid-column: 1 / -1; height: 48px; margin: 0; } .menubar.wide #plusBtn { justify-content: center; } .menubar.wide #plusBtn svg { margin: 0 8px 0 0; } .menubar :is(.themebtn, .setbtn) { justify-content: center; height: 40px; background: color-mix(in srgb, var(--ink) 7%, transparent); } .menubar :is(.themebtn, .setbtn) svg { margin: 0 7px 0 0; }
+  }
+  @media (min-width: 1100px) and (min-height: 521px) and (max-width: 1290px) { .spl .lkpills { flex-direction: column; } }   /* a narrow tank: the labels go under each other, away from the age */
+  @media (min-width: 1100px) and (min-height: 521px) and (max-height: 720px) { .menubar { padding-top: 8px; padding-bottom: 6px; } .menubar .brand { margin-bottom: 4px; } .menubar .tabs button { height: 44px; gap: 1px; font-size: .76rem; } .menubar .tabs button svg { height: 21px; } .menubar #plusBtn { height: 44px; gap: 1px; } .menubar :is(.themebtn, .setbtn) { height: 28px; } .navtanks { margin: 5px 0; } }
+  @media (prefers-reduced-motion: reduce) { .menubar { transition: none !important; } }
+
+  /* ----- computers: the tank in the middle, a panel with what you can do on the right (look.js: sideMQ) ----- */
+  @media (min-width: 1100px) and (min-height: 521px) {
+    .sp { --sw: clamp(372px, calc((100vw - var(--mw)) * .285), 470px); position: relative; display: grid; grid-template-columns: minmax(0, 1fr) var(--sw); align-items: start; min-height: 100vh; background: linear-gradient(var(--cabl), var(--cabl)) right var(--sw) top / 1px 100% no-repeat, linear-gradient(color-mix(in srgb, var(--door) 45%, var(--bg)) 0 0) right / var(--sw) 100% no-repeat; }
+    .sp.low { min-height: calc(100vh - 64px); }
     .spl, .spr { position: sticky; min-width: 0; } .spr { padding: 18px 20px 22px; box-sizing: border-box; } .spl { padding-bottom: 18px; } .low > .spl { z-index: 5; }   /* the lamp light shines over the edge of the lid */
    
     .spr > *, .spr .card { max-width: none; } .spr .card { margin: 0 0 12px; padding: 16px 18px; } .spr .fsub { margin: 0 2px 14px; font-size: 1.02rem; line-height: 1.4; } .spr > .fpane { padding: 0; }
@@ -1493,17 +1536,17 @@
     .spb, .spt { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 14px; align-items: start; } .spb.one { display: block; } .spb .card, .spb .upcard, .spb .lkgo { margin: 0 0 14px !important; }
 
     /* My tanks */
-    .spr .htabrow { justify-content: flex-start; margin: -2px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--cabl); } .spr #homeMain { margin: 0; } .spr .hroom { margin: 16px 0 0 !important; }
+    .spr .htabrow { display: none; } :is(#tanksView, #buyTop) { --th: clamp(420px, calc(100vh - 326px), 660px); } .spr #homeMain { margin: 0; } .spr .hroom { margin: 16px 0 0 !important; }
     .spt { grid-template-rows: auto 1fr; gap: 0 22px; } .spt #homeRows { grid-column: 1; margin-top: 14px; } .spt #homeMix { grid-column: 2; grid-row: 1 / 3; } .spt.flip #homeMore { grid-row: 1 / 3; } .spt.flip #homeMix { grid-row: 1; } .spt.flip #homeRows { grid-column: 2; grid-row: 2; } .spt.nomix #homeRows { grid-column: 2; grid-row: 1; margin-top: 0; } .spt.nomix #homeMix { display: none; } .spt .folds { display: block; margin: 0; } .spt .folds .foldh:not(:first-child) { border-top: 1px solid var(--hair) !important; } .spt .card { margin: 0; } .spt .sechead { margin-top: 4px; }
 
     .bsts.row.tight { gap: 0 34px; } .tight .bst { padding: 15px 15px 14px; grid-template-columns: 30px minmax(0, 1fr); } .tight .bst .n { width: 30px; height: 30px; } .tight .bst .lkpill { grid-column: 2; justify-self: start; margin-top: 6px; } .tight .bst .t b { font-size: 1.04rem; } .tight .bst .t small { font-size: .9rem; }
     .bsts.row.tight .bst + .bst::before { left: -36.5px; width: 34px; } .bsts.row.tight .bst + .bst::after { left: -33px; top: calc(50% - 14px); width: 28px; height: 28px; font-size: .95rem; }
 
     /* My fish */
-    section.lidr > .subtabs { left: auto !important; right: clamp(66px, calc(2.2vw + 54px), 96px); transform: none !important; } #fishView.lidr > .subtabs { width: 400px; } #fishView.lidr .lkchips { flex-basis: calc(100% - 560px); } #breedView.lidr .lkchips { flex-basis: calc(100% - 440px); }
-    .lklidrow .chips.names .chip span { display: inline; } .chips:not(.names) .chip:not(.on) span:not(.stag) { display: none; } #fishView .lkchips { flex-basis: calc(50vw - 330px); } #breedView .lkchips { flex-basis: calc(50vw - 240px); } .chips.names .chip { padding: 0 13px 0 9px; font-weight: 700; }
-    .tall .lk.in { height: clamp(430px, calc(100vh - 145px), 1100px); } .tall .fishmid { top: 90px; bottom: 110px; height: auto; }
-    .spr .ovpc .lkboxes { --n: 2 !important; } .spr .ovtri { grid-auto-flow: row; } .spr .lkbox { min-height: 104px; box-sizing: border-box; } .spr .tktop { display: block; } .spr .tktop .lkgo { margin: 0 0 12px; } .spr .tktop .scnote ~ .scsay { display: block; margin: 0 4px 14px; padding: 0; border: 0; } .spr .pc2 { display: block; } .spr .sheet { margin: 0 0 12px; }
+    section.lidr > .subtabs { left: auto !important; right: clamp(66px, calc(2.2vw + 54px), 96px); transform: none !important; } #breedView.lidr .lkchips { flex-basis: calc(100% - 440px); }
+    .lklidrow .chips.names .chip span { display: inline; } .chips:not(.names) .chip:not(.on) span:not(.stag) { display: none; } #breedView .lkchips { flex-basis: calc((100vw - var(--mw)) / 2 - 240px); } .chips.names .chip { padding: 0 13px 0 9px; font-weight: 700; }
+    .tall .lk.in { height: clamp(430px, calc(100vh - 77px), 1100px); } .tall .fishmid { top: 90px; bottom: 110px; height: auto; }
+    .spr .ovpc .lkboxes { --n: 2 !important; } .spr .ovpc .lkbox:last-child:nth-child(odd) { grid-column: 1 / -1; } .spr .ovtri { grid-auto-flow: row; } .spr .lkbox { min-height: 104px; box-sizing: border-box; } .spr .tktop { display: block; } .spr .tktop .lkgo { margin: 0 0 12px; } .spr .tktop .scnote ~ .scsay { display: block; margin: 0 4px 14px; padding: 0; border: 0; } .spr .pc2 { display: block; } .spr .sheet { margin: 0 0 12px; }
 
     /* Breeding */
     .spl .lk.in:not(.scale, .grow) { min-height: 430px; } .spl .bbox.small { right: 12%; width: 220px; } .spl .mumtank .fishmid { left: 60px; right: 34%; } .spw.fsubrow .fsub { margin: 0 4px; }
@@ -1534,7 +1577,7 @@
   @keyframes tourring { 50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--or) 32%, transparent); } }
   .tourbox { position: absolute; box-sizing: border-box; width: min(440px, calc(100% - 20px)); max-height: calc(100% - 16px); overflow: visible; padding: 16px 18px 18px; border: 1.5px solid var(--line-hi); border-radius: 24px; background: var(--card); color: var(--ink); touch-action: pan-y; }
   .tourbox::after { content: ''; position: absolute; left: var(--ax); width: 18px; height: 18px; margin-left: -9px; background: var(--card); border: solid var(--line-hi); border-width: 0 1.5px 1.5px 0; display: none; }
-  .tourbox[data-arr="down"]::after { display: block; bottom: -10.5px; transform: rotate(45deg); } .tourbox[data-arr="up"]::after { display: block; top: -10.5px; transform: rotate(225deg); }
+  .tourbox[data-arr="down"]::after { display: block; bottom: -10.5px; transform: rotate(45deg); } .tourbox[data-arr="up"]::after { display: block; top: -10.5px; transform: rotate(225deg); } .tourbox[data-arr="left"]::after { display: block; left: -1.5px; top: calc(var(--ay) - 9px); transform: rotate(135deg); }
   .tourbox h2 { margin: 0; font-size: 1.3rem; line-height: 1.25; outline: none; } .tourbox p { margin: 6px 0 14px; color: var(--ink); font-size: 1rem; line-height: 1.45; font-weight: 600; }
   .tourtop { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .tourskip { flex: none; min-height: 44px; margin: -8px -8px -8px 0; padding: 0 8px; border: 0; background: none; color: var(--soft); font: 700 .95rem var(--font); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
@@ -1567,17 +1610,19 @@
 <main>
   <div class="menubar">
   <header class="top">
+    <button type="button" class="navmore" id="navMore" aria-label="Show the names" aria-expanded="false" onclick="navWide(!navUp)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <div class="brand">
       <div class="logo"><svg viewBox="0 0 20 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="8" y="0" width="10" height="1" class="lw1"/><rect x="7" y="1" width="12" height="1" class="lw2"/><rect x="6" y="2" width="3" height="1" class="lw2"/><rect x="9" y="2" width="4" height="1" fill="#16233a"/><rect x="13" y="2" width="4" height="1" class="lw2"/><rect x="17" y="2" width="1" height="1" fill="#fff"/><rect x="18" y="2" width="2" height="1" class="lw2"/><rect x="6" y="3" width="2" height="1" class="lw2"/><rect x="8" y="3" width="1" height="1" fill="#16233a"/><rect x="9" y="3" width="4" height="1" fill="#ffa04d"/><rect x="13" y="3" width="2" height="1" fill="#16233a"/><rect x="15" y="3" width="5" height="1" class="lw2"/><rect x="1" y="4" width="2" height="1" fill="#16233a"/><rect x="6" y="4" width="1" height="1" class="lw2"/><rect x="7" y="4" width="1" height="1" fill="#16233a"/><rect x="8" y="4" width="1" height="1" fill="#ffa04d"/><rect x="9" y="4" width="6" height="1" fill="#ffb070"/><rect x="15" y="4" width="1" height="1" fill="#16233a"/><rect x="16" y="4" width="4" height="1" class="lw2"/><rect x="0" y="5" width="1" height="1" fill="#16233a"/><rect x="1" y="5" width="2" height="1" fill="#ffb070"/><rect x="3" y="5" width="1" height="1" fill="#16233a"/><rect x="6" y="5" width="1" height="1" fill="#16233a"/><rect x="7" y="5" width="9" height="1" fill="#ffb070"/><rect x="16" y="5" width="1" height="1" fill="#16233a"/><rect x="17" y="5" width="3" height="1" class="lw2"/><rect x="0" y="6" width="1" height="1" fill="#16233a"/><rect x="1" y="6" width="1" height="1" fill="#ff7d2a"/><rect x="2" y="6" width="2" height="1" fill="#ffb070"/><rect x="4" y="6" width="2" height="1" fill="#16233a"/><rect x="6" y="6" width="8" height="1" fill="#ffb070"/><rect x="14" y="6" width="2" height="1" fill="#fff"/><rect x="16" y="6" width="1" height="1" fill="#ffb070"/><rect x="17" y="6" width="1" height="1" fill="#16233a"/><rect x="18" y="6" width="2" height="1" class="lw2"/><rect x="1" y="7" width="1" height="1" fill="#16233a"/><rect x="2" y="7" width="2" height="1" fill="#ff7d2a"/><rect x="4" y="7" width="1" height="1" fill="#ffb070"/><rect x="5" y="7" width="8" height="1" fill="#ff7d2a"/><rect x="13" y="7" width="1" height="1" fill="#fff"/><rect x="14" y="7" width="2" height="1" fill="#16233a"/><rect x="16" y="7" width="1" height="1" fill="#fff"/><rect x="17" y="7" width="1" height="1" fill="#ff7d2a"/><rect x="18" y="7" width="1" height="1" fill="#16233a"/><rect x="19" y="7" width="1" height="1" class="lw2"/><rect x="2" y="8" width="1" height="1" fill="#16233a"/><rect x="3" y="8" width="10" height="1" fill="#ff7d2a"/><rect x="13" y="8" width="1" height="1" fill="#fff"/><rect x="14" y="8" width="2" height="1" fill="#16233a"/><rect x="16" y="8" width="1" height="1" fill="#fff"/><rect x="17" y="8" width="1" height="1" fill="#ff7d2a"/><rect x="18" y="8" width="1" height="1" fill="#16233a"/><rect x="19" y="8" width="1" height="1" class="lw2"/><rect x="2" y="9" width="1" height="1" fill="#16233a"/><rect x="3" y="9" width="7" height="1" fill="#ff7d2a"/><rect x="10" y="9" width="1" height="1" fill="#ffa04d"/><rect x="11" y="9" width="3" height="1" fill="#ff7d2a"/><rect x="14" y="9" width="2" height="1" fill="#fff"/><rect x="16" y="9" width="2" height="1" fill="#ff7d2a"/><rect x="18" y="9" width="1" height="1" fill="#16233a"/><rect x="19" y="9" width="1" height="1" class="lw2"/><rect x="1" y="10" width="1" height="1" fill="#16233a"/><rect x="2" y="10" width="2" height="1" fill="#ff7d2a"/><rect x="4" y="10" width="1" height="1" fill="#e05a12"/><rect x="5" y="10" width="4" height="1" fill="#ff7d2a"/><rect x="9" y="10" width="2" height="1" fill="#ffa04d"/><rect x="11" y="10" width="5" height="1" fill="#ff7d2a"/><rect x="16" y="10" width="2" height="1" fill="#b8420a"/><rect x="18" y="10" width="1" height="1" fill="#16233a"/><rect x="19" y="10" width="1" height="1" class="lw2"/><rect x="0" y="11" width="1" height="1" fill="#16233a"/><rect x="1" y="11" width="1" height="1" fill="#ff7d2a"/><rect x="2" y="11" width="2" height="1" fill="#e05a12"/><rect x="4" y="11" width="2" height="1" fill="#16233a"/><rect x="6" y="11" width="11" height="1" fill="#ff7d2a"/><rect x="17" y="11" width="1" height="1" fill="#16233a"/><rect x="18" y="11" width="2" height="1" class="lw2"/><rect x="0" y="12" width="1" height="1" fill="#16233a"/><rect x="1" y="12" width="2" height="1" fill="#e05a12"/><rect x="3" y="12" width="1" height="1" fill="#16233a"/><rect x="6" y="12" width="1" height="1" fill="#16233a"/><rect x="7" y="12" width="9" height="1" fill="#e05a12"/><rect x="16" y="12" width="1" height="1" fill="#16233a"/><rect x="17" y="12" width="3" height="1" class="lw2"/><rect x="1" y="13" width="2" height="1" fill="#16233a"/><rect x="6" y="13" width="1" height="1" class="lw2"/><rect x="7" y="13" width="2" height="1" fill="#16233a"/><rect x="9" y="13" width="6" height="1" fill="#e05a12"/><rect x="15" y="13" width="1" height="1" fill="#16233a"/><rect x="16" y="13" width="4" height="1" class="lw2"/><rect x="7" y="14" width="2" height="1" class="lw2"/><rect x="9" y="14" width="6" height="1" fill="#16233a"/><rect x="15" y="14" width="4" height="1" class="lw2"/><rect x="8" y="15" width="10" height="1" class="lw3"/></svg></div>
       <div><span class="bname"><b>TankGrowth</b><em class="stag">Alpha</em></span><small>Know how big your fish will get, and when to upgrade</small></div>
     </div>
-    <div class="menuright"><button type="button" class="fab" id="plusBtn" aria-haspopup="dialog" onclick="plusMenu()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5l1-4.3L16 4.7a1.8 1.8 0 0 1 2.6 0l.7.7a1.8 1.8 0 0 1 0 2.6L8.8 18.5zM14 6.7l3.3 3.3"/></svg>Log</button><button type="button" class="themebtn" id="themeBtn"></button><button type="button" class="setbtn" id="setBtn" aria-haspopup="dialog" aria-label="Settings" title="Settings" onclick="setOpen(this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h5M14 8h6M4 16h7M16 16h4"/><circle cx="11.5" cy="8" r="2.3"/><circle cx="13.500" cy="16" r="2.3"/></svg></button></div>
+    <div class="menuright"><button type="button" class="fab" id="plusBtn" aria-haspopup="dialog" onclick="plusMenu()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5l1-4.3L16 4.7a1.8 1.8 0 0 1 2.6 0l.7.7a1.8 1.8 0 0 1 0 2.6L8.8 18.5zM14 6.7l3.3 3.3"/></svg>Log</button><button type="button" class="themebtn" id="themeBtn"></button><button type="button" class="setbtn" id="setBtn" aria-haspopup="dialog" aria-label="Settings" title="Settings" onclick="setOpen(this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h5M14 8h6M4 16h7M16 16h4"/><circle cx="11.5" cy="8" r="2.3"/><circle cx="13.500" cy="16" r="2.3"/></svg><span>Settings</span></button></div>
     <div class="row" id="unitRow">
       <div class="seg" id="units" aria-label="Length units"><button data-u="in">in</button><button data-u="cm" class="on">cm</button></div>
       <div class="seg" id="vunits" aria-label="Volume units"><button data-v="gal">gal</button><button data-v="L" class="on">L</button></div>
     </div>
   </header>
   <nav class="tabs" id="tabs"><button data-t="buy">Before you buy</button><button data-t="fish">My fish</button><button data-t="tanks" class="on">My tanks</button><button data-t="breed">Breeding</button></nav>
+  <div class="navtanks" id="navTanks" role="group" aria-label="Your tanks and fish"></div>
   </div>
   <nav class="iconbar" id="iconbar" aria-label="Pages"></nav>
   <button type="button" class="totop" id="toTop" aria-label="Back to top" onclick="toTop()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6M6 11.5 12 5.5l6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -3346,7 +3391,7 @@ function init() {
   });
   $('iconbar').innerHTML = [...document.querySelectorAll('#tabs button')].map(b => `<button type="button" data-t="${b.dataset.t}" class="${b.className}" aria-label="${b.textContent}">${pixIcon(TAB_ICONS[b.dataset.t])}<span aria-hidden="true">${TAB_WORDS[b.dataset.t]}</span></button>`).join('')
     + `<button type="button" class="lognav" id="logBtn" aria-haspopup="dialog" onclick="plusMenu()">${$('plusBtn').querySelector('svg').outerHTML}<span>Log</span></button>`;   // not a page: it opens the menu of things to log
-  document.querySelectorAll('#tabs button').forEach(b => { b.innerHTML = pixIcon(TAB_ICONS[b.dataset.t]).replace('<svg', '<svg aria-hidden="true"') + b.textContent; });
+  document.querySelectorAll('#tabs button').forEach(b => { b.innerHTML = pixIcon(TAB_ICONS[b.dataset.t]).replace('<svg', '<svg aria-hidden="true"') + `<span>${b.textContent}</span><i aria-hidden="true">${TAB_WORDS[b.dataset.t]}</i>`; b.setAttribute('aria-label', b.textContent); });
   const pickTab = e => { const tab = e.target.closest('button[data-t]'); if (!tab) return;
     if (tab.classList.contains('on')) { toTop(); return; }   // tapping the page you are on takes you up
     const t = tab.dataset.t; tankLeave(t, () => { followTank(t); showTab(t); window.scrollTo(0, 0); }); };
@@ -3378,7 +3423,7 @@ function applyTheme(t) {
   document.documentElement.dataset.theme = t;
   document.querySelector('meta[name=theme-color]').content = t === 'light' ? '#cde8fb' : '#0a1629';
   const b = $('themeBtn'), label = `Switch to ${t === 'light' ? 'dark' : 'light'} mode`;
-  b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${THEME_ICONS[t]}</svg>`;
+  b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${THEME_ICONS[t]}</svg><span aria-hidden="true">${t === 'light' ? 'Dark' : 'Light'}</span>`;
   b.setAttribute('aria-label', label); b.title = label;
 }
 function redrawTheme(t) { applyTheme(t); if (!infoOpen) showTab(curTab); }   // redraws the screen that is open
@@ -4339,7 +4384,7 @@ function renderFish() {
   const F = showForm ? null : fishFacts(f);
   const head = (ask, sub, pic) => `<div class="vhead"><div><h1>My fish</h1>${ask ? `<p class="ask-h">${ask}</p>` : ''}<p class="sub">${sub}</p></div>${pic ? `<div class="ava">${smallFish(pic, 50)}</div>` : ''}</div>`;
   const chips = () => `<div class="chips">${DB.fish.map(x => { const on = x.id === f.id;
-    return `<button type="button" class="chip${on ? ' on' : ''}" aria-pressed="${on}" aria-label="${esc(x.name)}" title="${esc(x.name)}" onclick="selectFish('${x.id}')">${smallFish(lookNow(x), 34)}${on || sideMQ.matches ? `<span>${esc(lidName(x.name))}</span>` : ''}${isSample(x) ? SAMPLE_TAG : ''}</button>`; }).join('')}</div>`;
+    return `<button type="button" class="chip${on ? ' on' : ''}" aria-pressed="${on}" aria-label="${esc(x.name)}" title="${esc(x.name)}" onclick="selectFish('${x.id}')">${smallFish(lookNow(x), 34)}${on ? `<span>${esc(lidName(x.name))}</span>` : ''}${isSample(x) ? SAMPLE_TAG : ''}</button>`; }).join('')}</div>`;
 
   if (showForm) {
     let h = head('', 'Each fish gets its own growth curve, tank plan and care notes.');
@@ -4359,7 +4404,7 @@ function renderFish() {
   }
 
   const kind = `${esc(kindOf(F.sp, f.sex))} &middot; about ${fmtAge(F.age).replace('about ', '')} old${mumOf(f.id) ? ` &middot; <button type="button" class="linkbtn" onclick="homeBreed('${mumOf(f.id).id}')">Breeding</button>` : ''}`;
-  let h = `<h1 class="vh">My fish: ${esc(f.name)}</h1>` + lkLid(chips(), '', `<button type="button" class="chip add" onclick="toggleAdd()" aria-label="Add a fish">+</button><button type="button" class="lkic" onclick="fishEdit()" aria-label="Edit ${esc(f.name)}" title="Edit">${icon('pen')}</button>`) + `<div class="fstage bleed" id="fstage">${fishStage(f, F)}${fishTab === 'tank' ? '' : '<i class="lkledge"></i>'}</div>`;
+  let h = `<h1 class="vh">My fish: ${esc(f.name)}</h1>` + lkLid(sideMQ.matches ? '' : chips(), '', `${sideMQ.matches ? '' : '<button type="button" class="chip add" onclick="toggleAdd()" aria-label="Add a fish">+</button>'}<button type="button" class="lkic" onclick="fishEdit()" aria-label="Edit ${esc(f.name)}" title="Edit">${icon('pen')}</button>`) + `<div class="fstage bleed" id="fstage">${fishStage(f, F)}${fishTab === 'tank' ? '' : '<i class="lkledge"></i>'}</div>`;
   h += `<div class="subtabs" role="group" aria-label="View">${FISH_TABS.map(([k, t]) => `<button type="button" class="${k === fishTab ? 'on' : ''}" aria-pressed="${k === fishTab}" onclick="setFishTab('${k}')">${t}</button>`).join('')}</div>`;
   let notes = `<p class="fsub"><b>${esc(f.name)}</b> &middot; ${kind}</p>`;
   if (only) notes += `<p class="samplenote">This is a sample fish so you can look around. Changes to it aren't saved. ${addHint('fish', 'toggleAdd')}</p>`;
@@ -4376,8 +4421,7 @@ function renderFish() {
   }
   restore(v, keep);
   paintChipFish(v);
-  showChip(v); placeTabs();
-  sideNames(v);
+  showChip(v); placeTabs(); navSoon();
   lkPaint(v);
   if (fishTab === 'home' || fishTab === 'tank') { wireHero(); drawHero(); }
 }
@@ -5243,7 +5287,8 @@ addEventListener('load', () => {
 // ----- Computers: the tank on the left, and beside it a panel with what you can do -----
 // Only from 1100 px wide. Below that everything stays in one column. The width of the panel is also in look.css (--sw).
 const sideMQ = window.matchMedia('(min-width: 1100px) and (min-height: 521px)');
-const sideW = () => sideMQ.matches ? Math.max(372, Math.min(470, innerWidth * .285)) : 0, stageW = () => Math.round(document.documentElement.clientWidth - sideW());   // stageW: the room a tank gets
+const navMQ = window.matchMedia('(min-width: 1600px) and (min-height: 521px)'), navW = () => !sideMQ.matches ? 0 : navMQ.matches ? 248 : 84;   // the menu on the left (--mw in look.css): with names, or a slim strip
+const sideW = () => sideMQ.matches ? Math.max(372, Math.min(470, (innerWidth - navW()) * .285)) : 0, stageW = () => Math.round(document.documentElement.clientWidth - navW() - sideW());   // stageW: the room a tank gets
 function sideOpen(v, left, right) {   // puts what is already on the page into the two columns
   const g = document.createElement('div'); g.className = 'sp bleed'; g.innerHTML = '<div class="spl"></div><div class="spr"></div>'; v.append(g);
   g.children[0].append(...left); g.children[1].append(...right); sideStick(g); return g;
@@ -5254,13 +5299,61 @@ function sideUnder(g, list, wide = []) {   // what comes under the tank: the wid
   const [x, y] = b.children; list.forEach(e => (y.offsetHeight < x.offsetHeight ? y : x).append(e));
 }
 // While you scroll, the shorter column waits for the longer one instead of leaving a gap.
-const sideTop = c => { c.style.top = Math.min(68, innerHeight - c.offsetHeight) + 'px'; }, sideSee = new ResizeObserver(l => l.forEach(e => sideTop(e.target)));
+const sideTop = c => { c.style.top = Math.min(0, innerHeight - c.offsetHeight) + 'px'; }, sideSee = new ResizeObserver(l => l.forEach(e => sideTop(e.target)));
 function sideStick(g) { sideSee.disconnect(); [...g.children].forEach(c => { sideTop(c); sideSee.observe(c); }); }
 window.addEventListener('resize', () => document.querySelectorAll('.sp > *').forEach(sideTop));
-sideMQ.addEventListener('change', () => { if (!infoOpen) ({buy: render, fish: renderFish, tanks: renderTanks, breed: renderBreeding})[curTab](); });
+sideMQ.addEventListener('change', () => { navSoon(); if (!infoOpen) ({buy: render, fish: renderFish, tanks: renderTanks, breed: renderBreeding})[curTab](); });
 function sideNames(v) {   // every name beside its picture. No room next to the tabs in the middle: the tabs move over to the panel. Still too many: pictures only
   const row = v.querySelector('.lklidrow .chips'); v.classList.remove('lidr'); if (!row || !sideMQ.matches) return; const full = () => row.scrollWidth > row.clientWidth + 1;
   row.classList.add('names'); if (full()) v.classList.add('lidr'); if (full()) { row.classList.remove('names'); v.classList.remove('lidr'); }
+}
+
+// ----- Computers: the menu on the left -----
+// The pages, and under them your tanks with the fish that live in them. On a big screen it is always open. On a laptop it is a slim strip that gets wider,
+// over the page, when you point at it; everything in it stays at the same height, so nothing moves away from the mouse.
+let navUp = false, navHTML = '', navLit = null, navRaf = 0, navTimer = 0; const navFolds = {};   // navFolds: the tanks you folded or unfolded yourself
+const navSoon = () => { if (!navRaf) navRaf = requestAnimationFrame(() => { navRaf = 0; navDraw(); }); };
+const navBar = () => document.querySelector('.menubar');
+function navWide(on) {
+  clearTimeout(navTimer); navUp = on && sideMQ.matches && !navMQ.matches && !tour; navBar().classList.toggle('open', navUp); navBar().classList.toggle('wide', navUp || navMQ.matches && sideMQ.matches);
+  $('navMore').setAttribute('aria-expanded', navUp);
+}
+function navDraw() {
+  const box = $('navTanks'); if (navUp && (navMQ.matches || !sideMQ.matches)) navUp = false; navWide(navUp);
+  if (!sideMQ.matches) { if (navHTML) box.innerHTML = navHTML = ''; return; }
+  const at = id => { const i = homeList.findIndex(x => x.T.id === id); return i < 0 ? 999 : i; }, list = homeTanks().sort((a, b) => at(a.T.id) - at(b.T.id)), tanks = list.filter(x => !x.T.loose), loose = list.filter(x => x.T.loose);   // in the order My tanks has them
+  const page = infoOpen ? '' : curTab, mine = page === 'fish' && !adding ? DB.sel : null, link = mine && fishLink(DB.fish.find(f => f.id === mine) || {}), here = page === 'tanks' && !addingTank ? homeSel : link ? link.T.id : null;
+  const many = list.reduce((n, x) => n + x.M.gs.length, 0) > 8;   // then only the tank you are in shows its fish
+  const row = (g, T) => {
+    const f = g.linked || (isSample(T) && DB.fish.find(x => isSample(x) && x.speciesId === g.sp.id)), name = esc(g.linked ? g.linked.name : g.sp.name), on = f && f.id === mine;
+    return `<button type="button" class="nvs${on ? ' on' : ''}"${on ? ' aria-current="true"' : ''} title="${name}" data-k="${f ? f.id : T.id + g.sp.id}" onclick="${f ? `navFish('${f.id}')` : `navTank('${T.id}')`}">${smallFish(lookOf(g.sp, g.at(0), g.sex), 38)}<span>${name}</span>${g.n > 1 ? `<small>&times;${g.n}</small>` : ''}</button>`; };
+  const group = (id, name, xs, go) => {
+    const todo = xs.reduce((n, x) => n + homeAgenda(x).filter(a => a.word && !a.anyTank).length, 0), on = xs.some(x => x.T.id === here), fish = xs.flatMap(x => x.M.gs.map(g => row(g, x.T))), up = !fish.length || (id in navFolds ? navFolds[id] : !many || on || xs.some(x => x.M.gs.some(g => g.linked && g.linked.id === mine)));
+    return `<div class="nvg${todo ? ' todo' : ''}${on && page === 'tanks' ? ' on' : ''}"><div class="nvh">${fish.length ? `<button type="button" class="nvf" data-k="f${id}" aria-expanded="${up}" aria-label="${up ? 'Hide' : 'Show'} the fish in ${name}" onclick="navFold('${id}', ${!up})">${icon('down')}</button>` : ''}<button type="button" class="nvt" data-k="t${id}"${on && page === 'tanks' ? ' aria-current="true"' : ''} title="${name}" onclick="${go}"><b>${name}</b><em>${todo ? `${todo} to do` : xs.length === 1 && !xs[0].T.loose ? volTxt(xs[0].M.tank.gal) : ''}</em></button></div>${up ? fish.join('') : ''}</div>`; };
+  const html = `<h2 class="nvhead">Your tanks</h2>${tanks.map(x => group(x.T.id, esc(x.T.name.replace(' (sample data)', '')), [x], `navTank('${x.T.id}')`)).join('')}${loose.length ? group('loose', 'No tank yet', loose, `navTank('${loose[0].T.id}')`) : ''}
+    <button type="button" class="nva" id="navAddFish" onclick="navAdd('add')" aria-label="Add a fish"><i aria-hidden="true">+ Fish</i><span aria-hidden="true">+ Add a fish</span></button><button type="button" class="nva" id="navAddTank" onclick="navAdd('tank')" aria-label="Add a tank"><i aria-hidden="true">+ Tank</i><span aria-hidden="true">+ Add a tank</span></button>`;
+  if (html === navHTML) return;
+  const me = box.contains(document.activeElement) ? document.activeElement : null, k = me && (me.dataset.k || me.id); navHTML = html; box.innerHTML = html; paintChipFish(box);
+  const lit = box.querySelector('.nvs.on, .nvg.on'), who = lit && page + (mine || here); if (lit && who !== navLit) { const a = lit.getBoundingClientRect(), b = box.getBoundingClientRect(), d = a.top < b.top + 9 ? a.top - b.top - 40 : a.bottom > b.bottom - 14 ? Math.min(a.top - b.top - 9, a.bottom - b.bottom + 20) : 0; box.scrollTop += d; } navLit = who;   // bring the one you picked into view
+  if (k) { const e = $(k) || [...box.querySelectorAll('[data-k]')].find(x => x.dataset.k === k); if (e) e.focus({preventScroll: true}); }   // these are rebuilt, so keep keyboard focus in place
+}
+function navFold(id, up) { navFolds[id] = up; navDraw(); }
+function navAdd(job) { navWide(false); plusAsk(job); }
+function navFish(id) { if (curTab === 'fish' && !infoOpen && !adding) selectFish(id); else tankLeave('fish', () => openFish(id)); }
+function navTank(id) {
+  const i = curTab === 'tanks' && !infoOpen && !addingTank ? homeList.findIndex(x => x.T.id === id) : -1; if (i >= 0) { homeGo(i); return; }
+  tankLeave('tanks', () => { homeSel = id; if (!id.startsWith('f:')) TDB.sel = id; addingTank = false; foldOpen = null; tmReset(); saveT(); showTab('tanks'); window.scrollTo(0, 0); });
+}
+{
+  const bar = navBar(), later = (on, ms) => { clearTimeout(navTimer); navTimer = setTimeout(() => navWide(on), ms); };
+  bar.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && !navUp) later(true, 160); });
+  bar.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') later(false, 220); });
+  bar.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) navWide(true); });
+  bar.addEventListener('focusout', e => { if (!bar.contains(e.relatedTarget) && !bar.matches(':hover')) later(false, 60); });
+  bar.addEventListener('keydown', e => { if (e.key === 'Escape' && navUp) navWide(false); });
+  document.addEventListener('pointerdown', e => { if (navUp && !bar.contains(e.target)) navWide(false); });
+  bar.addEventListener('click', e => { if (e.pointerType !== 'mouse' && navUp && e.target.closest('[data-t], .nvs, .nvt')) navWide(false); });
+  navMQ.addEventListener('change', () => { navSoon(); if (sideMQ.matches && !infoOpen) ({buy: render, fish: renderFish, tanks: renderTanks, breed: renderBreeding})[curTab](); });
 }
 function restore(v, keep) {
   // the search box text (*_q) is rebuilt from the hidden species value, so it is not restored directly
@@ -5524,7 +5617,7 @@ function showTab(t, back) {
   leaveNo++; curTab = t; closeInfo(); if (isNew) pushStep();
   document.querySelectorAll('#tabs button, #iconbar button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
   ['buy', 'fish', 'tanks', 'breed'].forEach(k => $(k + 'View').classList.toggle('hidden', k !== t));
-  document.documentElement.dataset.tab = t;
+  document.documentElement.dataset.tab = t; navSoon();
   placeUnits(t);
   ({buy: render, fish: renderFish, tanks: renderTanks, breed: renderBreeding})[t]();   // drawn now, because pictures are sized from what is on screen
   tankMove(was, t);
@@ -6406,7 +6499,7 @@ function renderBreeding(keepTyped = true) {
   }
   v.innerHTML = h;
   if (!showForm && sideMQ.matches) breedSide(v);
-  paintChipFish(v); sideNames(v);
+  paintChipFish(v); sideNames(v); navSoon();
   lkPaint(v);
   showChip(v);
   Object.entries(keep).forEach(([id, val]) => { const el = $(id); if (el && id !== 'bs_name' && id !== 'bs_count' && id !== 'bs_tank' && id !== 'bs_mated' && id !== 'bs_born' && id !== 'fr_big') { if (el.type === 'checkbox') el.checked = val; else el.value = val; } });
@@ -6651,7 +6744,7 @@ function homeDetails() {
     const f = g.linked, now = g.at(0), name = esc(f ? f.name : g.sp.name), inner = `<span class="hsq">${smallFish(lookOf(g.sp, now, g.sex), 62)}${g.n > 1 ? `<i>&times;${g.n}</i>` : ''}</span><b>${name}</b><small>${fl(now)}</small>`;
     return f ? `<button type="button" onclick="openFish('${f.id}')">${inner}</button>` : `<div>${inner}</div>`;
   }).join('');
-  homeTabs(); homeTabOn(i, homeShown !== T.id && !row);
+  homeTabs(); homeTabOn(i, homeShown !== T.id && !row); navSoon();
   $('homeMain').innerHTML = homeLine(jobs) || `<p class="hnone">${M.gs.length ? 'Nothing coming up in this tank.' : 'Nothing to do here yet. Add a fish to get started.'}</p>`;
   $('homeMore').innerHTML = `<div class="sechead"><h2>In this tank</h2>${mine.length ? `<span>${clk('Tap a fish to open it')}</span>` : ''}</div><div class="hfish">${cards}<button type="button" class="addt" onclick="homeAddAsk('${T.id}', this)" aria-label="Add a fish to ${esc(T.name)}"><span class="hsq" aria-hidden="true">+</span><b>Add</b><small>&nbsp;</small></button></div>${
     T.loose ? `<p class="hint hsays">${esc(mine[0].name)} is not in one of your tanks yet. <button type="button" class="linkbtn" onclick="moveAsk('${mine[0].id}', this)">Choose one</button></p>` : wide ? '' : tankSays(T, M)}<div class="tkmix">${mixCard(M)}</div>`;
@@ -6934,7 +7027,7 @@ const refsPage = () => `<h1 tabindex="-1">References</h1>${thanksCard()}<p class
 function openInfo(id) {
   if (!infoOpen) infoFrom = window.scrollY;
   leaveNo++;   // a tab tapped just before no longer opens on top of this
-  infoOpen = id; document.documentElement.dataset.tab = 'info';
+  infoOpen = id; document.documentElement.dataset.tab = 'info'; navSoon();
   document.querySelectorAll('#tabs button, #iconbar button').forEach(b => b.classList.remove('on'));
   ['buy', 'fish', 'tanks', 'breed'].forEach(k => $(k + 'View').classList.add('hidden'));
   $('unitRow').classList.add('hidden');
@@ -6971,7 +7064,7 @@ const TOUR = [
   {tab: 'buy', spot: '#pickName', live: true, title: 'Before you buy', text: () => `Spotted a cute fish at the shop? ${matchMedia('(pointer: fine)').matches ? 'Click' : 'Tap'} here to pick it.`},
   {tab: 'buy', demo: 'br_sl', spot: '.tmsl', live: true, title: 'See it all grown up', text: () => 'Your turn: drag this and watch it grow! You\'ll see how big it really gets, and the tank it will need.'},
   {tab: 'buy', spot: '#buySize', live: true, title: 'Got a tank already?', text: () => `${matchMedia('(pointer: fine)').matches ? 'Click' : 'Tap'} here and pick it, or type its size. We'll tell you how long your new fish will fit in it.`},
-  {tab: 'fish', spot: '.chip.add', live: () => DB.fish.length > 1 ? '.chip.add, #hero' : '.chip.add', title: 'My fish', text: () => clk('Tap') + ' + to add your fish. We\'ll tell you how big it is now, and when it needs a bigger tank.' + (phoneMQ.matches ? ' Got more than one? Swipe the tank to see the next.' : '')},
+  {tab: 'fish', spot: '.chip.add', menu: '#navAddFish', live: () => DB.fish.length > 1 ? '.chip.add, #hero' : '.chip.add', title: 'My fish', text: () => (sideMQ.matches ? 'Click here to add your fish. All your tanks and fish stay in this menu, so you can jump to any of them.' : clk('Tap') + ' + to add your fish.') + ' We\'ll tell you how big it is now, and when it needs a bigger tank.' + (phoneMQ.matches ? ' Got more than one? Swipe the tank to see the next.' : '')},
   {tab: 'breed', demo: 'days', spot: '.lkmon', live: '.bhop, .lkarr', title: 'Breeding', text: () => 'Got a pregnant fish? See when her babies are coming, and when they\'re big enough to join the big tank. ' + clk('Tap') + ' the babies to see them up close. You can give each group a name.'},
   {tab: 'tanks', at: () => phoneMQ.matches ? $('logBtn') : $('plusBtn'), live: true, title: 'Log', text: () => 'Fed your fish? Changed the water? Open this to save it. Measure your fish now and then too, so our guesses get better. Got a new fish or tank? Add it here.'},
   {tab: 'tanks', at: () => [...document.querySelectorAll('.setbtn, [onclick*="setOpen"]')].find(tourVis), live: true, title: 'Settings', text: () => 'Dark or light, cm or inches, litres or gallons: open it and pick! You can watch this tour again here too.'}];
@@ -7071,7 +7164,7 @@ function tourCover(rects) {
   b.style.clipPath = `path("${d || 'M0 0'}")`;
 }
 const tourLive = () => { const s = tour && TOUR[tour.n]; if (!s || !s.live || tour.pend) return []; const q = typeof s.live === 'function' ? s.live() : s.live, v = $(s.tab + 'View');
-  return (q === true ? [s.at ? s.at() : v.querySelector(s.spot)] : [...v.querySelectorAll(q)]).filter(tourVis); };
+  return (q === true ? [s.at ? s.at() : v.querySelector(s.spot)] : [...v.querySelectorAll(q), ...(s.menu ? [document.querySelector(s.menu)] : [])]).filter(tourVis); };
 // ----- The little shows: a hand drags the slider, the growth line draws itself, the days count up -----
 const tourKnob = () => 23;   // half as wide as the knob
 function tourSet(sl, p) { const v = String(Math.round(Math.max(0, Math.min(1, p)) * sl.max)); if (sl.value !== v) { sl.value = v; sl.dispatchEvent(new Event('input')); } }
@@ -7182,28 +7275,30 @@ function tourFit(glide) {
   const at = (e, p = 0) => { if (!tourVis(e)) return null; let r = e.getBoundingClientRect(); if (e.matches('.lktitle, .lkmon')) { const range = document.createRange(), walk = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), all = []; while (walk.nextNode()) if (walk.currentNode.data.trim()) { range.selectNodeContents(walk.currentNode); all.push(range.getBoundingClientRect()); }
       const x = Math.min(...all.map(b => b.left)), y = Math.min(...all.map(b => b.top)); r = {x, y, width: Math.max(...all.map(b => b.right)) - x, height: Math.max(...all.map(b => b.bottom)) - y}; p += 5; }   /* just the words, not the room around them */
     return {x: r.x - p, y: r.y - p, w: r.width + 2 * p, h: r.height + 2 * p}; };
-  const navE = document.querySelector(`${phone ? '#iconbar' : '#tabs'} [data-t="${s.tab}"]`), bar = at(phone ? $('iconbar') : document.querySelector('.menubar'));
+  const navE = document.querySelector(`${phone ? '#iconbar' : '#tabs'} [data-t="${s.tab}"]`), bar = at(phone ? $('iconbar') : document.querySelector('.menubar')), left = !phone && sideMQ.matches, x0 = left ? bar.w : 0;   // left: the menu is a strip on the left
   let nav = s.at ? null : at(navE, 3);
   const deep = s.deep && v.querySelector(s.spot), low = deep && s.demo && H < 521 && !phone, side = deep && !phone && !low && deep.getBoundingClientRect().left > box.offsetWidth + 50;   // low: a phone on its side, the card goes above it. side: room for the card on its left
   const over = deep ? deep.getBoundingClientRect().bottom + (low ? 14 : side ? 40 : box.offsetHeight + 40) - (phone ? bar.y : H) : 0;
   if (over > 0) { window.scrollTo(0, over); nav = at(navE, 3); }   // further down the page: bring it just above the card
-  const base = window.scrollY, tank = s.at ? null : at([...v.querySelectorAll('.ltank, .lk')].find(tourVis)), about = s.at ? s.at() : v.querySelector(s.spot);
+  const base = window.scrollY, tank = s.at ? null : at([...v.querySelectorAll('.ltank, .lk')].find(tourVis)), inMenu = left && !!(s.menu || s.at), about = s.at ? s.at() : inMenu ? document.querySelector(s.menu) : v.querySelector(s.spot);
   const spot = at(about, 5);
   v.classList.add(...zoom);
   let page = null;
-  if (tank) { const top = phone ? 0 : bar.y + bar.h; page = {x: 0, y: top, w: W, h: Math.max(tank.y + tank.h, spot ? spot.y + spot.h + 5 : 0) - top}; }
-  const raise = up => { const was = window.scrollY; window.scrollTo(0, was + up); up = window.scrollY - was; spot.y -= up; if (nav) nav = at(navE, 3); if (page) { const end = page.y + page.h - up; page.y = Math.max(0, phone ? 0 : at(document.querySelector('.menubar')).y + bar.h, 0); page.h = end - page.y; } };   // the menu may move along or stay
-  if (spot && spot.y + spot.h > H - 8 && spot.y + spot.h - H < 200) raise(Math.ceil(spot.y + spot.h - H + 10));   // a low screen
+  if (tank) { const top = phone || left ? 0 : bar.y + bar.h; page = {x: x0, y: top, w: W - x0, h: Math.max(tank.y + tank.h, spot && !inMenu ? spot.y + spot.h + 5 : 0) - top}; }
+  const raise = up => { const was = window.scrollY; window.scrollTo(0, was + up); up = window.scrollY - was; spot.y -= up; if (nav) nav = at(navE, 3); if (page) { const end = page.y + page.h - up; page.y = Math.max(0, phone || left ? 0 : at(document.querySelector('.menubar')).y + bar.h, 0); page.h = end - page.y; } };   // the menu may move along or stay
+  if (spot && !inMenu && spot.y + spot.h > H - 8 && spot.y + spot.h - H < 200) raise(Math.ceil(spot.y + spot.h - H + 10));   // a low screen
   // the card: just above the menu on a phone, at the bottom on a computer, and next to the button when that is in the top corner
-  const target = s.at ? spot : nav, corner = s.at && !phone, bh = box.offsetHeight, bw = box.offsetWidth;
-  let y = phone ? bar.y - bh - 16 : corner && spot ? spot.y + spot.h + 16 : H - bh - 24, x = corner && spot ? Math.min(W - bw - 16, spot.x + spot.w / 2 - bw / 2) : H < 521 && !phone ? W - bw - 16 : (W - bw) / 2;
+  const target = s.at ? spot : nav, corner = s.at && !phone || inMenu, bh = box.offsetHeight, bw = box.offsetWidth;
+  let y = phone ? bar.y - bh - 16 : corner && spot ? spot.y + spot.h + 16 : H - bh - 24, x = corner && spot ? Math.min(W - bw - 16, spot.x + spot.w / 2 - bw / 2) : H < 521 && !phone ? W - bw - 16 : x0 + (W - x0 - bw) / 2;
+  if (inMenu && spot) { x = spot.x + spot.w + 24; y = Math.min(H - bh - 16, spot.y + spot.h / 2 - bh / 2); }   // next to the button in the menu
   if (side) x = spot.x - bw - 24;
   if (spot && !corner && y < spot.y + spot.h + 6 && y + bh > spot.y - 6 && x < spot.x + spot.w && x + bw > spot.x) {   // never on top of what it is about: move the page up a little, or else the card
     const up = Math.ceil(spot.y + spot.h + 12 - y);
     if (!low && up <= (s.tab === 'tanks' ? 240 : 140) && window.scrollY === base) raise(up); else y = spot.y - bh - 14;
   }
   y = Math.max(8, y); box.style.left = x + 'px'; box.style.top = y + 'px';
-  const down = phone && target && target.y > y + bh - 4 && target.y - y - bh < 40; if (target && (down || corner)) { box.dataset.arr = down ? 'down' : 'up'; box.style.setProperty('--ax', Math.max(24, Math.min(bw - 24, target.x + target.w / 2 - x)) + 'px'); }
+  const down = phone && target && target.y > y + bh - 4 && target.y - y - bh < 40; if (inMenu && spot) { box.dataset.arr = 'left'; box.style.setProperty('--ay', Math.max(24, Math.min(bh - 24, spot.y + spot.h / 2 - y)) + 'px'); }
+  else if (target && (down || corner)) { box.dataset.arr = down ? 'down' : 'up'; box.style.setProperty('--ax', Math.max(24, Math.min(bw - 24, target.x + target.w / 2 - x)) + 'px'); }
   t.hot = [nav, s.live ? null : spot]; tourMove([page, nav, spot], glide);
   tourCover(tourLive().map(e => { const r = e.getBoundingClientRect(); return {x: r.x, y: r.y, w: r.width, h: r.height}; }));
 }

@@ -220,7 +220,8 @@ addEventListener('load', () => {
 // ----- Computers: the tank on the left, and beside it a panel with what you can do -----
 // Only from 1100 px wide. Below that everything stays in one column. The width of the panel is also in look.css (--sw).
 const sideMQ = window.matchMedia('(min-width: 1100px) and (min-height: 521px)');
-const sideW = () => sideMQ.matches ? Math.max(372, Math.min(470, innerWidth * .285)) : 0, stageW = () => Math.round(document.documentElement.clientWidth - sideW());   // stageW: the room a tank gets
+const navMQ = window.matchMedia('(min-width: 1600px) and (min-height: 521px)'), navW = () => !sideMQ.matches ? 0 : navMQ.matches ? 248 : 84;   // the menu on the left (--mw in look.css): with names, or a slim strip
+const sideW = () => sideMQ.matches ? Math.max(372, Math.min(470, (innerWidth - navW()) * .285)) : 0, stageW = () => Math.round(document.documentElement.clientWidth - navW() - sideW());   // stageW: the room a tank gets
 function sideOpen(v, left, right) {   // puts what is already on the page into the two columns
   const g = document.createElement('div'); g.className = 'sp bleed'; g.innerHTML = '<div class="spl"></div><div class="spr"></div>'; v.append(g);
   g.children[0].append(...left); g.children[1].append(...right); sideStick(g); return g;
@@ -231,11 +232,59 @@ function sideUnder(g, list, wide = []) {   // what comes under the tank: the wid
   const [x, y] = b.children; list.forEach(e => (y.offsetHeight < x.offsetHeight ? y : x).append(e));
 }
 // While you scroll, the shorter column waits for the longer one instead of leaving a gap.
-const sideTop = c => { c.style.top = Math.min(68, innerHeight - c.offsetHeight) + 'px'; }, sideSee = new ResizeObserver(l => l.forEach(e => sideTop(e.target)));
+const sideTop = c => { c.style.top = Math.min(0, innerHeight - c.offsetHeight) + 'px'; }, sideSee = new ResizeObserver(l => l.forEach(e => sideTop(e.target)));
 function sideStick(g) { sideSee.disconnect(); [...g.children].forEach(c => { sideTop(c); sideSee.observe(c); }); }
 window.addEventListener('resize', () => document.querySelectorAll('.sp > *').forEach(sideTop));
-sideMQ.addEventListener('change', () => { if (!infoOpen) ({buy: render, fish: renderFish, tanks: renderTanks, breed: renderBreeding})[curTab](); });
+sideMQ.addEventListener('change', () => { navSoon(); if (!infoOpen) ({buy: render, fish: renderFish, tanks: renderTanks, breed: renderBreeding})[curTab](); });
 function sideNames(v) {   // every name beside its picture. No room next to the tabs in the middle: the tabs move over to the panel. Still too many: pictures only
   const row = v.querySelector('.lklidrow .chips'); v.classList.remove('lidr'); if (!row || !sideMQ.matches) return; const full = () => row.scrollWidth > row.clientWidth + 1;
   row.classList.add('names'); if (full()) v.classList.add('lidr'); if (full()) { row.classList.remove('names'); v.classList.remove('lidr'); }
+}
+
+// ----- Computers: the menu on the left -----
+// The pages, and under them your tanks with the fish that live in them. On a big screen it is always open. On a laptop it is a slim strip that gets wider,
+// over the page, when you point at it; everything in it stays at the same height, so nothing moves away from the mouse.
+let navUp = false, navHTML = '', navLit = null, navRaf = 0, navTimer = 0; const navFolds = {};   // navFolds: the tanks you folded or unfolded yourself
+const navSoon = () => { if (!navRaf) navRaf = requestAnimationFrame(() => { navRaf = 0; navDraw(); }); };
+const navBar = () => document.querySelector('.menubar');
+function navWide(on) {
+  clearTimeout(navTimer); navUp = on && sideMQ.matches && !navMQ.matches && !tour; navBar().classList.toggle('open', navUp); navBar().classList.toggle('wide', navUp || navMQ.matches && sideMQ.matches);
+  $('navMore').setAttribute('aria-expanded', navUp);
+}
+function navDraw() {
+  const box = $('navTanks'); if (navUp && (navMQ.matches || !sideMQ.matches)) navUp = false; navWide(navUp);
+  if (!sideMQ.matches) { if (navHTML) box.innerHTML = navHTML = ''; return; }
+  const at = id => { const i = homeList.findIndex(x => x.T.id === id); return i < 0 ? 999 : i; }, list = homeTanks().sort((a, b) => at(a.T.id) - at(b.T.id)), tanks = list.filter(x => !x.T.loose), loose = list.filter(x => x.T.loose);   // in the order My tanks has them
+  const page = infoOpen ? '' : curTab, mine = page === 'fish' && !adding ? DB.sel : null, link = mine && fishLink(DB.fish.find(f => f.id === mine) || {}), here = page === 'tanks' && !addingTank ? homeSel : link ? link.T.id : null;
+  const many = list.reduce((n, x) => n + x.M.gs.length, 0) > 8;   // then only the tank you are in shows its fish
+  const row = (g, T) => {
+    const f = g.linked || (isSample(T) && DB.fish.find(x => isSample(x) && x.speciesId === g.sp.id)), name = esc(g.linked ? g.linked.name : g.sp.name), on = f && f.id === mine;
+    return `<button type="button" class="nvs${on ? ' on' : ''}"${on ? ' aria-current="true"' : ''} title="${name}" data-k="${f ? f.id : T.id + g.sp.id}" onclick="${f ? `navFish('${f.id}')` : `navTank('${T.id}')`}">${smallFish(lookOf(g.sp, g.at(0), g.sex), 38)}<span>${name}</span>${g.n > 1 ? `<small>&times;${g.n}</small>` : ''}</button>`; };
+  const group = (id, name, xs, go) => {
+    const todo = xs.reduce((n, x) => n + homeAgenda(x).filter(a => a.word && !a.anyTank).length, 0), on = xs.some(x => x.T.id === here), fish = xs.flatMap(x => x.M.gs.map(g => row(g, x.T))), up = !fish.length || (id in navFolds ? navFolds[id] : !many || on || xs.some(x => x.M.gs.some(g => g.linked && g.linked.id === mine)));
+    return `<div class="nvg${todo ? ' todo' : ''}${on && page === 'tanks' ? ' on' : ''}"><div class="nvh">${fish.length ? `<button type="button" class="nvf" data-k="f${id}" aria-expanded="${up}" aria-label="${up ? 'Hide' : 'Show'} the fish in ${name}" onclick="navFold('${id}', ${!up})">${icon('down')}</button>` : ''}<button type="button" class="nvt" data-k="t${id}"${on && page === 'tanks' ? ' aria-current="true"' : ''} title="${name}" onclick="${go}"><b>${name}</b><em>${todo ? `${todo} to do` : xs.length === 1 && !xs[0].T.loose ? volTxt(xs[0].M.tank.gal) : ''}</em></button></div>${up ? fish.join('') : ''}</div>`; };
+  const html = `<h2 class="nvhead">Your tanks</h2>${tanks.map(x => group(x.T.id, esc(x.T.name.replace(' (sample data)', '')), [x], `navTank('${x.T.id}')`)).join('')}${loose.length ? group('loose', 'No tank yet', loose, `navTank('${loose[0].T.id}')`) : ''}
+    <button type="button" class="nva" id="navAddFish" onclick="navAdd('add')" aria-label="Add a fish"><i aria-hidden="true">+ Fish</i><span aria-hidden="true">+ Add a fish</span></button><button type="button" class="nva" id="navAddTank" onclick="navAdd('tank')" aria-label="Add a tank"><i aria-hidden="true">+ Tank</i><span aria-hidden="true">+ Add a tank</span></button>`;
+  if (html === navHTML) return;
+  const me = box.contains(document.activeElement) ? document.activeElement : null, k = me && (me.dataset.k || me.id); navHTML = html; box.innerHTML = html; paintChipFish(box);
+  const lit = box.querySelector('.nvs.on, .nvg.on'), who = lit && page + (mine || here); if (lit && who !== navLit) { const a = lit.getBoundingClientRect(), b = box.getBoundingClientRect(), d = a.top < b.top + 9 ? a.top - b.top - 40 : a.bottom > b.bottom - 14 ? Math.min(a.top - b.top - 9, a.bottom - b.bottom + 20) : 0; box.scrollTop += d; } navLit = who;   // bring the one you picked into view
+  if (k) { const e = $(k) || [...box.querySelectorAll('[data-k]')].find(x => x.dataset.k === k); if (e) e.focus({preventScroll: true}); }   // these are rebuilt, so keep keyboard focus in place
+}
+function navFold(id, up) { navFolds[id] = up; navDraw(); }
+function navAdd(job) { navWide(false); plusAsk(job); }
+function navFish(id) { if (curTab === 'fish' && !infoOpen && !adding) selectFish(id); else tankLeave('fish', () => openFish(id)); }
+function navTank(id) {
+  const i = curTab === 'tanks' && !infoOpen && !addingTank ? homeList.findIndex(x => x.T.id === id) : -1; if (i >= 0) { homeGo(i); return; }
+  tankLeave('tanks', () => { homeSel = id; if (!id.startsWith('f:')) TDB.sel = id; addingTank = false; foldOpen = null; tmReset(); saveT(); showTab('tanks'); window.scrollTo(0, 0); });
+}
+{
+  const bar = navBar(), later = (on, ms) => { clearTimeout(navTimer); navTimer = setTimeout(() => navWide(on), ms); };
+  bar.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && !navUp) later(true, 160); });
+  bar.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') later(false, 220); });
+  bar.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) navWide(true); });
+  bar.addEventListener('focusout', e => { if (!bar.contains(e.relatedTarget) && !bar.matches(':hover')) later(false, 60); });
+  bar.addEventListener('keydown', e => { if (e.key === 'Escape' && navUp) navWide(false); });
+  document.addEventListener('pointerdown', e => { if (navUp && !bar.contains(e.target)) navWide(false); });
+  bar.addEventListener('click', e => { if (e.pointerType !== 'mouse' && navUp && e.target.closest('[data-t], .nvs, .nvt')) navWide(false); });
+  navMQ.addEventListener('change', () => { navSoon(); if (sideMQ.matches && !infoOpen) ({buy: render, fish: renderFish, tanks: renderTanks, breed: renderBreeding})[curTab](); });
 }
