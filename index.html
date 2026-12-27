@@ -1487,6 +1487,7 @@
     .bygrid .bytanks { order: 1; } .bygrid .bynote { grid-column: 9 / -1; grid-row: 1; order: 0; align-content: center; } .bygrid .bychart { grid-column: 9 / -1; grid-row: 2 / 4; order: 0; } .bygrid .bymega { grid-column: 9 / -1; grid-row: 1 / 3; order: 0; } .bygrid .bymega ~ .bychart { grid-row: 3; } .bygrid .mix { order: 3; }
     .bsts.row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0 54px; } .row .bst { grid-template-rows: auto 1fr auto; padding: 18px 20px; } .row .bst .pic { grid-column: 1 / -1; align-self: end; margin: 18px 0 12px; } .row .bst .e { grid-column: 1 / -1; }
     .bsts.row .bst + .bst { margin: 0; } .bsts.row .bst + .bst::before { left: -56.5px; top: calc(50% - 2px); width: 54px; height: 4px; } .bsts.row .bst + .bst::after { content: '\2192'; position: absolute; left: -48px; top: calc(50% - 18px); display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--join); color: var(--door); font: 800 1.15rem/1 var(--font); }
+    .bsts.row.two { grid-auto-flow: row; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 54px; } .bsts.row.two .bst.down::before { box-sizing: border-box; left: 50%; top: -56.5px; width: calc((var(--cols) - 1) * (100% + 59px)); height: 29px; border: solid var(--join); border-width: 0 4px 4px 0; background: none; } .bsts.row.two .bst.down::after { content: '\2193'; left: calc(50% - 16px); top: -46px; }   /* four or more: two rows, and the line goes down to the next one */
   }
   :root[data-theme="light"] .btn.primary { background: var(--pill); color: var(--pillink); }
   .bychart { display: flex; flex-direction: column; } .bychart .gchart { margin: auto 0; }
@@ -1571,10 +1572,12 @@
 
     /* My tanks */
     .spr .htabrow { display: none; } :is(#tanksView, #buyTop) { --th: clamp(420px, calc(100vh - 326px), 660px); } .spr #homeMain { margin: 0; } .spr .hroom { margin: 16px 0 0 !important; }
+    #homeSteps:empty { display: none; } #homeSteps .bytanks { margin: 0; }
+    .bsts.row.tight.two { gap: 34px; }
     .spt { grid-template-rows: auto 1fr; gap: 0 22px; } .spt #homeRows { grid-column: 1; margin-top: 14px; } .spt #homeMix { grid-column: 2; grid-row: 1 / 3; } .spt.flip #homeMore { grid-row: 1 / 3; } .spt.flip #homeMix { grid-row: 1; } .spt.flip #homeRows { grid-column: 2; grid-row: 2; } .spt.nomix #homeRows { grid-column: 2; grid-row: 1; margin-top: 0; } .spt.nomix #homeMix { display: none; } .spt .folds { display: block; margin: 0; } .spt .folds .foldh:not(:first-child) { border-top: 1px solid var(--hair) !important; } .spt .card { margin: 0; } .spt .sechead { margin-top: 4px; }
 
     .bsts.row.tight { gap: 0 34px; } .tight .bst { padding: 15px 15px 14px; grid-template-columns: 30px minmax(0, 1fr); } .tight .bst .n { width: 30px; height: 30px; } .tight .bst .lkpill { grid-column: 2; justify-self: start; margin-top: 6px; } .tight .bst .t b { font-size: 1.04rem; } .tight .bst .t small { font-size: .9rem; }
-    .bsts.row.tight .bst + .bst::before { left: -36.5px; width: 34px; } .bsts.row.tight .bst + .bst::after { left: -33px; top: calc(50% - 14px); width: 28px; height: 28px; font-size: .95rem; }
+    .bsts.row.tight .bst + .bst::before { left: -36.5px; width: 34px; } .bsts.row.tight .bst + .bst::after { left: -33px; top: calc(50% - 14px); width: 28px; height: 28px; font-size: .95rem; } .bsts.row.tight.two .bst.down::before { left: 50%; top: -36.5px; width: calc((var(--cols) - 1) * (100% + 39px)); height: 19px; } .bsts.row.tight.two .bst.down::after { left: calc(50% - 12px); top: -34px; }
 
     /* My fish */
     section.lidr > .subtabs { left: auto !important; right: clamp(66px, calc(2.2vw + 54px), 96px); transform: none !important; } #breedView.lidr .lkchips { flex-basis: calc(100% - 440px); }
@@ -3676,18 +3679,54 @@ function megaShape(P, mega) {
   const i = P.steps.findIndex(s => s.beyond), t = i > 0 ? P.steps[i - 1].tank : null;
   return !t || mega.gal > t.gal ? '' : mega.w > t.w ? 'Wider' : 'Longer';
 }
+// The same steps for everyone in a tank together: their own tank until they outgrow it, then the ones after it. M: see tankModel.
+function groupPlan(T, M) {
+  const own = M.outgrown, q = M.gs.length === 1 ? M.gs[0].q : null;
+  const alt = k => { const cs = M.gs.map(g => makeCurve({k: g.cur.k, L_inf_cm: Math.max(g.cur.Linf, g.at(0))}, g.at(0), SCEN[k])), memo = new Map(), need = m => { let n = memo.get(m); if (!n) { n = {vol: 0, l: 0, w: 0}; M.gs.forEach((g, i) => { const L = cs[i].at(m) / 2.54; n.vol += volNeeded(L, g.n); n.l = Math.max(n.l, g.sp.length_multiplier * L); n.w = Math.max(n.w, g.sp.width_multiplier * L); }); memo.set(m, n); } return n; };
+    return (t, from) => { for (let m = 0; m <= HORIZON_MONTHS; m += .25) if (!M.fitsIn(t, need(m))) return Math.max(from, m); return null; }; };   // if they all grow faster, or slower, than expected
+  const fast = alt('fast'), slow = alt('slow'), late = (a, b) => a === null ? null : Math.max(a, b), early = (a, b) => a === null ? b : Math.min(a, b);
+  const steps = [{tank: M.tank, own: true, name: T.name, start: 0, end: own, endFast: own <= 0 ? own : q ? q.p10 : early(fast(M.tank, 0), own), endSlow: own <= 0 ? own : q ? q.p90 < 1e8 ? q.p90 : null : late(slow(M.tank, 0), own)}];
+  const mega = fullTank(M.peak), same = x => x.gal <= M.tank.gal && x.l <= M.tank.l && x.w <= M.tank.w;
+  for (let t = own, k = 0; t !== null && k < 12; k++) {
+    let i = -1; for (const more of [12, 6, 3, 0]) { i = LADDER.findIndex(x => !same(x) && M.fitsIn(x, M.need(t + more))); if (i !== -1) break; }
+    if (i === -1) { steps.push({beyond: true, start: t}); break; }
+    let end = null; for (let m = t; m <= HORIZON_MONTHS; m += .25) if (!M.fitsIn(LADDER[i], M.need(m))) { end = m; break; }
+    steps.push({tank: LADDER[i], start: t, end, endFast: end === null ? null : early(fast(LADDER[i], t), end), endSlow: end === null ? null : late(slow(LADDER[i], t), end)}); t = end;
+  }
+  return {steps, mega};
+}
+// Everyone in one little picture w by h, px to the inch: in rows, biggest at the bottom, each at its size in month m (null: full grown).
+function groupPic(M, m, w, h, px) {
+  const all = M.gs.flatMap(g => { const cm = m === null ? Math.max(g.at(0), g.cur.Linf) : g.at(m), id = iconOf(g.sp, cm, g.sex), b = spriteBox(id), fw = drawnCm(id, cm) / 2.54 * px; return Array.from({length: Math.min(g.n, Math.max(1, Math.floor(12 / M.gs.length)))}, () => ({id, w: fw, h: fw * b.h / b.w})); }).sort((a, b) => b.w - a.w).slice(0, 12);
+  const W = w - 14, H = h - 13; let best = null;
+  for (let R = 1; R <= Math.min(4, all.length); R++) {
+    const rows = Array.from({length: R}, () => ({f: [], w: 0, h: 0})); all.forEach(f => { const r = rows.reduce((a, b) => b.w < a.w - .5 ? b : a); r.f.push(f); r.w += f.w; r.h = Math.max(r.h, f.h); });
+    const k = Math.min(1, W / Math.max(...rows.map(r => r.w + 5 * (r.f.length - 1))), H / rows.reduce((a, r) => a + r.h, 3 * (R - 1))); if (!best || k > best.k + .04) best = {k, rows};
+  }
+  const {k, rows} = best, free = (H - rows.reduce((a, r) => a + r.h * k, 0)) / rows.length; let y = 4;
+  return rows.reverse().map((r, j) => { const gap = (W - r.w * k) / (r.f.length + 1), out = []; let x = 7; (j % 2 ? r.f.slice().reverse() : r.f).forEach((f, i) => { x += gap; out.push(lkFish(f.id, f.w * k, '', `left:${x.toFixed(1)}px;top:${(y + free / 2 + (r.h - f.h) * k * (i % 2 ? .8 : .2)).toFixed(1)}px`)); x += f.w * k; }); y += r.h * k + free; return out.join(''); }).join('');
+}
+function planCards(T, M) {   // the plan of a tank on My tanks; nothing to show if it is big enough for life
+  if (!M.gs.length || M.outgrown === null) return '';
+  const P = groupPlan(T, M);
+  return `<div class="bytanks" id="homePlan"><h2>Your tanks, in order</h2>${tankSteps({P, G: M, mega: P.mega, mine: true})}
+    <p class="hint">${M.gs.length === 1 && M.gs[0].n === 1 ? 'It is' : 'They are'} drawn at the size ${M.gs.length === 1 && M.gs[0].n === 1 ? 'it' : 'they'} will be when that tank is outgrown.</p></div>`;
+}
 // The tanks one after another, joined by a line. All of them are drawn to one scale.
 function tankSteps(c) {
-  const S = c.P.steps, V = stageW(), side = sideW() > 0, gap = side ? 34 : 54, col = (Math.min(1240, V - (side ? 44 : 48)) - (S.length - 1) * gap) / S.length, row = side ? col > 186 : V > 1000, tk = s => s.beyond ? c.mega : s.tank, room = row ? col - (side ? 34 : 46) : Math.min(620, V - 114);
+  const S = c.P.steps, V = stageW(), side = sideW() > 0, gap = side ? 34 : 54, cols = S.length > 3 ? Math.ceil(S.length / 2) : S.length, col = (Math.min(1240, V - (side ? 44 : 48)) - (cols - 1) * gap) / cols, row = side ? col > 186 : V > 1000, tk = s => s.beyond ? c.mega : s.tank, room = row ? col - (side ? 34 : 46) : Math.min(620, V - 114);
   const px = Math.min(room / Math.max(...S.map(s => tk(s).l)), (row ? 130 : 96) / Math.max(...S.map(s => tk(s).h)));
-  return `<ol class="bsts${row ? ' row' : ''}${row && side ? ' tight' : ''}">${S.map((s, i) => {
-    const t = tk(s), fin = !s.beyond && s.end === null, cm = s.beyond || fin ? c.mid.Linf : c.P.mid.at(s.end), id = iconOf(c.sp, cm), b = spriteBox(id), w = t.l * px, h = t.h * px, many = Math.min(4, c.n), rows = many > 2 ? 2 : 1;
-    let fw = Math.min(w * (many > 1 ? .56 : .92), drawnCm(id, cm) / 2.54 * px); fw = Math.max(9, Math.min(fw, (h * .82 / (rows > 1 ? 1.6 : 1)) * b.w / b.h));
-    const fish = Array.from({length: many}, (_, k) => lkFish(id, fw, '', `left:${((many === 1 ? .52 : k % 2 ? .72 : .29) * w - fw / 2).toFixed(1)}px;top:${((rows > 1 ? (k < 2 ? .3 : .68) : .46) * h - fw * b.h / b.w / 2).toFixed(1)}px`)).join('');
+  const card = (s, i, t, fin, fish) => {
     const name = s.beyond ? `${megaShape(c.P, c.mega) || volTxt(c.mega.gal)} megatank or pond` : s.name || s.pick ? `${s.name ? esc(s.name) + ', ' : ''}${volTxt(t.gal)}` : tn(t).replace(' custom / indoor pond', ' custom or pond').replace(/ \(.*/, ''), sub = s.beyond ? fp(c.mega.l, c.mega.w) : `${fp(t.l, t.w)}, ${s.pick ? 'the size you picked' : s.own ? 'already yours' : 'about ' + usd(t.cost)}`;
     const mark = s.pick ? 'Your pick' : s.own ? 'Yours' : fin && i === 0 ? 'All it needs' : i === 0 && S.length > 1 && !c.mine && !s.beyond ? 'Starter' : '';
-    const till = s.beyond ? `<b class="o">Needed from about ${dateAt(s.start)}</b>` : fin ? `<b class="g">${i ? `Needed from about ${dateAt(s.start)}, fits for life` : 'Fits for life'}</b>` : s.end <= 0 ? '<b class="o">Too small already</b>' : `<b>Outgrown around ${dateAt(s.end)}</b>${rangeText(s.endFast, s.endSlow) === dateAt(s.end) ? '' : `<small>Could be ${rangeText(s.endFast, s.endSlow)}</small>`}`;
-    return `<li class="bst${s.beyond ? ' far' : ''}"><i class="n">${i + 1}</i><div class="t"><b>${name}</b><small>${sub}</small></div>${mark ? `<span class="lkpill${fin ? ' b' : ''}">${mark}</span>` : ''}<div class="pic" style="width:${w.toFixed(1)}px;height:${h.toFixed(1)}px" aria-hidden="true">${fish}</div><div class="e">${till}</div></li>`; }).join('')}</ol>`;
+    const till = s.beyond ? `<b class="o">${s.start <= 0 ? 'Needed now' : `Needed from about ${dateAt(s.start)}`}</b>` : fin ? `<b class="g">${i ? `${s.start <= 0 ? 'Needed now' : `Needed from about ${dateAt(s.start)}`}, fits for life` : 'Fits for life'}</b>` : s.end <= 0 ? '<b class="o">Too small already</b>' : `<b>Outgrown around ${dateAt(s.end)}</b>${rangeText(s.endFast, s.endSlow) === dateAt(s.end) ? '' : `<small>Could be ${rangeText(s.endFast, s.endSlow)}</small>`}`;
+    return `<li class="bst${s.beyond ? ' far' : ''}${i === cols && cols < S.length ? ' down' : ''}"><i class="n">${i + 1}</i><div class="t"><b>${name}</b><small>${sub}</small></div>${mark ? `<span class="lkpill${fin ? ' b' : ''}">${mark}</span>` : ''}<div class="pic" style="width:${(t.l * px).toFixed(1)}px;height:${(t.h * px).toFixed(1)}px" aria-hidden="true">${fish}</div><div class="e">${till}</div></li>`;
+  };
+  return `<ol class="bsts${row ? ' row' : ''}${row && side ? ' tight' : ''}${row && cols < S.length ? ' two' : ''}"${row ? ` style="--cols:${cols}"` : ''}>${S.map((s, i) => {
+    const t = tk(s), fin = !s.beyond && s.end === null; if (c.G) return card(s, i, t, fin, groupPic(c.G, s.beyond || fin ? null : s.end, t.l * px, t.h * px, px)); const cm = s.beyond || fin ? c.mid.Linf : c.P.mid.at(s.end), id = iconOf(c.sp, cm), b = spriteBox(id), w = t.l * px, h = t.h * px, many = Math.min(4, c.n), rows = many > 2 ? 2 : 1;
+    let fw = Math.min(w * (many > 1 ? .56 : .92), drawnCm(id, cm) / 2.54 * px); fw = Math.max(9, Math.min(fw, (h * .82 / (rows > 1 ? 1.6 : 1)) * b.w / b.h));
+    const fish = Array.from({length: many}, (_, k) => lkFish(id, fw, '', `left:${((many === 1 ? .52 : k % 2 ? .72 : .29) * w - fw / 2).toFixed(1)}px;top:${((rows > 1 ? (k < 2 ? .3 : .68) : .46) * h - fw * b.h / b.w / 2).toFixed(1)}px`)).join('');
+    return card(s, i, t, fin, fish); }).join('')}</ol>`;
 }
 
 // Phones get a narrower chart canvas so the axis text stays legible instead of shrinking with the SVG.
@@ -4312,7 +4351,7 @@ const growArt = F => lkRise(Array.from({length: 13}, (_, i) => Math.max(F.now, F
 function homeView(f, F) {
   const {A, now, q, need} = F, others = F.link ? F.link.T.fish.map(e => DB.fish.find(x => x.id === e.fishId)).filter(x => x && x.id !== f.id) : [];
   const used = F.fitsNow ? F.space / A.tank.gal : null;
-  const up = !need ? lkBox('Bigger tank', 'Not needed', q.p10 < 1e8 ? 'but borderline' : 'big enough for life', '', "setFishTab('tank')") : q.p50 <= 0 ? lkBox('Bigger tank', 'Now', 'already too small', 'o', "setFishTab('tank')") : lkBox('Bigger tank in', countdown(q.p50), `around ${dateAt(q.p50)}`, 'o', "setFishTab('tank')");
+  const plan = F.home ? `openPlan('${F.home.id}')` : "setFishTab('tank')", up = !need ? lkBox('Bigger tank', 'Not needed', q.p10 < 1e8 ? 'but borderline' : 'big enough for life', '', "setFishTab('tank')") : q.p50 <= 0 ? lkBox('Bigger tank', 'Now', 'already too small', 'o', plan) : lkBox('Bigger tank in', countdown(q.p50), `around ${dateAt(q.p50)}`, 'o', plan);
   const len = lkBox(lenWord(F.sp), '<span id="h_len"></span>', '<span id="h_full"></span>', 'lenbox', "setFishTab('growth')", lkSide(now / Math.max(now, A.map.Linf))), rate = lkBox('Growth rate', '+' + fl(F.rate), 'a month', '', "setFishTab('growth')", growArt(F));
   const room = used === null ? '' : lkBox('Tank room used', Math.round(used * 100) + '%', `${volTxt(roundVol(F.space))} of ${volTxt(A.tank.gal)}`, '', 'fishEdit()', lkWater(used));
   // on a computer: everything once, in one row of numbers and one of things to do. The slider is in the tank
@@ -4364,12 +4403,13 @@ function tankView(f, F) {
       ${F.G ? row('fish', 'Tankmates', 'Counted in the dates above', F.G.gs.reduce((a, g) => a + g.n, 0) - f.count) : row('fish', 'Tank limit', isDisc(sp) ? 'Widest ray it can hold' : 'Longest fish it can hold', A.Lc > 0 ? fl(A.Lc) : 'None')}
       ${row('need', 'Needs today', `At least a ${fp(sp.length_multiplier * now / 2.54, sp.width_multiplier * now / 2.54)} base`, volTxt(F.space))}
       ${row('up', 'Adult needs', F.G ? 'Everyone, fully grown' : 'When fully grown', volTxt(plan.mega.gal))}</div>`;
-  const by = q.p50 <= 0 ? 'now' : `by ${dateAt(q.p50)}`, next = P.steps.find(s => !s.own);   // the button names the tank that comes next in the list
+  const by = q.p50 <= 0 ? 'now' : `by ${dateAt(q.p50)}`, all = F.home ? groupPlan(F.home, F.G || tankModel(F.home)) : null, next = all && all.steps[1] || P.steps.find(s => !s.own), mega = all ? all.mega : plan.mega;   // the button names the tank that comes next in the list
+  const go = F.home ? `openPlan('${F.home.id}')` : 'showTanks()';   // a fish in a tank: the plan is for everyone in it, on My tanks
   const move = !need ? `<div class="lkgo calm"><span><b>No bigger tank needed</b><small>${q.p10 < F.inf ? 'Borderline for an adult, so keep an eye on it' : `${volTxt(A.tank.gal)} is big enough for life`}</small></span></div>`
-    : next && !next.beyond ? lkCard(`Move up to ${volTxt(next.tank.gal).replace(' ', '&nbsp;')}`, `${fp(next.tank.l, next.tank.w)}, ${by}`, 'showTanks()') : lkCard('Plan a custom tank or pond', `At least ${megaShape(P, plan.mega) ? fp(plan.mega.l, plan.mega.w) : volTxt(plan.mega.gal)} for life, needed ${by}`, 'showTanks()');
+    : next && !next.beyond ? lkCard(`Move up to ${volTxt(next.tank.gal).replace(' ', '&nbsp;')}`, `${fp(next.tank.l, next.tank.w)}, ${by}`, go) : lkCard('Plan a custom tank or pond', `At least ${megaShape(all || P, mega) ? fp(mega.l, mega.w) : volTxt(mega.gal)} for life, needed ${by}`, go);
   const top = `<div class="tktop"><p class="scnote" id="fk_up" aria-live="polite" hidden></p>${move}<p class="hint scsay">${F.link ? esc(F.link.T.name) + ', ' : ''}${esc(tn(A.tank))}, ${esc(tkDims(A.tank))}. The fish is drawn to the ruler. Drag the slider to see the tank it will need.</p></div>`;
 
-  const tanks = `<div class="bytanks" id="fishtanks"><h2>Your tanks, in order</h2>${fishTimelineRows(f, plan)}
+  const tanks = F.home ? '' : `<div class="bytanks" id="fishtanks"><h2>Your tanks, in order</h2>${fishTimelineRows(f, plan)}
       <p class="hint">Each fish is drawn at the size it will be when that tank is outgrown.${F.G ? ' The bigger tanks have room for everyone it lives with.' : ''}${f.speciesId === 'red-tail-catfish' ? ` For one adult, Seriously Fish says about ${volTxt(10368 / L_PER_GAL)}.` : ''}</p></div>`;
 
   const lk = F.link;
@@ -4560,7 +4600,7 @@ function renderFish() {
   v.innerHTML = h; v.classList.remove('plainpage');
   if (sideMQ.matches) {
     const q = s => [...v.querySelectorAll(s)], pane = v.querySelector('.fpane'), g = sideOpen(v, q('.lklight, #fstage'), [pane, ...q('.samplebar, .fishfoot')]); g.classList.add('low'); if (fishTab === 'home') g.classList.add('tall');
-    if (fishTab === 'tank') sideUnder(g, [], q('#fishtanks'));
+    if (fishTab === 'tank') $('fishtanks') ? sideUnder(g, [], q('#fishtanks')) : sideUnder(g, q('.pc2 > *'), []);
     if (fishTab === 'growth') { const c = pane.querySelector('.legend').closest('.card'), w = [c, ...(c.nextElementSibling ? [c.nextElementSibling] : [])]; sideUnder(g, [], w); }
     if (fishTab === 'care') sideUnder(g, [], q('.fpane > .sect, .habits, .caresrc'));
   }
@@ -5957,6 +5997,7 @@ function setFishLength(f, cm) {   // today's length, typed in Fish details on My
   delete f.anchor;
 }
 function openTank(id) { TDB.sel = homeSel = id; addingTank = false; foldOpen = null; tmReset(); saveT(); showTab('tanks'); window.scrollTo(0, 0); }
+function openPlan(id) { if (id === 'sample-tank') showTab('tanks'); else openTank(id); showPlan(); }
 function openFish(id) { DB.sel = id; adding = false; fishTab = 'home'; logOpen = false; tkMem.fk = null; save(); showTab('fish'); window.scrollTo(0, 0); }
 const toTop = () => window.scrollTo({top: 0, behavior: calmMQ.matches ? 'auto' : 'smooth'});
 let lastY = 0;
@@ -6191,14 +6232,14 @@ function addTankPage() {   // the whole page while a tank is being added
 }
 function tankSays(T, M, card) {   // short lines under the fish of a tank: what they need grown up, who wants company, who else is in there
   const {gs, tank} = M; if (!gs.length) return '';
-  const one = gs.length === 1 && gs[0].n === 1, needs = one ? 'it needs' : 'they need', now = M.need(0).vol / tank.gal, rec = M.rec && tn(M.rec), full = fullTank(M.peak);
+  const one = gs.length === 1 && gs[0].n === 1, needs = one ? 'it needs' : 'they need', now = M.need(0).vol / tank.gal, full = fullTank(M.peak);
   const out = [M.outgrown === null ? `All grown up, ${needs} about ${volTxt(Math.min(full.gal, tank.gal))} of the ${volTxt(tank.gal)} in here.` :
-    `All grown up, ${needs} about ${volTxt(full.gal)} and a ${fp(full.l, full.w)} base, so plan on ${rec ? `a ${/ custom/.test(rec) ? rec.replace(/ custom.*$/, ' custom') : rec} tank` : 'a custom tank or indoor pond'}.${now <= 1 && !card ? ` Right now ${one ? 'it uses' : 'they use'} ${Math.round(now * 100)}% of the room.` : ''}`];
+    card || now > 1 ? '' : `Right now ${one ? 'it uses' : 'they use'} ${Math.round(now * 100)}% of the room.`];   // the cards of the plan say the rest
   out.push(...gs.filter(g => g.n < g.sp.min_group_size).map(g => `&#9888; ${esc(g.sp.name)} does best in groups of ${g.sp.min_group_size}+ (you have ${g.n}).`));
   const breed = BDB.females.filter(x => !isSample(x) && !x.fishId && x.tankId === T.id && LB.species.some(s => s.id === x.speciesId));
   if (breed.length) out.push(`On Breeding in this tank: ${breed.map(x => `<button type="button" class="linkbtn" onclick="homeBreed('${x.id}')">${esc(x.name)}</button>`).join(', ')}. They are not counted in the space here.${breed.some(x => x.ask) ? clk(' Tap the name to say if she is already on My fish.') : ''}`);
-  if (card) return `<div class="card hroom"><h2>Room to grow</h2><span class="hbar${now > 1 ? ' o' : ''}" aria-hidden="true"><i style="width:${Math.min(100, Math.max(2, now * 100)).toFixed(0)}%"></i></span><p class="hnow">${now > 1 ? '<b>Too full</b> already' : `<b>${Math.round(now * 100)}%</b> used right now`}</p>${out.map(n => `<p class="hint">${n}</p>`).join('')}</div>`;
-  return `<div class="hsays">${out.map(n => `<p class="hint">${n}</p>`).join('')}</div>`;
+  if (card) return `<div class="card hroom"><h2>Room to grow</h2><span class="hbar${now > 1 ? ' o' : ''}" aria-hidden="true"><i style="width:${Math.min(100, Math.max(2, now * 100)).toFixed(0)}%"></i></span><p class="hnow">${now > 1 ? '<b>Too full</b> already' : `<b>${Math.round(now * 100)}%</b> used right now`}</p>${out.filter(Boolean).map(n => `<p class="hint">${n}</p>`).join('')}</div>`;
+  return `<div class="hsays">${out.filter(Boolean).map(n => `<p class="hint">${n}</p>`).join('')}</div>`;
 }
 function tankRows(T, M) {
   const gs = M.gs, rate = g => Math.max(0, g.linked ? fishFacts(g.linked).rate : g.at(1) - g.at(0));
@@ -7134,7 +7175,7 @@ function homeDetails() {
   $('homeMain').innerHTML = homeLine(jobs) || `<p class="hnone">${M.gs.length ? 'Nothing coming up in this tank.' : 'Nothing to do here yet. Add a fish to get started.'}</p>`;
   $('homeMore').innerHTML = `<div class="sechead"><h2>In this tank</h2>${M.gs.length ? `<span>${clk('Tap a fish to open it')}</span>` : ''}</div><div class="hfish">${cards}<button type="button" class="addt" onclick="homeAddAsk('${T.id}', this)" aria-label="Add a fish to ${esc(T.name)}"><span class="hsq" aria-hidden="true">+</span><b>Add</b><small>&nbsp;</small></button></div>${
     T.loose ? `<p class="hint hsays">${esc(mine[0].name)} is not in one of your tanks yet. <button type="button" class="linkbtn" onclick="moveAsk('${mine[0].id}', this)">Choose one</button></p>` : wide ? '' : tankSays(T, M)}<div class="tkmix">${mixCard(M)}</div>`;
-  $('homeRoom').innerHTML = wide && !T.loose ? tankSays(T, M, true) : ''; $('homeRows').innerHTML = T.loose ? '' : tankRows(T, M);
+  $('homeRoom').innerHTML = wide && !T.loose ? tankSays(T, M, true) : ''; $('homeRows').innerHTML = T.loose ? '' : tankRows(T, M); $('homeSteps').innerHTML = T.loose ? '' : planCards(T, M); lkFishes($('homeSteps'));
   if (sideMQ.matches) { const mix = document.querySelector('#homeMore .tkmix'); $('homeMix').replaceChildren(mix); const box = $('homeMix').parentElement, none = !mix.childElementCount; box.classList.remove('flip'); box.classList.toggle('nomix', none); box.classList.toggle('flip', !none && $('homeMore').offsetHeight > $('homeMix').firstElementChild.offsetHeight); }   // many fish: the rows go under the other card
   else if (wide) {   // each goes under the side that is shorter, so neither has a big empty space
     const [a, b] = document.querySelectorAll('.hgrid > div'), tall = c => [...c.children].reduce((h, e) => h + ($('homeRoom') === e || $('homeRows') === e ? 0 : e.offsetHeight), 0), h = [tall(a), tall(b)];
@@ -7168,12 +7209,12 @@ function renderTanks() {
     note = sample ? `<p class="samplenote">This is a sample tank so you can look around. ${addHint('fish', 'homeAddFirst')}</p>` : '',
     moved = sample ? `<p class="samplenote moved">Used this app on another phone or at its old address? Tap Export data there, then Import data here.</p><div class="row fishfoot">${dataButtons()}</div>` : '';
   if (sideMQ.matches) {
-    v.innerHTML = `<h1 class="vh">My tanks</h1><div class="sp bleed"><div class="spl">${tank}<div class="spt"><div id="homeMore"></div><div id="homeRows"></div><div id="homeMix"></div></div></div><div class="spr">${tabs}${note}<div id="homeMain" aria-live="polite"></div><div id="homeRoom"></div>${moved}</div></div>`;
+    v.innerHTML = `<h1 class="vh">My tanks</h1><div class="sp bleed"><div class="spl">${tank}<div id="homeSteps" class="spw"></div><div class="spt"><div id="homeMore"></div><div id="homeRows"></div><div id="homeMix"></div></div></div><div class="spr">${tabs}${note}<div id="homeMain" aria-live="polite"></div><div id="homeRoom"></div>${moved}</div></div>`;
     sideStick(v.querySelector('.sp'));
   } else v.innerHTML = `<h1 class="vh">My tanks</h1>${tank}
     <div class="hpanel bleed">${tabs}
     ${note}
-    <div class="hgrid"><div><div id="homeMain" aria-live="polite"></div><div id="homeRoom"></div>${homeWide.matches ? '<div id="homeRows"></div>' : ''}</div><div><div id="homeMore"></div></div></div>${homeWide.matches ? '' : '<div id="homeRows"></div>'}
+    <div class="hgrid"><div><div id="homeMain" aria-live="polite"></div><div id="homeRoom"></div>${homeWide.matches ? '<div id="homeRows"></div>' : ''}</div><div><div id="homeMore"></div></div></div><div id="homeSteps"></div>${homeWide.matches ? '' : '<div id="homeRows"></div>'}
     ${moved}</div>`;
   lkPaint(v); homeList.forEach(({G}, i) => tmFirst($('homeTanks').children[i], G));
   homeShown = null; homeDetails();
@@ -7225,7 +7266,8 @@ function tmPlay(ms, wait = 0) {   // the slider moves by itself, from today to w
   const step = () => { if (!sl.isConnected) return; const p = Math.min(1, Math.max(0, performance.now() - t0) / ms), v = String(Math.round(p * sl.max)); if (sl.value !== v) { sl.value = v; tmRefresh(); } tmTo = p * sl.max; if (!tmRaf && tmTo !== tmAt) tmGlide(); tmAuto = p < 1 ? requestAnimationFrame(step) : 0; };
   tmAuto = requestAnimationFrame(step);
 }
-function tmPlan() { const far = window.scrollY > 60; toTop(); tmPlay(3200, far ? 450 : 0); }   // the Plan button: show the tank they will need
+const showPlan = () => { const e = $('homePlan'); if (e) window.scrollTo({top: e.getBoundingClientRect().top + window.scrollY - (sideMQ.matches ? 24 : 70), behavior: calmMQ.matches ? 'auto' : 'smooth'}); };
+function tmPlan() { if ($('homePlan')) { showPlan(); return; } const T = homeList[homeIndex()].T; if (T.loose) { openFish(T.id.slice(2)); setFishTab('tank'); showTanks(); return; } const far = window.scrollY > 60; toTop(); tmPlay(3200, far ? 450 : 0); }   // the Plan button: show the tank they will need
 function tmRefresh(still) {
   const sl = tmBar(); if (!TMW || !sl) return;
   tmM = tmTo = parseFloat(sl.value); (curTab === 'buy' ? buyWords : tmWords)();

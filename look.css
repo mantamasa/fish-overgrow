@@ -396,6 +396,7 @@
     .bygrid .bytanks { order: 1; } .bygrid .bynote { grid-column: 9 / -1; grid-row: 1; order: 0; align-content: center; } .bygrid .bychart { grid-column: 9 / -1; grid-row: 2 / 4; order: 0; } .bygrid .bymega { grid-column: 9 / -1; grid-row: 1 / 3; order: 0; } .bygrid .bymega ~ .bychart { grid-row: 3; } .bygrid .mix { order: 3; }
     .bsts.row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0 54px; } .row .bst { grid-template-rows: auto 1fr auto; padding: 18px 20px; } .row .bst .pic { grid-column: 1 / -1; align-self: end; margin: 18px 0 12px; } .row .bst .e { grid-column: 1 / -1; }
     .bsts.row .bst + .bst { margin: 0; } .bsts.row .bst + .bst::before { left: -56.5px; top: calc(50% - 2px); width: 54px; height: 4px; } .bsts.row .bst + .bst::after { content: '\2192'; position: absolute; left: -48px; top: calc(50% - 18px); display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--join); color: var(--door); font: 800 1.15rem/1 var(--font); }
+    .bsts.row.two { grid-auto-flow: row; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 54px; } .bsts.row.two .bst.down::before { box-sizing: border-box; left: 50%; top: -56.5px; width: calc((var(--cols) - 1) * (100% + 59px)); height: 29px; border: solid var(--join); border-width: 0 4px 4px 0; background: none; } .bsts.row.two .bst.down::after { content: '\2193'; left: calc(50% - 16px); top: -46px; }   /* four or more: two rows, and the line goes down to the next one */
   }
   :root[data-theme="light"] .btn.primary { background: var(--pill); color: var(--pillink); }
   .bychart { display: flex; flex-direction: column; } .bychart .gchart { margin: auto 0; }
@@ -480,10 +481,12 @@
 
     /* My tanks */
     .spr .htabrow { display: none; } :is(#tanksView, #buyTop) { --th: clamp(420px, calc(100vh - 326px), 660px); } .spr #homeMain { margin: 0; } .spr .hroom { margin: 16px 0 0 !important; }
+    #homeSteps:empty { display: none; } #homeSteps .bytanks { margin: 0; }
+    .bsts.row.tight.two { gap: 34px; }
     .spt { grid-template-rows: auto 1fr; gap: 0 22px; } .spt #homeRows { grid-column: 1; margin-top: 14px; } .spt #homeMix { grid-column: 2; grid-row: 1 / 3; } .spt.flip #homeMore { grid-row: 1 / 3; } .spt.flip #homeMix { grid-row: 1; } .spt.flip #homeRows { grid-column: 2; grid-row: 2; } .spt.nomix #homeRows { grid-column: 2; grid-row: 1; margin-top: 0; } .spt.nomix #homeMix { display: none; } .spt .folds { display: block; margin: 0; } .spt .folds .foldh:not(:first-child) { border-top: 1px solid var(--hair) !important; } .spt .card { margin: 0; } .spt .sechead { margin-top: 4px; }
 
     .bsts.row.tight { gap: 0 34px; } .tight .bst { padding: 15px 15px 14px; grid-template-columns: 30px minmax(0, 1fr); } .tight .bst .n { width: 30px; height: 30px; } .tight .bst .lkpill { grid-column: 2; justify-self: start; margin-top: 6px; } .tight .bst .t b { font-size: 1.04rem; } .tight .bst .t small { font-size: .9rem; }
-    .bsts.row.tight .bst + .bst::before { left: -36.5px; width: 34px; } .bsts.row.tight .bst + .bst::after { left: -33px; top: calc(50% - 14px); width: 28px; height: 28px; font-size: .95rem; }
+    .bsts.row.tight .bst + .bst::before { left: -36.5px; width: 34px; } .bsts.row.tight .bst + .bst::after { left: -33px; top: calc(50% - 14px); width: 28px; height: 28px; font-size: .95rem; } .bsts.row.tight.two .bst.down::before { left: 50%; top: -36.5px; width: calc((var(--cols) - 1) * (100% + 39px)); height: 19px; } .bsts.row.tight.two .bst.down::after { left: calc(50% - 12px); top: -34px; }
 
     /* My fish */
     section.lidr > .subtabs { left: auto !important; right: clamp(66px, calc(2.2vw + 54px), 96px); transform: none !important; } #breedView.lidr .lkchips { flex-basis: calc(100% - 440px); }

@@ -2432,18 +2432,54 @@ function megaShape(P, mega) {
   const i = P.steps.findIndex(s => s.beyond), t = i > 0 ? P.steps[i - 1].tank : null;
   return !t || mega.gal > t.gal ? '' : mega.w > t.w ? 'Wider' : 'Longer';
 }
+// The same steps for everyone in a tank together: their own tank until they outgrow it, then the ones after it. M: see tankModel.
+function groupPlan(T, M) {
+  const own = M.outgrown, q = M.gs.length === 1 ? M.gs[0].q : null;
+  const alt = k => { const cs = M.gs.map(g => makeCurve({k: g.cur.k, L_inf_cm: Math.max(g.cur.Linf, g.at(0))}, g.at(0), SCEN[k])), memo = new Map(), need = m => { let n = memo.get(m); if (!n) { n = {vol: 0, l: 0, w: 0}; M.gs.forEach((g, i) => { const L = cs[i].at(m) / 2.54; n.vol += volNeeded(L, g.n); n.l = Math.max(n.l, g.sp.length_multiplier * L); n.w = Math.max(n.w, g.sp.width_multiplier * L); }); memo.set(m, n); } return n; };
+    return (t, from) => { for (let m = 0; m <= HORIZON_MONTHS; m += .25) if (!M.fitsIn(t, need(m))) return Math.max(from, m); return null; }; };   // if they all grow faster, or slower, than expected
+  const fast = alt('fast'), slow = alt('slow'), late = (a, b) => a === null ? null : Math.max(a, b), early = (a, b) => a === null ? b : Math.min(a, b);
+  const steps = [{tank: M.tank, own: true, name: T.name, start: 0, end: own, endFast: own <= 0 ? own : q ? q.p10 : early(fast(M.tank, 0), own), endSlow: own <= 0 ? own : q ? q.p90 < 1e8 ? q.p90 : null : late(slow(M.tank, 0), own)}];
+  const mega = fullTank(M.peak), same = x => x.gal <= M.tank.gal && x.l <= M.tank.l && x.w <= M.tank.w;
+  for (let t = own, k = 0; t !== null && k < 12; k++) {
+    let i = -1; for (const more of [12, 6, 3, 0]) { i = LADDER.findIndex(x => !same(x) && M.fitsIn(x, M.need(t + more))); if (i !== -1) break; }
+    if (i === -1) { steps.push({beyond: true, start: t}); break; }
+    let end = null; for (let m = t; m <= HORIZON_MONTHS; m += .25) if (!M.fitsIn(LADDER[i], M.need(m))) { end = m; break; }
+    steps.push({tank: LADDER[i], start: t, end, endFast: end === null ? null : early(fast(LADDER[i], t), end), endSlow: end === null ? null : late(slow(LADDER[i], t), end)}); t = end;
+  }
+  return {steps, mega};
+}
+// Everyone in one little picture w by h, px to the inch: in rows, biggest at the bottom, each at its size in month m (null: full grown).
+function groupPic(M, m, w, h, px) {
+  const all = M.gs.flatMap(g => { const cm = m === null ? Math.max(g.at(0), g.cur.Linf) : g.at(m), id = iconOf(g.sp, cm, g.sex), b = spriteBox(id), fw = drawnCm(id, cm) / 2.54 * px; return Array.from({length: Math.min(g.n, Math.max(1, Math.floor(12 / M.gs.length)))}, () => ({id, w: fw, h: fw * b.h / b.w})); }).sort((a, b) => b.w - a.w).slice(0, 12);
+  const W = w - 14, H = h - 13; let best = null;
+  for (let R = 1; R <= Math.min(4, all.length); R++) {
+    const rows = Array.from({length: R}, () => ({f: [], w: 0, h: 0})); all.forEach(f => { const r = rows.reduce((a, b) => b.w < a.w - .5 ? b : a); r.f.push(f); r.w += f.w; r.h = Math.max(r.h, f.h); });
+    const k = Math.min(1, W / Math.max(...rows.map(r => r.w + 5 * (r.f.length - 1))), H / rows.reduce((a, r) => a + r.h, 3 * (R - 1))); if (!best || k > best.k + .04) best = {k, rows};
+  }
+  const {k, rows} = best, free = (H - rows.reduce((a, r) => a + r.h * k, 0)) / rows.length; let y = 4;
+  return rows.reverse().map((r, j) => { const gap = (W - r.w * k) / (r.f.length + 1), out = []; let x = 7; (j % 2 ? r.f.slice().reverse() : r.f).forEach((f, i) => { x += gap; out.push(lkFish(f.id, f.w * k, '', `left:${x.toFixed(1)}px;top:${(y + free / 2 + (r.h - f.h) * k * (i % 2 ? .8 : .2)).toFixed(1)}px`)); x += f.w * k; }); y += r.h * k + free; return out.join(''); }).join('');
+}
+function planCards(T, M) {   // the plan of a tank on My tanks; nothing to show if it is big enough for life
+  if (!M.gs.length || M.outgrown === null) return '';
+  const P = groupPlan(T, M);
+  return `<div class="bytanks" id="homePlan"><h2>Your tanks, in order</h2>${tankSteps({P, G: M, mega: P.mega, mine: true})}
+    <p class="hint">${M.gs.length === 1 && M.gs[0].n === 1 ? 'It is' : 'They are'} drawn at the size ${M.gs.length === 1 && M.gs[0].n === 1 ? 'it' : 'they'} will be when that tank is outgrown.</p></div>`;
+}
 // The tanks one after another, joined by a line. All of them are drawn to one scale.
 function tankSteps(c) {
-  const S = c.P.steps, V = stageW(), side = sideW() > 0, gap = side ? 34 : 54, col = (Math.min(1240, V - (side ? 44 : 48)) - (S.length - 1) * gap) / S.length, row = side ? col > 186 : V > 1000, tk = s => s.beyond ? c.mega : s.tank, room = row ? col - (side ? 34 : 46) : Math.min(620, V - 114);
+  const S = c.P.steps, V = stageW(), side = sideW() > 0, gap = side ? 34 : 54, cols = S.length > 3 ? Math.ceil(S.length / 2) : S.length, col = (Math.min(1240, V - (side ? 44 : 48)) - (cols - 1) * gap) / cols, row = side ? col > 186 : V > 1000, tk = s => s.beyond ? c.mega : s.tank, room = row ? col - (side ? 34 : 46) : Math.min(620, V - 114);
   const px = Math.min(room / Math.max(...S.map(s => tk(s).l)), (row ? 130 : 96) / Math.max(...S.map(s => tk(s).h)));
-  return `<ol class="bsts${row ? ' row' : ''}${row && side ? ' tight' : ''}">${S.map((s, i) => {
-    const t = tk(s), fin = !s.beyond && s.end === null, cm = s.beyond || fin ? c.mid.Linf : c.P.mid.at(s.end), id = iconOf(c.sp, cm), b = spriteBox(id), w = t.l * px, h = t.h * px, many = Math.min(4, c.n), rows = many > 2 ? 2 : 1;
-    let fw = Math.min(w * (many > 1 ? .56 : .92), drawnCm(id, cm) / 2.54 * px); fw = Math.max(9, Math.min(fw, (h * .82 / (rows > 1 ? 1.6 : 1)) * b.w / b.h));
-    const fish = Array.from({length: many}, (_, k) => lkFish(id, fw, '', `left:${((many === 1 ? .52 : k % 2 ? .72 : .29) * w - fw / 2).toFixed(1)}px;top:${((rows > 1 ? (k < 2 ? .3 : .68) : .46) * h - fw * b.h / b.w / 2).toFixed(1)}px`)).join('');
+  const card = (s, i, t, fin, fish) => {
     const name = s.beyond ? `${megaShape(c.P, c.mega) || volTxt(c.mega.gal)} megatank or pond` : s.name || s.pick ? `${s.name ? esc(s.name) + ', ' : ''}${volTxt(t.gal)}` : tn(t).replace(' custom / indoor pond', ' custom or pond').replace(/ \(.*/, ''), sub = s.beyond ? fp(c.mega.l, c.mega.w) : `${fp(t.l, t.w)}, ${s.pick ? 'the size you picked' : s.own ? 'already yours' : 'about ' + usd(t.cost)}`;
     const mark = s.pick ? 'Your pick' : s.own ? 'Yours' : fin && i === 0 ? 'All it needs' : i === 0 && S.length > 1 && !c.mine && !s.beyond ? 'Starter' : '';
-    const till = s.beyond ? `<b class="o">Needed from about ${dateAt(s.start)}</b>` : fin ? `<b class="g">${i ? `Needed from about ${dateAt(s.start)}, fits for life` : 'Fits for life'}</b>` : s.end <= 0 ? '<b class="o">Too small already</b>' : `<b>Outgrown around ${dateAt(s.end)}</b>${rangeText(s.endFast, s.endSlow) === dateAt(s.end) ? '' : `<small>Could be ${rangeText(s.endFast, s.endSlow)}</small>`}`;
-    return `<li class="bst${s.beyond ? ' far' : ''}"><i class="n">${i + 1}</i><div class="t"><b>${name}</b><small>${sub}</small></div>${mark ? `<span class="lkpill${fin ? ' b' : ''}">${mark}</span>` : ''}<div class="pic" style="width:${w.toFixed(1)}px;height:${h.toFixed(1)}px" aria-hidden="true">${fish}</div><div class="e">${till}</div></li>`; }).join('')}</ol>`;
+    const till = s.beyond ? `<b class="o">${s.start <= 0 ? 'Needed now' : `Needed from about ${dateAt(s.start)}`}</b>` : fin ? `<b class="g">${i ? `${s.start <= 0 ? 'Needed now' : `Needed from about ${dateAt(s.start)}`}, fits for life` : 'Fits for life'}</b>` : s.end <= 0 ? '<b class="o">Too small already</b>' : `<b>Outgrown around ${dateAt(s.end)}</b>${rangeText(s.endFast, s.endSlow) === dateAt(s.end) ? '' : `<small>Could be ${rangeText(s.endFast, s.endSlow)}</small>`}`;
+    return `<li class="bst${s.beyond ? ' far' : ''}${i === cols && cols < S.length ? ' down' : ''}"><i class="n">${i + 1}</i><div class="t"><b>${name}</b><small>${sub}</small></div>${mark ? `<span class="lkpill${fin ? ' b' : ''}">${mark}</span>` : ''}<div class="pic" style="width:${(t.l * px).toFixed(1)}px;height:${(t.h * px).toFixed(1)}px" aria-hidden="true">${fish}</div><div class="e">${till}</div></li>`;
+  };
+  return `<ol class="bsts${row ? ' row' : ''}${row && side ? ' tight' : ''}${row && cols < S.length ? ' two' : ''}"${row ? ` style="--cols:${cols}"` : ''}>${S.map((s, i) => {
+    const t = tk(s), fin = !s.beyond && s.end === null; if (c.G) return card(s, i, t, fin, groupPic(c.G, s.beyond || fin ? null : s.end, t.l * px, t.h * px, px)); const cm = s.beyond || fin ? c.mid.Linf : c.P.mid.at(s.end), id = iconOf(c.sp, cm), b = spriteBox(id), w = t.l * px, h = t.h * px, many = Math.min(4, c.n), rows = many > 2 ? 2 : 1;
+    let fw = Math.min(w * (many > 1 ? .56 : .92), drawnCm(id, cm) / 2.54 * px); fw = Math.max(9, Math.min(fw, (h * .82 / (rows > 1 ? 1.6 : 1)) * b.w / b.h));
+    const fish = Array.from({length: many}, (_, k) => lkFish(id, fw, '', `left:${((many === 1 ? .52 : k % 2 ? .72 : .29) * w - fw / 2).toFixed(1)}px;top:${((rows > 1 ? (k < 2 ? .3 : .68) : .46) * h - fw * b.h / b.w / 2).toFixed(1)}px`)).join('');
+    return card(s, i, t, fin, fish); }).join('')}</ol>`;
 }
 
 // Phones get a narrower chart canvas so the axis text stays legible instead of shrinking with the SVG.
@@ -2854,6 +2890,7 @@ function setFishLength(f, cm) {   // today's length, typed in Fish details on My
   delete f.anchor;
 }
 function openTank(id) { TDB.sel = homeSel = id; addingTank = false; foldOpen = null; tmReset(); saveT(); showTab('tanks'); window.scrollTo(0, 0); }
+function openPlan(id) { if (id === 'sample-tank') showTab('tanks'); else openTank(id); showPlan(); }
 function openFish(id) { DB.sel = id; adding = false; fishTab = 'home'; logOpen = false; tkMem.fk = null; save(); showTab('fish'); window.scrollTo(0, 0); }
 const toTop = () => window.scrollTo({top: 0, behavior: calmMQ.matches ? 'auto' : 'smooth'});
 let lastY = 0;
@@ -3088,14 +3125,14 @@ function addTankPage() {   // the whole page while a tank is being added
 }
 function tankSays(T, M, card) {   // short lines under the fish of a tank: what they need grown up, who wants company, who else is in there
   const {gs, tank} = M; if (!gs.length) return '';
-  const one = gs.length === 1 && gs[0].n === 1, needs = one ? 'it needs' : 'they need', now = M.need(0).vol / tank.gal, rec = M.rec && tn(M.rec), full = fullTank(M.peak);
+  const one = gs.length === 1 && gs[0].n === 1, needs = one ? 'it needs' : 'they need', now = M.need(0).vol / tank.gal, full = fullTank(M.peak);
   const out = [M.outgrown === null ? `All grown up, ${needs} about ${volTxt(Math.min(full.gal, tank.gal))} of the ${volTxt(tank.gal)} in here.` :
-    `All grown up, ${needs} about ${volTxt(full.gal)} and a ${fp(full.l, full.w)} base, so plan on ${rec ? `a ${/ custom/.test(rec) ? rec.replace(/ custom.*$/, ' custom') : rec} tank` : 'a custom tank or indoor pond'}.${now <= 1 && !card ? ` Right now ${one ? 'it uses' : 'they use'} ${Math.round(now * 100)}% of the room.` : ''}`];
+    card || now > 1 ? '' : `Right now ${one ? 'it uses' : 'they use'} ${Math.round(now * 100)}% of the room.`];   // the cards of the plan say the rest
   out.push(...gs.filter(g => g.n < g.sp.min_group_size).map(g => `&#9888; ${esc(g.sp.name)} does best in groups of ${g.sp.min_group_size}+ (you have ${g.n}).`));
   const breed = BDB.females.filter(x => !isSample(x) && !x.fishId && x.tankId === T.id && LB.species.some(s => s.id === x.speciesId));
   if (breed.length) out.push(`On Breeding in this tank: ${breed.map(x => `<button type="button" class="linkbtn" onclick="homeBreed('${x.id}')">${esc(x.name)}</button>`).join(', ')}. They are not counted in the space here.${breed.some(x => x.ask) ? clk(' Tap the name to say if she is already on My fish.') : ''}`);
-  if (card) return `<div class="card hroom"><h2>Room to grow</h2><span class="hbar${now > 1 ? ' o' : ''}" aria-hidden="true"><i style="width:${Math.min(100, Math.max(2, now * 100)).toFixed(0)}%"></i></span><p class="hnow">${now > 1 ? '<b>Too full</b> already' : `<b>${Math.round(now * 100)}%</b> used right now`}</p>${out.map(n => `<p class="hint">${n}</p>`).join('')}</div>`;
-  return `<div class="hsays">${out.map(n => `<p class="hint">${n}</p>`).join('')}</div>`;
+  if (card) return `<div class="card hroom"><h2>Room to grow</h2><span class="hbar${now > 1 ? ' o' : ''}" aria-hidden="true"><i style="width:${Math.min(100, Math.max(2, now * 100)).toFixed(0)}%"></i></span><p class="hnow">${now > 1 ? '<b>Too full</b> already' : `<b>${Math.round(now * 100)}%</b> used right now`}</p>${out.filter(Boolean).map(n => `<p class="hint">${n}</p>`).join('')}</div>`;
+  return `<div class="hsays">${out.filter(Boolean).map(n => `<p class="hint">${n}</p>`).join('')}</div>`;
 }
 function tankRows(T, M) {
   const gs = M.gs, rate = g => Math.max(0, g.linked ? fishFacts(g.linked).rate : g.at(1) - g.at(0));

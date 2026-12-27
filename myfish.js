@@ -451,7 +451,7 @@ const growArt = F => lkRise(Array.from({length: 13}, (_, i) => Math.max(F.now, F
 function homeView(f, F) {
   const {A, now, q, need} = F, others = F.link ? F.link.T.fish.map(e => DB.fish.find(x => x.id === e.fishId)).filter(x => x && x.id !== f.id) : [];
   const used = F.fitsNow ? F.space / A.tank.gal : null;
-  const up = !need ? lkBox('Bigger tank', 'Not needed', q.p10 < 1e8 ? 'but borderline' : 'big enough for life', '', "setFishTab('tank')") : q.p50 <= 0 ? lkBox('Bigger tank', 'Now', 'already too small', 'o', "setFishTab('tank')") : lkBox('Bigger tank in', countdown(q.p50), `around ${dateAt(q.p50)}`, 'o', "setFishTab('tank')");
+  const plan = F.home ? `openPlan('${F.home.id}')` : "setFishTab('tank')", up = !need ? lkBox('Bigger tank', 'Not needed', q.p10 < 1e8 ? 'but borderline' : 'big enough for life', '', "setFishTab('tank')") : q.p50 <= 0 ? lkBox('Bigger tank', 'Now', 'already too small', 'o', plan) : lkBox('Bigger tank in', countdown(q.p50), `around ${dateAt(q.p50)}`, 'o', plan);
   const len = lkBox(lenWord(F.sp), '<span id="h_len"></span>', '<span id="h_full"></span>', 'lenbox', "setFishTab('growth')", lkSide(now / Math.max(now, A.map.Linf))), rate = lkBox('Growth rate', '+' + fl(F.rate), 'a month', '', "setFishTab('growth')", growArt(F));
   const room = used === null ? '' : lkBox('Tank room used', Math.round(used * 100) + '%', `${volTxt(roundVol(F.space))} of ${volTxt(A.tank.gal)}`, '', 'fishEdit()', lkWater(used));
   // on a computer: everything once, in one row of numbers and one of things to do. The slider is in the tank
@@ -503,12 +503,13 @@ function tankView(f, F) {
       ${F.G ? row('fish', 'Tankmates', 'Counted in the dates above', F.G.gs.reduce((a, g) => a + g.n, 0) - f.count) : row('fish', 'Tank limit', isDisc(sp) ? 'Widest ray it can hold' : 'Longest fish it can hold', A.Lc > 0 ? fl(A.Lc) : 'None')}
       ${row('need', 'Needs today', `At least a ${fp(sp.length_multiplier * now / 2.54, sp.width_multiplier * now / 2.54)} base`, volTxt(F.space))}
       ${row('up', 'Adult needs', F.G ? 'Everyone, fully grown' : 'When fully grown', volTxt(plan.mega.gal))}</div>`;
-  const by = q.p50 <= 0 ? 'now' : `by ${dateAt(q.p50)}`, next = P.steps.find(s => !s.own);   // the button names the tank that comes next in the list
+  const by = q.p50 <= 0 ? 'now' : `by ${dateAt(q.p50)}`, all = F.home ? groupPlan(F.home, F.G || tankModel(F.home)) : null, next = all && all.steps[1] || P.steps.find(s => !s.own), mega = all ? all.mega : plan.mega;   // the button names the tank that comes next in the list
+  const go = F.home ? `openPlan('${F.home.id}')` : 'showTanks()';   // a fish in a tank: the plan is for everyone in it, on My tanks
   const move = !need ? `<div class="lkgo calm"><span><b>No bigger tank needed</b><small>${q.p10 < F.inf ? 'Borderline for an adult, so keep an eye on it' : `${volTxt(A.tank.gal)} is big enough for life`}</small></span></div>`
-    : next && !next.beyond ? lkCard(`Move up to ${volTxt(next.tank.gal).replace(' ', '&nbsp;')}`, `${fp(next.tank.l, next.tank.w)}, ${by}`, 'showTanks()') : lkCard('Plan a custom tank or pond', `At least ${megaShape(P, plan.mega) ? fp(plan.mega.l, plan.mega.w) : volTxt(plan.mega.gal)} for life, needed ${by}`, 'showTanks()');
+    : next && !next.beyond ? lkCard(`Move up to ${volTxt(next.tank.gal).replace(' ', '&nbsp;')}`, `${fp(next.tank.l, next.tank.w)}, ${by}`, go) : lkCard('Plan a custom tank or pond', `At least ${megaShape(all || P, mega) ? fp(mega.l, mega.w) : volTxt(mega.gal)} for life, needed ${by}`, go);
   const top = `<div class="tktop"><p class="scnote" id="fk_up" aria-live="polite" hidden></p>${move}<p class="hint scsay">${F.link ? esc(F.link.T.name) + ', ' : ''}${esc(tn(A.tank))}, ${esc(tkDims(A.tank))}. The fish is drawn to the ruler. Drag the slider to see the tank it will need.</p></div>`;
 
-  const tanks = `<div class="bytanks" id="fishtanks"><h2>Your tanks, in order</h2>${fishTimelineRows(f, plan)}
+  const tanks = F.home ? '' : `<div class="bytanks" id="fishtanks"><h2>Your tanks, in order</h2>${fishTimelineRows(f, plan)}
       <p class="hint">Each fish is drawn at the size it will be when that tank is outgrown.${F.G ? ' The bigger tanks have room for everyone it lives with.' : ''}${f.speciesId === 'red-tail-catfish' ? ` For one adult, Seriously Fish says about ${volTxt(10368 / L_PER_GAL)}.` : ''}</p></div>`;
 
   const lk = F.link;
@@ -699,7 +700,7 @@ function renderFish() {
   v.innerHTML = h; v.classList.remove('plainpage');
   if (sideMQ.matches) {
     const q = s => [...v.querySelectorAll(s)], pane = v.querySelector('.fpane'), g = sideOpen(v, q('.lklight, #fstage'), [pane, ...q('.samplebar, .fishfoot')]); g.classList.add('low'); if (fishTab === 'home') g.classList.add('tall');
-    if (fishTab === 'tank') sideUnder(g, [], q('#fishtanks'));
+    if (fishTab === 'tank') $('fishtanks') ? sideUnder(g, [], q('#fishtanks')) : sideUnder(g, q('.pc2 > *'), []);
     if (fishTab === 'growth') { const c = pane.querySelector('.legend').closest('.card'), w = [c, ...(c.nextElementSibling ? [c.nextElementSibling] : [])]; sideUnder(g, [], w); }
     if (fishTab === 'care') sideUnder(g, [], q('.fpane > .sect, .habits, .caresrc'));
   }
