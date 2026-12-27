@@ -73,7 +73,7 @@ function refPages(host) {
   return `<details><summary>${all.length} pages used</summary><ul class="refpages">${all.map(x => `<li><a href="${x.url}" target="_blank" rel="noopener">${esc(x.label)}</a></li>`).join('')}</ul></details>`;
 }
 const refItem = r => `<li><p>${r.ref} <a href="${encodeURI(decodeURI(r.url))}" target="_blank" rel="noopener">${esc(r.url)}</a></p><ul><li>${r.use}</li></ul>${r.pages ? refPages(r.pages) : ''}</li>`;
-const refsPage = () => `<h1 tabindex="-1">References</h1><p class="sub">The science, care guides and pictures behind TankGrowth, and what each one was used for.</p>
+const refsPage = () => `<h1 tabindex="-1">References</h1>${thanksCard()}<p class="sub">The science, care guides and pictures behind TankGrowth, and what each one was used for.</p>
   ${REFS.map(s => `<div class="card refs"><h2>${s.title}</h2>${s.intro ? `<p class="hint">${s.intro}</p>` : ''}<ul class="reflist">${s.items.map(refItem).join('')}</ul>${s.outro ? `<p class="hint">${s.outro}</p>` : ''}</div>`).join('')}
   <div class="card refs"><h2>Our own estimates</h2><p class="hint">Some numbers have no good source, so we made careful guesses:</p><ul class="refown">
     <li>Adult size and growth speed for many fish. Each fish says how sure we are.</li>
@@ -81,8 +81,7 @@ const refsPage = () => `<h1 tabindex="-1">References</h1><p class="sub">The scie
     <li>Light feeding at ${Math.round((1 - FEED_PACE.light) * 100)}% slower and Heavy at ${Math.round((FEED_PACE.heavy - 1) * 100)}% faster.</li>
     <li>How long and wide a tank should be for each fish, and how much water it needs.</li>
     <li>When a fish is small enough to be eaten by another.</li>
-    <li>Tank prices.</li></ul></div>
-  ${thanksCard()}`;
+    <li>Tank prices.</li></ul></div>`;
 function openInfo(id) {
   if (!infoOpen) infoFrom = window.scrollY;
   leaveNo++;   // a tab tapped just before no longer opens on top of this

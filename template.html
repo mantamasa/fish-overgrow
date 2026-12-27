@@ -2853,7 +2853,7 @@ function readExport(raw, saved) {   // saved: this browser's own data, so specie
   });
   own(raw.females).forEach(f => {
     if (!LB.species.some(s => s.id === f.speciesId) && !(saved && typeof f.speciesId === 'string' && /^[\w-]{1,40}$/.test(f.speciesId))) { out.bad++; return; }
-    const births = list(f.births).filter(b => date(b.date)).map(b => { const L = lengths(b.lengths); return {id: id(b.id), date: b.date, count: num(b.count, 0, 1e5), ...(L.length ? {lengths: L} : {})}; });
+    const births = list(f.births).filter(b => date(b.date)).map(b => { const L = lengths(b.lengths); return {id: id(b.id), date: b.date, ...(text(b.name, 60, '') ? {name: text(b.name, 60, '')} : {}), count: num(b.count, 0, 1e5), ...(L.length ? {lengths: L} : {})}; });
     if (f.fryOnly && !births.length) { out.bad++; return; }
     out.females.push({id: id(f.id), name: text(f.name, 80, 'My fish'), speciesId: f.speciesId, tankId: f.tankId ? id(f.tankId) : '', ...(f.fryOnly ? {fryOnly: true} : f.fishId === null ? {fishId: null} : f.fishId ? {fishId: id(f.fishId), ...(num(f.guess, .1, 1000) ? {guess: f.guess} : {})} : f.ask === true ? {ask: true} : {}), births,
       obs: list(f.obs).filter(o => date(o.date) && num(o.belly, 1, 5)).map(o => ({id: id(o.id), date: o.date, belly: Math.round(o.belly), temp: num(o.temp, 10, 35), behaviour: BEHAVIOUR.filter(b => Array.isArray(o.behaviour) && o.behaviour.includes(b)), note: text(o.note, 2000, '')})),

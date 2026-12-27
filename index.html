@@ -790,7 +790,6 @@
   /* the peach "what to do next" card */
   .agein { display: grid; grid-template-columns: 1fr 1.3fr; gap: 8px; }
   @media (min-width: 641px) { .grid > .newrow { grid-column-start: 1; } }   /* age and date side by side */
-  .addfry { display: block; width: 100%; margin: 0 0 14px; }
   .upcard { display: block; width: 100%; margin: 0 0 14px; padding: 18px 20px; border: 0; border-radius: 28px; background: linear-gradient(135deg, var(--peach2), #ffbd8a); color: var(--dk); text-align: left; font: inherit; }
   .upcard.calm { background: linear-gradient(135deg, var(--calm1), var(--mint2)); }
   .upcard > span { display: block; }
@@ -1319,19 +1318,19 @@
   @media (min-width: 641px) {
     #fishView > .subtabs { position: absolute; z-index: 6; top: 9px; left: 50%; width: min(460px, 44vw); margin: 0; transform: translateX(-50%); box-shadow: none; } #fishView > .subtabs button { min-height: 36px; }
     #fishView > .subtabs.tuck:not(:focus-within) { transform: translateX(-50%); }
-    #fishView .lkchips, #breedView .lkchips { flex: 0 1 26vw; } #fishView .lkright, #breedView .lkright { margin-left: auto; }
+    #fishView .lkchips, #breedView .lkchips { flex: 0 1 calc(26vw - 52px); } .lklidrow .lkright { display: contents; } .lklidrow .chip.add { flex: none; order: -1; } .lklidrow .lkic { margin-left: auto; }   /* the + comes first, right beside what it adds to */
     #fishView > .fpane { padding-top: 16px; }
     .fishmid { left: 100px; right: 100px; top: 70px; height: 270px; } .fishmid.low { top: 90px; }
     .ovpc .lkboxes { --n: 4; gap: 12px; } .ovpc .lkbox { position: relative; } .ovpc .lkbox .grown { position: absolute; right: 18px; top: 50%; padding: 0 !important; transform: translateY(-50%); }
     .ovtri { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; margin-bottom: 12px; } .ovtri > * { margin: 0 !important; }
-    .lk .tmsl { left: 20px; right: 20px; bottom: 15px; } .tmsl.go.rest b { left: calc(26px + (100% - 52px) * var(--p) + 40px); right: auto; color: inherit; }
-    .tktop { display: grid; grid-template-columns: 1fr 1.15fr; gap: 0 12px; } .tktop .lksl { height: auto; min-height: 118px; margin: 0; border-radius: 24px; } .tktop .scnote, .tktop .scsay { grid-column: 1 / -1; margin-top: 12px; } .tktop .scnote { order: 3; } .tktop .scsay { order: 4; } .tkpair .lkgo { flex-direction: row; align-items: center; } .tkpair .lkgo i { margin: 0; align-self: center; }
+    .lk .tmsl { left: 20px; right: 20px; bottom: 15px; }
+    .tkpair .lkgo { flex-direction: row; align-items: center; } .tkpair .lkgo i { margin: 0; align-self: center; }
     .pc2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
     .gsay { left: 104px; top: 34px; } .gsay b { font-size: 1.4rem; } .gsay span { font-size: 1rem; } .gtag { font-size: .95rem; padding: 3px 12px; } .gw { font-size: 1.05rem; bottom: 16px; }
     .crumb { width: 30px; }
   }
-  @media (min-width: 641px) and (max-width: 1000px) { .ovpc .lkboxes { --n: 2; } .ovtri { grid-auto-flow: row; } .tktop, .pc2 { display: block; } .tktop .lksl { margin-bottom: 12px; min-height: 80px; } }
-  .lk.in.scale { height: 351px; } @media (min-width: 641px) { .lk.in.scale { height: 470px; } }
+  @media (min-width: 641px) and (max-width: 1000px) { .ovpc .lkboxes { --n: 2; } .ovtri { grid-auto-flow: row; } .pc2 { display: block; } }
+  .lk.in.scale { height: 366px; } .lk.in.scale .tmsl { bottom: 11px; } @media (min-width: 641px) { .lk.in.scale { height: 484px; } }
   .lkroom .lkw { fill: var(--w1); }
   .samplenote .addhint { padding: 4px 0; font-size: inherit; }
 
@@ -1365,6 +1364,7 @@
   .tmsl input::-webkit-slider-thumb { -webkit-appearance: none; box-sizing: border-box; width: 46px; height: 36px; margin-top: 9px; border: 0; border-radius: 99px; background: #fff var(--thumb) center no-repeat; box-shadow: 0 2px 7px #04152a99; } .tmsl input::-moz-range-thumb { box-sizing: border-box; width: 46px; height: 36px; border: 0; border-radius: 99px; background: #fff var(--thumb) center no-repeat; box-shadow: 0 2px 7px #04152a99; }
   .tmsl:has(input:focus-visible) { outline: 3px solid var(--acc); outline-offset: 3px; }
   :root[data-theme="light"] .tmsl { --grv: #f4faffbf; --fil: #075a9dbf; color: var(--ink); box-shadow: inset 0 2px 5px #1d5a8a40, 0 0 0 1.5px #1d5a8a26; } :root[data-theme="light"] .tmsl.go.far b { color: #fff; } :root[data-theme="light"] .tmsl b svg { stroke: var(--acc); }
+  .tmsl.go.rest b { left: calc(26px + (100% - 52px) * var(--p) + 40px); right: auto; color: inherit; }   /* today is not at the start of this bar */
   @media (max-width: 440px) { .tmsl b { font-size: .92rem; } .tmsl.go b { right: 14px; } .tmsl.go.far b { left: 14px; } }
   @media (prefers-reduced-motion: reduce) { .tmsl b svg { animation: none; } }
   .ltank .tmurk { position: absolute; inset: 25px 0 var(--up); z-index: 2; pointer-events: none; } .ltank .sharebtn { position: absolute; z-index: 4; right: 14px; bottom: 26px; } .hslide .ltank .sharebtn { bottom: calc(var(--up) + 8px); }
@@ -1398,7 +1398,7 @@
     .gt { gap: 24px; margin-top: 7px; font-size: 1.05rem; } .lktitle .gt b { font-size: 1.05rem; }
     .hslide .hwhen { left: 34px; top: 50px; } .hslide .hwhen b { font-size: 1.35rem; } .hslide .hwhen small { font-size: 1rem; }
     .hslide .ltank .sharebtn { right: 26px; }
-    .hpanel { padding: 14px max(24px, calc((100% - 1240px) / 2)) 10px; } .htabrow { margin: 0; } .htabrow .tadd { margin-right: 0; } .htabs { -webkit-mask-image: none; mask-image: none; } .htabs { flex-wrap: wrap; justify-content: center; padding: 4px 0 10px 45px; } .htabs button:first-child { margin-left: 0; } .htabs button:last-child { margin-right: 0; } .htabrow button { max-width: 260px; }
+    .hpanel { padding: 14px max(24px, calc((100% - 1240px) / 2)) 10px; } .htabrow { justify-content: center; margin: 0; } .htabrow .tadd { order: -1; margin: 4px 8px 0 0; } .htabs { -webkit-mask-image: none; mask-image: none; } .htabs { flex: 0 1 auto; flex-wrap: wrap; padding: 4px 0 10px; } .htabs button:first-child { margin-left: 0; } .htabs button:last-child { margin-right: 0; } .htabrow button { max-width: 260px; }
     .hfish { flex-wrap: wrap; gap: 12px 9px; margin: 0; padding: 0; overflow: visible; } .hfish > *, .hfish .addt { flex: 0 0 80px; width: 80px; } .hsq { height: 80px; } .hfish .addt { position: static; padding: 0; background: none; }
     .hbox .do:hover { border-color: var(--acc); }
   }
@@ -1436,7 +1436,7 @@
   @keyframes tzbar { from { top: 76px; width: 100%; margin-left: -50%; height: 26px; } } @keyframes tzglow { from { top: 102px; width: 88%; margin-left: -44%; } } @keyframes tzcone { from { opacity: 0; } }
 
   /* ----- Breeding ----- */
-  #breedView > .subtabs { margin-top: 14px; margin-bottom: 12px; border: 1.5px solid var(--cabl); background: var(--door); } #breedView > .fsubrow { margin-top: 12px; } #breedView > .subtabs + .fsubrow { margin-top: 0; } .fsubrow { display: flex; align-items: center; gap: 10px; } .fsubrow .fsub { flex: 1; min-width: 0; } #breedView .addfry { flex: none; width: auto; margin: 0 0 10px; white-space: nowrap; }
+  #breedView > .subtabs { margin-top: 14px; margin-bottom: 12px; border: 1.5px solid var(--cabl); background: var(--door); } #breedView > .fsubrow { margin-top: 12px; } #breedView > .subtabs + .fsubrow { margin-top: 0; } @media (min-width: 641px) { #breedView > .subtabs + .card { margin-top: 16px; } } .fsubrow { display: flex; align-items: center; gap: 10px; } .fsubrow .fsub { flex: 1; min-width: 0; }
   .bbox { position: absolute; z-index: 2; left: 50%; top: 16px; height: 262px; margin: 0; transform: translateX(-50%); border: 2.5px solid #d9efffa8; border-top: 0; border-radius: 4px 4px 16px 16px; background: linear-gradient(#ffffff24, #ffffff12); box-shadow: inset 0 0 18px #ffffff1f; padding: 0; }
   .bbox .brim { position: absolute; left: -10px; right: -10px; top: -6px; bottom: auto; width: auto; height: 10px; border: 0; border-radius: 5px; background: linear-gradient(#e4f2fd, #9dbdd8); box-shadow: 0 3px 6px #04152a55; }
   .bcup { position: absolute; z-index: 1; top: -13px; width: 24px; height: 24px; border-radius: 50%; background: radial-gradient(circle at 38% 32%, #fff, #c5dcee 60%, #93b3cc); box-shadow: 0 2px 5px #04152a55; } .bcup.l { left: 14%; } .bcup.r { right: 14%; }
@@ -1509,7 +1509,7 @@
   .tz-lid .subtabs { animation: tzfade .2s ease-out; } @keyframes tzfade { from { opacity: 0; } }
   label, th, .ul, .stat .l, .tcard dt, .mini.tile > small { letter-spacing: 0; text-transform: none; } .plusov label { font-size: .9rem; }
 
-  @media (min-width: 641px) and (max-width: 1000px) { #fishView .lkchips { flex-basis: 22vw; } .lklidrow .chip .stag { display: none; } }   /* no room for the tag here; the line under the tank says it is a sample */
+  @media (min-width: 641px) and (max-width: 1000px) { #fishView .lkchips { flex-basis: calc(22vw - 52px); } .lklidrow .chip .stag { display: none; } }   /* no room for the tag here; the line under the tank says it is a sample */
 
   /* ----- a phone held sideways: lower tanks, so all of one fits on the screen ----- */
   @media (min-width: 641px) and (max-height: 520px) {
@@ -4163,7 +4163,7 @@ function drawHero() {
   // the time control
   const u = Math.round(mToU(s.m, T)), sl = $('h_sl');
   sl.value = u; sl.setAttribute('aria-valuetext', `${s.label}, ${fl(s.cm)}`);
-  if (sl.closest('.tmsl')) {   // on a computer it is the long pill in the sand
+  if (sl.closest('.tmsl')) {   // the long pill in the sand
     tmPill(sl, u, s.m === 0 ? 'Today, drag to see it grow' + TM_GO : /\(|day you/.test(s.label) ? s.label : `${s.label}<span>, ${dateAt(s.m)}</span>`); sl.parentElement.classList.toggle('rest', s.m === 0 && u > 0);
   } else {
     lkFill(sl); $('h_sl_t').textContent = s.m === 0 ? 'Today, drag through time' : fishTab === 'tank' ? `${s.label}, ${dateAt(s.m)}` : s.label;
@@ -4174,13 +4174,13 @@ function drawHero() {
 // The Tank tab: the fish in its own tank, as long as the ruler says it is. The size today and the adult size are there to compare.
 function drawScale(f, F, s, Linf) {
   const {A, sp, G} = F, box = $('hero'), W = box.clientWidth, H = box.clientHeight; if (!W) return;
-  const px = W / (A.tank.l * 2.54), low = W > 700 ? 64 : 54, top = W > 700 ? 34 : 26, room = H - low - top;
+  const px = W / (A.tank.l * 2.54), low = W > 700 ? 76 : 66, top = W > 700 ? 34 : 26, room = H - low - top;
   const put = (cls, cm, x, y, tag) => {   // x: middle, y: middle, both as shares of the tank
     const el = box.querySelector('.' + cls), lab = box.querySelector('.' + cls + '_t'), id = lookOf(sp, cm, f.sex), b = spriteBox(id); let w = drawnCm(id, cm) * px, h = w * b.h / b.w;
     const k = Math.min(1, W * .97 / w, room * .98 / h); w *= k; h *= k;
-    const left = Math.max(4, Math.min(W - w - 4, x * W - w / 2)), up = Math.max(top, Math.min(H - low * .55 - h, top + y * room - h / 2)), bmp = fishBitmap(id, Math.max(3, Math.min(Math.round(w), b.w)));
+    const left = Math.max(4, Math.min(W - w - 4, x * W - w / 2)), up = Math.max(top, Math.min(H - low - h, top + y * room - h / 2)), bmp = fishBitmap(id, Math.max(3, Math.min(Math.round(w), b.w)));
     el.width = bmp.width; el.height = bmp.height; el.getContext('2d').drawImage(bmp, 0, 0); el.style.cssText = `left:${left}px;top:${up}px;width:${w}px`; el.hidden = false;
-    if (lab) { lab.textContent = tag; lab.hidden = false; const lw = lab.offsetWidth; lab.style.left = Math.max(12, Math.min(W - lw - 12, cls === 'sadult' ? left + w * .62 - lw / 2 : left + w / 2 - lw / 2)) + 'px'; lab.style.top = (cls === 'sadult' ? Math.max(top + 96, up - 21) : Math.min(H - 24, up + h + 3)) + 'px'; }
+    if (lab) { lab.textContent = tag; lab.hidden = false; const lw = lab.offsetWidth; lab.style.left = Math.max(12, Math.min(W - lw - 12, cls === 'sadult' ? left + w * .62 - lw / 2 : left + w / 2 - lw / 2)) + 'px'; lab.style.top = (cls === 'sadult' ? Math.max(top + 96, up - 21) : Math.min(H - low - 18, up + h + 3)) + 'px'; }
   };
   const hide = cls => box.querySelectorAll(`.${cls}, .${cls}_t`).forEach(e => { e.hidden = true; }), away = Math.abs(s.cm / F.now - 1) > .06, small = s.cm / Linf < .9;
   put('sfish', s.cm, away && s.cm < F.now ? .62 : .56, .36);
@@ -4278,7 +4278,7 @@ const fishArrows = () => DB.fish.length < 2 ? '' : `<button type="button" class=
 function fishStage(f, F) {
   const murk = murkLayer(F.link && F.link.T), end = `${fishArrows()}</div>`;
   if (fishTab === 'tank') return `<div class="lk in scale" id="hero" role="group">${lkArt('look')}<canvas class="lkf sadult" hidden></canvas><canvas class="lkf stoday" hidden></canvas><canvas class="lkf sfish bobs"></canvas>${murk}
-      <div class="lkmon sm"><small id="h_unit"></small><b id="h_age"></b></div><div class="lkpills"><span class="lkpill" id="fk_fit"></span></div><span class="lktag sadult_t" hidden></span><span class="lktag stoday_t" hidden></span>${end}${lkRuler(F.A.tank.l * 2.54)}`;
+      <div class="lkmon sm"><small id="h_unit"></small><b id="h_age"></b></div><div class="lkpills"><span class="lkpill" id="fk_fit"></span></div><span class="lktag sadult_t" hidden></span><span class="lktag stoday_t" hidden></span>${tmSlider('h_sl', 'Drag to see it grow')}${end}${lkRuler(F.A.tank.l * 2.54)}`;
   if (fishTab === 'growth') return growStage(f, F, murk + end);
   if (fishTab === 'care') { const d = feeding(f), foods = d.care.foods.slice(0, 3), id = lookOf(F.sp, F.now, f.sex), big = document.documentElement.clientWidth > 640, b = spriteBox(id), w = Math.min(big ? 380 : 215, (big ? 210 : 150) * b.w / b.h);
     return `<div class="lk in feedtank" id="hero" role="group" aria-label="${esc(f.name)} at feeding time">${lkArt('look')}${[...foods, ...foods, ...foods].slice(0, 7).map((x, i) => `<i class="crumb" style="--x:${[52, 64, 45, 73, 58, 39, 68][i]}%;--y:${[17, 26, 33, 38, 47, 50, 11][i]}%;animation-delay:${-i * .7}s">${pixelPic(FOOD_ART[foodPic(x)])}</i>`).join('')}
@@ -4354,7 +4354,7 @@ function tankView(f, F) {
   const move = !need ? `<div class="lkgo calm"><span><b>No bigger tank needed</b><small>${q.p10 < F.inf ? 'Borderline for an adult, so keep an eye on it' : `${volTxt(A.tank.gal)} is big enough for life`}</small></span></div>`
     : step ? lkCard(`Move up to ${volTxt(goal.gal).replace(' ', '&nbsp;')}`, `${fp(goal.l, goal.w)}, ${by}`, 'showOptions()') : lkCard('Plan a custom tank or pond', `Nothing on the list is big enough, ${by}`, 'showOptions()');
   const id = lookOf(sp, now, f.sex), scene = lkRoom({l: A.tank.l * 2.54, h: A.tank.h * 2.54, fish: [{id, cm: drawnCm(id, now)}], up: need && step ? {l: goal.l * 2.54, h: goal.h * 2.54} : null}, 'mini', `The ${tn(A.tank)} beside a 170 cm person`);
-  const top = `<div class="tktop">${lkSlider('h_sl', 'Today', 'h_prev', 'h_next')}<p class="scnote" id="fk_up" aria-live="polite" hidden></p><div class="tkpair">${scene}${move}</div><p class="hint scsay">${F.link ? esc(F.link.T.name) + ', ' : ''}${esc(tn(A.tank))}, ${esc(tkDims(A.tank))}. The fish is drawn to the ruler. ${need && step ? 'The dashed box beside the person is the tank to move up to.' : ''}</p></div>`;
+  const top = `<div class="tktop"><p class="scnote" id="fk_up" aria-live="polite" hidden></p><div class="tkpair">${scene}${move}</div><p class="hint scsay">${F.link ? esc(F.link.T.name) + ', ' : ''}${esc(tn(A.tank))}, ${esc(tkDims(A.tank))}. The fish is drawn to the ruler. ${need && step ? 'The dashed box beside the person is the tank to move up to.' : ''}</p></div>`;
 
   const option = (t, id, flag) => { const l = F.lasts(t); return `<div class="card opt${flag ? ' best' : ''}">${flag ? `<span class="flag">${flag}</span>` : ''}<canvas id="${id}" aria-hidden="true"></canvas>
     <div><b>${tn(t)}</b><span>${fp(t.l, t.w)}<br>${l === null ? 'big enough for life' : 'lasts to about ' + dateAt(l)}<br>rough price ${usd(t.cost)}</span></div></div>`; };
@@ -5086,9 +5086,9 @@ function tankCard(T, M) {
 }
 HABIT_ART.eggs = ['................', '................', '...kkk....kkk...', '..kwyyk..kwyyk..', '..kyyok..kyyok..', '..kyook..kyook..', '...kkk....kkk...', '......kkk.......', '.....kwyyk......', '.....kyyok......', '.....kyook......', '......kkk.......', '................', '.b..b...b...b..b', 'bBbbBb.bBb.bBbbB', '................'];
 // Breeding: the brood when that is what's on screen, or else the mother and when she is due.
-const showsFry = f => f.births.length > 0 && (!!f.fryOnly || layers(lbSpecies(f.speciesId)) || breedTab === 'fry');
+const showsFry = f => f.births.length > 0 && (!!f.fryOnly || layers(lbSpecies(f.speciesId)) || breedTab === 'fry'), cardBrood = f => breedTab === 'fry' ? curBrood(f) : byDate(f.births).pop();
 function breedCard(f) {
-  const sp = lbSpecies(f.speciesId), full = SP.find(s => s.id === sp.id), last = byDate(f.births).pop(), name = f.name.replace(/ \(sample\)$/, ''), eggs = layers(sp), day = d => plain(dateRange(d, d)).replace(/, \d{4}$/, '');
+  const sp = lbSpecies(f.speciesId), full = SP.find(s => s.id === sp.id), last = cardBrood(f), name = f.name.replace(/ \(sample\)$/, ''), eggs = layers(sp), day = d => plain(dateRange(d, d)).replace(/, \d{4}$/, '');
   const rnd = i => { const x = Math.sin(i * 127.1 + 3) * 43758.5; return x - Math.floor(x); }, temp = ['Water', span(...sp.temp_c, ' \u00b0C')], base = {kind: 'breed', no: cardNo(sp.id), rank: cardRank(full.L_inf_cm)};
   const boxOf = ({c, box, light}, x, y, w, h, k) => {   // the clear breeder box, hung from the rim; k: how big its parts are drawn
     c.save(); c.fillStyle = light ? 'rgba(255,255,255,.2)' : 'rgba(255,255,255,.1)'; box(x, y, w, h, 22 * k); c.fill(); c.strokeStyle = light ? 'rgba(255,255,255,.95)' : 'rgba(255,255,255,.55)'; c.lineWidth = (light ? 7 : 5) * k; c.stroke();
@@ -5107,7 +5107,7 @@ function breedCard(f) {
   if (showsFry(f)) {
     const m = fryModel(f, last), id = fryPic(f, m), n = Math.min(14, drawnCount(last)), inNest = eggs && m.age < sp.hatch_days[0], born = day(m.born), safe = !m.never && m.p50 <= m.age, males = eggs && m.age >= sp.separate_weeks[0] * 7;
     const [num, pre] = m.age < 14 ? [m.age, 'day'] : m.age < 112 ? [Math.round(m.age / 7), 'week'] : [Math.round(m.age / 30.44), 'month'];
-    return shareCard({...base, stage: inNest ? 'Eggs' : 'Fry', name: f.fryOnly ? name : `${name}'s ${inNest ? 'eggs' : 'fry'}`, pre, num: String(num), strip: sp.name, sci: full.scientific_name,
+    return shareCard({...base, stage: inNest ? 'Eggs' : 'Fry', name: f.fryOnly ? name : last.name || `${name}'s ${inNest ? 'eggs' : 'fry'}`, pre, num: String(num), strip: sp.name, sci: full.scientific_name,
       moves: [{pic: inNest ? 'eggs' : 'fry', title: inNest ? 'Eggs in the nest' : 'New brood', val: last.count ? `\u00d7 ${last.count}` : '', text: inNest ? `Laid ${born}. They hatch in a day or two.` : `${eggs ? 'Spawned' : 'Born'} ${born}, ${m.age ? ageWords(m.age) + ' ago' : 'today'}.`},
         inNest ? {pic: 'bubbles', title: 'Bubble nest', text: 'The father looks after the eggs.'} : {pic: 'space', title: 'Growing up', val: `\u2248 ${fl(m.now)}`, text: eggs ? (males ? 'Young males need their own space now.' : `Young males need their own space around ${day(addDays(m.born, sp.separate_weeks[0] * 7))}.`)
           : safe ? 'Big enough to swim with the adults.' : `Safe with the bigger fish at about ${fl(m.safe)}.`}],
@@ -5147,7 +5147,7 @@ const shareBtn = (kind, what, id = '') => `<button type="button" class="sharebtn
 let cardSize = localStorage.getItem('fishgrow.card') === 'size';   // a fish has two cards: the normal one, and the full art one that is true to size
 function cardFor(kind, id) {
   if (kind === 'fish') { const f = curFish(); return {cv: growthCard(f, cardSize), name: f.name + ' growth'}; }
-  if (kind === 'breed') { const f = curFemale(); return {cv: breedCard(f), name: f.name + (showsFry(f) ? ' fry' : ' breeding')}; }
+  if (kind === 'breed') { const f = curFemale(); return {cv: breedCard(f), name: showsFry(f) ? groupName(f, cardBrood(f)) : f.name + ' breeding'}; }
   const x = homeList.find(h => h.T.id === id), T = TDB.tanks.find(t => t.id === id) || x.T; return {cv: tankCard(T, tankModel(T)), name: T.name.replace(/( tank)?( \(sample data\))?$/, '') + ' tank'};
 }
 let toastT = 0;
@@ -5522,7 +5522,7 @@ function readExport(raw, saved) {   // saved: this browser's own data, so specie
   });
   own(raw.females).forEach(f => {
     if (!LB.species.some(s => s.id === f.speciesId) && !(saved && typeof f.speciesId === 'string' && /^[\w-]{1,40}$/.test(f.speciesId))) { out.bad++; return; }
-    const births = list(f.births).filter(b => date(b.date)).map(b => { const L = lengths(b.lengths); return {id: id(b.id), date: b.date, count: num(b.count, 0, 1e5), ...(L.length ? {lengths: L} : {})}; });
+    const births = list(f.births).filter(b => date(b.date)).map(b => { const L = lengths(b.lengths); return {id: id(b.id), date: b.date, ...(text(b.name, 60, '') ? {name: text(b.name, 60, '')} : {}), count: num(b.count, 0, 1e5), ...(L.length ? {lengths: L} : {})}; });
     if (f.fryOnly && !births.length) { out.bad++; return; }
     out.females.push({id: id(f.id), name: text(f.name, 80, 'My fish'), speciesId: f.speciesId, tankId: f.tankId ? id(f.tankId) : '', ...(f.fryOnly ? {fryOnly: true} : f.fishId === null ? {fishId: null} : f.fishId ? {fishId: id(f.fishId), ...(num(f.guess, .1, 1000) ? {guess: f.guess} : {})} : f.ask === true ? {ask: true} : {}), births,
       obs: list(f.obs).filter(o => date(o.date) && num(o.belly, 1, 5)).map(o => ({id: id(o.id), date: o.date, belly: Math.round(o.belly), temp: num(o.temp, 10, 35), behaviour: BEHAVIOUR.filter(b => Array.isArray(o.behaviour) && o.behaviour.includes(b)), note: text(o.note, 2000, '')})),
@@ -6010,7 +6010,6 @@ const BKEY = 'fishgrow.breeding.v1';
 let BDB = {females: [], sel: null};
 let addingFemale = false, addingFry = false;
 // An entry with fryOnly set is a batch of young with no mother logged: one birth date, and nothing about pregnancy.
-const ADD_FRY = '<button type="button" class="btn addfry" onclick="toggleAddFry()">+ Add fry</button>';
 function saveB() { try { localStorage.setItem(BKEY, JSON.stringify({...BDB, females: toStore(BDB.females)})); } catch (e) {} }
 
 const BELLY = ['1 - flat, no dark spot', '2 - slightly rounded', '3 - rounded, spot getting darker', '4 - big belly, dark spot', '5 - very big or boxy, looks ready'];
@@ -6173,7 +6172,6 @@ const fryGrown = m => layers(m.sp) ? m.age >= m.sp.separate_weeks[0] * 7 : m.nev
 const fryPic = (f, m) => fryGrown(m) ? f.speciesId : m.age < (layers(m.sp) ? m.sp.free_swim_days[0] : 3) ? 'fry-new' : 'fry';
 // The mother has her own drawing: females of these fish look different from the males shown everywhere else.
 const herPic = f => FISH_SPRITES[f.speciesId + '-f'] ? f.speciesId + '-f' : f.speciesId;
-const ownPic = f => { const b = f.fryOnly && byDate(f.births).pop(); return b ? fryPic(f, fryModel(f, b)) : herPic(f); };   // a batch with no mother goes by its fry
 const ageWords = d => d < 14 ? `${d} day${d === 1 ? '' : 's'}` : d < 120 ? `${Math.round(d / 7)} weeks` : `${Math.round(d / 30.44)} months`;
 
 function fryCard(m) {
@@ -6188,26 +6186,50 @@ function fryCard(m) {
     <span class="um"><i style="width:${Math.min(100, Math.round(100 * m.now / m.safe))}%"></i></span><span class="ue"><span>about ${fl(m.now)} now</span><span>safe at ${fl(m.safe)}</span></span></div>`;
 }
 
-function fryView(f) {
-  const sp = lbSpecies(f.speciesId), broods = byDate(f.births).reverse().slice(0, 4), mate = biggestMate(f);
+// ----- Fry groups -----
+// Every brood is a group of fry with its own place in the top bar of Fry. A mother's older broods leave it once they are grown, unless they have a name.
+const plainName = x => x.name.replace(' (sample)', '');
+const groupName = (f, b) => f.fryOnly || !b ? plainName(f) : b.name || `${plainName(f)}'s fry`;
+const tracked = x => LB.species.some(s => s.id === x.speciesId);   // species can be dropped when its data is too thin
+const curBrood = f => { const l = byDate(f.births); return l.find(b => b.id === BDB.grp) || l[l.length - 1] || null; };
+const fryGroups = () => BDB.females.filter(tracked).flatMap(f => byDate(f.births).reverse().filter((b, i) => f.fryOnly || !i || b.name || b.id === BDB.grp || !fryGrown(fryModel(f, b))).map(b => ({f, b})));
+const mothers = () => BDB.females.filter(x => !x.fryOnly);
+function selectGroup(fid, bid) { BDB.sel = fid; BDB.grp = bid; breedTab = 'fry'; saveB(); renderBreeding(false); }
+
+function fryView(f, b) {
+  const sp = lbSpecies(f.speciesId), mate = biggestMate(f), eggs = layers(sp);
   let h = '', stage = '', boxes;
-  if (!broods.length) { stage = breedStage({unit: 'Fry', big: '0', pills: ['No broods yet'], label: 'No fry yet', body: `<div class="bbox" style="width:${breedBig() ? 560 : document.documentElement.clientWidth - 44}px;height:${breedBig() ? 300 : 262}px">${BOX_PARTS}</div>`}); h += `<div class="card empty">No broods yet. When ${esc(f.name)} gives birth, tap Add fry.</div>`; }
+  if (!b) { stage = breedStage({unit: 'Fry', big: '0', pills: ['No fry yet'], label: 'No fry yet', share: false, body: `<div class="bbox" style="width:${breedBig() ? 560 : document.documentElement.clientWidth - 44}px;height:${breedBig() ? 300 : 262}px">${BOX_PARTS}</div>`}); h += `<div class="card empty">No fry yet. When ${esc(plainName(f))} ${eggs ? 'spawns' : 'gives birth'}, tap the + at the top to add them.</div>`; }
   else {
-    [stage, boxes] = broodHero(f, broods[0]); h += boxes + fryCard(fryModel(f, broods[0]));
-    broods.forEach(b => {
-      const m = fryModel(f, b);
-      const status = m.never ? 'keep them separate' : m.p50 <= m.age ? 'should be safe now' : `safe around ${dateRange(addDays(m.born, m.p50), addDays(m.born, m.p50))}`;
-      h += broodCard(b, m, `${f.fryOnly ? 'Born' : 'Brood born'} ${showDate(b.date)}`, status);
-    });
+    const m = fryModel(f, b); [stage, boxes] = broodHero(f, b);
+    h += boxes + (eggs ? spawnCard(sp, b, f.fryOnly) + spawnSteps(sp, b, f.fryOnly) : fryCard(m)) + broodCard(b, m, `${eggs ? f.fryOnly ? 'Hatched' : 'Spawned' : 'Born'} ${showDate(b.date)}`, eggs ? '' : m.never ? 'keep them separate' : m.p50 <= m.age ? 'should be safe now' : `safe around ${dateRange(addDays(m.born, m.p50), addDays(m.born, m.p50))}`);
   }
-  h += `<div class="card"><h2>Who they would meet</h2><div class="grid"><div><label for="fr_big">Largest fish in the main tank (${unit})</label>
+  if (!eggs) h += `<div class="card"><h2>Who they would meet</h2><div class="grid"><div><label for="fr_big">Largest fish in the main tank (${unit})</label>
       <input type="number" id="fr_big" min="0" step="0.5" value="${f.bigCm > 0 ? +(unit === 'cm' ? f.bigCm : f.bigCm / 2.54).toFixed(1) : ''}" placeholder="${+(unit === 'cm' ? mate.cm : mate.cm / 2.54).toFixed(1)}" onchange="setBig(this.value)"></div></div>
-    <p class="hint">Using ${fl(mate.cm)}: ${esc(mate.what)}. Fry count as safe once they are about a third of that length. That third is this app's rough rule, not a measured one.</p></div>
-    ${f.fryOnly ? femaleSettings(f) : ''}
-    <div class="card"><h2>Where these numbers come from</h2><p class="bsrc"><b>${esc(sp.name)}.</b> ${sp.fry_basis} ${sp.fry_source ? `<a href="${sp.fry_source.url}" target="_blank" rel="noopener">${esc(sp.fry_source.title)}</a>` : ''}
+    <p class="hint">Using ${fl(mate.cm)}: ${esc(mate.what)}. Fry count as safe once they are about a third of that length. That third is this app's rough rule, not a measured one.</p></div>`;
+  if (b) h += groupSettings(f, b);
+  h += eggs ? eggSource(sp) : `<div class="card"><h2>Where these numbers come from</h2><p class="bsrc"><b>${esc(sp.name)}.</b> ${sp.fry_basis} ${sp.fry_source ? `<a href="${sp.fry_source.url}" target="_blank" rel="noopener">${esc(sp.fry_source.title)}</a>` : ''}
       <a href="${sp.sources[sp.sources.length - 1].url}" target="_blank" rel="noopener">${esc(sp.sources[sp.sources.length - 1].title)}</a></p>
       <p class="bsrc">${sp.growth_basis}</p>${feedSource(sp)}</div>`;
   return [stage, h];
+}
+function groupSettings(f, b) {
+  return `<div class="card" id="bset"><h2>This fry group</h2><div class="grid">
+    <div class="wide-m"><label for="bs_name">Name</label><input type="text" id="bs_name" maxlength="60" value="${esc(f.fryOnly ? f.name : b.name || '')}" placeholder="${esc(groupName(f, b))}" onchange="updateGroup('name', this.value)"></div>
+    <div class="wide-m"><label for="bs_count">How many</label><input type="number" id="bs_count" min="1" step="1" value="${b.count == null ? '' : b.count}" placeholder="optional" onchange="updateGroup('count', this.value)"></div>
+    ${f.fryOnly ? `<div class="wide"><label for="bs_tank">Tank</label><select id="bs_tank" onchange="updateFemale('tankId', this.value)">${bTankOptions(f.tankId)}</select></div>` : ''}
+    <div class="row wide" style="align-items:end;flex-wrap:wrap;white-space:nowrap">${dataButtons()}${hasOwn(BDB.females) ? '<button class="btn danger" onclick="delGroup()">Delete</button>' : ''}</div></div>
+    ${f.fryOnly ? '' : `<p class="hint">Their mother is ${esc(plainName(f))}, so they are in her tank.</p>`}<p class="hint">Data is saved only in this browser.</p></div>`;
+}
+function updateGroup(key, value) {
+  const f = curFemale(), b = curBrood(f), n = parseInt(value, 10); if (key === 'name' && f.fryOnly) { updateFemale('name', value); return; }
+  if (key === 'count') b.count = n > 0 ? Math.min(n, 9999) : null; else if (value.trim()) b.name = value.trim(); else delete b.name;
+  saveB(); renderBreeding(false);
+}
+function delGroup() {
+  const f = curFemale(), b = curBrood(f); if (f.fryOnly) { delFemale(); return; }
+  if (!confirm(`Delete ${groupName(f, b)}? The ${layers(lbSpecies(f.speciesId)) ? 'spawn' : 'birth'} on ${showDate(b.date)} also goes from ${plainName(f)}'s page.`)) return;
+  f.births = f.births.filter(x => x.id !== b.id); BDB.grp = null; saveB(); renderBreeding(false); window.scrollTo(0, 0);
 }
 const feedSource = sp => `<p class="bsrc"><b>Feeding.</b> The growth estimate assumes ${sp.fry_feeding}; fed less, fry grow more slowly. ${sp.fry_feeding_basis} <a href="${sp.fry_feeding_source.url}" target="_blank" rel="noopener">${esc(sp.fry_feeding_source.title)}</a></p>`;
 function broodCard(b, m, title, status, extra = '') {
@@ -6220,11 +6242,15 @@ function broodCard(b, m, title, status, extra = '') {
 
 // ----- The tank at the top of Pregnancy, Fry and Spawns -----
 const breedBig = () => !phoneMQ.matches;
-function stepFemale(d) { const L = BDB.females, i = L.findIndex(x => x.id === BDB.sel); selectFemale(L[(i + d + L.length) % L.length].id); const b = document.querySelector('#breedView .lkarr.' + (d < 0 ? 'l' : 'r')); if (b) b.focus({preventScroll: true}); }
+function stepBreed(d) {   // the arrows: the next group in Fry, the next mother in Pregnancy
+  const next = (L, i) => L[((i < 0 && d > 0 ? -1 : Math.max(0, i)) + d + L.length) % L.length], G = fryGroups(), M = mothers(), f = curFemale();
+  if (breedTab === 'fry') { const b = curBrood(f), g = next(G, G.findIndex(x => x.b === b)); selectGroup(g.f.id, g.b.id); } else selectFemale(next(M, M.findIndex(x => x.id === BDB.sel)).id);
+  const b = document.querySelector('#breedView .lkarr.' + (d < 0 ? 'l' : 'r')); if (b) b.focus({preventScroll: true});
+}
 function breedStage({unit, big, note = '', pills = [], body, share, label, cls = ''}) {
-  const arrows = BDB.females.length < 2 ? '' : `<button type="button" class="lkarr l" onclick="stepFemale(-1)" aria-label="Previous">${icon('back')}</button><button type="button" class="lkarr r" onclick="stepFemale(1)" aria-label="Next">${icon('next')}</button>`;
+  const list = breedTab === 'fry' ? fryGroups().map(g => g.b) : mothers(), arrows = list.length < 2 && (breedTab !== 'fry' || list.includes(curBrood(curFemale())) || !list.length) ? '' : `<button type="button" class="lkarr l" onclick="stepBreed(-1)" aria-label="Previous">${icon('back')}</button><button type="button" class="lkarr r" onclick="stepBreed(1)" aria-label="Next">${icon('next')}</button>`;
   return `<div class="fstage bleed"><div class="lk in ${cls}" role="group" aria-label="${esc(label)}">${lkArt('look')}${body}<div class="lkmon"><small>${unit}</small><b>${big}</b>${note ? `<em>${note}</em>` : ''}</div>
-    <div class="lkpills">${pills.filter(Boolean).map((p, i) => `<span class="lkpill${i ? ' b' : ''}">${p}</span>`).join('')}</div>${shareBtn('breed', share || 'Share a breeding card')}${arrows}</div><i class="lkledge"></i></div>`;
+    <div class="lkpills">${pills.filter(Boolean).map((p, i) => `<span class="lkpill${i ? ' b' : ''}">${p}</span>`).join('')}</div>${share === false ? '' : shareBtn('breed', share || 'Share a breeding card')}${arrows}</div><i class="lkledge"></i></div>`;
 }
 // a fish w wide, or less when it is a tall one. i: which one it is in the tank (the big one is 0), so that each bobs at its own moment and pace
 const breedFish = (id, w, tall, i = 0) => { const b = spriteBox(id), t = 3.7 + i * .37 % 1.1; return lkFish(id, Math.min(w, tall * b.w / b.h), 'bobs', `animation-duration:${t.toFixed(2)}s;animation-delay:${(-t * (i * .618 % 1)).toFixed(2)}s`); };
@@ -6261,7 +6287,7 @@ function breederBox(f, b, m, {unit, big, status}) {
   const wide = breedBig(), V = document.documentElement.clientWidth, W = wide ? Math.min(600, V * .44) : V - 44, H = wide ? 300 : 262, size = fryGrow(m), n = Math.min(wide ? 20 : 14, drawnCount(b));
   const keep = wide ? [] : [[0, 0, 104, 104], [W - 158, 0, 158, 92]], fry = frySpread(n, [fryPic(f, m)], size, W - 40, H - 52, keep.map(([x, y, w, h]) => [x - 20, y - 24, w, h]));
   const who = m.mate.id && m.mate.id !== f.speciesId ? m.mate.id : herPic(f);
-  return breedStage({unit, big, note: 'old', label: `${f.name}'s fry: ${status}`, share: 'Share a fry card', cls: 'frytank', pills: [b.count != null ? `${b.count} fry` : `Born ${dateRange(m.born, m.born).replace(/, \d{4}$/, '')}`, status],
+  return breedStage({unit, big, note: 'old', label: `${groupName(f, b)}: ${status}`, share: 'Share a fry card', cls: 'frytank', pills: [b.count != null ? `${b.count} fry` : `Born ${dateRange(m.born, m.born).replace(/, \d{4}$/, '')}`, status],
     body: `${f.fryOnly ? '<div class="behind" aria-hidden="true">' : `<button type="button" class="behind bhop" onclick="breedHop('preg')" aria-label="Back to ${esc(f.name)}" title="Back to ${esc(f.name)}">`}${breedFish(who, wide ? 200 : 104, wide ? 90 : 56)}${f.fryOnly ? '</div>' : '</button>'}<div class="bbox" style="width:${W}px;height:${H}px">${BOX_PARTS}<span aria-hidden="true">${fry}</span></div>`});
 }
 // The same box, small, at the back of the mother's tank. Her last brood is in it until they are safe to move.
@@ -6296,7 +6322,7 @@ function broodHero(f, b) {
       breedBoxes([['Spawned', short(m.born)], ['Hatch by', short(day(sp.hatch_days[1]))], water])];
   }
   const grown = fryGrown(m), pics = grown ? [f.speciesId, herPic(f), f.speciesId] : [fryPic(f, m)], n = Math.min(b.count != null ? b.count : 12, wide ? 22 : 13), size = grown ? wide ? 74 : 50 : (wide ? 36 : 28) * (1 + Math.min(1, m.now / sp.adult_cm));
-  return [breedStage({...when, note: 'old', label: `${f.name}'s fry: ${status}`, share: 'Share a fry card', pills: [count || (f.fryOnly ? 'Hatched ' : 'Spawned ') + short(m.born), status], body: `<span class="fryspace" aria-hidden="true">${frySpread(n, pics, size, W, H, wide ? [[0, 0, 130, 130], [W - 330, 0, 330, 50]] : [[0, 0, 96, 104], [W - 170, 0, 170, 84], [W - 60, H - 40, 60, 60]])}</span>`}),
+  return [breedStage({...when, note: 'old', label: `${groupName(f, b)}: ${status}`, share: 'Share a fry card', pills: [count || (f.fryOnly ? 'Hatched ' : 'Spawned ') + short(m.born), status], body: `<span class="fryspace" aria-hidden="true">${frySpread(n, pics, size, W, H, wide ? [[0, 0, 130, 130], [W - 330, 0, 330, 50]] : [[0, 0, 96, 104], [W - 170, 0, 170, 84], [W - 60, H - 40, 60, 60]])}</span>`}),
     breedBoxes([['Length', '&asymp; ' + fl(m.now)], [f.fryOnly ? 'Hatched' : 'Spawned', short(m.born)], water]) + feedRow(sp)];
 }
 const feedRow = sp => { const [a, ...rest] = sp.fry_feeding.split(','); return `<div class="lkgo calm feedrow"><i aria-hidden="true">${icon('bowl')}</i><span><b>${a[0].toUpperCase() + a.slice(1)}</b><small>${rest.length ? rest.join(',').trim().replace(/^./, c => c.toUpperCase()) : 'For the fry'}</small></span></div>`; };
@@ -6345,12 +6371,13 @@ function spawnView(f) {
     <div class="row" style="grid-column: 1 / -1"><button class="btn primary" onclick="addBirth()">Save spawn</button></div></div><div class="hint" id="bb_msg"></div></div>`;
   spawns.slice(0, 4).forEach(b => h += broodCard(b, fryModel(f, b), `${f.fryOnly ? 'Hatched' : 'Spawn on'} ${showDate(b.date)}`, '', f.fryOnly ? '' : `<div class="row fishfoot"><button class="btn small danger" onclick="delEntry('births','${b.id}')">Delete this spawn</button></div>`));
   h += femaleSettings(f);
-  h += `<div class="card"><h2>Where these numbers come from</h2><p class="bsrc"><b>${esc(sp.name)}.</b> ${sp.timing_basis} ${sp.separate_basis}</p>
+  h += eggSource(sp);
+  return [stage, h];
+}
+const eggSource = sp => `<div class="card"><h2>Where these numbers come from</h2><p class="bsrc"><b>${esc(sp.name)}.</b> ${sp.timing_basis} ${sp.separate_basis}</p>
     <p class="bsrc">${sp.fry_basis} ${sp.growth_basis} Water: ${sp.temp_c[0]} to ${sp.temp_c[1]} &deg;C, pH ${sp.ph[0].toFixed(1)} to ${sp.ph[1].toFixed(1)}.</p>
     ${feedSource(sp)}
     <p class="bsrc">${sp.sources.map(x => `<a href="${x.url}" target="_blank" rel="noopener">${esc(x.title)}</a>`).join(' &middot; ')}</p></div>`;
-  return [stage, h];
-}
 
 // ----- A mother is one of your fish -----
 // fishId on her page is her entry in My fish. Not set yet: decide now. null: you keep her on Breeding only.
@@ -6469,10 +6496,10 @@ function pregnancyView(f) {
   return [stage, h];
 }
 
-let breedTab = 'preg';
-function breedEdit() { if (!$('bset')) setBreedTab('preg'); const c = $('bset'); if (!c) return; c.scrollIntoView({block: 'start'}); window.scrollBy(0, -90); $('bs_name').focus({preventScroll: true}); }
-function setBreedTab(t) { breedTab = t; renderBreeding(false); }
-function breedHop(t) { setBreedTab(t); const b = document.querySelector('#breedView .bhop'); if (b) b.focus({preventScroll: true}); }   // a tap on the fry or on their mother, in the tank
+let breedTab = BDB.females.some(x => x.id === BDB.sel && x.fryOnly) ? 'fry' : 'preg', lastMum = null, wantMum = false;   // Pregnancy lists the mothers, Fry the groups. wantMum: Pregnancy was asked for while there is no mother
+function breedEdit() { const c = $('bset'); if (!c) return; c.scrollIntoView({block: 'start'}); window.scrollBy(0, -90); $('bs_name').focus({preventScroll: true}); }
+function setBreedTab(t) { breedTab = t; wantMum = t === 'preg'; renderBreeding(false); }
+function breedHop(t) { if (t === 'fry') BDB.grp = null; setBreedTab(t); const b = document.querySelector('#breedView .bhop'); if (b) b.focus({preventScroll: true}); }   // a tap on the fry or on their mother, in the tank
 // On a phone, a swipe left or right goes between Pregnancy and Fry. Not while something typed would be lost.
 wireSwipe('breedView', {
   ready: v => v.querySelector('.subtabs.two') && ![...v.querySelectorAll('input:not([type=range]), textarea')].some(e => e.type === 'checkbox' ? e.checked !== e.defaultChecked : e.value !== e.defaultValue),
@@ -6486,14 +6513,16 @@ function renderBreeding(keepTyped = true) {
   if (keepTyped) v.querySelectorAll('input,select,textarea').forEach(el => { if (el.id) keep[el.id] = el.type === 'checkbox' ? el.checked : el.value; });
   syncTanks();
   if (!BDB.females.length) BDB.females = [sampleFemale()];
-  const f = BDB.females.find(x => x.id === BDB.sel) || BDB.females[0], only = !hasOwn(BDB.females);
-  BDB.sel = f.id;
+  const G = fryGroups(), only = !hasOwn(BDB.females); let f = BDB.females.find(x => x.id === BDB.sel) || (breedTab === 'fry' && G[0] ? G[0].f : BDB.females[0]), noMum = false;
+  if (breedTab === 'preg' && f.fryOnly) { const L = mothers(), mum = L.find(x => x.id === lastMum) || L[0]; if (mum) f = mum; else if (wantMum) noMum = true; else breedTab = 'fry'; }
+  if (!f.fryOnly) lastMum = f.id;
+  BDB.sel = f.id; const fry = breedTab === 'fry', brood = curBrood(f);
   const showForm = addingFemale || addingFry;
   const sp = lbSpecies(f.speciesId);
-  const known = LB.species.some(s => s.id === f.speciesId);   // species can be dropped when its data is too thin
+  const known = tracked(f);
   v.classList.toggle('plainpage', showForm);
-  let h = showForm ? `<h1>Breeding</h1><p class="sub">Track breeding fish: when fry are due or hatching, and what to do next.</p>` : `<h1 class="vh">Breeding: ${esc(f.name)}</h1>`;
-  const about = f.fryOnly ? `${known ? esc(sp.name) + ' &middot; ' : ''}${bTankLink(f.tankId)} &middot; no mother logged` : `${known ? esc(kindOf(sp, 'f')) + ' &middot; ' : ''}${bTankLink(f.tankId)} &middot; ${f.births.length} ${known && layers(sp) ? 'spawn' : 'birth'}${f.births.length === 1 ? '' : 's'} logged`;
+  let h = showForm ? `<h1>Breeding</h1><p class="sub">Track breeding fish: when fry are due or hatching, and what to do next.</p>` : `<h1 class="vh">Breeding: ${esc(noMum ? 'no mother yet' : fry ? groupName(f, brood) : f.name)}</h1>`;
+  const about = fry && known ? `${esc(sp.name)} fry &middot; ${f.fryOnly ? 'no mother logged' : `mother: <button type="button" class="linkbtn" onclick="setBreedTab('preg')">${esc(plainName(f))}</button>`} &middot; ${bTankLink(f.tankId)}` : `${known ? esc(kindOf(sp, 'f')) + ' &middot; ' : ''}${bTankLink(f.tankId)} &middot; ${f.births.length} ${known && layers(sp) ? 'spawn' : 'birth'}${f.births.length === 1 ? '' : 's'} logged`;
 
   if (addingFry) {
     h += addFryForm(f, known);
@@ -6509,21 +6538,25 @@ function renderBreeding(keepTyped = true) {
       <div class="row" style="grid-column: 1 / -1"><button class="btn primary" onclick="addFemale()">Save</button><button class="btn" onclick="toggleAddFemale()">Cancel</button></div></div>
       <div class="hint" id="bn_msg" role="status"></div><p class="hint">She also shows on My fish and My tanks. Tanks come from the My tanks tab.</p></div>`;
   } else {
-    const chips = `<div class="chips">${BDB.females.map(x => { const on = x.id === f.id, full = x.name.replace(' (sample)', ''), name = esc(full); return `<button type="button" class="chip${on ? ' on' : ''}" aria-pressed="${on}" aria-label="${name}" title="${name}" onclick="selectFemale('${x.id}')">${smallFish(ownPic(x), 32)}${on ? `<span>${esc(lidName(full))}</span>` : ''}${isSample(x) ? SAMPLE_TAG : ''}</button>`; }).join('')}</div>`;
-    h += lkLid(chips, '', `<button type="button" class="chip add" onclick="toggleAddFemale()" aria-label="Add a female">+</button><button type="button" class="lkic" onclick="breedEdit()" aria-label="Edit ${esc(f.name)}" title="Edit">${icon('pen')}</button>`);
-    const two = known && !f.fryOnly && !layers(sp), [stage, rest] = !known ? ['', `<div class="card">Breeding data for this species was too thin, so it is no longer tracked here. You can still follow the fish under My fish.</div>${femaleSettings(f)}`] : layers(sp) ? spawnView(f) : f.fryOnly || breedTab === 'fry' ? fryView(f) : pregnancyView(f);
+    const chip = (on, name, tip, pic, go, smp) => `<button type="button" class="chip${on ? ' on' : ''}" aria-pressed="${on}" aria-label="${esc(tip)}" title="${esc(tip)}" onclick="${go}">${smallFish(pic, 32)}${on ? `<span>${esc(lidName(name))}</span>` : ''}${smp && on ? SAMPLE_TAG : ''}</button>`;
+    const chips = `<div class="chips">${fry ? G.map(({f: x, b}) => { const name = groupName(x, b); return chip(b === brood, name, name + (x.fryOnly || b.name ? '' : `, ${showDate(b.date)}`), fryPic(x, fryModel(x, b)), `selectGroup('${x.id}','${b.id}')`, isSample(x)); }).join('')
+      : mothers().map(x => chip(x === f && !noMum, plainName(x), plainName(x), herPic(x), `selectFemale('${x.id}')`, isSample(x))).join('')}</div>`;
+    const add = fry ? ['toggleAddFry()', 'Add fry'] : ['toggleAddFemale()', 'Add a female'], pen = !noMum && (!fry || brood || !known);
+    h += lkLid(chips, '', `<button type="button" class="chip add" onclick="${add[0]}" aria-label="${add[1]}" title="${add[1]}">+</button>${pen ? `<button type="button" class="lkic" onclick="breedEdit()" aria-label="Edit ${esc(fry ? groupName(f, brood) : f.name)}" title="Edit">${icon('pen')}</button>` : ''}`);
+    const [stage, rest] = noMum ? [breedStage({unit: 'Day', big: '&ndash;', note: 'nothing logged', pills: ['No mother yet'], label: 'No mother yet', share: false, body: ''}), '<div class="card empty">No mother yet. Add a female to see when her fry are due.<div class="row" style="justify-content:center;margin-top:12px"><button type="button" class="btn primary" onclick="toggleAddFemale()">+ Add a female</button></div></div>']
+      : !known ? ['', `<div class="card">Breeding data for this species was too thin, so it is no longer tracked here. You can still follow the fish under My fish.</div>${femaleSettings(f)}`] : fry ? fryView(f, brood) : layers(sp) ? spawnView(f) : pregnancyView(f);
     h += stage;
-    if (two) h += `<div class="subtabs two" role="group" aria-label="View">${[['preg', 'Pregnancy'], ['fry', 'Fry']].map(([k, t]) => `<button type="button" class="${k === breedTab ? 'on' : ''}" aria-pressed="${k === breedTab}" onclick="setBreedTab('${k}')">${t}</button>`).join('')}</div>`;
-    h += `<div class="fsubrow"><p class="fsub"><b>${esc(f.name)}</b> &middot; ${about}</p>${known && (!two || breedTab === 'fry') ? ADD_FRY : ''}</div>`;
-    if (only) h += `<p class="samplenote">This is a sample guppy so you can look around. Changes to her aren't saved. ${addHint('fish', 'toggleAddFemale')}</p>`;
-    if (isMum(f) && f.fishId === undefined) h += mumAsk(f);
+    h += `<div class="subtabs two" role="group" aria-label="View">${[['preg', known && !f.fryOnly && layers(sp) ? 'Spawns' : 'Pregnancy'], ['fry', 'Fry']].map(([k, t]) => `<button type="button" class="${k === breedTab ? 'on' : ''}" aria-pressed="${k === breedTab}" onclick="setBreedTab('${k}')">${t}</button>`).join('')}</div>`;
+    if (!noMum) h += `<div class="fsubrow"><p class="fsub"><b>${esc(fry ? groupName(f, brood) : f.name)}</b> &middot; ${about}</p></div>`;
+    if (only) h += `<p class="samplenote">This is a sample guppy so you can look around. Changes to her aren't saved. ${fry ? addHint('fry', 'toggleAddFry') : addHint('fish', 'toggleAddFemale')}</p>`;
+    if (!fry && !noMum && isMum(f) && f.fishId === undefined) h += mumAsk(f);
     h += rest;
   }
   v.innerHTML = h;
   paintChipFish(v);
   lkPaint(v);
   showChip(v);
-  Object.entries(keep).forEach(([id, val]) => { const el = $(id); if (el && id !== 'bs_name' && id !== 'bs_tank' && id !== 'bs_mated' && id !== 'fr_big') { if (el.type === 'checkbox') el.checked = val; else el.value = val; } });
+  Object.entries(keep).forEach(([id, val]) => { const el = $(id); if (el && id !== 'bs_name' && id !== 'bs_count' && id !== 'bs_tank' && id !== 'bs_mated' && id !== 'fr_big') { if (el.type === 'checkbox') el.checked = val; else el.value = val; } });
   ['nb_species', 'bn_species'].forEach(id => { const el = $(id); if (el) mountCombo(el, breedChoices()); });   // after the kept values are back
   if ($('nb_species')) $('nb_species').addEventListener('change', syncFryForm);
   syncFryForm(); syncMumForm();
@@ -6544,8 +6577,8 @@ function addFryForm(f, known) {
   const mums = fryMothers(), cur = mums.some(x => x.id === f.id) ? f.id : '', opt = (v, t) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${t}</option>`;
   return `<div class="card"><h2>Add fry</h2><div class="grid">
       <div class="wide"><label for="nb_mother">Mother</label><select id="nb_mother" onchange="syncFryForm()">${mums.map(x => opt(x.id, `${esc(x.name)} (${esc(kindOf(lbSpecies(x.speciesId), 'f').toLowerCase())})`)).join('')}${opt('', 'No mother, or not sure')}${opt('new', 'A mother not listed yet')}</select></div>
-      <div class="addhead" data-for="none new"><div><div data-for="new"><label for="nb_mname">Her name</label><input type="text" id="nb_mname" maxlength="60" placeholder="e.g. Bella"></div>
-        <div data-for="none"><label for="nb_name">Name for the fry (optional)</label><input type="text" id="nb_name" maxlength="60" placeholder="e.g. Balcony tub"></div></div>${fishPicHTML('nb_species')}</div>
+      <div class="addhead"><div><label for="nb_name">Name for this fry group (optional)</label><input type="text" id="nb_name" maxlength="60" placeholder="e.g. Balcony tub"></div>${fishPicHTML('nb_species')}</div>
+      <div style="grid-column: 1 / -1" data-for="new"><label for="nb_mname">Her name</label><input type="text" id="nb_mname" maxlength="60" placeholder="e.g. Bella"></div>
       <div style="grid-column: 1 / -1" data-for="none new"><label for="nb_species_q">Species</label>${comboHTML('nb_species', known ? f.speciesId : LB.species[0].id)}</div>
       <div class="newrow"><label for="nb_age">Rough age now</label><div class="agein"><input type="number" id="nb_age" min="0" step="1" value="0" oninput="setFryAge()"><select id="nb_ageu" aria-label="Unit of age" onchange="setFryAge()"><option value="1">days</option><option value="7">weeks</option><option value="30.44">months</option></select></div></div>
       <div><label for="nb_date" id="nb_datel"></label><input type="date" id="nb_date" max="${todayISO()}" value="${todayISO()}" onchange="setFryDate()"></div>
@@ -6560,10 +6593,12 @@ function syncFryForm() {
   const pick = $('nb_mother'); if (!pick) return;
   const mum = fryMothers().find(x => x.id === pick.value), kind = mum ? 'own' : pick.value === 'new' ? 'new' : 'none';
   $('breedView').querySelectorAll('[data-for]').forEach(el => { el.hidden = !el.dataset.for.split(' ').includes(kind); });
+  $('breedView').querySelector('.fishpic').disabled = !!mum;   // her fry are what she is
+  if (mum && $('nb_species').value !== mum.speciesId) { $('nb_species').value = mum.speciesId; $('nb_species').dispatchEvent(new Event('change', {bubbles: true})); return; }
   const eggs = layers(lbSpecies(mum ? mum.speciesId : $('nb_species').value));
   $('nb_datel').textContent = !eggs ? 'or date born' : kind === 'none' ? 'or date hatched' : 'or date they spawned';
   $('nb_note').textContent = (mum ? `Species and tank come from ${mum.name}. This is saved as one of her ${eggs ? 'spawns' : 'births'}, so you don't need to log it again.`
-    : kind === 'new' ? `She gets her own page, with ${eggs ? 'her spawns' : 'due dates'} and her fry together.` : 'They get their own page, with growth but no due dates.')
+    : kind === 'new' ? `She gets her own page, with ${eggs ? 'her spawns' : 'due dates'} and her fry together.` : 'They get their own place in Fry, with growth but no due dates.')
     + (mum ? '' : ' Breeding only tracks the species listed here. Young of other fish can be followed under My fish.');
 }
 // Age and date are two ways to say the same thing: filling in one updates the other.
@@ -6583,16 +6618,16 @@ function addFry() {
   if (!date || date > todayISO()) { msg.textContent = 'Pick a date that is not in the future.'; return; }
   if (mum && mum.births.some(b => b.date === date)) { msg.textContent = `${mum.name} already has fry logged on that date.`; return; }
   if (size > 0 && toCm(size) > sp.adult_cm * 1.3) { msg.textContent = 'That is longer than an adult. Check the number.'; return; }
-  const birth = {id: uid(), date, count: n > 0 ? Math.min(n, 9999) : null, ...(size > 0 ? {lengths: [{id: uid(), date: todayISO(), cm: toCm(size)}]} : {})};
+  const name = $('nb_name').value.trim(), birth = {id: uid(), date, ...(name && pick !== '' ? {name} : {}), count: n > 0 ? Math.min(n, 9999) : null, ...(size > 0 ? {lengths: [{id: uid(), date: todayISO(), cm: toCm(size)}]} : {})};
   let f = mum;
   if (mum) mum.births.push(birth);
   else {
     if (!hasOwn(BDB.females)) BDB.females = [];   // your first entry takes the sample's place
     const same = BDB.females.filter(x => !x.fryOnly === (pick === 'new') && x.speciesId === sp.id).length, nr = same ? ' ' + (same + 1) : '';
-    f = {id: uid(), name: $(pick === 'new' ? 'nb_mname' : 'nb_name').value.trim() || sp.name + (pick === 'new' ? '' : ' fry') + nr, speciesId: sp.id, tankId: $('nb_tank').value, ...(pick === 'new' ? {} : {fryOnly: true}), births: [birth], obs: []};
+    f = {id: uid(), name: (pick === 'new' ? $('nb_mname').value.trim() : name) || sp.name + (pick === 'new' ? '' : ' fry') + nr, speciesId: sp.id, tankId: $('nb_tank').value, ...(pick === 'new' ? {} : {fryOnly: true}), births: [birth], obs: []};
     BDB.females.push(f);
   }
-  BDB.sel = f.id; addingFry = false; formStep(); breedTab = 'fry'; saveB(); renderBreeding(false); window.scrollTo(0, 0);
+  BDB.sel = f.id; BDB.grp = birth.id; addingFry = false; formStep(); breedTab = 'fry'; saveB(); renderBreeding(false); window.scrollTo(0, 0);
 }
 function addFemale() {
   const pick = $('bn_fish') && DB.fish.find(x => x.id === $('bn_fish').value), speciesId = pick ? pick.speciesId : $('bn_species').value, birth = $('bn_birth').value, size = pick ? NaN : parseFloat($('bn_size').value);
@@ -6601,7 +6636,7 @@ function addFemale() {
   const f = {id: uid(), name, speciesId, tankId: pick ? '' : $('bn_tank').value, births: birth && birth <= todayISO() ? [{id: uid(), date: birth, count: null}] : [], obs: []};
   const mated = $('bn_mated').value; if (mated && mated <= todayISO() && !layers(lbSpecies(speciesId))) f.mated = mated;
   if (!hasOwn(BDB.females)) BDB.females = [];   // your first female takes the sample's place
-  linkMum(f, pick, isNaN(size) ? 0 : toCm(size)); BDB.females.push(f); BDB.sel = f.id; homeSel = f.tankId || 'f:' + f.fishId; addingFemale = false; formStep(); save(); saveT(); saveB(); renderBreeding(false); window.scrollTo(0, 0);
+  linkMum(f, pick, isNaN(size) ? 0 : toCm(size)); BDB.females.push(f); BDB.sel = f.id; breedTab = 'preg'; homeSel = f.tankId || 'f:' + f.fishId; addingFemale = false; formStep(); save(); saveT(); saveB(); renderBreeding(false); window.scrollTo(0, 0);
   toast(`${f.name} is on My fish${f.tankId ? ' and in ' + bTankName(f.tankId) : ''} too`);
 }
 function addCheck() {
@@ -6932,7 +6967,7 @@ window.addEventListener('resize', () => { if (winSize() === homeW) return; homeW
 const homeAddFirst = () => homeAdd(homeList[0].T.id);
 function homeFed(ids) { ids.split(',').forEach(id => { DB.fish.find(f => f.id === id).lastFed = todayISO(); }); save(); homeDetails(); }
 function homeLog(id) { openFish(id); toggleLog(); }
-function homeBreed(id) { addingFemale = addingFry = false; BDB.sel = id; saveB(); showTab('breed'); window.scrollTo(0, 0); }
+function homeBreed(id) { const x = BDB.females.find(y => y.id === id); addingFemale = addingFry = false; BDB.sel = id; BDB.grp = null; breedTab = x && x.fryOnly ? 'fry' : 'preg'; saveB(); showTab('breed'); window.scrollTo(0, 0); }
 function homeAdd(tid) {   // My fish's form, with this tank already chosen
   adding = true; showTab('fish');
   const pick = $('nf_tank'); if (pick && [...pick.options].some(o => o.value === 't:' + tid)) { pick.value = 't:' + tid; tankPick('nf'); mixPreview('nf'); }
@@ -7014,7 +7049,7 @@ function refPages(host) {
   return `<details><summary>${all.length} pages used</summary><ul class="refpages">${all.map(x => `<li><a href="${x.url}" target="_blank" rel="noopener">${esc(x.label)}</a></li>`).join('')}</ul></details>`;
 }
 const refItem = r => `<li><p>${r.ref} <a href="${encodeURI(decodeURI(r.url))}" target="_blank" rel="noopener">${esc(r.url)}</a></p><ul><li>${r.use}</li></ul>${r.pages ? refPages(r.pages) : ''}</li>`;
-const refsPage = () => `<h1 tabindex="-1">References</h1><p class="sub">The science, care guides and pictures behind TankGrowth, and what each one was used for.</p>
+const refsPage = () => `<h1 tabindex="-1">References</h1>${thanksCard()}<p class="sub">The science, care guides and pictures behind TankGrowth, and what each one was used for.</p>
   ${REFS.map(s => `<div class="card refs"><h2>${s.title}</h2>${s.intro ? `<p class="hint">${s.intro}</p>` : ''}<ul class="reflist">${s.items.map(refItem).join('')}</ul>${s.outro ? `<p class="hint">${s.outro}</p>` : ''}</div>`).join('')}
   <div class="card refs"><h2>Our own estimates</h2><p class="hint">Some numbers have no good source, so we made careful guesses:</p><ul class="refown">
     <li>Adult size and growth speed for many fish. Each fish says how sure we are.</li>
@@ -7022,8 +7057,7 @@ const refsPage = () => `<h1 tabindex="-1">References</h1><p class="sub">The scie
     <li>Light feeding at ${Math.round((1 - FEED_PACE.light) * 100)}% slower and Heavy at ${Math.round((FEED_PACE.heavy - 1) * 100)}% faster.</li>
     <li>How long and wide a tank should be for each fish, and how much water it needs.</li>
     <li>When a fish is small enough to be eaten by another.</li>
-    <li>Tank prices.</li></ul></div>
-  ${thanksCard()}`;
+    <li>Tank prices.</li></ul></div>`;
 function openInfo(id) {
   if (!infoOpen) infoFrom = window.scrollY;
   leaveNo++;   // a tab tapped just before no longer opens on top of this
@@ -7065,7 +7099,7 @@ const TOUR = [
   {tab: 'buy', spot: '#buySize', title: 'Got a tank already?', text: () => `${matchMedia('(pointer: fine)').matches ? 'Click' : 'Tap'} here and pick it, or type its size. We'll tell you how long your new fish will fit in it.`},
   {tab: 'fish', spot: '.chip.add', title: 'My fish', text: () => 'Tap + to add your fish. We\'ll tell you how big it is now, and when it needs a bigger tank.' + (phoneMQ.matches ? ' Got more than one? Swipe the tank to see the next.' : '')},
   {tab: 'fish', sub: 'growth', demo: 'grow', spot: '.subtabs .on', title: 'Growth', text: () => 'Watch your fish get bigger over time. If it pops out of the water, it\'s too big for its tank!'},
-  {tab: 'breed', demo: 'days', spot: '.lkmon', title: 'Breeding', text: () => 'Got a pregnant fish? See when her babies are coming, and when they\'re big enough to join the big tank. Tap the babies to see them up close.'},
+  {tab: 'breed', demo: 'days', spot: '.lkmon', title: 'Breeding', text: () => 'Got a pregnant fish? See when her babies are coming, and when they\'re big enough to join the big tank. Tap the babies to see them up close. You can give each group a name.'},
   {tab: 'tanks', at: () => phoneMQ.matches ? $('logBtn') : $('plusBtn'), title: 'Log', text: () => 'Fed your fish? Changed the water? Save it here. Measure your fish now and then too, so our guesses get better. Got a new fish or tank? Add it here.'},
   {tab: 'tanks', at: () => [...document.querySelectorAll('.setbtn, [onclick*="setOpen"]')].find(tourVis), title: 'Settings', text: () => 'Dark or light, cm or inches, litres or gallons: you pick! You can watch this tour again here too.'}];
 const tourVis = e => e && e.getClientRects().length > 0;

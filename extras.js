@@ -505,9 +505,9 @@ function tankCard(T, M) {
 }
 HABIT_ART.eggs = ['................', '................', '...kkk....kkk...', '..kwyyk..kwyyk..', '..kyyok..kyyok..', '..kyook..kyook..', '...kkk....kkk...', '......kkk.......', '.....kwyyk......', '.....kyyok......', '.....kyook......', '......kkk.......', '................', '.b..b...b...b..b', 'bBbbBb.bBb.bBbbB', '................'];
 // Breeding: the brood when that is what's on screen, or else the mother and when she is due.
-const showsFry = f => f.births.length > 0 && (!!f.fryOnly || layers(lbSpecies(f.speciesId)) || breedTab === 'fry');
+const showsFry = f => f.births.length > 0 && (!!f.fryOnly || layers(lbSpecies(f.speciesId)) || breedTab === 'fry'), cardBrood = f => breedTab === 'fry' ? curBrood(f) : byDate(f.births).pop();
 function breedCard(f) {
-  const sp = lbSpecies(f.speciesId), full = SP.find(s => s.id === sp.id), last = byDate(f.births).pop(), name = f.name.replace(/ \(sample\)$/, ''), eggs = layers(sp), day = d => plain(dateRange(d, d)).replace(/, \d{4}$/, '');
+  const sp = lbSpecies(f.speciesId), full = SP.find(s => s.id === sp.id), last = cardBrood(f), name = f.name.replace(/ \(sample\)$/, ''), eggs = layers(sp), day = d => plain(dateRange(d, d)).replace(/, \d{4}$/, '');
   const rnd = i => { const x = Math.sin(i * 127.1 + 3) * 43758.5; return x - Math.floor(x); }, temp = ['Water', span(...sp.temp_c, ' \u00b0C')], base = {kind: 'breed', no: cardNo(sp.id), rank: cardRank(full.L_inf_cm)};
   const boxOf = ({c, box, light}, x, y, w, h, k) => {   // the clear breeder box, hung from the rim; k: how big its parts are drawn
     c.save(); c.fillStyle = light ? 'rgba(255,255,255,.2)' : 'rgba(255,255,255,.1)'; box(x, y, w, h, 22 * k); c.fill(); c.strokeStyle = light ? 'rgba(255,255,255,.95)' : 'rgba(255,255,255,.55)'; c.lineWidth = (light ? 7 : 5) * k; c.stroke();
@@ -526,7 +526,7 @@ function breedCard(f) {
   if (showsFry(f)) {
     const m = fryModel(f, last), id = fryPic(f, m), n = Math.min(14, drawnCount(last)), inNest = eggs && m.age < sp.hatch_days[0], born = day(m.born), safe = !m.never && m.p50 <= m.age, males = eggs && m.age >= sp.separate_weeks[0] * 7;
     const [num, pre] = m.age < 14 ? [m.age, 'day'] : m.age < 112 ? [Math.round(m.age / 7), 'week'] : [Math.round(m.age / 30.44), 'month'];
-    return shareCard({...base, stage: inNest ? 'Eggs' : 'Fry', name: f.fryOnly ? name : `${name}'s ${inNest ? 'eggs' : 'fry'}`, pre, num: String(num), strip: sp.name, sci: full.scientific_name,
+    return shareCard({...base, stage: inNest ? 'Eggs' : 'Fry', name: f.fryOnly ? name : last.name || `${name}'s ${inNest ? 'eggs' : 'fry'}`, pre, num: String(num), strip: sp.name, sci: full.scientific_name,
       moves: [{pic: inNest ? 'eggs' : 'fry', title: inNest ? 'Eggs in the nest' : 'New brood', val: last.count ? `\u00d7 ${last.count}` : '', text: inNest ? `Laid ${born}. They hatch in a day or two.` : `${eggs ? 'Spawned' : 'Born'} ${born}, ${m.age ? ageWords(m.age) + ' ago' : 'today'}.`},
         inNest ? {pic: 'bubbles', title: 'Bubble nest', text: 'The father looks after the eggs.'} : {pic: 'space', title: 'Growing up', val: `\u2248 ${fl(m.now)}`, text: eggs ? (males ? 'Young males need their own space now.' : `Young males need their own space around ${day(addDays(m.born, sp.separate_weeks[0] * 7))}.`)
           : safe ? 'Big enough to swim with the adults.' : `Safe with the bigger fish at about ${fl(m.safe)}.`}],
@@ -566,7 +566,7 @@ const shareBtn = (kind, what, id = '') => `<button type="button" class="sharebtn
 let cardSize = localStorage.getItem('fishgrow.card') === 'size';   // a fish has two cards: the normal one, and the full art one that is true to size
 function cardFor(kind, id) {
   if (kind === 'fish') { const f = curFish(); return {cv: growthCard(f, cardSize), name: f.name + ' growth'}; }
-  if (kind === 'breed') { const f = curFemale(); return {cv: breedCard(f), name: f.name + (showsFry(f) ? ' fry' : ' breeding')}; }
+  if (kind === 'breed') { const f = curFemale(); return {cv: breedCard(f), name: showsFry(f) ? groupName(f, cardBrood(f)) : f.name + ' breeding'}; }
   const x = homeList.find(h => h.T.id === id), T = TDB.tanks.find(t => t.id === id) || x.T; return {cv: tankCard(T, tankModel(T)), name: T.name.replace(/( tank)?( \(sample data\))?$/, '') + ' tank'};
 }
 let toastT = 0;

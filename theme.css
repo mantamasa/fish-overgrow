@@ -365,7 +365,6 @@
   /* the peach "what to do next" card */
   .agein { display: grid; grid-template-columns: 1fr 1.3fr; gap: 8px; }
   @media (min-width: 641px) { .grid > .newrow { grid-column-start: 1; } }   /* age and date side by side */
-  .addfry { display: block; width: 100%; margin: 0 0 14px; }
   .upcard { display: block; width: 100%; margin: 0 0 14px; padding: 18px 20px; border: 0; border-radius: 28px; background: linear-gradient(135deg, var(--peach2), #ffbd8a); color: var(--dk); text-align: left; font: inherit; }
   .upcard.calm { background: linear-gradient(135deg, var(--calm1), var(--mint2)); }
   .upcard > span { display: block; }
