@@ -152,7 +152,7 @@
       "birth_cm": 0.8,
       "adult_cm": 4,
       "safe_fraction": 0.33,
-      "fry_basis": "Birth size: a lab study measured 7.75 mm on average. Adult size: Seriously Fish lists 2.5 cm, which is small for a female, so 4 cm is used here as a judgement call.",
+      "fry_basis": "Birth size: a lab study measured 7.75 mm on average. Adult size: Seriously Fish lists 2.5 cm, which is small for a female, so 4 cm is used here as a judgment call.",
       "fry_source": {
         "title": "Hernandez-Lopez & Luna-Vivaldo 2021, life history of Endler's fish",
         "url": "https://bioflux.com.ro/docs/2021.1727-1733.pdf"

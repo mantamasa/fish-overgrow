@@ -606,7 +606,7 @@ function breedCard(f, size) {   // size: the "expanded art" card
 // The round button in the corner of a tank. kind: fish, tank (with its id) or breed.
 // Computers: two round buttons in the corner of every tank, to switch cm / in and L / gal right there. Elsewhere the switches are in Settings.
 const tankUnits = () => { const b = (k, now, say) => `<button type="button" class="tkunit" data-k="${k}" onclick="flipUnit('${k}')" aria-label="${say}" title="${say}">${now}</button>`;
-  return `<div class="tkunits">${b('u', unit, unit === 'cm' ? 'Centimetres. Click for inches' : 'Inches. Click for centimetres')}${b('v', vunit, vunit === 'L' ? 'Litres. Click for gallons' : 'Gallons. Click for litres')}</div>`; };
+  return `<div class="tkunits">${b('u', unit, unit === 'cm' ? 'Centimeters. Click for inches' : 'Inches. Click for centimeters')}${b('v', vunit, vunit === 'L' ? 'Liters. Click for gallons' : 'Gallons. Click for liters')}</div>`; };
 function flipUnit(k) {
   const id = {tanks: 'tm_sl', fish: 'h_sl', buy: 'br_sl'}[curTab], was = $(id) && $(id).value, y = scrollY;
   document.querySelector(k === 'u' ? `#units [data-u="${unit === 'cm' ? 'in' : 'cm'}"]` : `#vunits [data-v="${vunit === 'L' ? 'gal' : 'L'}"]`).click();

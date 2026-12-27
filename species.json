@@ -1,6 +1,6 @@
 {
     "_meta":  {
-                  "units":  "L_inf_cm and sold_size_cm in centimetres; k per year; t0 in years",
+                  "units":  "L_inf_cm and sold_size_cm in centimeters; k per year; t0 in years",
                   "model":  "L(t) = L_inf * (1 - exp(-k * (t - t0)))",
                   "status":  "Checked 2026-12-18. L_inf/k/t0 remain my estimates except the common pleco, which is now anchored on three wild Pterygoplichthys studies (L_inf 39-45, K 0.34-0.48). FishBase has VB parameters only for Florida gar (wild). Bichir, clown loach, oscar and red tail catfish have no growth data beyond anecdotes. The small fish added 2026-12-21 use rough growth values; see each entry's notes. Nine large fish added 2026-12-22: tiger shovelnose and silver arowana values are anchored on wild studies, koi loosely on wild common carp, the rest are estimates. Six fish added 2026-12-26: the paddlefish, sterlet, alligator gar and arapaima lean on wild fish, the two snakeheads on keepers and size at maturity. Fei feng added 2026-12-27: sizes from Seriously Fish and FishBase, growth speed is an estimate. See each species' fishbase and sources fields.",
                   "behavior_types":  [
@@ -419,7 +419,7 @@
   "confidence": "low",
   "newborn_cm": 0.85,
   "fry_until_cm": 1.5,
-  "fry_look_basis": "Seriously Fish: males colour up at 3 to 5 weeks. Hernandez-Lopez & Luna-Vivaldo 2021: 7.75 mm at birth and 18.4 mm when males mature at about 37 days, so 1.5 cm falls in between.",
+  "fry_look_basis": "Seriously Fish: males color up at 3 to 5 weeks. Hernandez-Lopez & Luna-Vivaldo 2021: 7.75 mm at birth and 18.4 mm when males mature at about 37 days, so 1.5 cm falls in between.",
   "notes": "Crossbreeds with guppies, so keep the two apart. Females grow larger than males. Growth speed is borrowed from the guppy, its close relative.",
   "fishbase": {
     "note": "Not checked for this species."
@@ -428,7 +428,7 @@
     {
       "title": "Seriously Fish: Endler's livebearer",
       "url": "https://www.seriouslyfish.com/species/poecilia-wingei",
-      "quality": "Max 25 mm standard length, tank base 45 x 30 cm; 4 cm is used here for females, and a 25 cm wide tank counts as enough because the floor area is nearly the same: both judgement calls"
+      "quality": "Max 25 mm standard length, tank base 45 x 30 cm; 4 cm is used here for females, and a 25 cm wide tank counts as enough because the floor area is nearly the same: both judgment calls"
     },
     {
       "title": "Life history of Endler's fish (2021)",
@@ -454,7 +454,7 @@
   "confidence": "medium",
   "newborn_cm": 0.75,
   "fry_until_cm": 1.5,
-  "fry_look_basis": "Arisaka & Hamai 1975: lab-reared males showed black spots at 12.7 mm and colour at 13.8 mm body length, about 7 to 9 weeks old. Rounded to 1.5 cm total length. https://hdl.handle.net/2115/23552",
+  "fry_look_basis": "Arisaka & Hamai 1975: lab-reared males showed black spots at 12.7 mm and color at 13.8 mm body length, about 7 to 9 weeks old. Rounded to 1.5 cm total length. https://hdl.handle.net/2115/23552",
   "notes": "Females grow larger than males. Keep several females to each male. Growth is fitted to lab-reared fry up to 30 days.",
   "fishbase": {
     "note": "Not checked for this species."
@@ -519,7 +519,7 @@
   "confidence": "medium",
   "newborn_cm": 0.95,
   "fry_until_cm": 2.0,
-  "fry_look_basis": "One guide gives 1.5 to 2 cm at about a month, when colour starts and the sexes can be told apart. The upper end is used. https://www.aquariumnexus.com/?p=158",
+  "fry_look_basis": "One guide gives 1.5 to 2 cm at about a month, when color starts and the sexes can be told apart. The upper end is used. https://www.aquariumnexus.com/?p=158",
   "notes": "Active and needs a long tank. Lengths here do not count the male's sword. Growth is fitted to a 90-day farm trial.",
   "fishbase": {
     "note": "Not checked for this species."
@@ -1134,7 +1134,7 @@
   "behavior_type": "active",
   "growth_speed": "medium-fast",
   "confidence": "medium",
-  "notes": "The pink one is a colour form bred for aquariums; wild ones are grey-green. The kissing is often fighting. It can live over 20 years. Balloon types are bred misshapen and live shorter lives. Growth is set a little slower than a wild river study, with a larger adult size.",
+  "notes": "The pink one is a color form bred for aquariums; wild ones are gray-green. The kissing is often fighting. It can live over 20 years. Balloon types are bred misshapen and live shorter lives. Growth is set a little slower than a wild river study, with a larger adult size.",
   "fishbase": {
     "vb_growth": "L_inf 20.6 cm TL, K 0.84, t0 -0.21 (Barumun River, Indonesia)",
     "max_length_cm": 30,
@@ -1595,7 +1595,7 @@
   {
    "title": "Wikipedia: American paddlefish",
    "url": "https://en.wikipedia.org/wiki/American_paddlefish",
-   "quality": "average 1.5 m; food, colours, protection"
+   "quality": "average 1.5 m; food, colors, protection"
   },
   {
    "title": "MonsterFishKeepers: care guide to paddlefish",
@@ -1656,7 +1656,7 @@
   {
    "title": "Swell UK: Sterlet",
    "url": "https://www.swelluk.com/sterlet",
-   "quality": "about 90 cm; 4,000 litres or more and at least 1 m deep for one; read in part"
+   "quality": "about 90 cm; 4,000 liters or more and at least 1 m deep for one; read in part"
   }
  ]
 },
@@ -1826,7 +1826,7 @@
   {
    "title": "Florida Museum: Alligator Gar",
    "url": "https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/alligator-gar/",
-   "quality": "usually about 2 m; colours, spots on young fish, poisonous eggs"
+   "quality": "usually about 2 m; colors, spots on young fish, poisonous eggs"
   },
   {
    "title": "MonsterFishKeepers: gar care guide",
@@ -1881,12 +1881,12 @@
   {
    "title": "Wikipedia: Arapaima gigas",
    "url": "https://en.wikipedia.org/wiki/Arapaima_gigas",
-   "quality": "commonly 200 cm, about 10 kg in the first year, mature at about 5 years or 165 cm; colours, protected trade"
+   "quality": "commonly 200 cm, about 10 kg in the first year, mature at about 5 years or 165 cm; colors, protected trade"
   },
   {
    "title": "Smithsonian's National Zoo: Arapaima",
    "url": "https://nationalzoo.si.edu/animals/arapaima",
-   "quality": "2.2 to 2.4 m is common; food, breathing, colours"
+   "quality": "2.2 to 2.4 m is common; food, breathing, colors"
   },
   {
    "title": "Guidarium: Arapaima",
