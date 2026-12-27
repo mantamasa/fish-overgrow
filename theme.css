@@ -201,9 +201,7 @@
   .foldrow[aria-expanded="true"] > i { border-color: var(--accent); transform: translateY(2px) rotate(225deg); }
   .qpic { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--chip); color: var(--icon); } .qpic svg { width: 29px; height: 29px; }
   .fbody { padding: 4px 16px 18px; }
-  .matesrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 4px 12px; } .matesrow .tankmates { flex: 1; min-width: 0; margin: 0; } .matesrow .btn { flex: none; min-height: 40px; padding-left: 20px; padding-right: 20px; }
   .mumline:empty { display: none; } .mumline, .mumask, .samplenote { overflow-wrap: anywhere; } .mumask h2 { margin-bottom: 2px; }
-  .livesin h2 { margin-bottom: 6px; } .livesin .matesrow { margin: 0; }
   .rowbtns { display: inline-flex; gap: 8px; } .rowbtns .btn { white-space: nowrap; }
   @media (min-width: 641px) and (max-width: 860px) { .rowbtns { flex-direction: column; } }
   @media (max-width: 640px) { .rowbtns { display: flex; width: 100%; } .rowbtns .btn { flex: 1; min-height: 42px; } table.resp td[data-label=""]::before { content: none; } }
@@ -386,13 +384,9 @@
   @media (max-width: 640px) { .grid > .wide, .grid > .wide-m { grid-column: 1 / -1; } }
 
   /* small tiles */
-  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
   .mini { display: block; min-width: 0; padding: 12px 14px; border: 1px solid var(--hair); border-radius: 24px; background: var(--card); color: var(--ink); text-align: left; font: inherit; }
   button.mini { cursor: pointer; }
-  .mini.tile, .mini.habit { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 10px; text-align: center; }
-  .mini.tile > small { font-size: max(.66rem, var(--sm)); font-weight: 800; text-transform: uppercase; letter-spacing: .09em; }
-  .mini .tv { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 84px; }
-  .mini .tv b { font-size: 1.45rem; letter-spacing: -.03em; }
+  .mini.habit { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 10px; text-align: center; }
   .mini small { display: block; font-size: max(.72rem, var(--sm)); font-weight: 700; color: var(--muted); line-height: 1.35; }
   .mini b { display: block; font-size: 1.15rem; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; }
   .mini em { display: block; font-style: normal; font-size: max(.72rem, var(--sm)); line-height: 1.35; color: var(--muted); }
@@ -441,10 +435,8 @@
   .ask .ico { width: 36px; height: 36px; }
   .ask .plus { margin-left: auto; display: grid; place-items: center; width: 70px; height: 40px; border-radius: 999px; background: var(--peach); font-size: 1.3rem; line-height: 1; }
 
-  .forever p { margin: 0; }
 
   /* growth and care */
-  .bignum { font-size: 1.6rem; font-weight: 800; line-height: 1.2; color: var(--accent); }
   .fdchart { display: block; width: 100%; max-width: 520px; margin: 4px auto 0; overflow: visible; }
   .fdchart text { font: 800 13px var(--font); fill: var(--ink); }
   .fdchart .lm { font-size: max(11.5px, var(--sm)); font-weight: 700; fill: var(--muted); }
@@ -466,8 +458,6 @@
   .fdwhat em { float: right; font-style: normal; font-weight: 800; font-size: max(.8rem, var(--sm)); line-height: 1.7; color: var(--accent); }
   .fdscroll details { margin-top: 12px; padding: 0 14px; border-radius: 16px; background: var(--field); font-size: .84rem; } .fdscroll summary { padding: 12px 0; font-weight: 800; cursor: pointer; }
   .fdscroll code { display: block; margin: 0 0 6px; font: 800 .92rem var(--font); color: var(--accent); } .fdscroll details p { padding-bottom: 12px; margin: 0; font-size: .84rem; color: var(--muted); }
-  .feedhead { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-  .feedhead .hint { margin-top: 0; }
   .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 12px; text-align: center; }
   .week div { padding: 8px 0; border-radius: 999px; background: var(--field); font-size: max(.72rem, var(--sm)); font-weight: 800; color: var(--muted); }
   .week i { display: block; width: 10px; height: 10px; margin: 5px auto 0; border-radius: 50%; background: var(--dot); }
@@ -554,9 +544,6 @@
   }
   @media (max-width: 374px) {
     .bname { flex-direction: column; align-items: flex-start; gap: 0; }   /* no room beside the name: the pill goes under it */
-  }
-  @media (max-width: 360px) {
-    .duo { grid-template-columns: 1fr; }
   }
 
   /* ===== Dark mode only: the big highlight boxes. Light mode keeps its bright ones. ===== */

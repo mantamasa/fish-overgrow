@@ -110,7 +110,30 @@ const lkSlider = (id, label, prev, next, cls = '') => `<div class="lksl timebar 
 const TM_GO = '<svg viewBox="0 0 10 16" aria-hidden="true"><path d="M2 2l6 6-6 6"/></svg>'.repeat(3);
 const tmSlider = (id, words) => `<div class="tmsl"><b id="${id}_t">${words}${TM_GO}</b><input type="range" id="${id}" aria-label="${words}"></div>`;
 const lkFill = sl => sl.style.setProperty('--p', `${((sl.value - sl.min) / ((sl.max - sl.min) || 1) * 100).toFixed(2)}%`);
-const lkBox = (label, val, sub = '', cls = '', go = '') => { const t = go ? 'button' : 'div'; return `<${t} class="lkbox ${cls}"${go ? ` type="button" onclick="${go}"` : ''}><small>${label}</small><b>${val}</b>${sub ? `<small class="lks">${sub}</small>` : ''}</${t}>`; };
+// art: what is drawn behind the words, from lkWater or lkRise
+const lkBox = (label, val, sub = '', cls = '', go = '', art = '') => { const t = go ? 'button' : 'div'; return `<${t} class="lkbox ${cls}"${go ? ` type="button" onclick="${go}"` : ''}>${art}<small>${label}</small><b>${val}</b>${sub ? `<small class="lks">${sub}</small>` : ''}</${t}>`; };
+// The box fills with water: share 0 to 1. A little always shows, and the waves stay inside when it is full.
+const lkLevel = share => 100 - 100 * Math.max(.07, Math.min(.95, share || 0));
+const lkWater = share => `<svg class="boxart" viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true"><g style="transform:translateY(${lkLevel(share).toFixed(1)}px)"><path d="M0 0q25 -7 50 0t50 0t50 0t50 0V100H0Z"/><path class="w2" d="M0 3q25 7 50 0t50 0t50 0t50 0V100H0Z"/></g></svg>`;
+// The same from left to right, for a length. Full grown fills the whole box.
+const lkAcross = share => share > .994 ? 106 : 100 * Math.max(.06, Math.min(.96, share || 0));
+const lkSide = share => `<svg class="boxart" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g style="transform:translateX(${lkAcross(share).toFixed(1)}px)"><g class="sw"><path d="M0 0q2.6 12.5 0 25t0 25t0 25t0 25H-250V0Z"/><path class="w2" d="M1.5 0q-2.6 12.5 0 25t0 25t0 25t0 25H-250V0Z"/></g></g></svg>`;
+// A heap of eggs instead of water. The eggs keep their size, so they stay round in every box.
+const EGGS = [[6, 14, 6], [16, 9, 6.5], [27, 12, 6], [37, 7, 6.5], [47, 12, 6], [57, 15, 5.5], [66, 11, 6], [0, 24, 6], [11, 23, 6], [22, 22, 6], [32, 19, 6], [42, 22, 6], [52, 24, 6], [62, 22, 6], [72, 24, 6]];
+const lkEggs = share => `<svg class="boxart eggs" aria-hidden="true"><defs><pattern id="eggf" width="72" height="60" patternUnits="userSpaceOnUse">${EGGS.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</pattern><pattern id="eggl" width="72" height="60" patternUnits="userSpaceOnUse">${EGGS.map(([x, y, r]) => `<circle class="el" cx="${x}" cy="${y}" r="${r - .6}"/><circle cx="${x - 1.8}" cy="${y - 2}" r="1.3"/>`).join('')}</pattern></defs>
+  <svg y="${lkLevel(Math.max(.34, share)).toFixed(1)}%" overflow="visible"><g class="ef"><rect width="100%" height="25" fill="url(#eggf)"/><rect y="24.5" width="100%" height="200"/></g><rect class="eo" width="100%" height="30" fill="url(#eggl)"/></svg></svg>`;
+// A round belly that swells with the score, 0 to 5.
+const lkBelly = b => `<svg class="boxart" aria-hidden="true"><ellipse cx="50%" cy="104%" rx="${16 + 6 * b}%" ry="${16 + 15 * b}%"/><ellipse class="w2" cx="50%" cy="104%" rx="${20 + 6 * b}%" ry="${24 + 15 * b}%"/></svg>`;
+// Fry swimming in the water: the more there are, the higher it stands. They keep to the sides, away from the number.
+const FRYAT = [[9, 90, 1], [86, 88, -1], [24, 82, -1], [72, 84, 1], [93, 73, -1], [6, 70, 1], [18, 62, 1], [80, 62, 1], [90, 50, -1], [9, 46, -1]];
+const lkFry = share => { const s = Math.max(.34, Math.min(.86, share)); return lkWater(s) + `<svg class="boxart fryart" aria-hidden="true">${FRYAT.filter(p => p[1] > lkLevel(s) + 8).map(([x, y, d]) => `<svg x="${x}%" y="${y}%" overflow="visible"><path transform="scale(${d} 1)" d="M6 0C4 -3 0 -3 -3 -.6L-7 -3V3L-3 .6C0 3 4 3 6 0Z"/></svg>`).join('')}</svg>`; };
+// Ruler marks along the bottom, filled from left to right as measuring day comes closer.
+const lkMarks = share => lkSide(share) + `<svg class="boxart ruler" aria-hidden="true"><defs><pattern id="rulm" width="40" height="14" patternUnits="userSpaceOnUse"><path d="M4 9V0M12 9V5M20 9V5M28 9V5M36 9V5"/></pattern></defs><svg y="100%" overflow="visible"><rect transform="translate(0 -9)" width="100%" height="10" fill="url(#rulm)"/></svg></svg>`;
+// A line that climbs as the fish grows. lens: its length month by month, full: full grown. The less there is to grow, the flatter it gets.
+const lkRise = (lens, full) => {
+  const lo = lens[0], span = Math.max(lens[lens.length - 1] - lo, full * .35, .01), p = lens.map((c, i) => `${(200 * i / (lens.length - 1)).toFixed(1)} ${(92 - 44 * (c - lo) / span).toFixed(1)}`).join('L');
+  return `<svg class="boxart rise" viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true"><path d="M${p}V100H0Z"/><path class="ln" d="M${p}"/></svg>`;
+};
 const lkCard = (title, sub, go, cls = '') => `<button type="button" class="lkgo ${cls}" onclick="${go}"><span><b>${title}</b><small>${sub}</small></span><i aria-hidden="true">${icon('go')}</i></button>`;
 const lkLid = (chips, mid = '', right = '') => `<div class="lklidrow bleed"><div class="lkchips">${chips}</div>${mid}<div class="lkright">${right}</div></div><i class="lklight bleed" aria-hidden="true"></i>`;
 const lkLamp = () => `<div class="lklamp bleed" aria-hidden="true"><i class="cone"></i><i class="bar"></i><i class="glow"></i></div>`;

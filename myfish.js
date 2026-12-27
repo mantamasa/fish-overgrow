@@ -90,14 +90,14 @@ function fishFacts(f) {
   const at = m => A.mapAt(Math.max(0, A.eNow + m / 12));             // predicted length m months from now
   const now = fishNow(A);
   // With tankmates in My tanks, the whole group decides when the tank is too small (G is that shared tank).
-  const link = fishLink(f), G = link && link.T.fish.length > 1 ? tankModel(link.T) : null;
+  const link = fishLink(f), home = link ? link.T : sampleHome(f), G = home && home.fish.length > 1 ? tankModel(home) : null;
   const when = G ? (G.outgrown === null ? 1e9 : G.outgrown) : 0;
   const q = G ? {p10: when, p50: when, p90: when} : A.q, need = q.p50 < inf;
   const rate = Math.max(0, at(1) - at(0));
   const fitsNow = G ? G.fits(0) : adequate(A.tank, now, f.count, sp);
   // the same share of the tank's volume that My tanks shows
-  const space = link ? (G ? G.need(0).vol : volNeeded(now / 2.54, f.count)) : null;
-  return {A, sp, inf, last, at, now, q, need, rate, link, G, fitsNow, space, age: Math.max(0, A.map.a0 + sp.t0 + A.eNow)};
+  const space = G ? G.need(0).vol : volNeeded(now / 2.54, f.count);
+  return {A, sp, inf, last, at, now, q, need, rate, link, home, G, fitsNow, space, age: Math.max(0, A.map.a0 + sp.t0 + A.eNow)};
 }
 
 // Feeding: a schedule in days (from the care notes unless changed) counted from the last "fed today".
@@ -225,9 +225,9 @@ function slideHero(u) {
 function drawHero() {
   const f = curFish(); if (!$('hero') || !f || !$('h_sl')) return;
   const F = fishFacts(f), T = travel(F), s = heroState(F, T), {A, sp} = F, Linf = Math.max(F.now, A.map.Linf);
-  const len = `${s.exact ? '' : '\u2248 '}${fl(s.cm)}`, words = {h_unit: fishTab === 'tank' ? s.label : s.unitWord, h_age: fishTab === 'tank' ? fl(s.cm) : s.ageNum, h_like: sizeLike(s.cm, sp), h_pace: s.pace, h_len: len, h_full: `of ${fl(Linf)} adult size`};
+  const len = `${s.exact ? '' : '\u2248 '}${fl(s.cm)}`, words = {h_unit: fishTab === 'tank' ? s.label : s.unitWord, h_age: fishTab === 'tank' ? fl(s.cm) : s.ageNum, h_like: sizeLike(s.cm, sp), h_pace: s.pace, h_len: len, h_full: `${Math.round(100 * Math.min(1, s.cm / Linf))}% of ${fl(Linf)} adult size`};
   Object.keys(words).forEach(k => { if ($(k)) $(k).textContent = words[k]; });
-  const ring = document.querySelector('.ovpc .grown svg'); if (ring) { const C = 54 * Math.PI, p = Math.min(1, s.cm / Linf); ring.querySelector('.b').setAttribute('stroke-dasharray', `${(C * p).toFixed(1)} ${C.toFixed(1)}`); ring.querySelector('text').textContent = Math.round(p * 100) + '%'; }
+  const fill = document.querySelector('#fishView .lenbox .boxart g'); if (fill) fill.style.transform = `translateX(${lkAcross(s.cm / Linf).toFixed(1)}px)`;
   if (fishTab === 'tank') drawScale(f, F, s, Linf);
   else {   // the fish grows with time: widest at adult size
     const box = spriteBox(lookOf(sp, 1e6, f.sex)), stage = $('h_stage'), W = stage.clientWidth || 320, maxW = Math.min(W * .97, 640, (stage.clientHeight || 190) * box.w / box.h);
@@ -271,7 +271,7 @@ function drawScale(f, F, s, Linf) {
   const ahead = Math.max(0, s.m), fits = G ? G.fits(ahead) : adequate(A.tank, s.cm, f.count, sp), up = nextTankAt(F, f, s);
   $('fk_fit').className = 'lkpill ' + (fits ? 'b' : 'o');
   $('fk_fit').textContent = fits ? (s.m === 0 ? 'Fits today' : 'Still fits') : (s.m === 0 ? 'Tank too small' : 'Tank too small by then');
-  const line = $('fk_up'); line.hidden = fits; if (!fits) line.innerHTML = `<b>Too small ${s.m === 0 ? 'today' : 'by then'}.</b> It would need ${up.custom ? 'a custom tank or pond of about ' : 'at least '}${volTxt(up.gal)}, ${fp(up.l, up.w).replace(/ /g, '\u00a0')}.`;
+  const line = $('fk_up'); line.hidden = fits || s.m <= 0; if (!line.hidden) line.innerHTML = `<b>Too small by then.</b> It would need ${up.custom ? 'a custom tank or pond of about ' : 'at least '}${volTxt(up.custom ? roundVol(up.gal) : up.gal)}, ${fp(up.l, up.w).replace(/ /g, '\u00a0')}.`;
 }
 // The tank to move up to at this moment: the smallest bigger one that still fits a few months on, else a custom one for the adult.
 function nextTankAt(F, f, s) {
@@ -341,15 +341,6 @@ function measureDock(F, f) {
 }
 
 // Which tank the fish is in and who shares it.
-function tankmates(f, F) {
-  if (isSample(f)) return '';
-  const move = t => `<button type="button" class="btn small" onclick="moveAsk('${f.id}', this)">${t}</button>`;
-  if (!F.link) return `<div class="matesrow"><p class="tankmates">Not in a tank yet</p>${move('Choose a tank')}</div>`;
-  const others = F.link.T.fish.map(e => DB.fish.find(x => x.id === e.fishId)).filter(x => x && x.id !== f.id);
-  const list = others.map(x => `${esc(x.name)}${x.count > 1 ? ` &times; ${x.count}` : ''}`).join(', ');
-  return `<div class="matesrow"><p class="tankmates"><b>${esc(F.link.T.name)}</b> &middot; ${others.length ? 'with ' + list : 'on its own'} &middot; <button type="button" class="linkbtn" onclick="openTank('${F.link.T.id}')">Open tank</button></p>${move('Move')}</div>`;
-}
-const tile = (label, pic, note, go) => `<${go ? `button type="button" onclick="${go}"` : 'div'} class="mini tile"><small>${label}</small><span class="tv">${pic}</span><em>${note}</em></${go ? 'button' : 'div'}>`;
 
 // ----- The tank at the top of each of the four tabs -----
 function stepFish(d) {   // the arrows on the tank: the next fish, and round again at both ends
@@ -381,32 +372,35 @@ function growStage(f, F, end) {
   return `<div class="lk in grow" id="hero" role="img" aria-label="${say}. ${steps.map(m => `${m ? `In ${m} months` : 'Now'} ${fl(len(m))}`).join(', ')}" style="height:${H}px">${lkArt('look', `data-air="${Math.round(line)}"`)}<svg class="gline" width="${W}" height="${H}" aria-hidden="true"><path d="${pts}"/></svg>${fish}<div class="gsay"><b>The water line is the tank limit</b><span>${say}</span></div>${end}`;
 }
 
+const growArt = F => lkRise(Array.from({length: 13}, (_, i) => Math.max(F.now, F.at(i))), F.A.map.Linf);   // the coming year
 function homeView(f, F) {
-  const {A, now, q, need} = F, Linf = Math.max(now, A.map.Linf), pct = Math.round(100 * now / Linf), others = F.link ? F.link.T.fish.map(e => DB.fish.find(x => x.id === e.fishId)).filter(x => x && x.id !== f.id) : [];
-  const used = F.link ? (F.fitsNow ? Math.round(100 * F.space / A.tank.gal) : null) : A.Lc > 0 ? Math.round(100 * now / A.Lc) : null;
+  const {A, now, q, need} = F, others = F.link ? F.link.T.fish.map(e => DB.fish.find(x => x.id === e.fishId)).filter(x => x && x.id !== f.id) : [];
+  const used = F.fitsNow ? F.space / A.tank.gal : null;
   const up = !need ? lkBox('Bigger tank', 'Not needed', q.p10 < 1e8 ? 'but borderline' : 'big enough for life', '', "setFishTab('tank')") : q.p50 <= 0 ? lkBox('Bigger tank', 'Now', 'already too small', 'o', "setFishTab('tank')") : lkBox('Bigger tank in', countdown(q.p50), `around ${dateAt(q.p50)}`, 'o', "setFishTab('tank')");
-  const C = 2 * Math.PI * 27, ring = `<svg viewBox="0 0 62 62" aria-hidden="true"><circle class="a" cx="31" cy="31" r="27"/><circle class="b" cx="31" cy="31" r="27" stroke-dasharray="${(C * Math.min(1, now / Linf)).toFixed(1)} ${C.toFixed(1)}"/><text x="31" y="36">${pct}%</text></svg>`;
-  const len = lkBox(lenWord(F.sp), '<span id="h_len"></span>', '<span id="h_full"></span>', '', "setFishTab('growth')"), rate = lkBox('Growth rate', '+' + fl(F.rate), 'a month, estimated', '', "setFishTab('growth')");
-  const room = lkBox('Tank room used', used === null ? 'None' : used > 100 ? 'Over full' : used + '%', used === null ? 'too small for it' : F.link ? `${volTxt(roundVol(F.space))} of ${volTxt(A.tank.gal)}` : 'fits up to ' + fl(A.Lc));
+  const len = lkBox(lenWord(F.sp), '<span id="h_len"></span>', '<span id="h_full"></span>', 'lenbox', "setFishTab('growth')", lkSide(now / Math.max(now, A.map.Linf))), rate = lkBox('Growth rate', '+' + fl(F.rate), 'a month', '', "setFishTab('growth')", growArt(F));
+  const room = used === null ? '' : lkBox('Tank room used', Math.round(used * 100) + '%', `${volTxt(roundVol(F.space))} of ${volTxt(A.tank.gal)}`, '', '', lkWater(used));
   // on a computer: everything once, in one row of numbers and one of things to do. The slider is in the tank
-  if (!phoneMQ.matches) return `<div class="ovpc"><div class="lkboxes">${len.replace(/<\/button>$/, `<span class="grown">${ring}</span></button>`)}${rate}${room}${up}</div>
+  if (!phoneMQ.matches) return `<div class="ovpc"><div class="lkboxes"${room ? '' : ' style="--n:3"'}>${len}${rate}${room}${up}</div>
     ${sexRow(f)}
     ${logOpen ? logCard(f) : ''}
     <div class="ovtri">${isSample(f) ? sampleMates(f) : matesCard(f, F, others, true)}${feedDock(f)}${measureDock(F, f)}</div></div>`;
   return `<div class="ovtop"><div class="lkboxes">${len}${up}</div>
       ${lkSlider('h_sl', 'Today', 'h_prev', 'h_next')}</div>
-    <div class="ovduo"><div class="card grown">${ring}<div><b>${pct}% grown</b><small>${fl(now)} of ${fl(Linf)}, about ${fmtAge(F.age).replace('about ', '')} old</small></div></div>
-      ${isSample(f) ? '' : matesCard(f, F, others)}</div>
+    <div class="ovduo">${isSample(f) ? '' : matesCard(f, F, others)}</div>
     ${sexRow(f)}
     ${logOpen ? logCard(f) : ''}
     <div class="ovduo">${feedDock(f)}${measureDock(F, f)}</div>
-    <div class="lkboxes">${room}${rate}</div>`;
+    <div class="lkboxes"${room ? '' : ' style="--n:1"'}>${room}${rate}</div>`;
 }
 function matesCard(f, F, others, short) {   // short: a narrow card, so a full tank is not named fish by fish
   const all = others.map(x => `${esc(x.name)}${x.count > 1 ? ` &times; ${x.count}` : ''}`), names = short && all.length > 3 ? `${all.slice(0, 2).join(', ')} and ${all.length - 2} more` : all.join(', '), vol = volTxt(F.A.tank.gal);
   return `<div class="card mates">${others.length ? `<span class="mpics" aria-hidden="true">${others.slice(0, short ? 2 : 3).map(x => smallFish(lookNow(x), 42)).join('')}</span>` : ''}<div><b>${!F.link ? 'Not in a tank yet' : others.length ? `Lives with ${names}` : 'Lives on its own'}</b><small>${F.link ? `In <button type="button" class="linkbtn" onclick="openTank('${F.link.T.id}')">${esc(F.link.T.name)}</button>, ${vol}` : `A ${vol} tank is assumed`}</small></div><button type="button" class="btn small" onclick="moveAsk('${f.id}', this)">${F.link ? 'Move' : 'Choose a tank'}</button></div>`;
 }
-function sampleMates(f) {   // the sample fish belongs with the ones in the sample tank
+function sampleHome(f) {   // the sample fish belongs in the sample tank, so both pages give the same dates
+  if (!isSample(f)) return null;
+  const {T} = homeTanks()[0]; return isSample(T) && T.tank === f.tank && T.fish.some(e => e.speciesId === f.speciesId) ? T : null;
+}
+function sampleMates(f) {
   const {T, M} = homeTanks()[0], rest = M.gs.filter(g => g.sp.id !== f.speciesId); if (!isSample(T) || rest.length === M.gs.length) return '';
   return `<div class="card mates"><span class="mpics" aria-hidden="true">${rest.slice(0, 2).map(g => smallFish(lookOf(g.sp, g.at(0), g.sex), 42)).join('')}</span><div><b>Lives with ${rest.map(g => esc(g.sp.name)).join(' and ')}</b><small>In ${esc(T.name.replace(' (sample data)', ''))}, ${volTxt(M.tank.gal)}</small></div><button type="button" class="btn small" onclick="showTab('tanks')">See tank</button></div>`;
 }
@@ -417,39 +411,30 @@ function fishPlan(f, F) {
   const curves = {mid: makeCurve(sp, now, SCEN.mid), fast: makeCurve(sp, now, SCEN.fast), slow: makeCurve(sp, now, SCEN.slow)};
   const fits = F.fitsNow && (!need || q.p50 > 0);
   const own = !fits ? null : {tank: A.tank, own: true, start: 0, end: need ? q.p50 : null, endFast: need ? q.p10 : null, endSlow: need && q.p90 < 1e8 ? q.p90 : null};
-  const mates = F.G ? tankModel({...F.link.T, fish: F.link.T.fish.filter(e => e.fishId !== f.id)}).need : null, P = planSteps(curves, f.count, sp, own, mates);   // a tank for everyone who lives with it
+  const mates = F.G ? tankModel({...F.home, fish: F.home.fish.filter(e => F.link ? e.fishId !== f.id : e.speciesId !== f.speciesId)}).need : null, P = planSteps(curves, f.count, sp, own, mates);   // a tank for everyone who lives with it
   // full grown, for when no tank on the list is big enough
-  const them = mates ? mates(HORIZON_MONTHS) : NO_MATES, L = P.mid.Linf / 2.54, gal = Math.max(10, Math.round((volNeeded(L, f.count) + them.vol) / 5) * 5), l = Math.max(them.l, sp.length_multiplier * L), w = Math.max(them.w, sp.width_multiplier * L), h = Math.max(18, Math.min(48, gal * 231 / (l * w))), grow = Math.max(1, Math.sqrt(gal * 231 / (l * w * h)));
-  return {sp, P, mega: {gal, l: l * grow, w: w * grow, h, label: 'custom'}};
+  const L = Math.max(now, A.map.Linf) / 2.54, mega = fullTank(F.G ? F.G.peak : {vol: volNeeded(L, f.count), l: sp.length_multiplier * L, w: sp.width_multiplier * L});
+  return {sp, P, mega};
 }
 function fishEdit() { setFishTab('tank'); const c = $('fishset'); c.scrollIntoView({block: 'start'}); window.scrollBy(0, -90); const i = c.querySelector('input, select'); if (i) i.focus({preventScroll: true}); }
 function showTanks() { $('fishtanks').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); }
 
 function tankView(f, F) {
   const {A, sp, now, need, q, last} = F, plan = fishPlan(f, F), P = plan.P;
-  const Lin = A.map.Linf / 2.54;
   const row = (ic, title, sub, val) => `<div class="srow"><i class="ico">${icon(ic)}</i><div><b>${title}</b><small>${sub}</small></div><em>${val}</em></div>`;
   const report = `<div class="sheet"><div class="shead"><span>${esc(f.name)} today</span><span>${showDate(todayISO())}</span></div>
       ${row('ruler', lenWord(sp), last ? 'Last logged ' + showDate(last.date) : 'Estimated from its starting size', fl(now))}
       ${row('tank', 'Tank', 'Current home', volTxt(A.tank.gal))}
       ${F.G ? row('fish', 'Tankmates', 'Counted in the dates above', F.G.gs.reduce((a, g) => a + g.n, 0) - f.count) : row('fish', 'Tank limit', 'Longest fish it can hold', A.Lc > 0 ? fl(A.Lc) : 'None')}
-      ${row('need', 'Needs today', `At least a ${fp(sp.length_multiplier * now / 2.54, sp.width_multiplier * now / 2.54)} base`, volTxt(F.G ? F.space : volNeeded(now / 2.54, f.count)))}
-      ${row('up', 'Adult needs', F.G ? 'Everyone, fully grown' : 'When fully grown', volTxt(F.G ? F.G.peak.vol : volNeeded(Lin, f.count)))}</div>`;
+      ${row('need', 'Needs today', `At least a ${fp(sp.length_multiplier * now / 2.54, sp.width_multiplier * now / 2.54)} base`, volTxt(F.space))}
+      ${row('up', 'Adult needs', F.G ? 'Everyone, fully grown' : 'When fully grown', volTxt(plan.mega.gal))}</div>`;
   const by = q.p50 <= 0 ? 'now' : `by ${dateAt(q.p50)}`, next = P.steps.find(s => !s.own);   // the button names the tank that comes next in the list
   const move = !need ? `<div class="lkgo calm"><span><b>No bigger tank needed</b><small>${q.p10 < F.inf ? 'Borderline for an adult, so keep an eye on it' : `${volTxt(A.tank.gal)} is big enough for life`}</small></span></div>`
     : next && !next.beyond ? lkCard(`Move up to ${volTxt(next.tank.gal).replace(' ', '&nbsp;')}`, `${fp(next.tank.l, next.tank.w)}, ${by}`, 'showTanks()') : lkCard('Plan a custom tank or pond', `At least ${megaShape(P, plan.mega) ? fp(plan.mega.l, plan.mega.w) : volTxt(plan.mega.gal)} for life, needed ${by}`, 'showTanks()');
   const top = `<div class="tktop"><p class="scnote" id="fk_up" aria-live="polite" hidden></p>${move}<p class="hint scsay">${F.link ? esc(F.link.T.name) + ', ' : ''}${esc(tn(A.tank))}, ${esc(tkDims(A.tank))}. The fish is drawn to the ruler.</p></div>`;
 
-  const forever = `<div class="card forever"><h2>Forever home</h2><p>${F.G ? 'On its own and fully' : 'Fully'} grown, about ${fl(A.map.Linf)}: at least <b>${volTxt(volNeeded(Lin, f.count))}</b> with a ${fp(sp.length_multiplier * Lin, sp.width_multiplier * Lin)} base, by this app's sizing rule.${f.speciesId === 'red-tail-catfish' ? ' Seriously Fish says about ' + volTxt(10368 / L_PER_GAL) + '.' : ''}</p></div>`;
-
-  // the growth graph and the tank cards
-  const m90 = Math.max(0, (-Math.log(.1) / P.mid.k - P.mid.a0) * 12);
-  let T = Math.min(120, Math.max(24, Math.ceil(m90 * 1.15 / 6) * 6));
-  const ends = P.steps.map(s => s.end).filter(e => e != null);
-  if (ends.length) T = Math.min(120, Math.max(T, Math.ceil(Math.max(...ends) * 1.2 / 6) * 6));
-  const graph = `<div class="card"><h2>How fast it grows</h2>${chart(P, plan.sp, T, 'Now', true)}<p class="hint">The pale band shows slower to faster growth.</p></div>`;
   const tanks = `<div class="bytanks" id="fishtanks"><h2>Your tanks, in order</h2>${fishTimelineRows(f, plan)}
-      <p class="hint">Each fish is drawn at the size it will be when that tank is outgrown.${F.G ? ' The bigger tanks have room for everyone it lives with.' : ''}</p></div>`;
+      <p class="hint">Each fish is drawn at the size it will be when that tank is outgrown.${F.G ? ' The bigger tanks have room for everyone it lives with.' : ''}${f.speciesId === 'red-tail-catfish' ? ` For one adult, Seriously Fish says about ${volTxt(10368 / L_PER_GAL)}.` : ''}</p></div>`;
 
   const lk = F.link;
   const home = isSample(f) ? '' : `<div class="wide"><label for="st_home">Which tank</label><select id="st_home" onchange="setHome(this.value)">${lk ? '' : '<option value="" selected>Not in a tank yet</option>'}${ownTanks().map(t => `<option value="${t.id}" ${lk && lk.T === t ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}${lk && lk.T.fish.length === 1 ? '' : '<option value="__new">+ New tank</option>'}${lk ? '<option value="">Take it out of the tank</option>' : ''}</select></div>`;
@@ -460,9 +445,8 @@ function tankView(f, F) {
       <div class="wide-m"><label for="st_count">How many of this kind</label><input type="number" id="st_count" min="1" max="999" value="${f.count}" onchange="updateFish('count', this.value)"></div>
       ${customDimsHTML('st', f.tank === CUSTOM ? f.custom : null, "saveCustom('fish')")}
       ${lk ? `<div class="row" style="align-items:end"><button type="button" class="btn" onclick="openTank('${lk.T.id}')">Open tank</button></div>` : ''}</div>
-      ${F.G ? `<p class="hint">Changing the size changes ${esc(lk.T.name)} for every fish in it.</p>` : ''}</div>`;
-  const lives = tankmates(f, F);
-  return top + tanks + `<div class="pc2"><div>${lives && `<div class="card livesin"><h2>Lives in</h2>${lives}</div>`}${report}</div><div>${settings}${forever}</div></div>` + graph;
+      ${F.G && lk ? `<p class="hint">Lives with ${joinNames(lk.T.fish.map(e => DB.fish.find(x => x.id === e.fishId)).filter(x => x && x.id !== f.id).map(x => `${esc(x.name)}${x.count > 1 ? ` &times; ${x.count}` : ''}`))}. Changing the size changes ${esc(lk.T.name)} for every fish in it.</p>` : ''}</div>`;
+  return top + tanks + `<div class="pc2">${report}${settings}</div>`;
 }
 // The cards are built by the same code as Before you buy, which reads what it needs from upCtx.
 function fishTimelineRows(f, plan) {
@@ -555,15 +539,14 @@ function growthView(f, F) {
   if (F.G) notes.push('The tank limit line on the graph is for this fish alone. Upgrade dates count its tankmates.');
   if (F.need && q.p50 > 0 && !F.G) notes.push(`Upgrade date range: ${dateAt(q.p10)} to ${q.p90 >= inf ? 'later than ' + dateAt(240) : dateAt(q.p90)}.`);
   const due = addDays(isoDate(last ? last.date : f.acquired), 35), wait = Math.round((due - isoDate(todayISO())) / DAY);
-  return `<div class="lkboxes">${lkBox('This month', '+' + fl(months[0]), `slowing to +${fl(months[11])} in a year`)}${lkBox('Next measurement', wait > 0 && !guessed(f) ? dateTxt(due, {month: 'short', day: 'numeric'}) : 'Now', wait > 0 && !guessed(f) ? `in ${daysTxt(wait)}, tap to log` : 'tap to log it', wait > 0 && !guessed(f) ? '' : 'o', 'toggleLog()')}</div>
+  return `<div class="lkboxes">${lkBox('This month', '+' + fl(months[0]), `slowing to +${fl(months[11])}${phoneMQ.matches ? '' : ' in a year'}`, '', '', growArt(F))}${lkBox('Next measurement', wait > 0 && !guessed(f) ? dateTxt(due, {month: 'short', day: 'numeric'}) : 'Now', wait > 0 && !guessed(f) ? `in ${daysTxt(wait)}, tap to log` : 'tap to log it', wait > 0 && !guessed(f) ? '' : 'o', 'toggleLog()', wait > 0 && !guessed(f) ? lkMarks(1 - wait / 35) : '')}</div>
     ${logOpen ? logCard(f) : ''}
     <div class="card"><h2>Measurements</h2><table class="logtbl"><thead><tr><th>Date</th><th>${lenWord(sp)}</th><th></th></tr></thead><tbody>
       ${logs.slice(0, few ? 3 : logs.length).map(m => `<tr><td>${showDate(m.date)}</td><td>${fl(m.cm)}</td><td><button class="btn small danger" onclick="delMeasurement('${m.id}')">Delete</button></td></tr>`).join('')}
       ${few ? '' : `<tr><td>${showDate(f.acquired)}</td><td>${fl(f.startCm)}</td><td class="foot">${guessed(f) ? 'a guess' : 'starting size'}</td></tr>`}</tbody></table>
       ${logs.length > 4 ? `<button type="button" class="linkbtn more" onclick="allLogs = !allLogs; renderFish()">${few ? `Show all ${logs.length}` : 'Show fewer'}</button>` : ''}
       ${logOpen ? '' : `<button type="button" class="btn primary logbtn" onclick="toggleLog()">Log a ${lenWord(sp).toLowerCase()}</button>`}</div>
-    <div class="duo">${tile('Est. age', statSpanPic(fmtAge(F.age), 'Estimated age'), 'from the growth curve')}
-      ${tile('Vs species curve', statCurvePic(vs === null ? '&ndash;' : (vs >= 0 ? '+' : '') + Math.round(vs) + '%'), vs === null ? 'needs a measurement' : 'species predicts ' + fl(expected))}</div>
+    ${vs === null ? '' : `<div class="card mates vscurve">${statCurvePic(fl(latestL) === fl(expected) ? '0%' : (vs >= 0 ? '+' : '') + Math.round(vs) + '%')}<div><b>${fl(latestL) === fl(expected) ? 'Right on' : `${Math.abs(Math.round(vs))}% ${vs > 0 ? 'above' : 'below'}`} the species average</b><small>${fl(latestL)} at the last log.${fl(latestL) === fl(expected) ? '' : ` The average is ${fl(expected)}.`}</small></div></div>`}
     <div class="card"><h2>Logged vs predicted</h2>${fishChart(A)}
       <div class="legend"><span><i style="background:var(--pt);border-radius:50%;width:10px"></i>Your measurements</span><span><i style="background:var(--accent)"></i>Fitted to your fish</span><span><i style="background:var(--band)"></i>Likely range</span><span><i style="border-top:2px dashed var(--muted);height:0"></i>Species average</span><span><i style="border-top:2px dashed var(--bad-ink);height:0"></i>Tank limit</span></div>
       ${notes.map(n => `<p class="hint insight">${n}</p>`).join('')}</div>
@@ -572,12 +555,12 @@ function growthView(f, F) {
 
 function careView(f, F) {
   const feed = feeding(f), care = feed.care;
-  return `<div class="card"><h2>Feeding</h2><div class="feedhead"><div><div class="bignum">${feed.next}</div><p class="hint">${feed.rule}${feed.auto ? ', logged for you' : ''}</p></div></div>
+  return `<div class="card"><h2>Feeding</h2>
       <div class="week">${feed.week}</div>
       ${feedJars(f, F)}
       <h3 class="fdh">What to feed</h3>${[['Main food', care.foods, ''], ['Sometimes', care.sometimes, 'some'], ['Avoid', care.avoid, 'no']].filter(x => x[1].length).map(([t, l, c]) => `<div class="fdrow"><b>${t}</b><div class="food">${l.map(x => foodChip(x, c)).join('')}</div></div>`).join('')}
       <p class="hint">${noteTxt(care.feed_note)}</p>
-      <details class="fdset" ${feedOpen === null ? (feed.every ? '' : 'open') : feedOpen ? 'open' : ''} ontoggle="feedOpen = this.open"><summary><span><b>${feed.every ? `${FEED_EVERY.find(x => x[0] === feed.every)?.[1] || `Every ${feed.every} days`}, ${feed.auto ? 'logged for you' : 'remind me'}` : 'No schedule yet'}</b><small>${feed.every ? 'Change the schedule or how it is logged' : 'Choose how often to feed'}</small></span></summary>
+      <details class="fdset" ${feedOpen === null ? (feed.every ? '' : 'open') : feedOpen ? 'open' : ''} ontoggle="feedOpen = this.open"><summary><span><b>${feed.every ? 'Change the schedule' : 'No schedule yet'}</b><small>${!feed.every ? 'Choose how often to feed' : feed.auto ? 'Each feeding is logged for you' : 'You get a reminder on feeding days'}</small></span></summary>
       <div class="feedpick"><label for="st_feed">Schedule</label><select id="st_feed" onchange="setFeed(this.value)">${FEED_EVERY.map(([v, t]) => `<option value="${v}" ${String(feed.every || '') === String(v) ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
       <h3 class="fdh">Logging</h3><div class="subtabs two fdlog"><button type="button" class="${feed.auto ? '' : 'on'}" aria-pressed="${!feed.auto}" onclick="setFeedAuto(false)">Remind me</button><button type="button" class="${feed.auto ? 'on' : ''}" aria-pressed="${feed.auto}" onclick="setFeedAuto(true)">Log it for me</button></div>
       <p class="hint">${feed.auto ? 'Counts as fed on every feeding day, so My tanks stops asking. Switch back if you start missing days.' : (feed.every ? 'My tanks and Overview show when feeding is due, and you tap once it is done.' : 'Pick a schedule and My tanks and Overview will show when feeding is due.') + ' Never miss a day, or use an auto feeder? Let the app log it.'}</p></details></div>

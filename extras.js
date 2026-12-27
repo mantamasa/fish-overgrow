@@ -49,7 +49,7 @@ function mixCheck(gs, me) {
       later.sort((x, y) => x.m - y.m); const first = later[0];
       add('warn', p, first.q, `${P} could eat ${joinNames(later.map(x => esc(x.q.name)))} later`, `Maybe from around ${dateAt(first.m)}, when ${P} is about ${fl(p.at(first.m))}. ${eats}`);
     }
-    if (fine.length && !now.length && !later.length) add('note', p, fine[0], `Keep an eye on ${P}`, `${eats} ${joinNames(fine.map(q => esc(q.name)))} should stay too big for that.`);
+    if (fine.length && !now.length && !later.length) add('note', p, fine[0], `Keep an eye on ${P}`, `${eats} ${cap(joinNames(fine.map(q => esc(q.name))))} should stay too big for that.`);
   });
   const of = id => gs.filter(g => g.sp.id === id), first = id => me && me.sp.id === id ? me : of(id)[0];
   CROSSES.forEach(([a, b]) => {
