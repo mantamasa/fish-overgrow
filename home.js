@@ -88,7 +88,7 @@ function homeSlide(x, i) {
 // The names of your tanks, thin enough for a few side by side, and a + for another one. A dot: something to do there today.
 function homeTabs() {
   const box = $('homeTabs'), at = [...box.children].indexOf(document.activeElement), i = homeIndex();
-  box.innerHTML = homeList.map((x, k) => `<button type="button" class="${k === i ? 'on' : ''}" aria-pressed="${k === i}" onclick="homeGo(${k})"><span>${esc(x.T.name)}</span>${homeAgenda(x).some(a => a.word && !a.anyTank) ? '<i role="img" aria-label="Something to do today"></i>' : ''}</button>`).join('') + '<button type="button" class="tadd" onclick="toggleAddTank()" aria-label="Add a tank">+</button>';
+  box.innerHTML = homeList.map((x, k) => `<button type="button" class="${k === i ? 'on' : ''}" aria-pressed="${k === i}" onclick="homeGo(${k})"><span>${esc(x.T.name)}</span>${homeAgenda(x).some(a => a.word && !a.anyTank) ? '<i role="img" aria-label="Something to do today"></i>' : ''}</button>`).join('');
   if (at >= 0 && box.children[at]) box.children[at].focus({preventScroll: true});   // these are rebuilt, so keep keyboard focus in place
 }
 function homeTabOn(i, still) {   // light up one name, and bring it into view
@@ -142,7 +142,7 @@ function renderTanks() {
   if (!homeList.some(x => x.T.id === homeSel)) homeSel = homeList[0].T.id;
   const sample = isSample(homeList[0].T);
   v.innerHTML = `<h1 class="vh">My tanks</h1>${lkLamp()}<div class="tmwrap bleed"><div class="htanks" id="homeTanks" role="region" aria-label="Your tanks">${homeList.map(homeSlide).join('')}</div>${tmSlider('tm_sl', TM_REST)}</div>
-    <div class="hpanel bleed"><div class="htabs" id="homeTabs" role="group" aria-label="Choose a tank"></div>
+    <div class="hpanel bleed"><div class="htabrow"><div class="htabs" id="homeTabs" role="group" aria-label="Choose a tank"></div><button type="button" class="tadd" onclick="toggleAddTank()" aria-label="Add a tank">+</button></div>
     ${sample ? `<p class="samplenote">This is a sample tank so you can look around. ${addHint('fish', 'homeAddFirst')}</p>` : ''}
     <div class="hgrid"><div><div id="homeMain" aria-live="polite"></div><div id="homeRoom"></div>${homeWide.matches ? '<div id="homeRows"></div>' : ''}</div><div><div id="homeMore"></div></div></div>${homeWide.matches ? '' : '<div id="homeRows"></div>'}
     ${sample ? `<p class="samplenote moved">Used this app on another phone or at its old address? Tap Export data there, then Import data here.</p><div class="row fishfoot">${dataButtons()}</div>` : ''}</div>`;

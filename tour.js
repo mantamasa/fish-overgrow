@@ -152,7 +152,6 @@ function tourFit(glide) {
   const over = deep ? deep.getBoundingClientRect().bottom + (low ? 14 : side ? 40 : box.offsetHeight + 40) - (phone ? bar.y : H) : 0;
   if (over > 0) { window.scrollTo(0, over); nav = at(navE, 3); }   // further down the page: bring it just above the card
   const base = window.scrollY, tank = s.at ? null : at([...v.querySelectorAll('.ltank, .lk')].find(tourVis)), about = s.at ? s.at() : v.querySelector(s.spot);
-  if (about && s.spot === '.chip.add') about.scrollIntoView({block: 'nearest', inline: 'end'});   // on a small screen the + can be out of sight at the end of its row
   const spot = at(about, 5);
   v.classList.add(...zoom);
   let page = null;

@@ -2586,7 +2586,7 @@ function fishChart(A) {
 
 function showChip(v) {   // keep the chosen fish visible in a long row of chips
   const on = v.querySelector('.chip.on'); if (!on) return;
-  const row = on.parentElement; row.scrollLeft = on.offsetLeft - row.offsetLeft - (row.clientWidth - on.offsetWidth) / 2;
+  const row = on.parentElement; row.scrollLeft = on.offsetLeft - row.offsetLeft - Math.max(0, (row.clientWidth - on.offsetWidth) / 2);
 }
 function buyAdd() {   // from Before you buy: My fish's form, with this species, size and number filled in
   const sp = cur(), size = $('size').value, n = $('group').value, O = buyTank();

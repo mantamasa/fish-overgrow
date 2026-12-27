@@ -94,7 +94,7 @@
   /* ----- looking in: lid, tank, ledge ----- */
   .lklidrow { position: relative; z-index: 5; display: flex; align-items: center; gap: 8px; height: 72px; padding: 0 62px 0 12px; background: var(--hood); box-shadow: 0 2px 0 #ffffff1f, 0 6px 14px #04152a66; }
   .lkchips { flex: 1; min-width: 0; display: flex; align-items: center; } .lkright { display: flex; gap: 8px; }
-  .lklidrow .chips { flex: 0 1 auto; min-width: 0; margin: 0; padding: 0; gap: 7px; }
+  .lklidrow .chips { flex: 0 1 auto; min-width: 0; margin: 0; padding: 0 16px 0 0; gap: 7px; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 16px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 16px), transparent); }   /* they slide past under the +, which stays on the right */
   .lklidrow .chip { min-width: 54px; min-height: 44px; padding: 0 9px; background: var(--sqb); } .lklidrow .chip.on { padding: 0 15px 0 11px; background: var(--pill); color: var(--pillink); font-size: 1rem; } .lklidrow .chip.add { min-width: 44px; padding: 0; color: var(--acc); font-size: 1.5rem; }
   .lklidrow .chip .stag { margin-left: 0; }
   .lk { position: relative; overflow: hidden; background: var(--water); color: #fff; }
@@ -224,7 +224,7 @@
   .tmrule { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; height: 62px; background: var(--frameh); }
   .hslide .hwhen { position: absolute; z-index: 2101; left: 18px; right: 60px; top: 42px; transition: opacity .2s; text-shadow: 0 1px 5px #04203c; pointer-events: none; } .hslide .hwhen b { display: block; font-size: 1.06rem; } .hslide .hwhen small { display: block; font-size: .88rem; font-weight: 600; opacity: .9; } .need .hwhen { opacity: 0; }
   /* the slider: a long pill lying in the sand, with the words inside it */
-  .tmsl { --thumb: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='14' fill='none' stroke='%230a2440' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2L3 7l5 5M18 2l5 5-5 5'/%3E%3C/svg%3E"); --grv: #0b1a2bbf; --fil: #7cc4fabf; --cut: calc(26px + (100% - 26px) * var(--p, 0));
+  .tmsl { --thumb: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='14' fill='none' stroke='%230a2440' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2L3 7l5 5M18 2l5 5-5 5'/%3E%3C/svg%3E"); --grv: #0b1a2bbf; --fil: #a8dcffd9; --cut: calc(26px + (100% - 26px) * var(--p, 0));
     position: absolute; z-index: 3; left: 16px; right: 16px; bottom: 68px; height: 42px; border-radius: 99px; background: var(--grv); box-shadow: inset 0 2px 6px #0006, 0 0 0 1.5px #ffffff1f; color: #f1f7fe; } .tmsl[hidden] { display: none; }
   .tmsl.go { background: linear-gradient(90deg, var(--fil) var(--cut), var(--grv) var(--cut)); }   /* the bar lets the sand through a little; the words and the handle do not. The two colours meet behind the handle */
   .tmsl b { position: absolute; left: 66px; top: 0; font-size: 1rem; font-weight: 800; line-height: 42px; white-space: nowrap; pointer-events: none; } .tmsl.go b { left: auto; right: 18px; } .tmsl.go.far b { left: 18px; right: auto; color: #06213b; } .tmsl.tight b span { display: none; }
@@ -242,10 +242,11 @@
   /* the panel that slides up over the tank: tank names, jobs along a line, the fish, who gets along, details */
   .hslide .ltank { border-bottom: 0; border-radius: 4px 4px 0 0; }
   .hpanel { position: relative; z-index: 4; box-sizing: border-box; margin-top: -14px; padding: 12px 14px 6px; border-radius: 22px 22px 0 0; background: var(--bg); box-shadow: 0 -14px 22px -10px #0007; }
-  .htabs { position: relative; display: flex; gap: 7px; margin: 0 -14px; padding: 4px 14px 10px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; } .htabs::-webkit-scrollbar { display: none; }
-  .htabs button { position: relative; flex: none; display: flex; align-items: center; gap: 6px; max-width: 70vw; padding: 3px 11px; border: 1.5px solid var(--cabl); border-radius: 99px; background: var(--door); color: var(--soft); font: 800 1rem/1.4 var(--font); cursor: pointer; } .htabs button::after { content: ''; position: absolute; inset: -8px -4px; }
+  .htabrow { display: flex; align-items: flex-start; margin: 0 -14px; }   /* the + stays on the right while the names slide past */
+  .htabs { position: relative; flex: 1; min-width: 0; display: flex; gap: 7px; padding: 4px 16px 10px 14px; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 16px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 16px), transparent); overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; } .htabs::-webkit-scrollbar { display: none; }
+  .htabrow button { position: relative; flex: none; display: flex; align-items: center; gap: 6px; max-width: 70vw; padding: 3px 11px; border: 1.5px solid var(--cabl); border-radius: 99px; background: var(--door); color: var(--soft); font: 800 1rem/1.4 var(--font); cursor: pointer; } .htabrow button::after { content: ''; position: absolute; inset: -8px -4px; }
   .htabs button:first-child { margin-left: auto; } .htabs button:last-child { margin-right: auto; }   /* in the middle while they fit */
-  .htabs span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .htabs i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--or); } .htabs .on { border-color: transparent; background: var(--pill); color: var(--pillink); } .htabs .on i { display: none; } .htabs .tadd { padding: 3px 12px; color: var(--acc); font-size: 1.15rem; line-height: 1.2; }
+  .htabs span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .htabs i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--or); } .htabs .on { border-color: transparent; background: var(--pill); color: var(--pillink); } .htabs .on i { display: none; } .htabrow .tadd { margin: 4px 14px 0 4px; padding: 3px 12px; color: var(--acc); font-size: 1.15rem; line-height: 1.2; }
   .hday { margin: 12px 0 4px 62px; color: var(--soft); font-size: .95rem; font-weight: 800; line-height: 1.3; } .hday:first-child { margin-top: 4px; } .hday.now { color: var(--ortxt); }
   .hpic2 { position: relative; flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--chip); } .hpic2 svg { display: block; width: 30px; height: 30px; }
   .hjob { position: relative; display: flex; align-items: center; gap: 14px; padding: 7px 0; } .hjob::before { content: ''; position: absolute; left: 22px; top: 0; bottom: 0; width: 2.5px; background: var(--track); }
@@ -268,7 +269,7 @@
     .gt { gap: 24px; margin-top: 7px; font-size: 1.05rem; } .lktitle .gt b { font-size: 1.05rem; }
     .hslide .hwhen { left: 34px; top: 50px; } .hslide .hwhen b { font-size: 1.35rem; } .hslide .hwhen small { font-size: 1rem; }
     .hslide .ltank .sharebtn { right: 26px; }
-    .hpanel { padding: 14px max(24px, calc((100% - 1240px) / 2)) 10px; } .htabs { flex-wrap: wrap; justify-content: center; margin: 0; padding: 4px 0 10px; } .htabs button:first-child { margin-left: 0; } .htabs button:last-child { margin-right: 0; } .htabs button { max-width: 260px; }
+    .hpanel { padding: 14px max(24px, calc((100% - 1240px) / 2)) 10px; } .htabrow { margin: 0; } .htabrow .tadd { margin-right: 0; } .htabs { -webkit-mask-image: none; mask-image: none; } .htabs { flex-wrap: wrap; justify-content: center; padding: 4px 0 10px 45px; } .htabs button:first-child { margin-left: 0; } .htabs button:last-child { margin-right: 0; } .htabrow button { max-width: 260px; }
     .hfish { flex-wrap: wrap; gap: 12px 9px; margin: 0; padding: 0; overflow: visible; } .hfish > *, .hfish .addt { flex: 0 0 80px; width: 80px; } .hsq { height: 80px; } .hfish .addt { position: static; padding: 0; background: none; }
     .hbox .do:hover { border-color: var(--acc); }
   }
@@ -379,7 +380,7 @@
   .tz-lid .subtabs { animation: tzfade .2s ease-out; } @keyframes tzfade { from { opacity: 0; } }
   label, th, .ul, .stat .l, .tcard dt, .mini.tile > small { letter-spacing: 0; text-transform: none; } .plusov label { font-size: .9rem; }
 
-  @media (min-width: 641px) and (max-width: 1000px) { #fishView .lkchips { flex-basis: 22vw; } }
+  @media (min-width: 641px) and (max-width: 1000px) { #fishView .lkchips { flex-basis: 22vw; } .lklidrow .chip .stag { display: none; } }   /* no room for the tag here; the line under the tank says it is a sample */
 
   /* ----- a phone held sideways: lower tanks, so all of one fits on the screen ----- */
   @media (min-width: 641px) and (max-height: 520px) {
@@ -419,7 +420,7 @@
   html.small :where(.subtabs button, .seg button, .chip, .setbtn, .lkic, .lkarr, .sharebtn, .lksl > button, button.linkbtn, .btn.small, .askq, .pmrow button, .dock .plus.fed)::after { content: ''; position: absolute; inset: -5px; }
   html.small .iconbar button:not(.lognav)::after { content: ''; position: absolute; inset: -5px 0 -9px; }
   html.small :is(.subtabs, .seg) button::after { inset: -7px 0; } html.small .btn.small::after { inset: -9px -5px; } html.small button.linkbtn::after { inset: -12px -6px; }
-  html.small .htabs button::after { inset: -10px -4px; }
+  html.small .htabrow button::after { inset: -10px -4px; }
   html.small .lkslm input[type=range] { position: relative; height: 46px; margin: -12px 0 -10px; }
   html.small .tkfd .ed { padding-top: 7px; padding-bottom: 7px; } html.small .bchecks label { min-height: 46px; } html.small .sitefoot a { min-height: 50px; }
   @media (max-width: 640px) { html.small .sharedlg { width: 100%; } }
