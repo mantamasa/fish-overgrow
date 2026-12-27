@@ -4968,7 +4968,7 @@ function shareCard({kind, stage, name, pre = '', num = '', unit: after = '', str
   };
   const squares = (art, x, y, k, col) => art.forEach((row, j) => [...row].forEach((q, i) => { const f = col(q, j); if (f) { c.fillStyle = f; c.fillRect(x + i * k, y + j * k, k, k); } }));
   const dot = v => Math.round(v * U) / U, icon = (pic, x, y) => squares(HABIT_ART[pic] || HABIT_ART.water, dot(x), dot(y), 5 / U, q => q !== '.' && HABIT_INK[q]);
-  const type = (x, y) => { c.save(); box(dot(x), dot(y), 120 / U, 120 / U, 12); c.clip(); squares(TYPE_ART[kind], dot(x), dot(y), 5 / U, (q, j) => TYPE_INK[q] || TYPE_SEA[Math.floor(j / 6)]); c.restore(); };
+  const TS = 96 / U, type = (x, y) => { c.save(); box(dot(x), dot(y), TS, TS, 9.5); c.clip(); squares(TYPE_ART[kind], dot(x), dot(y), 4 / U, (q, j) => TYPE_INK[q] || TYPE_SEA[Math.floor(j / 6)]); c.restore(); };
   const fish = (id, x, y, w, flip) => {   // x, y: its top left corner; w: width
     const b = spriteBox(id), h = w * b.h / b.w, bmp = fishBitmap(id, Math.min(Math.round(w * c.getTransform().a), b.w));
     c.save(); c.imageSmoothingEnabled = false; if (flip) { c.translate(2 * x + w, 0); c.scale(-1, 1); } c.drawImage(bmp, x, y, w, h); c.restore();
@@ -4988,8 +4988,8 @@ function shareCard({kind, stage, name, pre = '', num = '', unit: after = '', str
   };
   // ----- the border, with the address along the bottom -----
   c.fillStyle = light ? '#d9e7f2' : '#060d18'; c.fillRect(0, 0, CARD.w, CARD.h); c.translate(CARD.pad, CARD.pad); c.scale(U, U);
-  box(0, 0, W, H, 22); c.fillStyle = light ? '#ffffff' : '#8fa9c2'; c.fill(); box(.75, .75, W - 1.5, H - 1.5, 21.5); c.strokeStyle = light ? '#b5cbdd' : '#c3d6e8'; c.lineWidth = 1.5; c.stroke();
-  text(SITE, W / 2, (Z + H) / 2 + 3.6, 10.5, light ? '#4a6780' : '#0f2740', {a: 'center', b: 700});
+  box(0, 0, W, H, 22); c.fillStyle = light ? '#dce7f0' : '#8fa9c2'; c.fill(); box(.75, .75, W - 1.5, H - 1.5, 21.5); c.strokeStyle = light ? '#a3bdd2' : '#c3d6e8'; c.lineWidth = 1.5; c.stroke();
+  text(SITE, W / 2, (Z + H) / 2 + 3.6, 10.5, light ? '#3d5970' : '#0f2740', {a: 'center', b: 700});
   c.save(); box(L, T, R - L, Z - T, 9); c.clip(); c.fillStyle = css('bg'); c.fillRect(L, T, W, H);
   if (big) {   // ----- true to size: the tank fills the card down to the ruler -----
     const w = R - L, top = T, end = T + 350, g = c.createRadialGradient(0, 0, 0, 0, 0, 1), done = big.cm >= big.full * .85, me = spriteBox(big.id), him = spriteBox(big.adult), cm = drawnCm(big.id, big.cm), full = drawnCm(big.adult, big.full);
@@ -5003,8 +5003,8 @@ function shareCard({kind, stage, name, pre = '', num = '', unit: after = '', str
     }
     const fw = Math.max(9, cm * k); fish(big.id, (W - fw) / 2, mid - fw * me.h / me.w / 2, fw);
     const pill = (s, right, y, h, size, bg, col) => { set(size); const pw = c.measureText(s).width + size * 1.4; box(right - pw, y, pw, h, h / 2); c.fillStyle = bg; c.fill(); text(s, right - pw / 2, y + h / 2 + size * .36, size, col, {a: 'center'}); return pw; };
-    const pw = pill([pre, num, after].filter(Boolean).join(' '), R - 12, T + 38, 35, 21, '#ffffffeb', '#0f2740'); type(R - 12 - 120 / U, T + 80);
-    c.save(); c.shadowColor = '#06305acc'; c.shadowBlur = 8 * U; c.shadowOffsetY = 2 * U; text(stage, L + 14, T + 48, 14, '#fff', {b: 700}); text(name, L + 14, T + 86, 41, '#fff', {w: w - 40 - Math.max(pw, 43)}); text(strip, L + 14, T + 106, 14, '#fff', {b: 700, w: w - 90}); c.restore();
+    const pw = pill([pre, num, after].filter(Boolean).join(' '), R - 12, T + 38, 30, 17.5, '#ffffffeb', '#0f2740'); type(R - 12 - TS, T + 75);
+    c.save(); c.shadowColor = '#06305acc'; c.shadowBlur = 8 * U; c.shadowOffsetY = 2 * U; text(stage, L + 14, T + 48, 14, '#fff', {b: 700}); text(name, L + 14, T + 80, 33, '#fff', {w: w - 40 - Math.max(pw, TS)}); text(strip, L + 14, T + 100, 14, '#fff', {b: 700, w: w - 90}); c.restore();
     pill(done ? 'Full grown' : `Full grown, ${fl(big.full)}`, R - 12, end - 35, 23, 13, css('or'), '#331500');
     // the ruler: how much of the tank is one step
     slab('frameh', L, end, w, 32); const per = unit === 'cm' ? 1 : 2.54, len = w / k / per, [st, maj] = (unit === 'cm' ? [[4, .5, 1], [13, 1, 2], [26, 1, 5], [50, 2, 10], [95, 5, 20], [240, 5, 50], [1e9, 10, 100]] : [[4, .25, 1], [13, .5, 2], [26, 1, 5], [60, 2, 10], [1e9, 5, 20]]).find(q => len <= q[0]).slice(1);
@@ -5012,9 +5012,9 @@ function shareCard({kind, stage, name, pre = '', num = '', unit: after = '', str
     text(`${len < 10 ? len.toFixed(1).replace('.0', '') : Math.round(len)} ${unit}`, R - 7, end + 27, 13, ink, {a: 'right'});
     move(moves[0], end + 43); move(moves[1], end + 90);
   } else {   // ----- looking in: the lid, the tank under its light, and the facts -----
-    const t = T + 56, h = 245, e = t + h; slab('hood', L, T, R - L, 56); type(R - 11 - 120 / U, T + 6.5);
-    let right = R - 63; if (num !== '') { if (after) right -= text(after, right, T + 39, 17, ink, {a: 'right', b: 700, w: 60}) + 5; right -= text(num, right, T + 39, 33, ink, {a: 'right', w: 130}) + 5; if (pre) right -= text(pre, right, T + 39, 17, ink, {a: 'right', b: 700, w: 60}) + 5; }
-    text(stage, L + 14, T + 20, 12.5, soft, {b: 700}); text(name, L + 14, T + 44, 27, ink, {w: right - L - 26});
+    const t = T + 56, h = 245, e = t + h; slab('hood', L, T, R - L, 56); type(R - 13 - TS, T + (56 - TS) / 2);
+    let right = R - 22 - TS; if (num !== '') { if (after) right -= text(after, right, T + 36.7, 14.5, ink, {a: 'right', b: 700, w: 60}) + 5; right -= text(num, right, T + 36.7, 26, ink, {a: 'right', w: 130}) + 5; if (pre) right -= text(pre, right, T + 36.7, 14.5, ink, {a: 'right', b: 700, w: 60}) + 5; }
+    text(stage, L + 14, T + 21.4, 12.5, soft, {b: 700}); text(name, L + 14, T + 43, 23, ink, {w: right - L - 26});
     cardArt(c, 'look', L, t, R - L, h);
     c.save(); c.beginPath(); c.rect(L, t, R - L, h); c.clip(); c.shadowColor = '#ffeec1cc'; c.shadowBlur = 16 * U; c.shadowOffsetY = 3 * U; box(L + 40, t - 6, R - L - 80, 12, 6); c.fillStyle = '#fff6df'; c.fill(); c.restore();
     // paint() works in a tank 696 high, with the sand starting at 613
@@ -5144,7 +5144,7 @@ function breedCard(f) {
 }
 // The round button in the corner of a tank. kind: fish, tank (with its id) or breed.
 const shareBtn = (kind, what, id = '') => `<button type="button" class="sharebtn" onclick="shareIt(this, '${kind}', '${id}')" aria-label="${what}" title="${what}">${SHARE_ART}</button>`;
-let cardSize = localStorage.getItem('fishgrow.card') === 'size';   // a fish has two cards: the normal one, and the full art one that is true to size
+let cardSize = localStorage.getItem('fishgrow.card') === 'size';   // a fish has two cards: the normal one, and the expanded art one that is true to size
 function cardFor(kind, id) {
   if (kind === 'fish') { const f = curFish(); return {cv: growthCard(f, cardSize), name: f.name + ' growth'}; }
   if (kind === 'breed') { const f = curFemale(); return {cv: breedCard(f), name: showsFry(f) ? groupName(f, cardBrood(f)) : f.name + ' breeding'}; }
@@ -5162,7 +5162,7 @@ function shareModal() {
   ov = document.createElement('div'); ov.id = 'shareov'; ov.className = 'shareov'; ov.hidden = true;
   ov.innerHTML = `<div class="sharedlg" role="dialog" aria-modal="true" aria-labelledby="share_h" tabindex="-1">
     <div class="pickhead"><h2 id="share_h">Your card is ready</h2><button type="button" class="btn small" id="share_x">Close</button></div>
-    <div class="seg cardseg" id="share_kind" role="group" aria-label="Kind of card"><button type="button" data-k="">Normal</button><button type="button" data-k="size">Full art</button></div>
+    <div class="seg cardseg" id="share_kind" role="group" aria-label="Kind of card"><button type="button" data-k="">Normal</button><button type="button" data-k="size">Expanded art</button></div>
     <img id="share_img" alt="Preview of the card">
     <div class="sharego"><button type="button" class="btn" id="share_dl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Download image</button>
       <button type="button" class="btn primary" id="share_go">${SHARE_ART}Share to friends</button></div></div>`;
