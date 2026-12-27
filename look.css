@@ -3,7 +3,7 @@
      THE LOOK: edge-to-edge tanks. Comes after theme.css, so it has the last word.
      ===================================================================== */
   :root {
-    --add: #ff9a3d; --addink: #331500; --soft: #a0b5cd; --acc: #7cc4fa; --track: #23405e; --pill: #d9ebfd; --pillink: #0a2440;
+    --add: #ff9a3d; --addink: #331500; --soft: #a0b5cd; --acc: #7cc4fa; --track: #23405e; --pill: #d9ebfd; --pillink: #0a2440; --navtx: #e6f1fc;
     --water: radial-gradient(120% 95% at 58% 38%, #2f7dbb 0, #1d5f98 30%, #134574 62%, #0b2c50 100%);
     --weed: #3fa35a; --weed2: #1f6a74; --gv0: #75705f; --gv1: #5d5c52; --gv2: #8a816c; --gv3: #494d4e; --rkk: #1c2a38; --rka: #7a8c9c; --rkb: #566878;
     --w0: #3a8acb; --w1: #1f639f; --w2: #124877; --wa: #0a2c50; --wb: #17528a; --air0: #0c1a2c; --air1: #12273f; --onair: #f1f7fe;
@@ -14,7 +14,7 @@
     --bg: #09121f; --bg-top: #0a1629; --card: #0e1e32; --card-hi: #1a3049; --chip: #1a3049; --line-hi: #2f4b6c; --hair: #ffffff1c; --nav-bg: #0a1626; --icon: #8ea6c0;
   }
   :root[data-theme="light"] {
-    --add: #0f3f78; --addink: #fff; --soft: #50687f; --acc: #1272bd; --track: #cfe3f3; --pill: #1272bd; --pillink: #fff;
+    --add: #0f3f78; --addink: #fff; --soft: #50687f; --acc: #1272bd; --track: #cfe3f3; --pill: #0c5394; --pillink: #fff; --navtx: #14304a;
     --water: radial-gradient(120% 95% at 58% 38%, #6cc6f5 0, #3aa0e0 34%, #1f80c8 68%, #125fa3 100%);
     --weed: #46a54e; --weed2: #1a7fa0; --gv0: #d8c9a2; --gv1: #cbbb92; --gv2: #e8ddbd; --gv3: #b7a67d; --rkk: #5f7384; --rka: #b9c7d2; --rkb: #8c9dac;
     --w0: #8bd3fa; --w1: #4babe6; --w2: #2b8cd2; --wa: #1b6fb3; --wb: #3c9cd9; --air0: #f3f9fe; --air1: #d8ebf8; --onair: #0f2740;
@@ -46,7 +46,7 @@
     .brand { order: 0; flex: 1 1 0; min-width: 44px; margin: 0; } .brand small { display: none; }
     .brand .logo { background: none; border: 0; box-shadow: none; }
     .tabs { order: 1; flex: none; margin: 0; max-width: none; padding: 4px; border: 1.5px solid var(--cabl); background: color-mix(in srgb, var(--card) 70%, transparent); }
-    .tabs button { display: flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 16px; color: var(--soft); font-weight: 800; font-size: .95rem; }
+    .tabs button { display: flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 16px; color: var(--navtx); font-weight: 800; font-size: .95rem; }
     .tabs button svg { width: 24px; height: 20px; }
     .menuright { order: 2; flex: 1 1 0; display: flex; justify-content: flex-end; align-items: center; gap: 9px; }
     #plusBtn { position: static; display: inline-flex; align-items: center; gap: 8px; width: auto; height: 44px; padding: 0 18px; border-radius: 15px; background: var(--org); color: var(--orink); font: 800 1rem var(--font); box-shadow: none; }
@@ -66,7 +66,7 @@
     .setbtn { position: absolute; right: 12px; top: 15px; }
     #plusBtn { display: none; }
     #infoView, .plainpage { padding-top: 74px; }
-    .iconbar { border: 1.5px solid var(--cabl); }
+    .iconbar { border: 1.5px solid var(--cabl); } .iconbar button { color: var(--navtx); }
     .iconbar button.on { background: var(--pill); color: var(--pillink); }
   }
 
