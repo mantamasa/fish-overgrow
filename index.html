@@ -1526,7 +1526,7 @@
     .nvg > .cnt { top: -7px; right: -6px; cursor: pointer; } .menubar:not(.wide) .nvg > .cnt { right: -5px; min-width: 18px; height: 18px; font-size: .74rem; line-height: 18px; }
     .menubar.wide .nvf { display: grid; place-items: center; } .menubar.wide .nvh:not(:has(.nvf)) .nvt { padding-left: var(--c1); } .menubar.wide .nvt { padding: 0 10px 0 0; text-align: left; } .menubar.wide .nvt b { font-size: 1rem; } .menubar.wide .nvt em { display: block; margin-left: 8px; color: var(--soft); font: 700 .84rem var(--font); white-space: nowrap; }
     .nvs { display: flex; align-items: center; width: 100%; height: 34px; padding: 0; border-radius: 11px; text-align: left; } .nvs canvas { flex: none; display: block; margin: 0 calc((var(--c1) - 38px) / 2); image-rendering: pixelated; } .nvs span, .nvs small { display: none; } .nvs.on { background: color-mix(in srgb, var(--ink) 17%, transparent); }
-    .menubar.wide .nvs span { display: block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .menubar.wide .nvs small { display: block; flex: none; margin-left: 7px; padding-right: 10px; color: var(--soft); font-size: .84rem; }
+    .menubar.wide .nvs span { display: block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .menubar.wide .nvs small { display: block; flex: none; margin-left: 7px; padding-right: 10px; color: var(--soft); font-size: .84rem; } .nvs .stag { display: none; } .menubar.wide .nvs .stag { display: block; margin: 0 6px 0 auto; padding: 1px 5px; font-size: .53rem; letter-spacing: 0; } .menubar.wide .nvs:has(.stag) canvas { margin-left: 4px; margin-right: 6px; } .menubar.wide .nvs:has(.stag):hover::after { display: none; }
     /* dragging a fish: a grip while pointing at it, the box it would land in, and a line where it lands */
     .nvs { position: relative; touch-action: pan-y; user-select: none; -webkit-user-select: none; } .menubar.wide .nvs[data-f]:hover::after { content: ''; flex: none; width: 10px; height: 16px; margin: 0 10px 0 auto; background: radial-gradient(circle, var(--soft) 1.5px, #0000 2px) 0 0 / 5px 5.33px; }
     .menubar.wide .nvs[data-f]:hover small { padding-right: 0; } .nvs.lifted { opacity: .35; } .nvg.drop { background: color-mix(in srgb, var(--acc) 22%, transparent); box-shadow: inset 0 0 0 2px var(--acc); }
@@ -5529,7 +5529,7 @@ function navDraw() {
   const many = list.reduce((n, x) => n + x.M.gs.length, 0) > 8;   // then only the tank you are in shows its fish
   const row = (g, T) => {
     const f = fishOf(g, T), name = esc(g.linked ? g.linked.name : g.sp.name), on = f && f.id === mine;
-    return `<button type="button" class="nvs${on ? ' on' : ''}"${on ? ' aria-current="true"' : ''} aria-label="${name}${g.n > 1 ? `, ${g.n}` : ''}" title="${name}${g.linked && !isSample(f) ? '&#10;Drag to move it, double-click to rename it' : ''}"${g.linked && !isSample(f) ? ` data-f="${f.id}"` : ''} data-k="${f ? f.id : T.id + g.sp.id}" onclick="${f ? `navFish('${f.id}')` : `navTank('${T.id}')`}">${smallFish(iconOf(g.sp, g.at(0), g.sex), 38)}<span>${name}</span>${g.n > 1 ? `<small>&times;${g.n}</small>` : ''}</button>`; };
+    return `<button type="button" class="nvs${on ? ' on' : ''}"${on ? ' aria-current="true"' : ''} aria-label="${name}${g.n > 1 ? `, ${g.n}` : ''}" title="${name}${g.linked && !isSample(f) ? '&#10;Drag to move it, double-click to rename it' : ''}"${g.linked && !isSample(f) ? ` data-f="${f.id}"` : ''} data-k="${f ? f.id : T.id + g.sp.id}" onclick="${f ? `navFish('${f.id}')` : `navTank('${T.id}')`}">${smallFish(iconOf(g.sp, g.at(0), g.sex), 38)}<span>${name}</span>${g.n > 1 ? `<small>&times;${g.n}</small>` : ''}${isSample(T) ? SAMPLE_TAG : ''}</button>`; };
   const group = (id, name, xs, go) => {
     const todo = xs.reduce((n, x) => n + toDoN(x), 0), on = xs.some(x => x.T.id === here), fish = xs.flatMap(x => x.M.gs.map(g => row(g, x.T))), up = !fish.length || (id in navFolds ? navFolds[id] : !many || on || xs.some(x => x.M.gs.some(g => g.linked && g.linked.id === mine)));
     const own = id !== 'loose' && !isSample(xs[0].T); return `<div class="nvg${own && tanks.length > 1 ? ' mv' : ''}${on && page === 'tanks' ? ' on' : ''}" data-g="${id}"><div class="nvh">${fish.length ? `<button type="button" class="nvf" data-k="f${id}" aria-expanded="${up}" aria-label="${up ? 'Hide' : 'Show'} the fish in ${name}" onclick="navFold('${id}', ${!up})">${icon('down')}</button>` : ''}<button type="button" class="nvt" data-k="t${id}"${on && page === 'tanks' ? ' aria-current="true"' : ''} title="${name}${own ? `&#10;${tanks.length > 1 ? 'Drag to change the order, double' : 'Double'}-click the name or the size to change it` : ''}" onclick="${go}"><b>${name}</b><em>${xs.length === 1 && !xs[0].T.loose ? volTxt(xs[0].M.tank.gal) : ''}</em>${todo ? `<i class="vh">, ${toDoSay(todo)}</i>` : ''}</button></div>${up ? fish.join('') : ''}${toDoDot(todo, go)}</div>`; };
@@ -5539,6 +5539,7 @@ function navDraw() {
   const me = box.contains(document.activeElement) ? document.activeElement : null, k = me && (me.dataset.k || me.id); navHTML = html; box.innerHTML = html; paintChipFish(box);
   const lit = box.querySelector('.nvs.on, .nvg.on'), who = lit && page + (mine || here); if (lit && who !== navLit) { const a = lit.getBoundingClientRect(), b = box.getBoundingClientRect(), d = a.top < b.top + 9 ? a.top - b.top - 40 : a.bottom > b.bottom - 14 ? Math.min(a.top - b.top - 9, a.bottom - b.bottom + 20) : 0; box.scrollTop += d; } navLit = who;   // bring the one you picked into view
   if (k) { const e = $(k) || [...box.querySelectorAll('[data-k]')].find(x => x.dataset.k === k); if (e) e.focus({preventScroll: true}); }   // these are rebuilt, so keep keyboard focus in place
+  if (tour && !tour.away && !tour.pend && tour.n >= 0) tourFit(true);   // a tank that folded open moves what the tour points at
 }
 // ----- Pointing at an orange circle says what the number is -----
 const cntTip = document.createElement('div'); cntTip.className = 'cnttip'; cntTip.hidden = true; cntTip.setAttribute('aria-hidden', 'true'); document.body.appendChild(cntTip);
@@ -5883,7 +5884,7 @@ async function importData(input) {
 function sampleFish() {
   const ago = days => localISO(addDays(new Date(), -days)), made = (id, name, speciesId, startCm, log) => ({id, name, sample: true, speciesId, acquired: ago(88), startCm, tank: '180 gal', count: 1, measurements: log.map(([d, cm]) => ({id: uid(), date: ago(d), cm}))});
   const usual = (id, speciesId, cm) => { const sp = SP.find(x => x.id === speciesId), c = makeCurve(sp, cm, {k: 1, L: 1}), was = d => Math.round(c.at(-d / 30.44) * 10) / 10; return made(id, sp.name, speciesId, was(88), [[60, was(60)], [30, was(30)], [0, cm]]); };
-  return [made('sample-fish', 'Rex', 'asian-arowana', 12, [[60, 14.7], [30, 17.2], [0, 20]]), usual('sample-datnoid', 'datnoid', 15), usual('sample-bichir', 'endlicheri-bichir', 17)];
+  return [made('sample-fish', 'Rex', 'asian-arowana', 22.8, [[60, 25.4], [30, 27.8], [0, 30]]), usual('sample-datnoid', 'datnoid', 20), usual('sample-feifeng', 'fei-feng', 20)];
 }
 function fishOf(g, T) {   // the page on My fish that belongs to a fish in a tank, also in the sample tank
   if (g.linked || !isSample(T)) return g.linked; if (!DB.fish.length) DB.fish = sampleFish(); return DB.fish.find(f => isSample(f) && f.speciesId === g.sp.id) || null;
@@ -6302,9 +6303,9 @@ function sampleTank() {
   const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   const ago = days => { const d = new Date(); d.setDate(d.getDate() - days); return iso(d); };
   return { id: 'sample-tank', name: 'Monster tank', sample: true, tank: '180 gal', waterEvery: 7, water: [{id: 'sample-water', date: ago(4), pct: 30}], fish: [
-    { id: uid(), speciesId: 'asian-arowana', count: 1, startCm: 20, added: ago(0) },   // added today, so these are the sizes on screen
-    { id: uid(), speciesId: 'datnoid', count: 1, startCm: 15, added: ago(0) },
-    { id: uid(), speciesId: 'endlicheri-bichir', count: 1, startCm: 17, added: ago(0) }] };
+    { id: uid(), speciesId: 'asian-arowana', count: 1, startCm: 30, added: ago(0) },   // added today, so these are the sizes on screen
+    { id: uid(), speciesId: 'datnoid', count: 1, startCm: 20, added: ago(0) },
+    { id: uid(), speciesId: 'fei-feng', count: 1, startCm: 20, added: ago(0) }] };
 }
 
 phoneMQ.addEventListener('change', () => { render(); renderFish(); });   // redraw charts and tables when crossing the phone breakpoint
@@ -7456,21 +7457,22 @@ const INFO = {about: () => aboutPage(), references: () => refsPage(), contact: (
 let infoOpen = null, infoFrom = null;   // which page is open, and how far down the last screen was
 // The people whose ideas are in the app: shown on both pages.
 const THANKS = [
-  ['My brother, Arsena E', ['for the idea of picking a fish from pictures', 'for the tank pictures and the upgrade timeline', 'for the warning about how much space and money a megatank takes', 'for making the forms easier to fill in', 'for the idea of the welcome tour']],
-  ['Phoebe F', ['for the idea of one simple menu at the bottom on phones', 'for the headline on every page', 'for the back to top button']],
+  ['Arsena E', ['for the idea of picking a fish from pictures', 'for the tank pictures and the upgrade timeline', 'for the warning about how much space and money a megatank takes', 'for making the forms easier to fill in', 'for the idea of the welcome tour']],
+  ['Michelle S', ['for taking the time to meet up and go through the whole app with me', 'for testing it in depth and giving feedback']],
   ['Rafersa "Echa" N', ['for the whole breeding tracker idea: when fry are due, and when to keep them apart from the adults']],
-  ['Michelle S', ['for taking the time to meet up and go through the whole app with me', 'for testing it in depth and giving feedback']]];
+  ['Phoebe F', ['for the idea of one simple menu at the bottom on phones', 'for the headline on every page', 'for the back to top button']]];
 const thanksCard = () => `<div class="card thanks"><h2>Special thanks to</h2>${THANKS.map(([who, why]) => `<h3>${who}</h3><ul class="refown">${why.map(w => `<li>${w}</li>`).join('')}</ul>`).join('')}</div>`;
 const aboutPage = () => `<h1 tabindex="-1">About</h1><div class="card about"><div class="aboutfish" aria-hidden="true">${['florida-gar', 'red-tail-catfish', 'endlicheri-bichir'].map(id => `<canvas data-sp="${id}"></canvas>`).join('')}</div>
-  <p>Hi, I'm Prana. Thanks for checking this out.</p>
+  <p>Hi, I'm Prana. Thanks for checking this out!</p>
   <p>I graduated from the University of British Columbia (UBC) in Natural Resources Conservation, and I'm now doing my master's in Business Analytics there.</p>
   <p>I've been into fish my whole life, mostly the big predatory ones. Red tail catfish, bichirs, gars. They're the fish I always stopped to look at in the store, and they're still my favourites to keep.</p>
   <p>The thing about these fish is that they're usually sold tiny. An RTC at the store might be an inch long, but it'll outgrow a normal tank way sooner than most people expect. I've had to scramble to upgrade tanks myself, and it gets expensive fast.</p>
   <p>I kept seeing other people run into the same problem, not just with monster fish, but also with more common ones like clown loaches, plecos, and black ghost knifefish. A lot of people don't realise how big these fish will eventually get or how quickly they'll get there until it's too late. And unfortunately, the fish are the ones that pay for it.</p>
   <p>So I made this, with help from my brother and some amazing friends. You pick a fish, and it'll show you how big it's likely to get, how fast it'll grow, and roughly when you'll need a bigger tank. It's meant to be something you check before buying a fish, but you can also use it to keep track of a fish you already have and plan your next tank upgrade.</p>
+  <p>I've had a lot of fun exploring the idea and putting this together. There was plenty to figure out along the way, and I've really enjoyed seeing it turn into something people can actually use. I hope you have fun with it too, whether you're looking up fish you're thinking of getting or checking just how big your current fish might become!</p>
   <p>It's just a side project, and I'm not making money off it (for now anyway, until I need more money for more fish). Mostly, I'd just like to see fewer fish stuck in tanks they've outgrown.</p>
-  <p>Thanks for using it! If you have any ideas, spot something that looks off, or just want to share your fish, feel free to reach out.</p>
-  <p class="sign">Prana</p></div>${thanksCard()}${contactCard()}`;
+  <p>Thanks for using it! If you have any ideas, spot something that looks off, or just want to show off your fish, feel free to reach out. I'd love to hear from you!</p>
+  <p class="sign">Prana E</p></div>${thanksCard()}${contactCard()}`;
 // The app has no server, so Web3Forms (web3forms.com) turns a message into an email. It keeps a copy for as long as the form settings there say (3 years unless changed).
 const MAIL = 'cardinalpajama@gmail.com', MAIL_KEY = '5aa0dbfb-84b0-4ab4-a0c7-8863c6ceb524';   // the Web3Forms key is meant to be public: all it can do is send a message to MAIL
 let draft = {msg: '', from: ''}, sending = false, sendNo = 0;   // what was typed stays if you look at another page first
@@ -7770,7 +7772,7 @@ function tourStep(n) {
   };
   draw();
   const to = s ? s.tab : t.from, sub = to === 'fish' ? s ? 'home' : t.sub : null;
-  const show = () => { if (tour !== t || t.n !== n) return; t.pend = false; if (sub) fishTab = sub; showTab(to, true); window.scrollTo(0, 0); tourDirty(); tourFit(true); tourShow(n); };
+  const show = () => { if (tour !== t || t.n !== n) return; t.pend = false; if (sub) fishTab = sub; showTab(to, true); window.scrollTo(0, 0); navDraw(); tourDirty(); tourFit(true); tourShow(n); };
   if (to !== curTab || t.pend || sub && fishTab !== sub) { t.pend = true; if (to === curTab) show(); else tankLeave(to, show); } else { tourDirty(); tourFit(true); tourShow(n); }
 }
 // Where the clear parts go: the tank of the page, its button in the menu, and the thing the step is about.
@@ -7790,6 +7792,7 @@ function tourFit(glide) {
   const over = deep ? deep.getBoundingClientRect().bottom + (low ? 14 : side ? 40 : box.offsetHeight + 40) - (phone ? bar.y : H) : 0;
   if (over > 0) { window.scrollTo(0, over); nav = at(navE, 3); }   // further down the page: bring it just above the card
   const base = window.scrollY, tank = s.at ? null : at([...v.querySelectorAll('.ltank, .lk')].find(tourVis)), inMenu = left && !!(s.menu || s.at), about = s.at ? s.at() : inMenu ? document.querySelector(s.menu) : v.querySelector(s.spot);
+  if (inMenu && s.menu) { const m = $('navTanks'), b = about.getBoundingClientRect(), a = m.getBoundingClientRect(); if (b.bottom > a.bottom - 20) m.scrollTop += b.bottom - a.bottom + 40; else if (b.top < a.top + 10) m.scrollTop -= a.top - b.top + 40; }   // a long menu: scroll to it
   const spot = at(about, 5);
   v.classList.add(...zoom);
   let page = null;

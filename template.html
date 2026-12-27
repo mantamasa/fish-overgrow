@@ -2781,7 +2781,7 @@ async function importData(input) {
 function sampleFish() {
   const ago = days => localISO(addDays(new Date(), -days)), made = (id, name, speciesId, startCm, log) => ({id, name, sample: true, speciesId, acquired: ago(88), startCm, tank: '180 gal', count: 1, measurements: log.map(([d, cm]) => ({id: uid(), date: ago(d), cm}))});
   const usual = (id, speciesId, cm) => { const sp = SP.find(x => x.id === speciesId), c = makeCurve(sp, cm, {k: 1, L: 1}), was = d => Math.round(c.at(-d / 30.44) * 10) / 10; return made(id, sp.name, speciesId, was(88), [[60, was(60)], [30, was(30)], [0, cm]]); };
-  return [made('sample-fish', 'Rex', 'asian-arowana', 12, [[60, 14.7], [30, 17.2], [0, 20]]), usual('sample-datnoid', 'datnoid', 15), usual('sample-bichir', 'endlicheri-bichir', 17)];
+  return [made('sample-fish', 'Rex', 'asian-arowana', 22.8, [[60, 25.4], [30, 27.8], [0, 30]]), usual('sample-datnoid', 'datnoid', 20), usual('sample-feifeng', 'fei-feng', 20)];
 }
 function fishOf(g, T) {   // the page on My fish that belongs to a fish in a tank, also in the sample tank
   if (g.linked || !isSample(T)) return g.linked; if (!DB.fish.length) DB.fish = sampleFish(); return DB.fish.find(f => isSample(f) && f.speciesId === g.sp.id) || null;
@@ -3200,9 +3200,9 @@ function sampleTank() {
   const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   const ago = days => { const d = new Date(); d.setDate(d.getDate() - days); return iso(d); };
   return { id: 'sample-tank', name: 'Monster tank', sample: true, tank: '180 gal', waterEvery: 7, water: [{id: 'sample-water', date: ago(4), pct: 30}], fish: [
-    { id: uid(), speciesId: 'asian-arowana', count: 1, startCm: 20, added: ago(0) },   // added today, so these are the sizes on screen
-    { id: uid(), speciesId: 'datnoid', count: 1, startCm: 15, added: ago(0) },
-    { id: uid(), speciesId: 'endlicheri-bichir', count: 1, startCm: 17, added: ago(0) }] };
+    { id: uid(), speciesId: 'asian-arowana', count: 1, startCm: 30, added: ago(0) },   // added today, so these are the sizes on screen
+    { id: uid(), speciesId: 'datnoid', count: 1, startCm: 20, added: ago(0) },
+    { id: uid(), speciesId: 'fei-feng', count: 1, startCm: 20, added: ago(0) }] };
 }
 
 phoneMQ.addEventListener('change', () => { render(); renderFish(); });   // redraw charts and tables when crossing the phone breakpoint

@@ -206,7 +206,7 @@ function tourStep(n) {
   };
   draw();
   const to = s ? s.tab : t.from, sub = to === 'fish' ? s ? 'home' : t.sub : null;
-  const show = () => { if (tour !== t || t.n !== n) return; t.pend = false; if (sub) fishTab = sub; showTab(to, true); window.scrollTo(0, 0); tourDirty(); tourFit(true); tourShow(n); };
+  const show = () => { if (tour !== t || t.n !== n) return; t.pend = false; if (sub) fishTab = sub; showTab(to, true); window.scrollTo(0, 0); navDraw(); tourDirty(); tourFit(true); tourShow(n); };
   if (to !== curTab || t.pend || sub && fishTab !== sub) { t.pend = true; if (to === curTab) show(); else tankLeave(to, show); } else { tourDirty(); tourFit(true); tourShow(n); }
 }
 // Where the clear parts go: the tank of the page, its button in the menu, and the thing the step is about.
@@ -226,6 +226,7 @@ function tourFit(glide) {
   const over = deep ? deep.getBoundingClientRect().bottom + (low ? 14 : side ? 40 : box.offsetHeight + 40) - (phone ? bar.y : H) : 0;
   if (over > 0) { window.scrollTo(0, over); nav = at(navE, 3); }   // further down the page: bring it just above the card
   const base = window.scrollY, tank = s.at ? null : at([...v.querySelectorAll('.ltank, .lk')].find(tourVis)), inMenu = left && !!(s.menu || s.at), about = s.at ? s.at() : inMenu ? document.querySelector(s.menu) : v.querySelector(s.spot);
+  if (inMenu && s.menu) { const m = $('navTanks'), b = about.getBoundingClientRect(), a = m.getBoundingClientRect(); if (b.bottom > a.bottom - 20) m.scrollTop += b.bottom - a.bottom + 40; else if (b.top < a.top + 10) m.scrollTop -= a.top - b.top + 40; }   // a long menu: scroll to it
   const spot = at(about, 5);
   v.classList.add(...zoom);
   let page = null;
