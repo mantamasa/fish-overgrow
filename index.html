@@ -1131,7 +1131,7 @@
     --w0: #3a8acb; --w1: #1f639f; --w2: #124877; --wa: #0a2c50; --wb: #17528a; --air0: #0c1a2c; --air1: #12273f; --onair: #f1f7fe;
     --or: #ff9a3d; --org: linear-gradient(100deg, #f8a85f, #ee7f2c); --orink: #331500; --ortxt: #ffb066; --goarr: #c9601a;
     --hood: linear-gradient(#142338, #0a1423); --lampbar: linear-gradient(#2f4b6c, #1a3049); --frame: linear-gradient(90deg, #0a1420, #22384f 45%, #0d1a29); --frameh: linear-gradient(#2a435e, #0f1d2d);
-    --cabn: linear-gradient(#13243a, #0b1626 70%); --cabl: #ffffff1c; --door: #0e1e32; --gline: rgba(169, 216, 255, .55); --person: #4d8fbf; --rm: linear-gradient(#0b1a2d, #0e2138); --floorc: #070f1b; --standc: #16273b; --standl: #2a4059; --glassl: #6fa8d8a0;
+    --cabn: linear-gradient(#13243a, #0b1626 70%); --cabl: #ffffff1c; --door: #0e1e32; --gline: rgba(169, 216, 255, .55); --glassl: #6fa8d8a0;
     --join: #6fa3d0; --barq: linear-gradient(#46739b, #335a80); --barnow: linear-gradient(#a8dbff, #4aa3ee); --baror: linear-gradient(#ffb566, #ee7f2c); --conea: .3; --coneb: .05; --title2: #ffe3b0; --good: #7fd489; --menu: linear-gradient(#0f1c2e, #0a1423); --sqb: #ffffff14;
     --bg: #09121f; --bg-top: #0a1629; --card: #0e1e32; --card-hi: #1a3049; --chip: #1a3049; --line-hi: #2f4b6c; --hair: #ffffff1c; --nav-bg: #0a1626; --icon: #8ea6c0;
   }
@@ -1142,7 +1142,7 @@
     --w0: #8bd3fa; --w1: #4babe6; --w2: #2b8cd2; --wa: #1b6fb3; --wb: #3c9cd9; --air0: #f3f9fe; --air1: #d8ebf8; --onair: #0f2740;
     --or: #ee8a3c; --ortxt: #b9560f;
     --hood: linear-gradient(#fff, #dbeaf6); --lampbar: linear-gradient(#fff, #cfe1f0); --frame: linear-gradient(90deg, #b9d3e8, #fff 45%, #cfe1f0); --frameh: linear-gradient(#fff, #cfe1f0);
-    --cabn: linear-gradient(#fff, #e6f2fb 75%); --cabl: #1d5a8a2e; --door: #f8fcff; --gline: rgba(255, 255, 255, .95); --person: #3d86bd; --rm: linear-gradient(#dceefb, #eef7fd); --floorc: #c3dbed; --standc: #fff; --standl: #b5d4eb; --glassl: #7db4dc;
+    --cabn: linear-gradient(#fff, #e6f2fb 75%); --cabl: #1d5a8a2e; --door: #f8fcff; --gline: rgba(255, 255, 255, .95); --glassl: #7db4dc;
     --join: #5b93bd; --barq: linear-gradient(#bfe0f8, #86bff0); --barnow: linear-gradient(#3d9be6, #1272bd); --conea: .75; --coneb: .25; --title2: #24527c; --good: #3f9141; --menu: linear-gradient(#fff, #eef6fc); --sqb: #1272bd17;
     --bg: #eaf4fc; --bg-top: #dff0fc; --card: #fff; --card-hi: #e2f1fc; --chip: #d5ecfc; --line-hi: #b5d4eb; --hair: #1d5a8a2e; --nav-bg: #fff; --icon: #6a87a1;
   }
@@ -1198,16 +1198,12 @@
   .rkk { fill: var(--rkk); } .rka { fill: var(--rka); } .rkb { fill: var(--rkb); }
   .lkwa { stop-color: var(--wa); } .lkwb { stop-color: var(--wb); } .lkwc { stop-color: var(--w0); } .lkwd { stop-color: var(--w1); } .lkwe { stop-color: var(--w2); }
   .lkw { fill: none; } .lkbub { fill: #ffffff22; stroke: #fff; stroke-width: 1.7; opacity: .6; animation: lkup 6s ease-in-out infinite alternate; }
-  .lkair { fill: var(--air1); } .lkpx { image-rendering: pixelated; }
+  .lkair { fill: var(--air1); }
   @keyframes lkup { to { transform: translateY(-14px); } }
   @keyframes lkbob { 50% { transform: translateY(-6px); } }
   .lkf { display: block; image-rendering: pixelated; }
   .bobs { animation: lkbob 4.2s steps(6) infinite; }
   @media (prefers-reduced-motion: reduce) { .lkbub, .bobs { animation: none !important; } }
-  .lkfloor { fill: var(--floorc); } .lkstand { fill: var(--standc); stroke: var(--standl); stroke-width: 1.5; } .lkstandl { stroke: var(--standl); stroke-width: 1.5; fill: none; } .lkman { fill: var(--person); }
-  .lkglass { fill: none; stroke: var(--glassl); stroke-width: 2; } .lklid { fill: var(--rkb); } .lkup { fill: none; stroke: var(--or); stroke-width: 2.5; stroke-dasharray: 7 5; }
-  .lkdim { stroke: var(--soft); stroke-width: 1.5; fill: none; } .lkdimt { fill: var(--soft); font: 800 14px var(--font); text-anchor: middle; }
-  .lkroom { position: relative; height: 150px; border-radius: 18px; overflow: hidden; background: var(--rm); } .lkroom .lkart > svg > svg { background: var(--w1); }
 
   .fstage { touch-action: pan-y pinch-zoom; }
   /* the strip of light under a lid */
@@ -1313,7 +1309,7 @@
   .ovduo { display: grid; gap: 12px; margin-bottom: 12px; } .ovduo > * { margin: 0 !important; }
   .grown, .mates { display: flex; align-items: center; gap: 14px; padding: 12px 15px !important; } .grown svg { flex: none; width: 62px; height: 62px; } .grown circle { fill: none; stroke-width: 7; } .grown .a { stroke: var(--track); } .grown .b { stroke: var(--acc); stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; } .grown text { fill: var(--ink); font: 800 15px var(--font); text-anchor: middle; }
   .grown b, .mates b { display: block; font-size: 1.1rem; line-height: 1.3; } .grown small, .mates small { color: var(--soft); font-size: .92rem; font-weight: 600; } .mates > div { flex: 1; min-width: 0; } .mpics { flex: none; display: grid; gap: 4px; } .mates .btn { flex: none; }
-  .tkpair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .tkpair .lkroom { height: auto; min-height: 138px; } .tkpair .lkgo { margin: 0; flex-direction: column; align-items: flex-start; } .tkpair .lkgo i { align-self: flex-end; margin-top: -14px; } .scsay { margin: 10px 4px 14px; }
+  .scsay { margin: 0 4px 14px; } .scale .tmwho { position: absolute; z-index: 0; left: 0; top: 0; pointer-events: none; }
   .scnote { margin: 0 0 12px; padding: 10px 15px; border: 1.5px solid var(--or); border-radius: 16px; font-size: .94rem; } .scnote b { color: var(--ortxt); } .scnote[hidden] { display: none; }
   @media (min-width: 641px) {
     #fishView > .subtabs { position: absolute; z-index: 6; top: 9px; left: 50%; width: min(460px, 44vw); margin: 0; transform: translateX(-50%); box-shadow: none; } #fishView > .subtabs button { min-height: 36px; }
@@ -1324,14 +1320,13 @@
     .ovpc .lkboxes { --n: 4; gap: 12px; } .ovpc .lkbox { position: relative; } .ovpc .lkbox .grown { position: absolute; right: 18px; top: 50%; padding: 0 !important; transform: translateY(-50%); }
     .ovtri { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; margin-bottom: 12px; } .ovtri > * { margin: 0 !important; }
     .lk .tmsl { left: 20px; right: 20px; bottom: 15px; }
-    .tkpair .lkgo { flex-direction: row; align-items: center; } .tkpair .lkgo i { margin: 0; align-self: center; }
+    .tktop { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; gap: 0 14px; margin-bottom: 14px; } .tktop .scnote { margin-bottom: 8px; } .tktop .lkgo { grid-column: 2; grid-row: 1 / 3; margin: 0; } .tktop .scsay { align-self: center; margin: 0 4px; } .tktop .scnote[hidden] ~ .scsay { grid-row: 1 / 3; align-self: stretch; display: grid; align-content: center; margin: 0; padding: 0 18px; border: 1.5px solid var(--cabl); border-radius: 20px; }
     .pc2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
     .gsay { left: 104px; top: 34px; } .gsay b { font-size: 1.4rem; } .gsay span { font-size: 1rem; } .gtag { font-size: .95rem; padding: 3px 12px; } .gw { font-size: 1.05rem; bottom: 16px; }
     .crumb { width: 30px; }
   }
   @media (min-width: 641px) and (max-width: 1000px) { .ovpc .lkboxes { --n: 2; } .ovtri { grid-auto-flow: row; } .pc2 { display: block; } }
   .lk.in.scale { height: 366px; } .lk.in.scale .tmsl { bottom: 11px; } @media (min-width: 641px) { .lk.in.scale { height: 484px; } }
-  .lkroom .lkw { fill: var(--w1); }
   .samplenote .addhint { padding: 4px 0; font-size: inherit; }
 
   /* headings and plain boxes to match */
@@ -4172,9 +4167,14 @@ function drawHero() {
   $('hero').setAttribute('aria-label', `${f.name}, ${s.label.toLowerCase()}, ${fl(s.cm)} long`);
 }
 // The Tank tab: the fish in its own tank, as long as the ruler says it is. The size today and the adult size are there to compare.
+// Behind the glass the same person or hand looks in as on My tanks. Left of the middle: the words are in the corner, the adult size is on the right.
+function heroWho(box, W, H, tank) {
+  const big = W > 700, b = big ? 70 : 34, t = big ? 34 : 26, f = H - (big ? 64 : 54), palm = palmFor({tank}, 0), x = Math.max(W * (big ? .32 : .42), (big ? 235 : 190) + 13 * personAt(W, f + 20, tank).u), svg = box.querySelector('.tmwho');
+  svg.setAttribute('width', W); svg.setAttribute('height', H); svg.innerHTML = `<clipPath id="herowall"><path d="M${b} ${t}H${W - b}V${f}H${b}Z"/></clipPath><g clip-path="url(#herowall)">${whoLooks(W, f, tank, palm, x)}</g>`;
+}
 function drawScale(f, F, s, Linf) {
   const {A, sp, G} = F, box = $('hero'), W = box.clientWidth, H = box.clientHeight; if (!W) return;
-  const px = W / (A.tank.l * 2.54), low = W > 700 ? 76 : 66, top = W > 700 ? 34 : 26, room = H - low - top;
+  heroWho(box, W, H, A.tank); const px = W / (A.tank.l * 2.54), low = W > 700 ? 76 : 66, top = W > 700 ? 34 : 26, room = H - low - top;
   const put = (cls, cm, x, y, tag) => {   // x: middle, y: middle, both as shares of the tank
     const el = box.querySelector('.' + cls), lab = box.querySelector('.' + cls + '_t'), id = lookOf(sp, cm, f.sex), b = spriteBox(id); let w = drawnCm(id, cm) * px, h = w * b.h / b.w;
     const k = Math.min(1, W * .97 / w, room * .98 / h); w *= k; h *= k;
@@ -4189,7 +4189,7 @@ function drawScale(f, F, s, Linf) {
   const ahead = Math.max(0, s.m), fits = G ? G.fits(ahead) : adequate(A.tank, s.cm, f.count, sp), up = nextTankAt(F, f, s);
   $('fk_fit').className = 'lkpill ' + (fits ? 'b' : 'o');
   $('fk_fit').textContent = fits ? (s.m === 0 ? 'Fits today' : 'Still fits') : (s.m === 0 ? 'Tank too small' : 'Tank too small by then');
-  const line = $('fk_up'); line.hidden = fits; if (!fits) line.innerHTML = `<b>Too small ${s.m === 0 ? 'today' : 'by then'}.</b> It would need ${up.custom ? 'a custom tank or pond of about ' : ''}${volTxt(up.gal)}, ${fp(up.l, up.w)}.`;
+  const line = $('fk_up'); line.hidden = fits; if (!fits) line.innerHTML = `<b>Too small ${s.m === 0 ? 'today' : 'by then'}.</b> It would need ${up.custom ? 'a custom tank or pond of about ' : ''}${volTxt(up.gal)}, ${fp(up.l, up.w).replace(/ /g, '\u00a0')}.`;
 }
 // The tank to move up to at this moment: the smallest bigger one that still fits a few months on, else a custom one for the adult.
 function nextTankAt(F, f, s) {
@@ -4221,7 +4221,7 @@ function wireHero() {
 const noLength = () => !($('lg_size') && $('lg_size').value);
 wireSwipe('fishView', {   // in the tank: the next fish, and round again at both ends. The tank stays, the fish and the words about it move
   ready: (v, at) => DB.fish.length > 1 && at.closest('#hero') && noLength(),
-  panes: v => v.querySelectorAll('#hero > :not(.lkart, .lkarr, .tmsl, .sharebtn, .tmurk)'),
+  panes: v => v.querySelectorAll('#hero > :not(.lkart, .tmwho, .lkarr, .tmsl, .sharebtn, .tmurk)'),
   step: go => { const n = DB.fish.length; selectFish(DB.fish[(DB.fish.findIndex(x => x.id === DB.sel) + go + n) % n].id); }
 }, {   // anywhere else: the next tab
   ready: v => v.querySelector('.fpane') && noLength(),
@@ -4277,7 +4277,7 @@ function stepFish(d) {   // the arrows on the tank: the next fish, and round aga
 const fishArrows = () => DB.fish.length < 2 ? '' : `<button type="button" class="lkarr l" onclick="stepFish(-1)" aria-label="Previous fish">${icon('back')}</button><button type="button" class="lkarr r" onclick="stepFish(1)" aria-label="Next fish">${icon('next')}</button>`;
 function fishStage(f, F) {
   const murk = murkLayer(F.link && F.link.T), end = `${fishArrows()}</div>`;
-  if (fishTab === 'tank') return `<div class="lk in scale" id="hero" role="group">${lkArt('look')}<canvas class="lkf sadult" hidden></canvas><canvas class="lkf stoday" hidden></canvas><canvas class="lkf sfish bobs"></canvas>${murk}
+  if (fishTab === 'tank') return `<div class="lk in scale" id="hero" role="group">${lkArt('look')}<svg class="tmwho" aria-hidden="true"></svg><canvas class="lkf sadult" hidden></canvas><canvas class="lkf stoday" hidden></canvas><canvas class="lkf sfish bobs"></canvas>${murk}
       <div class="lkmon sm"><small id="h_unit"></small><b id="h_age"></b></div><div class="lkpills"><span class="lkpill" id="fk_fit"></span></div><span class="lktag sadult_t" hidden></span><span class="lktag stoday_t" hidden></span>${tmSlider('h_sl', 'Drag to see it grow')}${end}${lkRuler(F.A.tank.l * 2.54)}`;
   if (fishTab === 'growth') return growStage(f, F, murk + end);
   if (fishTab === 'care') { const d = feeding(f), foods = d.care.foods.slice(0, 3), id = lookOf(F.sp, F.now, f.sex), big = document.documentElement.clientWidth > 640, b = spriteBox(id), w = Math.min(big ? 380 : 215, (big ? 210 : 150) * b.w / b.h);
@@ -4353,8 +4353,7 @@ function tankView(f, F) {
   const by = q.p50 <= 0 ? 'now' : `by ${dateAt(q.p50)}`, goal = step;
   const move = !need ? `<div class="lkgo calm"><span><b>No bigger tank needed</b><small>${q.p10 < F.inf ? 'Borderline for an adult, so keep an eye on it' : `${volTxt(A.tank.gal)} is big enough for life`}</small></span></div>`
     : step ? lkCard(`Move up to ${volTxt(goal.gal).replace(' ', '&nbsp;')}`, `${fp(goal.l, goal.w)}, ${by}`, 'showOptions()') : lkCard('Plan a custom tank or pond', `Nothing on the list is big enough, ${by}`, 'showOptions()');
-  const id = lookOf(sp, now, f.sex), scene = lkRoom({l: A.tank.l * 2.54, h: A.tank.h * 2.54, fish: [{id, cm: drawnCm(id, now)}], up: need && step ? {l: goal.l * 2.54, h: goal.h * 2.54} : null}, 'mini', `The ${tn(A.tank)} beside a 170 cm person`);
-  const top = `<div class="tktop"><p class="scnote" id="fk_up" aria-live="polite" hidden></p><div class="tkpair">${scene}${move}</div><p class="hint scsay">${F.link ? esc(F.link.T.name) + ', ' : ''}${esc(tn(A.tank))}, ${esc(tkDims(A.tank))}. The fish is drawn to the ruler. ${need && step ? 'The dashed box beside the person is the tank to move up to.' : ''}</p></div>`;
+  const top = `<div class="tktop"><p class="scnote" id="fk_up" aria-live="polite" hidden></p>${move}<p class="hint scsay">${F.link ? esc(F.link.T.name) + ', ' : ''}${esc(tn(A.tank))}, ${esc(tkDims(A.tank))}. The fish is drawn to the ruler.</p></div>`;
 
   const option = (t, id, flag) => { const l = F.lasts(t); return `<div class="card opt${flag ? ' best' : ''}">${flag ? `<span class="flag">${flag}</span>` : ''}<canvas id="${id}" aria-hidden="true"></canvas>
     <div><b>${tn(t)}</b><span>${fp(t.l, t.w)}<br>${l === null ? 'big enough for life' : 'lasts to about ' + dateAt(l)}<br>rough price ${usd(t.cost)}</span></div></div>`; };
@@ -5297,30 +5296,12 @@ const LK = {
       ${lkRock(big ? W * .19 : W * .36, f + 26)}${big ? lkRock(W * .655, f + 22) + lkRock(W * .69, f + 32, 6) : ''}${lkPlants(W, H - 14, 6)}
       ${air ? `<rect class="lkair" width="${W}" height="${y0}"/>${lkSurface(W, y0)}` : ''}
       ${lkBubbles(big ? [[W * .265, H * .5, 4], [W * .28, H * .57, 6], [W * .72, H * .3, 9], [W * .735, H * .23, 5]] : [[34, H * .55, 6], [26, H * .5, 4], [W - 34, H * .39, 6]])}${lkShine(W, H)}`;
-  },
-  // a tank on its stand beside a 170 cm person, all to one scale. data-o: {l, h (cm), fish: [{id, cm}], ghost (tank to move up to)}
-  room(W, H, {o}) {
-    const {l, h, fish = [], up, line} = JSON.parse(o), st = Math.max(l, up ? up.l : 0) > 260 ? 46 : 70, tall = Math.max(172, st + Math.max(h, up ? up.h : 0) + 12), floor = line ? 34 : 14, wide = Math.max(l, up ? up.l : 0), side = 74;
-    const s = Math.min((H - floor - 10) / tall, (W - 24) / (wide + side + 8)), fy = H - floor, all = (wide + side) * s, x0 = (W - all) / 2, w = l * s, hh = h * s, tx = x0 + (wide - l) * s / 2, ty = fy - st * s - hh, u = s, px = x0 + (wide + 48) * s, k = Math.max(1.5, Math.min(4, hh / 26));
-    const pics = fish.map((f, i) => { const bx = spriteBox(f.id), fw = Math.min(w * .94, f.cm * s), fh = fw * bx.h / bx.w, n = fish.length, x = tx + (w - fw) * (n === 1 ? .55 : (i + .5) / n), y = ty + Math.max(4, Math.min((hh - fh) * (n === 1 ? .45 : [.3, .62, .4][i % 3]), hh - fh - 5)); return lkPic(f.id, x, y, fw); }).join('');
-    return `<rect class="lkfloor" y="${fy}" width="${W}" height="${floor}"/><rect class="lkstand" x="${tx - 3}" y="${fy - st * s}" width="${w + 6}" height="${st * s}" rx="3"/><path class="lkstandl" d="M${tx + w / 3} ${fy - st * s}V${fy}M${tx + w * 2 / 3} ${fy - st * s}V${fy}"/>
-      <g class="lkman" transform="translate(${px} ${fy}) scale(${u})"><circle cy="-157" r="13"/><rect x="-24" y="-140" width="48" height="70" rx="13"/><rect x="-24" y="-140" width="11" height="78" rx="5.500"/><rect x="13" y="-140" width="11" height="78" rx="5.500"/><rect x="-14.500" y="-92" width="13.500" height="92" rx="5"/><rect x="1" y="-92" width="13.500" height="92" rx="5"/></g>
-      <svg x="${tx}" y="${ty}" width="${w}" height="${hh}"><rect class="lkw" width="${w}" height="${hh}"/>${lkPlants(Math.min(w, 690), hh - k, k)}${lkGravel(0, w, hh, k * 2, k)}${lkBeams(0, 0, w, hh)}<rect y="${Math.min(5, hh * .1)}" width="${w}" height="1.5" fill="#e4f5ff"/><rect class="lkglass" x="1" y="1" width="${w - 2}" height="${hh - 2}"/></svg>
-      <rect class="lklid" x="${tx - 3}" y="${ty - 8}" width="${w + 6}" height="9" rx="3"/><rect x="${tx + w * .08}" y="${ty + 1}" width="${w * .84}" height="3" rx="1.5" fill="#fff6df"/>${pics}
-      ${up ? `<rect class="lkup" x="${x0 + (wide - up.l) * s / 2}" y="${fy - st * s - up.h * s}" width="${up.l * s}" height="${up.h * s}" rx="5"/>` : ''}
-      ${line ? `<path class="lkdim" d="M${tx} ${fy + 9}v8M${tx + w} ${fy + 9}v8M${tx} ${fy + 13}H${tx + w}"/><rect class="lkfloor" x="${tx + w / 2 - line.length * 4.4 - 6}" y="${fy + 4}" width="${line.length * 8.8 + 12}" height="20"/><text class="lkdimt" x="${tx + w / 2}" y="${fy + 18}">${line}</text>` : ''}`;
   }
 };
-const lkPics = {};
-function lkPic(id, x, y, w) {   // a fish as part of a drawing, w wide
-  const b = spriteBox(id), n = Math.max(6, Math.min(b.w, Math.round(w * 2))), key = id + n, src = lkPics[key] || (lkPics[key] = fishBitmap(id, n).toDataURL());
-  return `<image href="${src}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${(w * b.h / b.w).toFixed(1)}" preserveAspectRatio="none" class="lkpx"/>`;
-}
 const lkArt = (k, data = '') => `<div class="lkart" data-k="${k}" ${data} aria-hidden="true"></div>`;
-const lkRoom = (o, cls = '', label = '') => `<div class="lkroom ${cls}"${label ? ` role="img" aria-label="${label}"` : ''}>${lkArt('room', `data-o="${esc(JSON.stringify(o))}"`)}</div>`;
 function lkDraw(a, W = a.clientWidth, H = a.clientHeight) {
   if (!W || !H) return;
-  const key = [W, H, a.dataset.k, a.dataset.air, a.dataset.o, a.dataset.deep].join(); if (a._key === key) return; a._key = key;
+  const key = [W, H, a.dataset.k, a.dataset.air, a.dataset.deep].join(); if (a._key === key) return; a._key = key;
   a.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${LK[a.dataset.k](W, H, a.dataset)}</svg>`;
 }
 const lkSeen = new ResizeObserver(list => list.forEach(e => { if (e.target.isConnected) lkDraw(e.target); else lkSeen.unobserve(e.target); }));
@@ -5757,11 +5738,16 @@ function personAt(W, H, tank) {   // where that person stands: the middle, the t
   const cm = tank.l * 2.54, t = W > 700 ? 34 : 26, f = H - 20, part = (a, z) => Math.max(0, Math.min(1, (cm - a) / (z - a))), u = Math.min(W / cm * .92, (f - t) / 108);
   return {x: W * (.7 + .055 * part(130, 230)), y: Math.max(f - (87 + 24 * part(220, 300)) * u, t + 13 * u + 16) - 12.5 * u, u};
 }
+// The person, or the hand (palm: 1 shows the hand, 0 the person, and in between a bit of both). f: where they end, x: the middle, if it is not the usual place.
+function whoLooks(W, f, tank, palm, x) {
+  const t = W > 700 ? 34 : 26, px = W / (tank.l * 2.54) * .92; let who = '';
+  if (palm) { const [vx, vy, , vh] = SCALE_REF.hand.vb, k = Math.min(px * 19, (f - t) * .9) / vh; who += `<path opacity="${palm.toFixed(2)}" transform="translate(${x || W * .7} ${t + (f - t - vh * k) * .6}) scale(${k}) translate(${-vx - 92} ${-vy})" d="${HAND_PATH}"/>`; }
+  if (palm < 1) { const p = personAt(W, f + 20, tank); who += `<path opacity="${(1 - palm).toFixed(2)}" transform="translate(${x || p.x} ${p.y + 169.5 * p.u}) scale(${p.u})" d="${PERSON_PATH}"/>`; }
+  return who;
+}
 function tankLookIn(box, own, up, say, palm, tag = 'Your tank') {
   const W = box.clientWidth, H = box.clientHeight, over = box.querySelector('.tmover'); if (!W) return;
-  const t2 = up || own, cm = t2.l * 2.54, big = W > 700, b = big ? 70 : 34, t = big ? 34 : 26, f = H - 20, px = W / cm * .92; let who = '';
-  if (palm) { const [vx, vy, , vh] = SCALE_REF.hand.vb, k = Math.min(px * 19, (f - t) * .9) / vh; who += `<path opacity="${palm.toFixed(2)}" transform="translate(${W * .7} ${t + (f - t - vh * k) * .6}) scale(${k}) translate(${-vx - 92} ${-vy})" d="${HAND_PATH}"/>`; }
-  if (palm < 1) { const p = personAt(W, H, t2); who += `<path opacity="${(1 - palm).toFixed(2)}" transform="translate(${p.x} ${p.y + 169.5 * p.u}) scale(${p.u})" d="${PERSON_PATH}"/>`; }
+  const big = W > 700, b = big ? 70 : 34, t = big ? 34 : 26, who = whoLooks(W, H - 20, up || own, palm);
   // the sand is in front of them: cut along its uneven top, so the legs go down behind it
   const uid = box.dataset.u, art = box.parentElement.querySelector('.lkart'), off = art ? box.offsetLeft - art.offsetLeft : 0; let sand = '';
   for (let x = Math.floor((off + W - b) / 5) * 5; x > off + b - 5; x -= 5) sand += `V${H - lkSandTop(x, 20)}H${Math.max(b, x - off)}`;

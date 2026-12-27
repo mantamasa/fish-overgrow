@@ -78,30 +78,12 @@ const LK = {
       ${lkRock(big ? W * .19 : W * .36, f + 26)}${big ? lkRock(W * .655, f + 22) + lkRock(W * .69, f + 32, 6) : ''}${lkPlants(W, H - 14, 6)}
       ${air ? `<rect class="lkair" width="${W}" height="${y0}"/>${lkSurface(W, y0)}` : ''}
       ${lkBubbles(big ? [[W * .265, H * .5, 4], [W * .28, H * .57, 6], [W * .72, H * .3, 9], [W * .735, H * .23, 5]] : [[34, H * .55, 6], [26, H * .5, 4], [W - 34, H * .39, 6]])}${lkShine(W, H)}`;
-  },
-  // a tank on its stand beside a 170 cm person, all to one scale. data-o: {l, h (cm), fish: [{id, cm}], ghost (tank to move up to)}
-  room(W, H, {o}) {
-    const {l, h, fish = [], up, line} = JSON.parse(o), st = Math.max(l, up ? up.l : 0) > 260 ? 46 : 70, tall = Math.max(172, st + Math.max(h, up ? up.h : 0) + 12), floor = line ? 34 : 14, wide = Math.max(l, up ? up.l : 0), side = 74;
-    const s = Math.min((H - floor - 10) / tall, (W - 24) / (wide + side + 8)), fy = H - floor, all = (wide + side) * s, x0 = (W - all) / 2, w = l * s, hh = h * s, tx = x0 + (wide - l) * s / 2, ty = fy - st * s - hh, u = s, px = x0 + (wide + 48) * s, k = Math.max(1.5, Math.min(4, hh / 26));
-    const pics = fish.map((f, i) => { const bx = spriteBox(f.id), fw = Math.min(w * .94, f.cm * s), fh = fw * bx.h / bx.w, n = fish.length, x = tx + (w - fw) * (n === 1 ? .55 : (i + .5) / n), y = ty + Math.max(4, Math.min((hh - fh) * (n === 1 ? .45 : [.3, .62, .4][i % 3]), hh - fh - 5)); return lkPic(f.id, x, y, fw); }).join('');
-    return `<rect class="lkfloor" y="${fy}" width="${W}" height="${floor}"/><rect class="lkstand" x="${tx - 3}" y="${fy - st * s}" width="${w + 6}" height="${st * s}" rx="3"/><path class="lkstandl" d="M${tx + w / 3} ${fy - st * s}V${fy}M${tx + w * 2 / 3} ${fy - st * s}V${fy}"/>
-      <g class="lkman" transform="translate(${px} ${fy}) scale(${u})"><circle cy="-157" r="13"/><rect x="-24" y="-140" width="48" height="70" rx="13"/><rect x="-24" y="-140" width="11" height="78" rx="5.500"/><rect x="13" y="-140" width="11" height="78" rx="5.500"/><rect x="-14.500" y="-92" width="13.500" height="92" rx="5"/><rect x="1" y="-92" width="13.500" height="92" rx="5"/></g>
-      <svg x="${tx}" y="${ty}" width="${w}" height="${hh}"><rect class="lkw" width="${w}" height="${hh}"/>${lkPlants(Math.min(w, 690), hh - k, k)}${lkGravel(0, w, hh, k * 2, k)}${lkBeams(0, 0, w, hh)}<rect y="${Math.min(5, hh * .1)}" width="${w}" height="1.5" fill="#e4f5ff"/><rect class="lkglass" x="1" y="1" width="${w - 2}" height="${hh - 2}"/></svg>
-      <rect class="lklid" x="${tx - 3}" y="${ty - 8}" width="${w + 6}" height="9" rx="3"/><rect x="${tx + w * .08}" y="${ty + 1}" width="${w * .84}" height="3" rx="1.5" fill="#fff6df"/>${pics}
-      ${up ? `<rect class="lkup" x="${x0 + (wide - up.l) * s / 2}" y="${fy - st * s - up.h * s}" width="${up.l * s}" height="${up.h * s}" rx="5"/>` : ''}
-      ${line ? `<path class="lkdim" d="M${tx} ${fy + 9}v8M${tx + w} ${fy + 9}v8M${tx} ${fy + 13}H${tx + w}"/><rect class="lkfloor" x="${tx + w / 2 - line.length * 4.4 - 6}" y="${fy + 4}" width="${line.length * 8.8 + 12}" height="20"/><text class="lkdimt" x="${tx + w / 2}" y="${fy + 18}">${line}</text>` : ''}`;
   }
 };
-const lkPics = {};
-function lkPic(id, x, y, w) {   // a fish as part of a drawing, w wide
-  const b = spriteBox(id), n = Math.max(6, Math.min(b.w, Math.round(w * 2))), key = id + n, src = lkPics[key] || (lkPics[key] = fishBitmap(id, n).toDataURL());
-  return `<image href="${src}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${(w * b.h / b.w).toFixed(1)}" preserveAspectRatio="none" class="lkpx"/>`;
-}
 const lkArt = (k, data = '') => `<div class="lkart" data-k="${k}" ${data} aria-hidden="true"></div>`;
-const lkRoom = (o, cls = '', label = '') => `<div class="lkroom ${cls}"${label ? ` role="img" aria-label="${label}"` : ''}>${lkArt('room', `data-o="${esc(JSON.stringify(o))}"`)}</div>`;
 function lkDraw(a, W = a.clientWidth, H = a.clientHeight) {
   if (!W || !H) return;
-  const key = [W, H, a.dataset.k, a.dataset.air, a.dataset.o, a.dataset.deep].join(); if (a._key === key) return; a._key = key;
+  const key = [W, H, a.dataset.k, a.dataset.air, a.dataset.deep].join(); if (a._key === key) return; a._key = key;
   a.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${LK[a.dataset.k](W, H, a.dataset)}</svg>`;
 }
 const lkSeen = new ResizeObserver(list => list.forEach(e => { if (e.target.isConnected) lkDraw(e.target); else lkSeen.unobserve(e.target); }));

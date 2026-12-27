@@ -256,9 +256,14 @@ function drawHero() {
   $('hero').setAttribute('aria-label', `${f.name}, ${s.label.toLowerCase()}, ${fl(s.cm)} long`);
 }
 // The Tank tab: the fish in its own tank, as long as the ruler says it is. The size today and the adult size are there to compare.
+// Behind the glass the same person or hand looks in as on My tanks. Left of the middle: the words are in the corner, the adult size is on the right.
+function heroWho(box, W, H, tank) {
+  const big = W > 700, b = big ? 70 : 34, t = big ? 34 : 26, f = H - (big ? 64 : 54), palm = palmFor({tank}, 0), x = Math.max(W * (big ? .32 : .42), (big ? 235 : 190) + 13 * personAt(W, f + 20, tank).u), svg = box.querySelector('.tmwho');
+  svg.setAttribute('width', W); svg.setAttribute('height', H); svg.innerHTML = `<clipPath id="herowall"><path d="M${b} ${t}H${W - b}V${f}H${b}Z"/></clipPath><g clip-path="url(#herowall)">${whoLooks(W, f, tank, palm, x)}</g>`;
+}
 function drawScale(f, F, s, Linf) {
   const {A, sp, G} = F, box = $('hero'), W = box.clientWidth, H = box.clientHeight; if (!W) return;
-  const px = W / (A.tank.l * 2.54), low = W > 700 ? 76 : 66, top = W > 700 ? 34 : 26, room = H - low - top;
+  heroWho(box, W, H, A.tank); const px = W / (A.tank.l * 2.54), low = W > 700 ? 76 : 66, top = W > 700 ? 34 : 26, room = H - low - top;
   const put = (cls, cm, x, y, tag) => {   // x: middle, y: middle, both as shares of the tank
     const el = box.querySelector('.' + cls), lab = box.querySelector('.' + cls + '_t'), id = lookOf(sp, cm, f.sex), b = spriteBox(id); let w = drawnCm(id, cm) * px, h = w * b.h / b.w;
     const k = Math.min(1, W * .97 / w, room * .98 / h); w *= k; h *= k;
@@ -273,7 +278,7 @@ function drawScale(f, F, s, Linf) {
   const ahead = Math.max(0, s.m), fits = G ? G.fits(ahead) : adequate(A.tank, s.cm, f.count, sp), up = nextTankAt(F, f, s);
   $('fk_fit').className = 'lkpill ' + (fits ? 'b' : 'o');
   $('fk_fit').textContent = fits ? (s.m === 0 ? 'Fits today' : 'Still fits') : (s.m === 0 ? 'Tank too small' : 'Tank too small by then');
-  const line = $('fk_up'); line.hidden = fits; if (!fits) line.innerHTML = `<b>Too small ${s.m === 0 ? 'today' : 'by then'}.</b> It would need ${up.custom ? 'a custom tank or pond of about ' : ''}${volTxt(up.gal)}, ${fp(up.l, up.w)}.`;
+  const line = $('fk_up'); line.hidden = fits; if (!fits) line.innerHTML = `<b>Too small ${s.m === 0 ? 'today' : 'by then'}.</b> It would need ${up.custom ? 'a custom tank or pond of about ' : ''}${volTxt(up.gal)}, ${fp(up.l, up.w).replace(/ /g, '\u00a0')}.`;
 }
 // The tank to move up to at this moment: the smallest bigger one that still fits a few months on, else a custom one for the adult.
 function nextTankAt(F, f, s) {
@@ -305,7 +310,7 @@ function wireHero() {
 const noLength = () => !($('lg_size') && $('lg_size').value);
 wireSwipe('fishView', {   // in the tank: the next fish, and round again at both ends. The tank stays, the fish and the words about it move
   ready: (v, at) => DB.fish.length > 1 && at.closest('#hero') && noLength(),
-  panes: v => v.querySelectorAll('#hero > :not(.lkart, .lkarr, .tmsl, .sharebtn, .tmurk)'),
+  panes: v => v.querySelectorAll('#hero > :not(.lkart, .tmwho, .lkarr, .tmsl, .sharebtn, .tmurk)'),
   step: go => { const n = DB.fish.length; selectFish(DB.fish[(DB.fish.findIndex(x => x.id === DB.sel) + go + n) % n].id); }
 }, {   // anywhere else: the next tab
   ready: v => v.querySelector('.fpane') && noLength(),
@@ -361,7 +366,7 @@ function stepFish(d) {   // the arrows on the tank: the next fish, and round aga
 const fishArrows = () => DB.fish.length < 2 ? '' : `<button type="button" class="lkarr l" onclick="stepFish(-1)" aria-label="Previous fish">${icon('back')}</button><button type="button" class="lkarr r" onclick="stepFish(1)" aria-label="Next fish">${icon('next')}</button>`;
 function fishStage(f, F) {
   const murk = murkLayer(F.link && F.link.T), end = `${fishArrows()}</div>`;
-  if (fishTab === 'tank') return `<div class="lk in scale" id="hero" role="group">${lkArt('look')}<canvas class="lkf sadult" hidden></canvas><canvas class="lkf stoday" hidden></canvas><canvas class="lkf sfish bobs"></canvas>${murk}
+  if (fishTab === 'tank') return `<div class="lk in scale" id="hero" role="group">${lkArt('look')}<svg class="tmwho" aria-hidden="true"></svg><canvas class="lkf sadult" hidden></canvas><canvas class="lkf stoday" hidden></canvas><canvas class="lkf sfish bobs"></canvas>${murk}
       <div class="lkmon sm"><small id="h_unit"></small><b id="h_age"></b></div><div class="lkpills"><span class="lkpill" id="fk_fit"></span></div><span class="lktag sadult_t" hidden></span><span class="lktag stoday_t" hidden></span>${tmSlider('h_sl', 'Drag to see it grow')}${end}${lkRuler(F.A.tank.l * 2.54)}`;
   if (fishTab === 'growth') return growStage(f, F, murk + end);
   if (fishTab === 'care') { const d = feeding(f), foods = d.care.foods.slice(0, 3), id = lookOf(F.sp, F.now, f.sex), big = document.documentElement.clientWidth > 640, b = spriteBox(id), w = Math.min(big ? 380 : 215, (big ? 210 : 150) * b.w / b.h);
@@ -437,8 +442,7 @@ function tankView(f, F) {
   const by = q.p50 <= 0 ? 'now' : `by ${dateAt(q.p50)}`, goal = step;
   const move = !need ? `<div class="lkgo calm"><span><b>No bigger tank needed</b><small>${q.p10 < F.inf ? 'Borderline for an adult, so keep an eye on it' : `${volTxt(A.tank.gal)} is big enough for life`}</small></span></div>`
     : step ? lkCard(`Move up to ${volTxt(goal.gal).replace(' ', '&nbsp;')}`, `${fp(goal.l, goal.w)}, ${by}`, 'showOptions()') : lkCard('Plan a custom tank or pond', `Nothing on the list is big enough, ${by}`, 'showOptions()');
-  const id = lookOf(sp, now, f.sex), scene = lkRoom({l: A.tank.l * 2.54, h: A.tank.h * 2.54, fish: [{id, cm: drawnCm(id, now)}], up: need && step ? {l: goal.l * 2.54, h: goal.h * 2.54} : null}, 'mini', `The ${tn(A.tank)} beside a 170 cm person`);
-  const top = `<div class="tktop"><p class="scnote" id="fk_up" aria-live="polite" hidden></p><div class="tkpair">${scene}${move}</div><p class="hint scsay">${F.link ? esc(F.link.T.name) + ', ' : ''}${esc(tn(A.tank))}, ${esc(tkDims(A.tank))}. The fish is drawn to the ruler. ${need && step ? 'The dashed box beside the person is the tank to move up to.' : ''}</p></div>`;
+  const top = `<div class="tktop"><p class="scnote" id="fk_up" aria-live="polite" hidden></p>${move}<p class="hint scsay">${F.link ? esc(F.link.T.name) + ', ' : ''}${esc(tn(A.tank))}, ${esc(tkDims(A.tank))}. The fish is drawn to the ruler.</p></div>`;
 
   const option = (t, id, flag) => { const l = F.lasts(t); return `<div class="card opt${flag ? ' best' : ''}">${flag ? `<span class="flag">${flag}</span>` : ''}<canvas id="${id}" aria-hidden="true"></canvas>
     <div><b>${tn(t)}</b><span>${fp(t.l, t.w)}<br>${l === null ? 'big enough for life' : 'lasts to about ' + dateAt(l)}<br>rough price ${usd(t.cost)}</span></div></div>`; };
