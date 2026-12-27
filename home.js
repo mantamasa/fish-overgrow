@@ -83,13 +83,15 @@ const homeCount = M => M.gs.reduce((a, g) => a + g.n, 0);
 function homeSlide(x, i) {
   const {T, M} = x, [a, b] = homeTitle(x);
   return `<div class="hslide" role="group" aria-label="${esc(T.name)}, tank ${i + 1} of ${homeList.length}"><div class="lktitle"><b>${a}</b> <b class="w2">${b}</b><p class="gt" aria-hidden="true"></p></div>
-    <div class="ltank">${lkArt('lamp', 'data-deep="54"')}<div class="tmbox" data-u="${i}" role="img"><i></i><div class="tmover" aria-hidden="true"></div><div class="hwhen"${isSample(T) || !sideMQ.matches ? '' : ' title="Double-click to change"'}><b>${esc(T.name.replace(' (sample data)', ''))}${isSample(T) ? SAMPLE_TAG : ''}</b><small>${volTxt(M.tank.gal)}${T.id === homeFirst && homeList.length > 1 && M.outgrown > 0 ? ', first to outgrow' : ''}</small></div></div>${murkLayer(T)}${shareBtn('tank', 'Share this tank', T.id)}<div class="tmrule"></div></div></div>`;
+    <div class="ltank">${lkArt('lamp', 'data-deep="54"')}<div class="tmbox" data-u="${i}" role="img"><i></i><div class="tmover" aria-hidden="true"></div><div class="hwhen"${isSample(T) || !sideMQ.matches ? '' : ' title="Double-click to change"'}><b>${esc(T.name.replace(' (sample data)', ''))}${isSample(T) ? SAMPLE_TAG : ''}</b><small>${volTxt(M.tank.gal)}${T.id === homeFirst && homeList.length > 1 && M.outgrown > 0 ? ', first to outgrow' : ''}</small></div></div>${murkLayer(T)}${playHTML(T, homeCount(M))}${shareBtn('tank', 'Share this tank', T.id)}<div class="tmrule"></div></div></div>`;
 }
 // ----- Everything under the tank, for the one in view -----
-// The names of your tanks, thin enough for a few side by side, and a + for another one. A dot: something to do there today.
+// The names of your tanks, thin enough for a few side by side, and a + for another one. The orange circle on the corner: how many things there are to do there today.
+const toDoN = x => homeAgenda(x).filter(a => a.word && !a.anyTank).length, toDoSay = n => `${n} thing${n === 1 ? '' : 's'} to do`;
+const toDoDot = (n, go) => n ? `<i class="cnt" aria-hidden="true" data-tip="${toDoSay(n)}"${go ? ` onclick="${go}"` : ''}>${n > 9 ? '9+' : n}</i>` : '';
 function homeTabs() {
   const box = $('homeTabs'), at = [...box.children].indexOf(document.activeElement), i = homeIndex();
-  box.innerHTML = homeList.map((x, k) => `<button type="button" class="${k === i ? 'on' : ''}" aria-pressed="${k === i}" onclick="homeGo(${k})"><span>${esc(x.T.name)}</span>${homeAgenda(x).some(a => a.word && !a.anyTank) ? '<i role="img" aria-label="Something to do today"></i>' : ''}</button>`).join('');
+  box.innerHTML = homeList.map((x, k) => { const n = toDoN(x); return `<button type="button" class="${k === i ? 'on' : ''}" aria-pressed="${k === i}" onclick="homeGo(${k})"><span>${esc(x.T.name)}</span>${n ? `<b class="vh">, ${toDoSay(n)}</b>` : ''}${toDoDot(n)}</button>`; }).join('');
   if (at >= 0 && box.children[at]) box.children[at].focus({preventScroll: true});   // these are rebuilt, so keep keyboard focus in place
 }
 function homeTabOn(i, still) {   // light up one name, and bring it into view
@@ -300,9 +302,116 @@ function homeGo(i) {
 let homeW = '';
 window.addEventListener('resize', () => { if (winSize() === homeW) return; homeW = winSize(); if ($('homeTanks') && $('homeTanks').offsetParent) renderTanks(); });   // not for a phone's address bar sliding away
 
+// ----- Feeding time: food sinks from the surface, and the fish swim to it and eat it -----
+let feedRun = null;   // {box, layer, eaters, raf} while there is food in the water
+function feedStop() {
+  if (!feedRun) return; const r = feedRun; feedRun = null; cancelAnimationFrame(r.raf); r.layer.remove(); r.eaters.forEach(e => { e.el.style.translate = e.el.style.scale = ''; });
+}
+const mouths = {};
+function mouthOf(id, disc) {   // where the mouth is, as shares of the picture's width and height. Every picture looks to the right, only the shared fry one looks to the left
+  if (mouths[id]) return mouths[id]; const b = spriteBox(id), g = spriteGrid(id), left = id === 'fry' || id === 'fry-new', n = Math.max(1, Math.round(b.w * .06)), ys = [];
+  for (let i = 0; i < n; i++) for (let y = 0; y < b.h; y++) if (g[b.y + y][left ? b.x + i : b.x + b.w - 1 - i]) ys.push(y);
+  return mouths[id] = disc ? {x: .74, y: .6, base: 1} : {x: .97, y: (ys.reduce((a, y) => a + y, 0) / ys.length + .5) / b.h, base: left ? -1 : 1};
+}
+// eaters: [{el, id, foods, disc}]. top, floor: where the water starts and the sand is. loop: food keeps coming. still(): false once something else moves the fish. wait: ms before the first piece
+function feedTime(box, eaters, {top, floor, loop, still = () => true, wait = 0}) {
+  if (feedRun && feedRun.box === box && !loop && !feedRun.loop) { feedRun.more(); return; }   // still eating: more of it, without starting over
+  feedStop(); if (calmMQ.matches || !eaters.length || !box.clientWidth) return;
+  const W = box.clientWidth, R = box.getBoundingClientRect(), z = R.width / W, layer = document.createElement('div'), food = [], sink = (floor - top) / 5.4, most = W * (W > 700 ? .34 : .5), piece = W > 700 ? 30 : 21;
+  layer.className = 'feedfall'; layer.setAttribute('aria-hidden', 'true'); box.appendChild(layer);
+  eaters = eaters.map(e => {
+    const r = e.el.getBoundingClientRect(), w = r.width / z, h = r.height / z, x = (r.left - R.left) / z, y = (r.top - R.top) / z, m = mouthOf(e.id, e.disc), lo = 4, hi = W - 4 - w, stuck = hi < lo + 8;
+    return {...e, w, h, x, y, m, lo: stuck ? x : lo, hi: stuck ? x : hi, yLo: Math.min(y, top + 2), from: e.disc ? top + 6 : top + Math.max(6, Math.min((y + h * m.y - top) * .62, (floor - top) * .45)), yHi: e.disc ? y : Math.max(y, floor - 5 - h * m.y), dx: 0, dy: 0, vx: 0, vy: 0, dir: 1, turn: 1, since: 9, gulp: 0, goal: null, bite: Math.max(9, Math.min(piece, Math.max(w * .3, h * .75))) };
+  });
+  // from: they let it sink to about their own depth before they go for it
+  const front = (e, dir) => e.w * (dir > 0 ? e.m.x : 1 - e.m.x), reach = (e, dir, x) => x >= e.lo + front(e, dir) - 3 && x <= e.hi + front(e, dir) + 3;   // can its mouth get there, looking that way?
+  const drop = (e, at) => {   // a piece it can get to, well away from the others
+    let best = null, far = -1;
+    for (let i = 0; i < 9; i++) { const dir = Math.random() < .5 ? 1 : -1, x = e.lo + front(e, dir) + Math.random() * (e.hi - e.lo), d = Math.min(...food.filter(q => !q.gone).map(q => Math.abs(q.x - x)), 260) - Math.abs(x - e.x - e.w / 2) * .12; if (d > far) { far = d; best = x; } }
+    const el = document.createElement('i'), kind = e.foods[food.length % e.foods.length]; el.style.width = `${e.bite}px`; el.innerHTML = pixelPic(FOOD_ART[foodPic(kind)]); el.hidden = true; layer.appendChild(el);
+    food.push({el, x: best, y: top - e.bite, at, size: e.bite, diet: e.foods, vy: sink * (.85 + Math.random() * .3), sway: Math.random() * 6, by: null, gone: false});
+  };
+  const each = eaters.length === 1 ? 4 : eaters.length < 4 ? 3 : 2; let t = 0, last = 0, more = loop ? 2 : 0;
+  if (loop) eaters.forEach(e => { drop(e, .1); drop(e, .9); }); else for (let k = 0; k < each; k++) eaters.forEach((e, i) => drop(e, wait / 1000 + k * .45 + i * .13));
+  const run = feedRun = {box, layer, eaters, loop, raf: 0, more: () => {
+    const left = food.filter(q => !q.gone); food.splice(0, food.length, ...left); for (let k = 0; k < Math.min(each, 3) && food.length < 34; k++) eaters.forEach((e, i) => { if (food.length < 34) drop(e, t + .04 + k * .3 + i * .1); });
+  }};
+  const eat = (q, e) => { q.gone = true; q.el.classList.add('eaten'); setTimeout(() => q.el.remove(), 160); if (e) e.gulp = 1; };
+  const step = now => {
+    if (feedRun !== run) return; if (!box.isConnected || !still() || !loop && !box.offsetParent) { feedStop(); return; }
+    run.raf = requestAnimationFrame(step); const dt = last ? Math.min(.05, (now - last) / 1000) : 0; last = now; if (!box.offsetParent) return; t += dt;
+    if (loop && t > more) { more = t + 1.5; if (food.filter(q => !q.gone).length < 4) drop(eaters[0], t); if (food.length > 40) food.splice(0, 20, ...food.slice(0, 20).filter(q => !q.gone)); }
+    food.forEach(q => {
+      if (q.gone || t < q.at) return; q.el.hidden = false; q.y = Math.min(floor - q.size * .35, q.y + q.vy * dt); const X = q.x + (q.y < floor - q.size * .36 ? Math.sin(t * 1.7 + q.sway) * 5 : 0); q.X = X;
+      q.el.style.transform = `translate(${(X - q.size / 2).toFixed(1)}px,${(q.y - q.size / 2).toFixed(1)}px)`; if (!loop && t - q.at > 13) eat(q);   // nobody could get to it
+    });
+    let busy = false;
+    eaters.forEach(e => {
+      if (!e.goal || e.goal.gone) { e.goal = null; let near = 1e9; food.forEach(q => { if (q.gone || q.by && q.by !== e || t < q.at || q.y < e.from || q.diet !== e.foods) return; const d = Math.hypot(q.X - e.x - e.dx - e.w / 2, q.y - e.y - e.dy - e.h / 2); if (d < near && (reach(e, 1, q.X) || reach(e, -1, q.X))) { near = d; e.goal = q; } }); if (e.goal) e.goal.by = e; }
+      const q = e.goal, mid = e.x + e.dx + e.w / 2, home = Math.hypot(e.dx, e.dy); let want = e.dir; e.since += dt;
+      if (q) { const a = reach(e, 1, q.X), b = reach(e, -1, q.X); want = a && b ? Math.abs(q.X - mid) < e.w * .15 ? e.dir : q.X > mid ? 1 : -1 : a ? 1 : -1; }
+      else want = home < Math.max(14, e.w * .2) ? 1 : Math.abs(e.dx) < 8 ? e.dir : e.dx > 0 ? -1 : 1;   // back to its own place
+      if (want !== e.dir && e.since > .4) { e.dir = want; e.since = 0; }
+      const mx = e.x + e.dx + front(e, e.dir), my = e.y + e.dy + e.h * e.m.y, ax = q ? q.X - mx : -e.dx, ay = q ? e.disc ? 0 : q.y + (q.y < floor - q.size * .4 ? q.vy * .16 : 0) - my : -e.dy, d = Math.hypot(ax, ay), v = Math.min(q ? most : most * .55, d * (q ? 5.5 : 2.6)), k = 1 - Math.exp(-dt / .15);
+      e.vx += ((d ? ax / d * v : 0) - e.vx) * k; e.vy += ((d ? ay / d * v : 0) - e.vy) * k;
+      e.dx = Math.max(e.lo - e.x, Math.min(e.hi - e.x, e.dx + e.vx * dt)); e.dy = Math.max(e.yLo - e.y, Math.min(e.yHi - e.y, e.dy + e.vy * dt));
+      if (!q && home < .8 && Math.hypot(e.vx, e.vy) < 6) e.dx = e.dy = e.vx = e.vy = 0;
+      const hx = e.x + e.dx + front(e, e.dir), hy = e.y + e.dy + e.h * e.m.y; food.forEach(p => { if (!p.gone && t > p.at && p.diet === e.foods && Math.abs(p.X - hx) < p.size * .5 + 3 && Math.abs(p.y - hy) < (e.disc ? e.h * .6 : p.size * .5 + 3)) eat(p, e); });
+      e.turn += Math.max(-dt * 9, Math.min(dt * 9, e.dir - e.turn)); e.gulp = Math.max(0, e.gulp - dt * 4); const s = Math.abs(e.turn) < .2 ? e.turn < 0 ? -.2 : .2 : e.turn, g = Math.sin(e.gulp * Math.PI) * .045;
+      e.el.style.translate = `${e.dx.toFixed(1)}px ${e.dy.toFixed(1)}px`; e.el.style.scale = `${(s * (1 + g)).toFixed(3)} ${(1 + g).toFixed(3)}`; if (q || e.dx || e.dy || e.turn !== 1 || e.gulp) busy = true;
+    });
+    if (!loop && !busy && food.every(q => q.gone)) feedStop();
+  };
+  run.raf = requestAnimationFrame(step);
+}
+const feedMenu = {}, feedFoods = id => feedMenu[id] || (feedMenu[id] = CARE[id].foods.slice(0, 3));   // the same list for every fish of a kind, so they share their food
+function feedTank() {   // on My tanks: food for everyone in the tank in view
+  if (calmMQ.matches || !TMW) return; tmReset(); const slide = tmSlide(); if (!slide) return; const box = slide.querySelector('.tmbox'), W = box.clientWidth, H = box.clientHeight, r = box.getBoundingClientRect(), eaters = [];
+  box.querySelectorAll('canvas.tsf').forEach(el => { const g = !el.hidden && TMW.gs[+el.dataset.k.split('-')[0]]; if (g) eaters.push({el, id: el.dataset.look, foods: feedFoods(g.sp.id), disc: isDisc(g.sp)}); });
+  const up = r.top < -r.height * .3; if (up) toTop(); feedTime(box, eaters, {top: W > 700 ? 28 : 24, floor: H - (H < 230 ? 24 : 42) + 8, still: () => !tmM && !tmRaf, wait: up ? 350 : 60});
+}
+function feedHero(loop) {   // on My fish: the fish in the big tank. loop: on Care the food keeps coming
+  const f = curFish(), box = $('hero'), el = box && box.querySelector('.fishmid canvas'); if (!el || !f) return; const W = box.clientWidth, H = box.clientHeight, a = analyse(f), sp = SP.find(s => s.id === f.speciesId), big = W > 700, m0 = heroM;
+  feedTime(box, [{el, id: lookOf(sp, fishNow(a), f.sex), foods: feedFoods(sp.id), disc: isDisc(sp)}], {top: big ? 34 : 26, floor: H - (big ? 60 : 48), loop: loop === true, still: () => heroM === m0, wait: 60});
+}
+// ----- The feed and clean buttons on the tank -----
+// Feed as often as you like. It only fills in the log when a fish is due today, and Clean only when a water change is due; the rest is play, and forgotten when the page is closed.
+const PLAY = {}, playOf = T => PLAY[T.id] || (PLAY[T.id] = {n: 0, t: 0});   // n: feeds since the water was last cleaned
+const playDirt = T => { const n = playOf(T).n; return n < 3 ? 0 : Math.min(.9, .22 + .13 * (n - 3)); };   // two feeds do no harm, then the water gets a bit dirtier with each one
+const waterDue = T => { const w = !isSample(T) && !T.loose && waterState(T); return !!(w && w.last && w.left <= 0); };
+const playHTML = (T, n) => { const who = n === 1 ? 'your fish' : 'them'; return `<div class="tplay"><button type="button" class="tpclean" onclick="playClean()" aria-label="Clean the water" title="Clean the water"${playDirt(T) || waterDue(T) ? '' : ' hidden'}>${pixelPic(HABIT_ART.water)}</button>${n ? `<button type="button" class="tpfeed" onclick="playFeed()" aria-label="Feed ${who}" title="Feed ${who}">${pixelPic(HABIT_ART.meal)}</button>` : ''}</div><p class="tpnote" role="status"></p>`; };
+const fishTankOf = f => { const x = fishLink(f); return x ? x.T : {id: 'f:' + f.id, loose: true}; };
+function playNow() {   // the tank you are looking at, on My tanks or My fish. el: its picture, fish: who eats, draw: the page around it again
+  if (curTab === 'fish') { const f = curFish(); return {T: fishTankOf(f), el: $('hero'), fish: [f], draw: renderFish, feed: feedHero}; }
+  const x = homeList[homeIndex()]; return {T: x.T, el: $('homeTanks').children[homeIndex()], fish: homeFish(x.M), draw: homeDetails, feed: feedTank};
+}
+function playShow(from) {   // the water and the clean button as they should be now. from: how dirty it looked a moment ago, for a picture that was just drawn again
+  const {T, el} = playNow(), b = el && el.querySelector('.tpclean'), m = el && el.querySelector('.tmurk'); if (!b) return; const was = document.activeElement === b;
+  if (from !== undefined) { m.style.transition = 'none'; m.style.opacity = from; m.offsetWidth; m.style.transition = ''; }
+  m.style.opacity = murkOf(T).toFixed(2); b.hidden = !playDirt(T) && !waterDue(T); if (was && b.hidden && b.nextElementSibling) b.nextElementSibling.focus({preventScroll: true});
+}
+function playSay(text, ms = 6000) {
+  const {T, el: box} = playNow(), p = playOf(T), el = box.querySelector('.tpnote'); clearTimeout(p.t); if (el._is !== text) el.textContent = el._is = text; el.classList.add('on'); p.t = setTimeout(() => el.classList.remove('on'), ms);
+}
+function playFed() { playOf(playNow().T).n++; playShow(); }
+const undoable = (words, back) => toast(words, 'Undo', () => { back(); save(); saveT(); ({buy: render, fish: renderFish, tanks: renderTanks, breed: renderBreeding})[curTab](); });
+function playFeed() {
+  const x = playNow(), due = x.fish.filter(f => !isSample(f) && feeding(f).next === 'Today'), was = due.map(f => [f, f.lastFed]);
+  if (due.length) {
+    due.forEach(f => { f.lastFed = todayISO(); }); save(); x.draw();
+    undoable(`${due.length > 2 ? `${due.length} fish` : due.map(f => f.name).join(' and ')} logged as fed today`, () => was.forEach(([f, d]) => { if (d) f.lastFed = d; else delete f.lastFed; }));
+  }
+  x.feed(); playFed();
+  if (!due.length) playSay(playDirt(x.T) ? 'Leftover food rots and dirties the water. Time to clean it.' : 'Careful, overfeeding can make fish sick and dirties the water.');
+}
+function playClean() {
+  const x = playNow(), {T} = x, log = waterDue(T), was = T.water, seen = x.el.querySelector('.tmurk').style.opacity; playOf(T).n = 0;
+  if (log) { logWater(T, todayISO(), waterPct(T)); x.draw(); undoable('Water change logged', () => { T.water = was; }); }
+  playShow(log ? seen : undefined); playSay('All clean again!', 2600);
+}
 // ----- Buttons -----
 const homeAddFirst = () => homeAdd(homeList[0].T.id);
-function homeFed(ids) { ids.split(',').forEach(id => { DB.fish.find(f => f.id === id).lastFed = todayISO(); }); save(); homeDetails(); }
+function homeFed(ids) { ids.split(',').forEach(id => { DB.fish.find(f => f.id === id).lastFed = todayISO(); }); save(); homeDetails(); feedTank(); playFed(); }
 function homeLog(id) { openFish(id); toggleLog(); }
 function homeBreed(id) { const x = BDB.females.find(y => y.id === id); addingFemale = addingFry = false; BDB.sel = id; BDB.grp = null; breedTab = x && x.fryOnly ? 'fry' : 'preg'; saveB(); showTab('breed'); window.scrollTo(0, 0); }
 function homeAdd(tid) {   // My fish's form, with this tank already chosen

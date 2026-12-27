@@ -181,7 +181,7 @@ function feedJars(f, F) {   // a year from now at each amount, all from today's 
       ${amt === 'heavy' ? '<p class="fdwarn">Extra food dirties the water and can make fish fat. Take out leftovers and keep up the water changes.</p>' : ''}
       <p class="hint">${own}${A.obs.length ? 'These sizes use the lengths you logged. Keep logging to see what your feeding really does.' : 'Rough estimates. Log a length now and then to fit them to your own fish.'}</p>`;
 }
-function fedToday() { const f = curFish(); f.lastFed = todayISO(); save(); renderFish(); }
+function fedToday() { const f = curFish(); f.lastFed = todayISO(); save(); renderFish(); feedHero(); playFed(); }
 const curFish = () => DB.fish.find(x => x.id === DB.sel);
 
 // ----- Travelling through time: from the day you got the fish to fully grown -----
@@ -230,7 +230,7 @@ function drawHero() {
   const fill = document.querySelector('#fishView .lenbox .boxart g'); if (fill) fill.style.transform = `translateX(${lkAcross(s.cm / Linf).toFixed(1)}px)`;
   if (fishTab === 'tank') drawScale(f, F, s, Linf);
   else drawPortrait(f, F, s, Linf);
-  $('hero').querySelector('.tmurk').style.opacity = s.m === 0 && F.link ? waterState(F.link.T).murk : 0;   // cloudy water is about today only
+  $('hero').querySelector('.tmurk').style.opacity = s.m === 0 ? murkOf(fishTankOf(f)) : 0; $('hero').classList.toggle('ahead', s.m !== 0);   // cloudy water, and feeding, are about today only
   // the time control
   const u = Math.round(mToU(s.m, T)), sl = $('h_sl');
   sl.value = u; sl.setAttribute('aria-valuetext', `${s.label}, ${fl(s.cm)}`);
@@ -345,7 +345,7 @@ function wireHero() {
 const noLength = () => !($('lg_size') && $('lg_size').value);
 wireSwipe('fishView', {   // in the tank: the next fish, and round again at both ends. The tank stays, the fish and the words about it move
   ready: (v, at) => DB.fish.length > 1 && at.closest('#hero') && noLength(),
-  panes: v => v.querySelectorAll('#hero > :not(.lkart, .tmwho, .scover, .lkarr, .tmsl, .sharebtn, .tmurk)'),
+  panes: v => v.querySelectorAll('#hero > :not(.lkart, .tmwho, .scover, .lkarr, .tmsl, .sharebtn, .tplay, .tpnote, .tmurk)'),
   step: go => { const n = DB.fish.length; selectFish(DB.fish[(DB.fish.findIndex(x => x.id === DB.sel) + go + n) % n].id); }
 }, {   // anywhere else: the next tab
   ready: v => v.querySelector('.fpane') && noLength(),
@@ -391,15 +391,15 @@ function stepFish(d) {   // the arrows on the tank: the next fish, and round aga
 }
 const fishArrows = () => DB.fish.length < 2 ? '' : `<button type="button" class="lkarr l" onclick="stepFish(-1)" aria-label="Previous fish">${icon('back')}</button><button type="button" class="lkarr r" onclick="stepFish(1)" aria-label="Next fish">${icon('next')}</button>`;
 function fishStage(f, F) {
-  const murk = murkLayer(F.link && F.link.T), end = `${fishArrows()}</div>`;
+  const murk = murkLayer(fishTankOf(f)), end = `${fishArrows()}</div>`;
   if (fishTab === 'tank') return `<div class="lk in scale" id="hero" role="group">${lkArt('look')}<svg class="tmwho" aria-hidden="true"></svg><div class="scover" aria-hidden="true"></div><svg class="sadult" aria-hidden="true" hidden></svg><canvas class="lkf stoday" hidden></canvas><canvas class="lkf sfish bobs"></canvas>${murk}
       <div class="lkmon sm"><small id="h_unit"></small><b id="h_age"></b></div><div class="lkpills"><span class="lkpill" id="fk_fit"></span></div><span class="lktag sadult_t" hidden></span><span class="lktag stoday_t" hidden></span><b class="tmtag own sown_t" hidden>${F.link ? esc(F.link.T.name) : 'Its tank'}, ${volTxt(F.A.tank.gal)}</b>${tmSlider('h_sl', 'Drag to see it grow')}${end}${lkRuler(F.A.tank.l * 2.54)}`;
   if (fishTab === 'growth') return growStage(f, F, murk + end);
   if (fishTab === 'care') { const d = feeding(f), foods = d.care.foods.slice(0, 3), id = lookOf(F.sp, F.now, f.sex), big = document.documentElement.clientWidth > 640, b = spriteBox(id), w = Math.min(big ? 380 : 215, (big ? 210 : 150) * b.w / b.h);
-    return `<div class="lk in feedtank" id="hero" role="group" aria-label="${esc(f.name)} at feeding time">${lkArt('look')}${[...foods, ...foods, ...foods].slice(0, 7).map((x, i) => `<i class="crumb" style="--x:${[52, 64, 45, 73, 58, 39, 68][i]}%;--y:${[17, 26, 33, 38, 47, 50, 11][i]}%;animation-delay:${-i * .7}s">${pixelPic(FOOD_ART[foodPic(x)])}</i>`).join('')}
+    return `<div class="lk in feedtank" id="hero" role="group" aria-label="${esc(f.name)} at feeding time">${lkArt('look')}${!calmMQ.matches ? '' : [...foods, ...foods, ...foods].slice(0, 7).map((x, i) => `<i class="crumb" style="--x:${[52, 64, 45, 73, 58, 39, 68][i]}%;--y:${[17, 26, 33, 38, 47, 50, 11][i]}%;animation-delay:${-i * .7}s">${pixelPic(FOOD_ART[foodPic(x)])}</i>`).join('')}
       <div class="fishmid low">${lkFish(id, w, 'bobs')}</div>${murk}<div class="lkmon sm"><small>${d.auto ? 'Fed for you' : 'Next feed'}</small><b>${d.next}</b></div><div class="lkpills"><span class="lkpill">${d.rule[0].toUpperCase() + d.rule.slice(1)}</span>${f.lastFed && !d.auto ? `<span class="lkpill b">${d.since === 0 ? 'Fed today' : `Last fed ${d.since === 1 ? 'yesterday' : daysTxt(d.since) + ' ago'}`}</span>` : ''}</div>${end}`; }
   return `<div class="lk in" id="hero" role="group">${lkArt('look')}<svg class="tmwho" aria-hidden="true"></svg><div class="fishmid" id="h_stage"><canvas id="h_fish" class="bobs" aria-hidden="true"></canvas></div>${murk}
-      <div class="lkmon"><small id="h_unit"></small><b id="h_age"></b></div><div class="lkpills"><span class="lkpill" id="h_like"></span><span class="lkpill b" id="h_pace"></span></div>${shareBtn('fish', 'Share a growth card')}${phoneMQ.matches ? '' : tmSlider('h_sl', 'Drag to see it grow')}${end}`;
+      <div class="lkmon"><small id="h_unit"></small><b id="h_age"></b></div><div class="lkpills"><span class="lkpill" id="h_like"></span><span class="lkpill b" id="h_pace"></span></div>${playHTML(fishTankOf(f), 1)}${shareBtn('fish', 'Share a growth card')}${phoneMQ.matches ? '' : tmSlider('h_sl', 'Drag to see it grow')}${end}`;
 }
 // Growth: the water line stands for the longest the fish can be in its tank, so you see it come out of the water.
 function growStage(f, F, end) {
@@ -497,7 +497,7 @@ function fishTimelineRows(f, plan) {
 }
 
 // ---------- little pictures for the habit boxes (pixel art, 16 x 16) ----------
-const HABIT_INK = {k: '#17262f', w: '#ffffff', g: '#8fa0a8', G: '#5b6d76', s: '#dcc48c', S: '#a98f5a', b: '#3f9fe0', B: '#a8dcf8', o: '#f28c28', y: '#f7c43d', r: '#e0492f', n: '#55bd6a', N: '#2e8049', m: '#7d4f2b', M: '#b57d49', p: '#f2778f', P: '#c94d68'};
+const HABIT_INK = {c: '#ffbba9', C: '#ff7c58', e: '#ffe3da', E: '#f4511e', k: '#17262f', w: '#ffffff', g: '#8fa0a8', G: '#5b6d76', s: '#dcc48c', S: '#a98f5a', b: '#3f9fe0', B: '#a8dcf8', o: '#f28c28', y: '#f7c43d', r: '#e0492f', n: '#55bd6a', N: '#2e8049', m: '#7d4f2b', M: '#b57d49', p: '#f2778f', P: '#c94d68'};
 const HABIT_ART = {
   saw: ['................', '................', '................', '..k....k....k...', '.kwk..kwk..kwk..', '.kwwk.kwwk.kwwk.', '.kwwwkkwwwkkwwwk', 'kkkkkkkkkkkkkkkk', 'kggggggggggggggk', 'kgGggGggGggGggGk', 'kGGGGGGGGGGGGGGk', '.kkkkkkkkkkkkkk.', '................', '................', '................', '................'],
   rocks: ['................', '................', '......kkkk......', '.....kgggwk.....', '....kggggggk....', '....kggggGGk....', '..kkkGGGGGkkkk..', '.kssskkkkkkgggk.', 'ksssssk..kgggwgk', 'ksssSSk..kggGGGk', '.kkkkk....kkkkk.', 'SsSssSsSsssSsSsS', 'sSsssSssSsSssSss', '................', '................', '................'],
@@ -545,7 +545,7 @@ const FOOD_ART = {
   squid: ['................', '......kkkk......', '....kkpppPkk....', '...kpkpppPkPk...', '...kpppppPPPk...', '....kppppPPk....', '....kppppPPk....', '....kppppPPk....', '.....kkppkk.....', '....kppppPpk....', '...kpkpkkpkpk...', '...kpkpkkpkpk...', '....kpkppkpk....', '....kpkppkpk....', '.....kpkkpk.....', '......k..k......'],
   frog: ['................', '................', '................', '...kkkk..kkkk...', '..knnwnkknwnnk..', '..knknnkknnknk..', '..knnnnnnnnnnk..', '..knnnnnnnnnnk..', '.knnnnnnnnnnnnk.', '.knnnnnnnnnnnnk.', '.knnnkkkkkknnnk.', '..knnnnnnnnnnk..', '...kNNNNNNNNk...', '....kkkkkkkk....', '................', '................'],
   pellets: ['................', '................', '.....kkkk.......', '....kMMMmk......', '...kMMMMmmk.....', '...kMMMmmmk.....', '....kmmmmkkkk...', '.kkkkkkkkkMMMk..', 'kMMMmk..kMMMmmk.', 'kMMMmmk.kMMmmmk.', 'kMMmmmk..kmmmk..', 'kkmmmk....kkk...', '..kkk...........', '................', '................', '................'],
-  prawn: ['................', '.k..........k...', '..kk......kk....', '....kkkkkk......', '...kppwppPkkk...', '..kpwpppPpppPk..', '.kpwppPkkkppPpk.', '.kpppPk..kkPppk.', 'kppwPk....k.kkk.', 'kpppPk..........', 'kppPk...........', '.kpppkk.........', '.kkpppPk.kk.....', '...kkppPkPPk....', '.....kkkPPPk....', '........kkk.....'],
+  prawn: ['................', '....kkkkkkk.....', '..kkeccCCCCkk...', '.keecccCCCCCCk..', '.keccccCCCCCCck.', '.kccccCCCCCCccck', '..kkkkkkkkCCccck', '..........kkccck', '...........kccck', '...........kccCk', '......kkkkkCCCCk', '.....kEEEEECCCk.', '......kkEEEECk..', '.....kkkkEEEk...', '....kEEEEEkk....', '.....kkkkk......'],
   bug: ['...k........k...', '....k......k....', '.....k....k.....', '......kkkk......', '.k...kMMmmk...k.', '..k.kkkkkkkk.k..', '...kkMMMMMMkk...', '....kkkkkkkk....', '.kkkMMMkkMMmkkk.', 'k..kMoMkkMMmk..k', '...kMoMkkMMmk...', '.kkkMMMkkMMmkkk.', 'k..kMMMkkMMmk..k', '....kMMkkMmk....', '.....kMkkmk.....', '......kkkk......'],
   leaf: ['................', '..........kkkk..', '.......kkknnnk..', '.....kknnnnNnk..', '....knnnnnNnnk..', '...knnnnnNnnnk..', '..knnnNnNnnnk...', '..knnnnNnnnnk...', '.knnNnNnnnnk....', '.knnnNnnnnk.....', '.knnNnnnkk......', '.kkNnkkk........', '.kNkk...........', 'kNk.............', '.k..............', '................'],
   feeder: ['................', '................', '................', '.....kkkkk......', 'k...kyyoook.....', 'kkkkyooooookk...', 'kokooooooowkok..', 'kookoooooookook.', 'kokooooooooook..', 'kkkkooooooookk..', 'k...kooooook....', '.....kkkkk......', '................', '................', '................', '................'],
@@ -674,4 +674,5 @@ function renderFish() {
   showChip(v); placeTabs(); navSoon();
   lkPaint(v);
   if (fishTab === 'home' || fishTab === 'tank') { wireHero(); drawHero(); }
+  if (fishTab === 'care') feedHero(true);
 }

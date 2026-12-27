@@ -8,7 +8,7 @@ const THANKS = [
   ['My brother, Arsena E', ['for the idea of picking a fish from pictures', 'for the tank pictures and the upgrade timeline', 'for the warning about how much space and money a megatank takes', 'for making the forms easier to fill in', 'for the idea of the welcome tour']],
   ['Phoebe F', ['for the idea of one simple menu at the bottom on phones', 'for the headline on every page', 'for the back to top button']],
   ['Rafersa "Echa" N', ['for the whole breeding tracker idea: when fry are due, and when to keep them apart from the adults']],
-  ['Adrian M', ['for the idea of finding out which fish you have, and how big it is, from a photo (not in the app yet)']]];
+  ['Michelle S', ['for taking the time to meet up and go through the whole app with me', 'for testing it in depth and giving feedback']]];
 const thanksCard = () => `<div class="card thanks"><h2>Special thanks to</h2>${THANKS.map(([who, why]) => `<h3>${who}</h3><ul class="refown">${why.map(w => `<li>${w}</li>`).join('')}</ul>`).join('')}</div>`;
 const aboutPage = () => `<h1 tabindex="-1">About</h1><div class="card about"><div class="aboutfish" aria-hidden="true">${['florida-gar', 'red-tail-catfish', 'endlicheri-bichir'].map(id => `<canvas data-sp="${id}"></canvas>`).join('')}</div>
   <p>Hi, I'm Prana. Thanks for checking this out.</p>

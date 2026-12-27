@@ -45,6 +45,11 @@ function lkBeams(x, y, w, h, o = 1) {   // light falling through the water
   const id = 'lkb' + ++lkUid, big = w > 700, P = (a, b, c, d) => `<path d="M${x + w * a} ${y}H${x + w * b}L${x + w * c} ${y + h}H${x + w * d}Z" fill="url(#${id})" opacity=".5"/>`;
   return `<g opacity="${o}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>${P(.12, .88, 1, 0)}${big ? P(.15, .2, .1, .02) + P(.3, .36, .29, .2) + P(.47, .5, .49, .43) + P(.6, .67, .76, .64) + P(.8, .84, .97, .88) : P(.28, .4, .26, .04) + P(.62, .72, .95, .72)}</g>`;
 }
+// On a share card the light starts at the lamp itself: from x0 to x1 at height y (above the picture if the lamp is), through the water's top and down to "to".
+function lkRays({y, x0, x1, to}) {
+  const id = 'lkr' + ++lkUid, w = x1 - x0, P = (a, b, c, d, o) => `<path d="M${x0 + w * a} ${y}H${x0 + w * b}L${x0 + w * c} ${to}H${x0 + w * d}Z" fill="url(#${id})" opacity="${o}"/>`;
+  return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0" stop-opacity=".62"/><stop offset=".35" stop-color="#fff" stop-opacity=".34"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>${P(0, 1, 1.14, -.14, .5)}${P(.13, .27, .1, -.13, .5)}${P(.37, .42, .36, .28, .42)}${P(.55, .59, .64, .56, .42)}${P(.72, .87, 1.13, .88, .5)}`;
+}
 const lkShine = (w, h) => { const u = Math.min(w, 560) / 390; return `<path d="M${96 * u} 0H${140 * u}L9 ${h * .8}V${h * .53}ZM${154 * u} 0H${166 * u}L9 ${h * .95}V${h * .88}Z" fill="#fff" opacity=".07"/><path d="M${w - 9} ${h * .35}V${h * .62}L${w - 90 * u} ${h}H${w - 140 * u}Z" fill="#fff" opacity=".05"/>`; };
 const lkBubbles = a => a.map(([x, y, r]) => `<circle class="lkbub" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r}" style="animation-delay:${-(lkR(x + y) * 6).toFixed(1)}s"/>`).join('');
 function lkWave(w, y) {   // the wavy line where the water meets the air
@@ -59,12 +64,12 @@ function lkSurface(w, y, deep = 13) {   // the water's top, seen from a little a
 
 const LK = {
   // open glass tank under the hanging lamp. data-deep: how much more sand there is below the floor, for the slider on My tanks
-  lamp(W, H, {deep = 0}) {
-    H -= +deep; return `<rect class="lkw" y="25" width="${W}" height="${H - 25}"/>${lkPlants(W, H - 9, 5)}${lkGravel(0, W, H, 20)}${+deep ? lkBed(W, H, +deep) : ''}${lkRock(W > 700 ? W * .165 : 78, H - 12)}${W > 700 ? lkRock(W * .74, H - 10) + lkRock(W * .765, H - 5, 6) : ''}${lkBeams(0, 25, W, H - 25)}${lkSurface(W, 27)}
-      ${lkBubbles(W > 700 ? [[W * .19, H * .45, 7], [W * .2, H * .38, 4], [W * .75, H * .25, 8], [W * .87, H * .55, 6]] : [[48, H * .37, 5], [56, H * .32, 3], [W - 30, H * .25, 7], [W - 44, H * .19, 4]])}${lkShine(W, H)}`;
+  lamp(W, H, {deep = 0, rays}) {
+    H -= +deep; return `<rect class="lkw" y="25" width="${W}" height="${H - 25}"/>${lkPlants(W, H - 9, 5)}${lkGravel(0, W, H, 20)}${+deep ? lkBed(W, H, +deep) : ''}${lkRock(W > 700 ? W * .165 : 78, H - 12)}${W > 700 ? lkRock(W * .74, H - 10) + lkRock(W * .765, H - 5, 6) : ''}${rays ? lkSurface(W, 27) + lkRays(rays) : lkBeams(0, 25, W, H - 25) + lkSurface(W, 27)}
+      ${lkBubbles(W > 700 ? [[W * .19, H * .45, 7], [W * .2, H * .38, 4], [W * .75, H * .25, 8], [W * .87, H * .55, 6]] : [[48, H * .37, 5], [56, H * .32, 3], [W - 30, H * .25, 7], [W - 44, H * .19, 4]])}${rays ? '' : lkShine(W, H)}`;
   },
   // looking in: the back wall, both side walls and the sand running towards you. data-air: where the water line is, on Growth
-  look(W, H, {air}) {
+  look(W, H, {air, rays}) {
     const big = W > 700, b = big ? 70 : 34, t = big ? 34 : 26, fl = big ? 64 : 54, f = H - fl, id = 'lkl' + ++lkUid, k = 5, d = Array.from({length: Math.ceil(fl / k)}, () => ['', '', '', '']);
     for (let j = 0; j < fl / k; j++) { const q = j * k / fl, x0 = b * (1 - q), x1 = W - x0; for (let x = Math.floor(x0 / k) * k; x < x1; x += k) d[j][Math.floor(lkR(x * 3 + j * 29) * 4)] += lkSq(x, f + j * k, k + .3); }
     const y0 = air ? +air : 0;
@@ -73,11 +78,11 @@ const LK = {
       <rect x="${b}" y="${t}" width="${W - 2 * b}" height="${f - t}" fill="url(#${id}d)"/><path d="M0 0L${b} ${t}V${f}L0 ${H}Z" fill="url(#${id}a)"/><path d="M${W} 0L${W - b} ${t}V${f}L${W} ${H}Z" fill="url(#${id}b)"/>
       ${air ? '' : `<path d="M0 0H${W}L${W - b} ${t}H${b}Z" fill="url(#${id}c)"/><path d="M${W * .15} 11h70M${W * .44} 7h90M${W * .74} 15h44M${W * .26} 19h60" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".55"/>`}
       <path d="M${b} ${t}V${f}H${W - b}V${t}Z" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1.5"/>
-      ${lkBeams(b, Math.max(t, y0), W - 2 * b, f - Math.max(t, y0), .9)}<g transform="translate(${b} 0)">${lkPlants(W - 2 * b, f, 4, .7)}</g>
+      ${rays ? lkRays({...rays, to: f + 8}) : lkBeams(b, Math.max(t, y0), W - 2 * b, f - Math.max(t, y0), .9)}<g transform="translate(${b} 0)">${lkPlants(W - 2 * b, f, 4, .7)}</g>
       <g shape-rendering="crispEdges">${d.map((row, j) => `<g opacity="${(.55 + .45 * j * k / fl).toFixed(2)}">${row.map((p, i) => `<path class="gv${i}" d="${p}"/>`).join('')}</g>`).join('')}</g>
       ${lkRock(big ? W * .19 : W * .36, f + 26)}${big ? lkRock(W * .655, f + 22) + lkRock(W * .69, f + 32, 6) : ''}${lkPlants(W, H - 14, 6)}
       ${air ? `<rect class="lkair" width="${W}" height="${y0}"/>${lkSurface(W, y0)}` : ''}
-      ${lkBubbles(big ? [[W * .265, H * .5, 4], [W * .28, H * .57, 6], [W * .72, H * .3, 9], [W * .735, H * .23, 5]] : [[34, H * .55, 6], [26, H * .5, 4], [W - 34, H * .39, 6]])}${lkShine(W, H)}`;
+      ${lkBubbles(big ? [[W * .265, H * .5, 4], [W * .28, H * .57, 6], [W * .72, H * .3, 9], [W * .735, H * .23, 5]] : [[34, H * .55, 6], [26, H * .5, 4], [W - 34, H * .39, 6]])}${rays ? '' : lkShine(W, H)}`;
   }
 };
 const lkArt = (k, data = '') => `<div class="lkart" data-k="${k}" ${data} aria-hidden="true"></div>`;
@@ -262,8 +267,8 @@ function navDraw() {
     const f = g.linked || (isSample(T) && DB.fish.find(x => isSample(x) && x.speciesId === g.sp.id)), name = esc(g.linked ? g.linked.name : g.sp.name), on = f && f.id === mine;
     return `<button type="button" class="nvs${on ? ' on' : ''}"${on ? ' aria-current="true"' : ''} aria-label="${name}${g.n > 1 ? `, ${g.n}` : ''}" title="${name}${g.linked && !isSample(f) ? '&#10;Drag to move it, double-click to rename it' : ''}"${g.linked && !isSample(f) ? ` data-f="${f.id}"` : ''} data-k="${f ? f.id : T.id + g.sp.id}" onclick="${f ? `navFish('${f.id}')` : `navTank('${T.id}')`}">${smallFish(iconOf(g.sp, g.at(0), g.sex), 38)}<span>${name}</span>${g.n > 1 ? `<small>&times;${g.n}</small>` : ''}</button>`; };
   const group = (id, name, xs, go) => {
-    const todo = xs.reduce((n, x) => n + homeAgenda(x).filter(a => a.word && !a.anyTank).length, 0), on = xs.some(x => x.T.id === here), fish = xs.flatMap(x => x.M.gs.map(g => row(g, x.T))), up = !fish.length || (id in navFolds ? navFolds[id] : !many || on || xs.some(x => x.M.gs.some(g => g.linked && g.linked.id === mine)));
-    const own = id !== 'loose' && !isSample(xs[0].T); return `<div class="nvg${own && tanks.length > 1 ? ' mv' : ''}${todo ? ' todo' : ''}${on && page === 'tanks' ? ' on' : ''}" data-g="${id}"><div class="nvh">${fish.length ? `<button type="button" class="nvf" data-k="f${id}" aria-expanded="${up}" aria-label="${up ? 'Hide' : 'Show'} the fish in ${name}" onclick="navFold('${id}', ${!up})">${icon('down')}</button>` : ''}<button type="button" class="nvt" data-k="t${id}"${on && page === 'tanks' ? ' aria-current="true"' : ''} title="${name}${own ? `&#10;${tanks.length > 1 ? 'Drag to change the order, double' : 'Double'}-click the name or the size to change it` : ''}" onclick="${go}"><b>${name}</b><em>${todo ? `${todo} to do` : xs.length === 1 && !xs[0].T.loose ? volTxt(xs[0].M.tank.gal) : ''}</em></button></div>${up ? fish.join('') : ''}</div>`; };
+    const todo = xs.reduce((n, x) => n + toDoN(x), 0), on = xs.some(x => x.T.id === here), fish = xs.flatMap(x => x.M.gs.map(g => row(g, x.T))), up = !fish.length || (id in navFolds ? navFolds[id] : !many || on || xs.some(x => x.M.gs.some(g => g.linked && g.linked.id === mine)));
+    const own = id !== 'loose' && !isSample(xs[0].T); return `<div class="nvg${own && tanks.length > 1 ? ' mv' : ''}${on && page === 'tanks' ? ' on' : ''}" data-g="${id}"><div class="nvh">${fish.length ? `<button type="button" class="nvf" data-k="f${id}" aria-expanded="${up}" aria-label="${up ? 'Hide' : 'Show'} the fish in ${name}" onclick="navFold('${id}', ${!up})">${icon('down')}</button>` : ''}<button type="button" class="nvt" data-k="t${id}"${on && page === 'tanks' ? ' aria-current="true"' : ''} title="${name}${own ? `&#10;${tanks.length > 1 ? 'Drag to change the order, double' : 'Double'}-click the name or the size to change it` : ''}" onclick="${go}"><b>${name}</b><em>${xs.length === 1 && !xs[0].T.loose ? volTxt(xs[0].M.tank.gal) : ''}</em>${todo ? `<i class="vh">, ${toDoSay(todo)}</i>` : ''}</button></div>${up ? fish.join('') : ''}${toDoDot(todo, go)}</div>`; };
   const html = `<h2 class="nvhead">Your tanks</h2>${tanks.map(x => group(x.T.id, esc(x.T.name.replace(' (sample data)', '')), [x], `navTank('${x.T.id}')`)).join('')}${loose.length ? group('loose', 'No tank yet', loose, `navTank('${loose[0].T.id}')`) : ''}
     <button type="button" class="nva" id="navAddFish" onclick="navAdd('add')" aria-label="Add a fish"><i aria-hidden="true">+ Fish</i><span aria-hidden="true">+ Add a fish</span></button><button type="button" class="nva" id="navAddTank" onclick="navAdd('tank')" aria-label="Add a tank"><i aria-hidden="true">+ Tank</i><span aria-hidden="true">+ Add a tank</span></button>`;
   if (html === navHTML) return;
@@ -271,6 +276,15 @@ function navDraw() {
   const lit = box.querySelector('.nvs.on, .nvg.on'), who = lit && page + (mine || here); if (lit && who !== navLit) { const a = lit.getBoundingClientRect(), b = box.getBoundingClientRect(), d = a.top < b.top + 9 ? a.top - b.top - 40 : a.bottom > b.bottom - 14 ? Math.min(a.top - b.top - 9, a.bottom - b.bottom + 20) : 0; box.scrollTop += d; } navLit = who;   // bring the one you picked into view
   if (k) { const e = $(k) || [...box.querySelectorAll('[data-k]')].find(x => x.dataset.k === k); if (e) e.focus({preventScroll: true}); }   // these are rebuilt, so keep keyboard focus in place
 }
+// ----- Pointing at an orange circle says what the number is -----
+const cntTip = document.createElement('div'); cntTip.className = 'cnttip'; cntTip.hidden = true; cntTip.setAttribute('aria-hidden', 'true'); document.body.appendChild(cntTip);
+addEventListener('pointerover', e => {
+  const t = e.pointerType === 'mouse' && !e.buttons && e.target.closest && e.target.closest('.cnt'); cntTip.hidden = !t; if (!t) return;
+  cntTip.textContent = t.dataset.tip; const b = t.getBoundingClientRect(), w = cntTip.offsetWidth, h = cntTip.offsetHeight, right = b.right + 8 + w < innerWidth;
+  cntTip.style.left = `${right ? b.right + 8 : b.left - 8 - w}px`; cntTip.style.top = `${Math.max(4, b.top + b.height / 2 - h / 2)}px`;
+});
+for (const n of ['pointerdown', 'scroll', 'blur']) addEventListener(n, () => { cntTip.hidden = true; }, true);
+document.documentElement.addEventListener('pointerleave', () => { cntTip.hidden = true; });
 // ----- Dragging a fish with the mouse: to another tank, out of its tank, or up and down its own list -----
 let navDrag = null;   // {fid or tid, to, before} while a fish or a tank is being carried
 function navPut(fid, to, before) {   // to: a tank's id, or 'loose'. before: the fish it lands above; nothing means last
@@ -326,7 +340,7 @@ function editTankSize(id, v) {
 function editName(o, v) { v = v.trim(); if (!v || v === o.name) return; o.name = v; editDone(); }
 function editOpen({fid, tid, size}, el, host) {   // el: the words the box goes over; host: what it scrolls along with
   const f = fid && DB.fish.find(x => x.id === fid), T = tid && (TDB.tanks.find(t => t.id === tid) || (homeList.find(x => x.T.id === tid) || {}).T), o = f || T; if (!o || !el || navEdit || isSample(o) || !size && T && T.loose) return;
-  const a = el.getBoundingClientRect(), b = host.getBoundingClientRect(), s = getComputedStyle(el), i = document.createElement('input'), w = size ? 96 : !host.id ? Math.max(200, a.width + 40) : Math.max(a.width + 12, fid ? b.right - a.left - 14 : 0);
+  const a = el.getBoundingClientRect(), b = host.getBoundingClientRect(), s = getComputedStyle(el), i = document.createElement('input'), w = size ? 96 : !host.id ? Math.max(200, a.width + 40) : Math.max(a.width + 12, fid ? b.right - a.left - 21 : 0);
   i.className = 'namein'; i.type = size ? 'number' : 'text'; if (size) { i.min = 1; i.step = 'any'; } else i.maxLength = 60; i.value = size ? fromGal(tankFor(o).gal) : o.name; i.setAttribute('aria-label', size ? `Size of ${o.name} (${vunit})` : `Name of ${o.name}`);
   i.style.cssText = `left:${(size && host.id ? a.right - 88 : a.left - 8) - b.left + host.scrollLeft}px;top:${a.top + a.height / 2 - 16 - b.top + host.scrollTop}px;width:${w}px;font-size:${s.fontSize}`;
   let done = false; const end = ok => { if (done) return; done = true; const v = i.value; navEdit = null; i.remove(); if (ok) size ? editTankSize(tid, v) : editName(o, v); navSoon(); if (!navBar().matches(':hover')) navWide(false); };

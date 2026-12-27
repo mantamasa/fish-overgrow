@@ -147,7 +147,8 @@ function waterState(T) {
   const since = Math.max(0, Math.round((isoDate(todayISO()) - isoDate(last.date)) / DAY)), due = isoDate(last.date); due.setDate(due.getDate() + every);
   return {log, last, every, since, due, left: every - since, murk: Math.max(0, Math.min(1, (since / every - .3) / 1.5))};   // clear at first, noticeably cloudy when due, thick at about twice that
 }
-const murkLayer = T => `<i class="tmurk" style="opacity:${waterState(T).murk.toFixed(2)}" aria-hidden="true"></i>`;
+const murkOf = T => Math.min(.95, waterState(T).murk + (T ? playDirt(T) : 0));   // how dirty it looks: days without a water change, and playing with the food
+const murkLayer = T => `<i class="tmurk" style="opacity:${murkOf(T).toFixed(2)}" aria-hidden="true"></i>`;
 const daysTxt = n => `${n} day${n === 1 ? '' : 's'}`;
 const waterTips = T => T.fish.map(e => { const f = e.fishId && DB.fish.find(x => x.id === e.fishId); return f ? f.speciesId : e.speciesId; }).filter((id, i, all) => id && all.indexOf(id) === i)
   .map(id => { const h = CARE[id] && CARE[id].habits.find(x => x[0] === 'Water changes'); return h ? {name: SP.find(s => s.id === id).name, text: h[1], pct: parseInt(h[1].replace(/^\D+/, ''))} : null; }).filter(Boolean);
@@ -187,8 +188,7 @@ function delWater(id) { const T = curTank(); T.water = T.water.filter(w => w.id 
 function setWaterEvery(v) { curTank().waterEvery = +v; saveT(); renderTanks(); }
 function homeWater(id) {   // the button on My tanks: today's change, the usual amount, and the water clears as you watch
   const T = TDB.tanks.find(t => t.id === id); if (!T) return;
-  logWater(T, todayISO(), waterPct(T)); homeDetails();
-  const layer = document.querySelectorAll('#homeTanks > .hslide')[homeIndex()].querySelector('.tmurk'); if (layer) layer.style.opacity = 0;
+  playOf(T).n = 0; logWater(T, todayISO(), waterPct(T)); homeDetails(); playShow();
 }
 
 // ----- The Log button (in the bottom bar on phones, floating on wider screens): log something from any page, or add a fish or a tank. First what, then which fish or tank. -----
@@ -324,6 +324,7 @@ function plusSave(e) {
   }
   plusShut(); toast(said);
   if (curTab === 'fish') renderFish(); else if (curTab === 'tanks') renderTanks(); else if (curTab === 'breed') renderBreeding();
+  if (job === 'fed') { if (curTab === 'tanks') { if (homeFish(TMW).some(f => ids.includes(f.id))) { feedTank(); playFed(); } } else if (curTab === 'fish' && ids.includes(DB.sel) && !adding) { feedHero(); playFed(); } }   // and they eat it
 }
 
 // ----- Share cards: a picture of a fish, a tank or a brood to send to friends -----
@@ -345,8 +346,8 @@ const TYPE_ART = {
 };
 const TYPE_SEA = ['#8fdcfb', '#6cc6f0', '#48abe0', '#2f8fce'];
 // Draws one of the page's tank pictures (see LK in look.js) on a card at x, y. The page works out the colours, so a card always matches it.
-function cardArt(c, k, x, y, W, H) {
-  const el = document.createElement('div'); el.className = 'lkart'; el.style.cssText = `position:fixed;left:-3000px;top:0;width:${W}px;height:${H}px`; el.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${LK[k](W, H, {})}</svg>`; document.body.appendChild(el);
+function cardArt(c, k, x, y, W, H, o = {}) {
+  const el = document.createElement('div'); el.className = 'lkart'; el.style.cssText = `position:fixed;left:-3000px;top:0;width:${W}px;height:${H}px`; el.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${LK[k](W, H, o)}</svg>`; document.body.appendChild(el);
   const rgba = s => { const g = getComputedStyle(s), n = g.stopColor.match(/[\d.]+/g); return `rgba(${n.slice(0, 3)},${(n[3] === undefined ? 1 : +n[3]) * g.stopOpacity})`; };
   const put = (c, e) => {
     if (e.tagName === 'defs' || (k === 'lamp' && e.tagName === 'circle')) return;   // no bubbles behind the words on the card that is true to size
@@ -419,7 +420,8 @@ function shareCard({kind, stage, name, pre = '', num = '', unit: after = '', str
   if (big) {   // ----- true to size: the tank fills the card down to the ruler -----
     const w = R - L, top = T, end = T + 350, g = c.createRadialGradient(0, 0, 0, 0, 0, 1);
     [...css('water').matchAll(/(#\w+) (\d+)/g)].forEach(m => g.addColorStop(m[2] / 100, m[1])); c.save(); c.beginPath(); c.rect(L, top, w, end - top); c.clip(); c.translate(L + w * .58, top + (end - top) * .38); c.scale(w * 1.2, (end - top) * .95); c.fillStyle = g; c.fillRect(-2, -2, 4, 4); c.restore();
-    cardArt(c, 'lamp', L, top, w, end - top);
+    cardArt(c, 'lamp', L, top, w, end - top, {rays: {y: -24, x0: w * .1, x1: w * .9, to: end - top}});   // the lamp hangs just above the card
+    { const g = c.createLinearGradient(0, top, 0, top + 46); g.addColorStop(0, '#fff3d6'); g.addColorStop(.16, '#fff3d699'); g.addColorStop(.5, '#e8f4ff33'); g.addColorStop(1, '#e8f4ff00'); c.save(); c.globalCompositeOperation = 'screen'; c.fillStyle = g; c.fillRect(L, top, w, 46); c.restore(); }
     let k = w / big.len, label = big.pill;
     if (big.scene) { c.save(); c.beginPath(); c.rect(L, top, w, end - top); c.clip(); c.translate(L, top); big.scene({c, fish, light, w, h: end - top}); c.restore(); }
     else {
@@ -452,7 +454,7 @@ function shareCard({kind, stage, name, pre = '', num = '', unit: after = '', str
     const t = T + 56, h = 245, e = t + h; slab('hood', L, T, R - L, 56); type(R - 13 - TS, T + (56 - TS) / 2);
     let right = R - 22 - TS; if (num !== '') { if (after) right -= text(after, right, T + 36.7, 14.5, ink, {a: 'right', b: 700, w: 60}) + 5; right -= text(num, right, T + 36.7, 26, ink, {a: 'right', w: 130}) + 5; if (pre) right -= text(pre, right, T + 36.7, 14.5, ink, {a: 'right', b: 700, w: 60}) + 5; }
     text(stage, L + 14, T + 21.4, 12.5, soft, {b: 700}); text(name, L + 14, T + 43, 23, ink, {w: right - L - 26});
-    cardArt(c, 'look', L, t, R - L, h);
+    cardArt(c, 'look', L, t, R - L, h, {rays: {y: 5, x0: 42, x1: R - L - 42}});   // straight from the lamp drawn below
     c.save(); c.beginPath(); c.rect(L, t, R - L, h); c.clip(); c.shadowColor = '#ffeec1cc'; c.shadowBlur = 16 * U; c.shadowOffsetY = 3 * U; box(L + 40, t - 6, R - L - 80, 12, 6); c.fillStyle = '#fff6df'; c.fill(); c.restore();
     // paint() works in a tank 696 high, with the sand starting at 613
     const s = (h - 14) / 696; c.save(); c.beginPath(); c.rect(L, t, R - L, h); c.clip(); c.translate(L, t + 10); c.scale(s, s); paint({c, box, fish, s: s * U, light, tw: (R - L) / s, floor: 613}); c.restore();
