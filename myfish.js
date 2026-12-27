@@ -2,10 +2,11 @@
 const CARE = /*CARE*/null;
 let fishTab = 'home', heroM = 0, heroFish = null, logOpen = false;   // which view; months from now shown on the overview; is the log form open
 const FISH_TABS = [['home', 'Overview'], ['tank', 'Tank'], ['growth', 'Growth'], ['care', 'Care']];
+let startOpen = '';   // Growth: the fish whose starting size is being corrected
 let allLogs = false, feedOpen = null;   // Growth: is every length listed; Care: are the feeding settings open (null = only while there is no schedule)
 function setFishTab(t) {
   const top = tabsTop(), far = top !== null && top < TABS_AT;
-  fishTab = t; logOpen = allLogs = false; feedOpen = null; renderFish();
+  fishTab = t; logOpen = allLogs = false; startOpen = ''; feedOpen = null; renderFish();
   if (far) window.scrollTo(0, window.scrollY + tabsTop() - TABS_AT);   // scrolled down: the new tab starts at its top, right under the tabs
   tabsUp = false; tabsY = window.scrollY; placeTabs();
 }
@@ -240,7 +241,7 @@ function drawHero() {
     lkFill(sl); $('h_sl_t').textContent = s.m === 0 ? 'Today, drag through time' : fishTab === 'tank' ? `${s.label}, ${dateAt(s.m)}` : s.label;
     $('h_prev').disabled = s.m <= -T.got + .05; $('h_next').disabled = s.m >= T.H - .01;
   }
-  $('hero').setAttribute('aria-label', `${f.name}, ${s.label.toLowerCase()}, ${fl(s.cm)} long`);
+  $('hero').setAttribute('aria-label', `${f.name}, ${s.label.toLowerCase()}, ${fl(s.cm)} long${$('hero').querySelector('.crack') ? ', longer than its tank, so the glass is cracked' : ''}`);
 }
 // Behind the glass, right to the scale of the fish: a hand (palm 1) or a person (palm 0), and a bit of both in between. x: the middle, px: pixels per cm, y0: the head stays below this.
 function heroWho(box, body) {
@@ -259,6 +260,8 @@ function drawPortrait(f, F, s, Linf) {
     const u = px * .92, end = left + all, mid = $('h_stage').offsetTop + stage / 2, [vx, vy, vw, vh] = SCALE_REF.hand.vb, h = u * 19, k = h / vh, top = h > f - y0 ? Math.max(t + 14, f - h) : Math.max(y0, Math.min(f - h - 4, mid - h * .5)), head = Math.max(f - 100 * u, y0 + 12.5 * u);
     return (palm ? `<path opacity="${palm.toFixed(2)}" transform="translate(${(end - vw * k).toFixed(1)} ${top.toFixed(1)}) scale(${k.toFixed(4)}) translate(${-vx} ${-vy})" d="${HAND_PATH}"/>` : '') + (palm < 1 ? `<path opacity="${(1 - palm).toFixed(2)}" transform="translate(${(end - 31 * u).toFixed(1)} ${(head + 157 * u).toFixed(1)}) scale(${u.toFixed(3)})" d="${PERSON_PATH}"/>` : '');
   });
+  cv.dataset.look = look; const st = $('h_stage'), p = noseAt(cv, isDisc(sp)), z = new DOMMatrix(getComputedStyle(st).transform).a, sw = st.offsetWidth, sh = st.offsetHeight;   // z: on a phone on its side the stage is drawn smaller
+  crackGlass(hero, st, s.cm, tankFor(f), {x: 0, y: 0, w: W, h: H}, {x: Math.min(.95, (st.offsetLeft + sw / 2 + (p.x - sw / 2) * z) / W), y: (st.offsetTop + sh / 2 + (p.y - sh / 2) * z) / H});
 }
 // A fish as an outline: a thin line around its pixels, without the gaps inside.
 const fishLines = {};
@@ -301,6 +304,8 @@ function scalePic(dt = 0) {   // one picture, a moment behind the slider. True w
   const cap = v => Math.max(me.h > floor - words ? top + me.h / 2 : words + me.h / 2, Math.min(floor - 4 - me.h / 2, v)), x1 = aside ? Math.max(me.w / 2 + 8, Math.min(own.x - 12 - me.w / 2, Math.max(own.x / 2, me.w / 2 + (big ? 84 : 58)))) : W * .5, y1 = cap(free && !aside ? (words + own.y) / 2 - 4 : words + (floor - words) * .46);
   if (SC.x === null) { SC.x = x1; SC.y = y1; } SC.x += (x1 - SC.x) * k; SC.y += (y1 - SC.y) * k; if (Math.hypot(x1 - SC.x, y1 - SC.y) < .6) { SC.x = x1; SC.y = y1; } else busy = true;
   put('sfish', me, SC.x, SC.y);
+  const cv = box.querySelector('.sfish'); cv.dataset.look = me.id; if (!own) { const p = noseAt(cv, isDisc(sp)); SC.nose = {x: Math.min(.95, p.x / W), y: p.y / H}; }
+  crackGlass(box, cv, SC.cm, T, own ? {x: own.x, y: own.y, w: own.w, h: own.h - 5} : {x: 0, y: 0, w: W, h: H}, SC.nose || {x: .93, y: .5});
   // its adult size around it, as long as it is not there yet
   const line = box.querySelector('.sadult'), z = size(lookOf(sp, Linf, f.sex), Linf, W * .93, floor - words - 24), grown = SC.cm / Linf >= .93 || me.w > z.w * .9; line.toggleAttribute('hidden', grown);
   if (!grown) { const x = Math.max(z.w / 2 + W * .03, Math.min(W * .97 - z.w / 2, SC.x)), y = Math.max(words + 22 + z.h / 2, Math.min(floor - 3 - z.h / 2, SC.y));
@@ -365,6 +370,31 @@ function logCard(f) {
 function toggleLog() {
   logOpen = !logOpen; renderFish();
   if (logOpen) { $('logcard').scrollIntoView({block: 'center'}); $('lg_size').focus({preventScroll: true}); }
+}
+// The first row of the log: the size it started at, which can be corrected
+function startRow(f, sp) {
+  const day = `<td>${showDate(f.acquired)}<small>${guessed(f) ? 'a guess' : 'starting size'}</small></td>`, w = lenWord(sp).toLowerCase();
+  if (startOpen !== f.id) return `<tr class="startrow">${day}<td>${fl(f.startCm)}</td><td><button type="button" class="btn small" onclick="editStart()" aria-label="Change the starting size">Edit</button></td></tr>`;
+  return `<tr class="startrow on">${day}<td colspan="2"><div class="stedit"><span><input type="number" id="st_size" min="0.5" step="0.1" inputmode="decimal" value="${+(f.startCm / toCm(1)).toFixed(1)}" aria-label="Starting ${w} in ${unit}" onkeydown="if (event.key === 'Enter') saveStart(); else if (event.key === 'Escape') editStart()"> ${unit}</span><span><button type="button" class="btn small primary" onclick="saveStart()">Save</button> <button type="button" class="btn small" onclick="editStart()">Cancel</button></span></div><p class="hint" id="st_msg" role="status"></p></td></tr>`;
+}
+function editStart() {
+  const on = startOpen !== DB.sel; startOpen = on ? DB.sel : ''; renderFish();
+  if (on) { $('st_size').focus({preventScroll: true}); $('st_size').select(); } else { const b = document.querySelector('.startrow button'); if (b) b.focus({preventScroll: true}); }
+}
+function saveStart() {
+  const f = DB.fish.find(x => x.id === DB.sel), v = parseFloat($('st_size').value);
+  if (!okLen(v)) { $('st_msg').textContent = tooLong(v) ? LONG_MSG : 'Enter a size.'; return; }
+  setStart(f, toCm(v)); heroM = 0; tkMem.fk = null; save(); editStart();
+}
+function setStart(f, cm) {
+  if (realLength(f, cm, f.acquired)) return;   // it was a guess from Breeding
+  const a = f.anchor;
+  if (a && !f.measurements.some(m => m.date <= a.date)) {   // an age typed by hand was worked out from the old size: keep that age, and fit its pace to the new size
+    const sp = SP.find(s => s.id === f.speciesId), top = f.adultCm || sp.L_inf_cm, age = f.k && a.cm < top ? sp.t0 - Math.log(1 - a.cm / top) / f.k - (isoDate(a.date) - isoDate(f.acquired)) / YR - sp.t0 : 0;
+    if (age >= .02 && cm < top) f.k = -Math.log(1 - cm / top) / age; else delete f.k;
+    delete f.anchor;
+  }
+  f.startCm = cm;
 }
 // The feeding bar on the overview: what is due, with one tap to log it. The left part opens the Care tab.
 function feedDock(f) {
@@ -497,7 +527,7 @@ function fishTimelineRows(f, plan) {
 }
 
 // ---------- little pictures for the habit boxes (pixel art, 16 x 16) ----------
-const HABIT_INK = {c: '#ffbba9', C: '#ff7c58', e: '#ffe3da', E: '#f4511e', k: '#17262f', w: '#ffffff', g: '#8fa0a8', G: '#5b6d76', s: '#dcc48c', S: '#a98f5a', b: '#3f9fe0', B: '#a8dcf8', o: '#f28c28', y: '#f7c43d', r: '#e0492f', n: '#55bd6a', N: '#2e8049', m: '#7d4f2b', M: '#b57d49', p: '#f2778f', P: '#c94d68'};
+const HABIT_INK = {c: '#ffbba9', C: '#ff7c58', e: '#ffe3da', E: '#f4511e', k: '#17262f', w: '#ffffff', g: '#8fa0a8', G: '#5b6d76', s: '#dcc48c', S: '#a98f5a', b: '#3f9fe0', B: '#a8dcf8', o: '#f28c28', y: '#f7c43d', r: '#e0492f', n: '#55bd6a', N: '#2e8049', m: '#7d4f2b', M: '#b57d49', p: '#f2778f', P: '#c94d68', h: '#ffc4d6', l: '#b4e67a', L: '#7fc744', R: '#a92b1f'};
 const HABIT_ART = {
   saw: ['................', '................', '................', '..k....k....k...', '.kwk..kwk..kwk..', '.kwwk.kwwk.kwwk.', '.kwwwkkwwwkkwwwk', 'kkkkkkkkkkkkkkkk', 'kggggggggggggggk', 'kgGggGggGggGggGk', 'kGGGGGGGGGGGGGGk', '.kkkkkkkkkkkkkk.', '................', '................', '................', '................'],
   rocks: ['................', '................', '......kkkk......', '.....kgggwk.....', '....kggggggk....', '....kggggGGk....', '..kkkGGGGGkkkk..', '.kssskkkkkkgggk.', 'ksssssk..kgggwgk', 'ksssSSk..kggGGGk', '.kkkkk....kkkkk.', 'SsSssSsSsssSsSsS', 'sSsssSssSsSssSss', '................', '................', '................'],
@@ -533,13 +563,14 @@ const FOOD_ART = {
   flakes: ['................', '................', '..kkkk.....kk...', '.krrrrk...kyyk..', '.krrrrrk.kyyyyk.', '..krrrrkkyyyyk..', '...kkkkkkkyyk...', '......knnkkk....', '.....knnnnk.kkk.', '.....knnnnkkoook', '....kkknnkkooook', '..kkyykkk.kooook', '.kyyyyyk..koook.', '.kyyyyyk...kkk..', '..kyykk.........', '...kk...........'],
   worm: ['................', '................', '.............kk.', '........kk..kppk', '.......kPPk.kppk', '......kPPPPkpppk', '.....kppPPPkppk.', '.....kppkpppppk.', '....kpppkkpppk..', '..k.kppk..kpk...', '.kpkkppk...k....', 'kppppppk........', '.kppppk.........', '..kpppk.........', '...kkk..........', '................'],
   bloodworm: ['................', '........kk......', '.......krrk.....', '..k...krrrrk....', '.krk.krrkkrrk...', '.krrkkrk..krrk..', '..krrrrk...krrk.', '...krkk.....kk..', '....kkkk........', '....krrrk....kk.', '...krrkrrk..krrk', '...krk.krrkkrrk.', '..krrk..krrrrrk.', '..krk....krrrk..', '...k......kkk...', '................'],
-  daphnia: ['................', '.........k......', '...kkkk.k.k.....', '..kssssk.k......', '..ksssksk.......', '..ksssssk.......', '..ksoossk.......', '..kkssssk......k', '.k..kkkk.kkkk.k.', '........kssssk.k', '........ksssksk.', '........ksssssk.', '........ksoossk.', '........kkssssk.', '.......k..kkkk..', '................'],
+  daphnia: ['................', '................', '....kkkkk.......', '...kpppppk......', '..kppkkkppkk....', '..kppkwkpPppk...', 'PPPppkkkpPPppk..', '...kppppppPpPpk.', 'PPPPkhppppppPPk.', 'P..khhppPPppppk.', '.PPPkhhpppppppk.', '.P..khhhhppppppk', '.P...khhhhkkkppk', '......kkkk...kPk', '..............k.', '................'],
   mussel: ['................', '................', '........kkkkk...', '......kkGGGGGk..', '.....kbbGGGGook.', '....kbbbbGGoook.', '...kbbbGGooooGk.', '..kbbbGGoyooGk..', '..kbGGGoyoGGGk..', '.kbGGooyoGGGk...', '.kGGGooGGGGk....', '.kGGGGGGGGk.....', '..kGGGGGkk......', '...kkkkk........', '................', '................'],
   fillet: ['................', '................', '................', '.....kkkkkkkkkk.', '....kwpwwwwpwwwk', '...kwpwwwwpwwwk.', '...kpwwwwpwwwwk.', '..kpwwwwpwwwwk..', '..kwwwwpwwwwpk..', '.kwwwwpwwwwpk...', '.kwwwpwwwwpwk...', 'kwwwpwwwwpwk....', 'kwwpwwwwpwwk....', '.kkkkkkkkkk.....', '................', '................'],
   bait: ['................', '................', '................', '................', '.k..............', 'kgk...kkkkkk....', 'kggkkkGGGGGGkk..', '.kggGGGGGGGGkGk.', '..kgggggggggggk.', '.kggwwwwwwwwwwk.', 'kggkkkwwwwwwkk..', 'kgk...kkkkkk....', '.k..............', '................', '................', '................'],
-  peas: ['................', '................', '................', '.........kkkkk..', '.......kkNNNNNk.', '.....kkNNNwnNNk.', '....kNNNNNnnnNk.', '...kNNNwnNnnNk..', '..kNNNnnnnNNNk..', '..kNnnNnnNNNk...', '.kNnwnNNNNNk....', '.kNnnnNNNkk.....', '.kNNNNNkk.......', '..kkkkk.........', '................', '................'],
+  peas: ['..kkkk..........', '.kLLLLk.........', 'kLllLLLk..kkkk..', 'kLllLLLk.kLLLLk.', 'kLLLLlnkkLllLLLk', 'kLLLLnnkkLllLLLk', '.kLnnnk.kLLLLlnk', '..kkkk..kLLLLnnk', '.....kkkkkLnnnk.', '....kLLLLkkkkk..', '...kLllLLLk.....', '...kLllLLLk.....', '...kLLLLlnk.....', '...kLLLLnnk.....', '....kLnnnk......', '.....kkkk.......'],
   cucumber: ['................', '.....kkkkkk.....', '....kNNNNNNk....', '...kNNnnnnNNk...', '..kNnnwwwwnnNk..', '.kNNnwwywwwnNNk.', '.kNnwwwwwywwnNk.', '.kNnwywwwwwwnNk.', '.kNnwwwwwwywnNk.', '.kNnwwywwwwwnNk.', '.kNNnwwwywwnNNk.', '..kNnnwwwwnnNk..', '...kNNnnnnNNk...', '....kNNNNNNk....', '.....kkkkkk.....', '................'],
-  fruit: ['................', '................', '................', '................', '...k............', '..kyk...........', '.kmyyk..........', '.kmyyyk.....kkk.', '.kmyyyyk...kyymk', '..kyyyyykkkyyymk', '...kyyyyyyyyyymk', '....kyyyyyyyssmk', '.....kyyyyssssk.', '......kssssskk..', '.......kkkkk....', '................'],
+  fruit: ['................', '..........kkk...', '.......kkkkNk...', '.....kkk..kk....', '....kk....k.....', '....k.....k.....', '..kkkkk...k.....', '.krrrrrk.kkkkk..', 'kroorrrrkrrrrrk.', 'krorrrrkroorrrrk', 'krrrrrrkrorrrrrk', 'krrrrrRkrrrrrrrk', '.krrRRkkrrrrrrRk', '..kkkk..krrrRRk.', '.........kkkkk..', '................'],
+  banana: ['................', '................', '................', '................', '...k............', '..kyk...........', '.kmyyk..........', '.kmyyyk.....kkk.', '.kmyyyyk...kyymk', '..kyyyyykkkyyymk', '...kyyyyyyyyyymk', '....kyyyyyyyssmk', '.....kyyyyssssk.', '......kssssskk..', '.......kkkkk....', '................'],
   wafer: ['................', '................', '................', '.....kkkkkk.....', '...kknnnnnnkk...', '..knnnnnnNnnnk..', '.knnnNnnnnnnnnk.', '.knnnnnnnnnNnnk.', '.knnNnnNnnnnnnk.', '.kNnnnnnnnnnnNk.', '.kNNNnnnnnnNNNk.', '..kNNNNNNNNNNk..', '...kkNNNNNNkk...', '.....kkkkkk.....', '................', '................'],
   frozen: ['................', '................', '...kkkkkkkkkk...', '..kBBBBBBBBBBk..', '..kBwwBBBBBBBk..', '..kBwBBBBBBBBk..', '..kBBBBrBBBBBk..', '..kBBBrBrBBBBk..', '..kBBBBBBrBBBk..', '..kBBBBrBBBBBk..', '..kBBBrBrBBwBk..', '..kBBBBBBBwBBk..', '..kBBBBBBBBBBk..', '...kkkkkkkkkk...', '................', '................'],
   squid: ['................', '......kkkk......', '....kkpppPkk....', '...kpkpppPkPk...', '...kpppppPPPk...', '....kppppPPk....', '....kppppPPk....', '....kppppPPk....', '.....kkppkk.....', '....kppppPpk....', '...kpkpkkpkpk...', '...kpkpkkpkpk...', '....kpkppkpk....', '....kpkppkpk....', '.....kpkkpk.....', '......k..k......'],
@@ -553,7 +584,7 @@ const FOOD_ART = {
 };
 const FOOD_PIC = [[/beef|chicken/, 'meat'], [/feeder/, 'feeder'], [/frog/, 'frog'], [/big pieces|large, hard/, 'pellets'], [/brine|daphnia/, 'daphnia'], [/bloodworm|live food/, 'bloodworm'], [/earthworm|mealworm/, 'worm'], [/prawn|shrimp/, 'prawn'],
   [/mussel/, 'mussel'], [/squid/, 'squid'], [/fish strips|white fish/, 'fillet'], [/lancefish|whitebait|sprats|whole fish/, 'bait'], [/insect|cricket/, 'bug'], [/frozen/, 'frozen'], [/algae|spirulina/, 'wafer'], [/^peas/, 'peas'], [/cucumber|courgette/, 'cucumber'],
-  [/banana|fruit/, 'fruit'], [/spinach|lettuce|vegetable/, 'leaf'], [/flake|most foods|dried food|dry food|freeze-dried/, 'flakes'], [/./, 'pellets']];
+  [/banana/, 'banana'], [/fruit/, 'fruit'], [/spinach|lettuce|vegetable/, 'leaf'], [/flake|most foods|dried food|dry food|freeze-dried/, 'flakes'], [/./, 'pellets']];
 const foodPic = name => FOOD_PIC.find(([re]) => re.test(name.toLowerCase()))[1];
 const foodChip = (name, cls) => `<span class="${cls}">${pixelPic(FOOD_ART[foodPic(name)])}${name}</span>`;
 function pixelPic(rows) {   // one rectangle per run of same-coloured pixels
@@ -585,7 +616,7 @@ function growthView(f, F) {
     ${logOpen ? logCard(f) : ''}
     <div class="card"><h2>Measurements</h2><table class="logtbl"><thead><tr><th>Date</th><th>${lenWord(sp)}</th><th></th></tr></thead><tbody>
       ${logs.slice(0, few ? 3 : logs.length).map(m => `<tr><td>${showDate(m.date)}</td><td>${fl(m.cm)}</td><td><button class="btn small danger" onclick="delMeasurement('${m.id}')">Delete</button></td></tr>`).join('')}
-      ${few ? '' : `<tr><td>${showDate(f.acquired)}</td><td>${fl(f.startCm)}</td><td class="foot">${guessed(f) ? 'a guess' : 'starting size'}</td></tr>`}</tbody></table>
+      ${few ? '' : startRow(f, sp)}</tbody></table>
       ${logs.length > 4 ? `<button type="button" class="linkbtn more" onclick="allLogs = !allLogs; renderFish()">${few ? `Show all ${logs.length}` : 'Show fewer'}</button>` : ''}
       ${logOpen ? '' : `<button type="button" class="btn primary logbtn" onclick="toggleLog()">Log a ${lenWord(sp).toLowerCase()}</button>`}</div>
     ${vs === null ? '' : `<div class="card mates vscurve">${statCurvePic(fl(latestL) === fl(expected) ? '0%' : (vs >= 0 ? '+' : '') + Math.round(vs) + '%')}<div><b>${fl(latestL) === fl(expected) ? 'Right on' : `${Math.abs(Math.round(vs))}% ${vs > 0 ? 'above' : 'below'}`} the species average</b><small>${fl(latestL)} at the last log.${fl(latestL) === fl(expected) ? '' : ` The average is ${fl(expected)}.`}</small></div></div>`}
@@ -630,7 +661,7 @@ function renderFish() {
   const f = DB.fish.find(x => x.id === DB.sel) || DB.fish[0], only = !hasOwn(DB.fish);
   DB.sel = f.id;
   const showForm = adding;
-  if (heroFish !== f.id) { heroFish = f.id; heroM = 0; allLogs = false; feedOpen = null; }
+  if (heroFish !== f.id) { heroFish = f.id; heroM = 0; allLogs = false; startOpen = ''; feedOpen = null; }
   const F = showForm ? null : fishFacts(f);
   const head = (ask, sub, pic) => `<div class="vhead"><div><h1>My fish</h1>${ask ? `<p class="ask-h">${ask}</p>` : ''}<p class="sub">${sub}</p></div>${pic ? `<div class="ava">${smallFish(pic, 50)}</div>` : ''}</div>`;
   const chips = () => `<div class="chips">${DB.fish.map(x => { const on = x.id === f.id;

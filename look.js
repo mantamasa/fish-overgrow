@@ -425,3 +425,40 @@ function navTank(id) {
   bar.addEventListener('click', e => { if (e.pointerType !== 'mouse' && navUp && e.target.closest('[data-t], .nvs, .nvt')) navWide(false); });
   navMQ.addEventListener('change', () => { navSoon(); if (sideMQ.matches && !infoOpen) ({buy: render, fish: renderFish, tanks: renderTanks, breed: renderBreeding})[curTab](); });
 }
+
+// ----- Cracked glass: the fish is longer than the tank it is in -----
+// One crack, drawn once around 0,0 with a reach of 1. It is shown as far as it has come, so it grows with the fish.
+let crackArt = null;
+function crackShape() {
+  if (crackArt) return crackArt;
+  let seed = 23; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, N = 10, lines = [], rays = [], webs = [];
+  const jag = (x, y, base, len, w, deep) => {
+    const pts = [[x, y]], step = len / 11; let d = 0, bend = 0;
+    while (d < len) { const l = step * (.55 + rnd() * .9); d += l; bend += (rnd() - .5) * .1; const a = base + bend + (rnd() - .5) * .62; x += Math.cos(a) * l; y += Math.sin(a) * l; pts.push([x, y]);
+      if (deep && d > len * .2 && rnd() < .3) jag(x, y, a + (rnd() < .5 ? -1 : 1) * (.45 + rnd() * .5), (len - d) * (.35 + rnd() * .35), w * .6, deep - 1); }
+    lines.push({pts, w}); return pts;
+  };
+  const a0 = rnd() * 6; for (let i = 0; i < N; i++) rays.push(jag(0, 0, a0 + i / N * Math.PI * 2 + (rnd() - .5) * .35, .45 + rnd() * .55, 1, 2));
+  [.12, .26, .45].forEach((f, k) => rays.forEach((p, i) => {   // the rings of the web, from one ray to the next
+    const at = u => { const d = f * (.85 + rnd() * .3); return u.find(v => Math.hypot(...v) >= d); }, A = at(p), B = at(rays[(i + 1) % N]), skip = rnd() < .22, j = [rnd(), rnd()], shine = !k || rnd() < .3, op = .06 + rnd() * .13; if (skip || !A || !B) return;
+    const M = [(A[0] + B[0]) / 2 + (j[0] - .5) * .015, (A[1] + B[1]) / 2 + (j[1] - .5) * .015]; webs.push({pts: [A, M, B], far: Math.max(Math.hypot(...A), Math.hypot(...B)), shine, op});
+  }));
+  const ends = lines.flatMap(l => l.pts.slice(1)).filter(p => p[1] > .015 && Math.abs(p[0]) < .3);   // where a drop can hang
+  return crackArt = {lines, webs, drops: [0, .22, .1, .3, .16, .38].map((d, i) => ends.reduce((a, p) => { const off = q => Math.abs(Math.hypot(...q) - d) + (Math.sign(q[0]) === (i % 2 ? 1 : -1) ? 0 : .08); return !a || off(p) < off(a) ? p : a; }, null))};
+}
+// box: the picture. after: what it goes in front of. cm, tank: the fish and what it lives in. r: where that tank is drawn {x, y, w, h}. nose: where the fish hits the glass, as shares of r
+function crackGlass(box, after, cm, tank, r, nose) {
+  let el = box.querySelector('.crack'); const over = cm / (Math.max(tank.l, tank.w) * 2.54); if (!(over > 1)) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.className = 'crack'; el.setAttribute('aria-hidden', 'true'); el.innerHTML = `<svg></svg>${`<i>${pixelPic(HABIT_ART.water)}</i>`.repeat(6)}`; after.after(el); }
+  const t = Math.min(1, (over - 1) / .4), W = Math.round(r.w), H = Math.round(r.h), X = Math.round(W * nose.x), Y = Math.round(H * nose.y), key = [Math.round(r.x), Math.round(r.y), W, H, X, Y, t.toFixed(2)].join(); if (el._key === key) return; el._key = key;
+  const S = Math.hypot(W, H) * .62, R = .24 + .76 * t, w0 = Math.max(1.1, Math.min(2.4, S / 150)) * (.8 + .2 * t), {lines, webs, drops} = crackShape(), P = p => `${(X + p[0] * S).toFixed(1)} ${(Y + p[1] * S).toFixed(1)}`, thick = ['', '', '', ''];
+  const add = (a, b, w) => { const k = Math.max(0, Math.min(3, Math.floor(w * 4))); thick[k] += `M${P(a)}L${P(b)}`; };
+  lines.forEach(l => { for (let i = 1; i < l.pts.length; i++) { const a = l.pts[i - 1], d = Math.hypot(...a); let b = l.pts[i]; if (d >= R) break; const e = Math.hypot(...b); if (e > R) { const q = (R - d) / (e - d); b = [a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q]; } add(a, b, l.w * (1 - d / R * .8)); } });
+  const web = webs.filter(q => q.far < R * .85); web.forEach(q => { add(q.pts[0], q.pts[1], .5); add(q.pts[1], q.pts[2], .5); });
+  const all = more => thick.map((d, k) => d && `<path d="${d}" stroke-width="${(w0 * (k + 1.2) / 4 + more).toFixed(2)}"/>`).join('');
+  el.style.cssText = `left:${r.x.toFixed(1)}px;top:${r.y.toFixed(1)}px;width:${W}px;height:${H}px`; const svg = el.firstChild; svg.setAttribute('width', W); svg.setAttribute('height', H);
+  svg.innerHTML = web.filter(q => q.shine).map(q => `<path d="M${X} ${Y}L${q.pts.map(P).join('L')}Z" fill="#fff" opacity="${q.op.toFixed(2)}"/>`).join('') + `<g class="ckd" transform="translate(1.2 1.2)">${all(.5)}</g><g class="ckl">${all(0)}</g><circle cx="${X}" cy="${Y}" r="${(w0 * 1.4).toFixed(1)}" fill="#fff"/>`;
+  // water comes out of it, more once the crack is bigger
+  const size = S < 90 ? 6 : Math.max(14, Math.min(22, S / 19));
+  el.querySelectorAll('i').forEach((i, k) => { const p = drops[k], x = X + p[0] * S, y = Y + p[1] * S; i.hidden = k >= 3 + Math.round(3 * t) || Math.hypot(...p) > R || x < 4 || x > W - 6 || y > H - 20; i.style.cssText = `left:${(x - size / 2).toFixed(1)}px;top:${(y - size * .1).toFixed(1)}px;width:${size.toFixed(1)}px;--fall:${(H - y).toFixed(0)}px;animation-duration:${(1.5 + Math.sqrt((H - y) / 260) * .9 + k % 3 * .35).toFixed(2)}s;animation-delay:${-(k * .77).toFixed(2)}s`; });
+}

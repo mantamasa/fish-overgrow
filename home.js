@@ -269,7 +269,15 @@ function tmDraw(slide, M, m, into, palm, moving, dt = 0) {   // true while a fis
     p.x = x; p.y = y; at.set(k, p); return [x + p.dx, y + p.dy, w];
   });
   tankLookIn(box, T, up, up && (M.buy ? buyNeeds : tmNeeds)(M, m), palm, M.buy && M.buy.tag); slide.querySelector('.tmrule').innerHTML = lkRuler(seen.l * 2.54, moving); slide.classList.toggle('need', !!up); box.style.setProperty('--in', e.toFixed(3));
-  if (M.buy) buyShop(slide, M, m, seen, own && !own.same ? own : null, moving); return busy;
+  if (M.buy) buyShop(slide, M, m, seen, own && !own.same ? own : null, moving); else tmCrack(box, M, m, own && !own.same ? own : null); return busy;
+}
+function tmCrack(box, M, m, own) {   // on the tank they are in now, also while that is the small one in the picture
+  const long = M.gs.reduce((a, g, i) => g.at(m) > a.cm ? {cm: g.at(m), i} : a, {cm: 0, i: 0}), cv = box.querySelector(`canvas.tsf[data-k="${long.i}-0"]`), W = box.clientWidth, H = box.clientHeight; if (!cv) return;
+  if (!own) { const p = noseAt(cv, isDisc(M.gs[long.i].sp)); box._nose = {x: Math.min(.95, p.x / W), y: Math.min(.7, p.y / H)}; }
+  crackGlass(box, box.querySelector('.tmover'), long.cm, M.tank, own ? {x: own.x, y: own.y, w: own.w, h: own.h - 5} : {x: 0, y: 0, w: W, h: H}, box._nose || {x: .93, y: .5});
+}
+function noseAt(cv, disc) {   // where the front of a fish is, without its bobbing and swimming
+  const w = parseFloat(cv.style.width), b = spriteBox(cv.dataset.look), o = mouthOf(cv.dataset.look, disc); return {x: cv.offsetLeft + w * (disc ? .97 : o.x), y: cv.offsetTop + w * b.h / b.w * o.y};
 }
 const homeIndex = () => Math.max(0, homeList.findIndex(x => x.T.id === homeSel));
 const homeStep = () => { const t = $('homeTanks') ? $('homeTanks').children : []; return !t.length ? 0 : t.length > 1 ? t[1].offsetLeft - t[0].offsetLeft : t[0].offsetWidth; };
@@ -313,9 +321,9 @@ function mouthOf(id, disc) {   // where the mouth is, as shares of the picture's
   for (let i = 0; i < n; i++) for (let y = 0; y < b.h; y++) if (g[b.y + y][left ? b.x + i : b.x + b.w - 1 - i]) ys.push(y);
   return mouths[id] = disc ? {x: .74, y: .6, base: 1} : {x: .97, y: (ys.reduce((a, y) => a + y, 0) / ys.length + .5) / b.h, base: left ? -1 : 1};
 }
-// eaters: [{el, id, foods, disc}]. top, floor: where the water starts and the sand is. loop: food keeps coming. still(): false once something else moves the fish. wait: ms before the first piece
-function feedTime(box, eaters, {top, floor, loop, still = () => true, wait = 0}) {
-  if (feedRun && feedRun.box === box && !loop && !feedRun.loop) { feedRun.more(); return; }   // still eating: more of it, without starting over
+// eaters: [{el, id, foods, disc}]. top, floor: where the water starts and the sand is. loop: food keeps coming. still(): false once something else moves the fish. wait: ms before the first piece. few: this many pieces for the whole tank, 0 for a proper meal
+function feedTime(box, eaters, {top, floor, loop, still = () => true, wait = 0, few = 0}) {
+  if (feedRun && feedRun.box === box && !loop && !feedRun.loop) { feedRun.more(few); return; }   // still eating: more of it, without starting over
   feedStop(); if (calmMQ.matches || !eaters.length || !box.clientWidth) return;
   const W = box.clientWidth, R = box.getBoundingClientRect(), z = R.width / W, layer = document.createElement('div'), food = [], sink = (floor - top) / 5.4, most = W * (W > 700 ? .34 : .5), piece = W > 700 ? 30 : 21;
   layer.className = 'feedfall'; layer.setAttribute('aria-hidden', 'true'); box.appendChild(layer);
@@ -328,13 +336,14 @@ function feedTime(box, eaters, {top, floor, loop, still = () => true, wait = 0})
   const drop = (e, at) => {   // a piece it can get to, well away from the others
     let best = null, far = -1;
     for (let i = 0; i < 9; i++) { const dir = Math.random() < .5 ? 1 : -1, x = e.lo + front(e, dir) + Math.random() * (e.hi - e.lo), d = Math.min(...food.filter(q => !q.gone).map(q => Math.abs(q.x - x)), 260) - Math.abs(x - e.x - e.w / 2) * .12; if (d > far) { far = d; best = x; } }
-    const el = document.createElement('i'), kind = e.foods[food.length % e.foods.length]; el.style.width = `${e.bite}px`; el.innerHTML = pixelPic(FOOD_ART[foodPic(kind)]); el.hidden = true; layer.appendChild(el);
+    const el = document.createElement('i'), kind = nextFood(e.foods); el.style.width = `${e.bite}px`; el.innerHTML = pixelPic(FOOD_ART[foodPic(kind)]); el.hidden = true; layer.appendChild(el);
     food.push({el, x: best, y: top - e.bite, at, size: e.bite, diet: e.foods, vy: sink * (.85 + Math.random() * .3), sway: Math.random() * 6, by: null, gone: false});
   };
   const each = eaters.length === 1 ? 4 : eaters.length < 4 ? 3 : 2; let t = 0, last = 0, more = loop ? 2 : 0;
-  if (loop) eaters.forEach(e => { drop(e, .1); drop(e, .9); }); else for (let k = 0; k < each; k++) eaters.forEach((e, i) => drop(e, wait / 1000 + k * .45 + i * .13));
-  const run = feedRun = {box, layer, eaters, loop, raf: 0, more: () => {
-    const left = food.filter(q => !q.gone); food.splice(0, food.length, ...left); for (let k = 0; k < Math.min(each, 3) && food.length < 34; k++) eaters.forEach((e, i) => { if (food.length < 34) drop(e, t + .04 + k * .3 + i * .1); });
+  const bits = (k, at) => { const who = mixed(eaters); for (let i = 0; i < k; i++) if (food.length < 34) drop(who[i % who.length], at + i * .3); };   // for whoever is lucky
+  if (loop) eaters.forEach(e => { drop(e, .1); drop(e, .9); }); else if (few) bits(few, wait / 1000); else for (let k = 0; k < each; k++) eaters.forEach((e, i) => drop(e, wait / 1000 + k * .45 + i * .13));
+  const run = feedRun = {box, layer, eaters, loop, raf: 0, more: few => {
+    const left = food.filter(q => !q.gone); food.splice(0, food.length, ...left); if (few) bits(few, t + .04); else for (let k = 0; k < Math.min(each, 3) && food.length < 34; k++) eaters.forEach((e, i) => { if (food.length < 34) drop(e, t + .04 + k * .3 + i * .1); });
   }};
   const eat = (q, e) => { q.gone = true; q.el.classList.add('eaten'); setTimeout(() => q.el.remove(), 160); if (e) e.gulp = 1; };
   const step = now => {
@@ -364,15 +373,18 @@ function feedTime(box, eaters, {top, floor, loop, still = () => true, wait = 0})
   };
   run.raf = requestAnimationFrame(step);
 }
-const feedMenu = {}, feedFoods = id => feedMenu[id] || (feedMenu[id] = CARE[id].foods.slice(0, 3));   // the same list for every fish of a kind, so they share their food
+const feedMenu = {}, feedFoods = id => feedMenu[id] || (feedMenu[id] = CARE[id].foods.filter(n => !/when young/.test(n)));   // the same list for every fish of a kind, so they share their food
+const mixed = list => { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const feedBag = new Map(), nextFood = foods => { let b = feedBag.get(foods); if (!b || !b.length) feedBag.set(foods, b = mixed(foods)); return b.pop(); };   // at random, but everything on its list once before anything comes again
+const feedFew = () => { const n = playOf(playNow().T).n; return n < 2 ? 0 : n < 4 ? 2 : 1; };   // two proper meals, then 2 pieces, and from the fifth tap 1, so the tank doesn't fill up
 function feedTank() {   // on My tanks: food for everyone in the tank in view
   if (calmMQ.matches || !TMW) return; tmReset(); const slide = tmSlide(); if (!slide) return; const box = slide.querySelector('.tmbox'), W = box.clientWidth, H = box.clientHeight, r = box.getBoundingClientRect(), eaters = [];
   box.querySelectorAll('canvas.tsf').forEach(el => { const g = !el.hidden && TMW.gs[+el.dataset.k.split('-')[0]]; if (g) eaters.push({el, id: el.dataset.look, foods: feedFoods(g.sp.id), disc: isDisc(g.sp)}); });
-  const up = r.top < -r.height * .3; if (up) toTop(); feedTime(box, eaters, {top: W > 700 ? 28 : 24, floor: H - (H < 230 ? 24 : 42) + 8, still: () => !tmM && !tmRaf, wait: up ? 350 : 60});
+  const up = r.top < -r.height * .3; if (up) toTop(); feedTime(box, eaters, {top: W > 700 ? 28 : 24, floor: H - (H < 230 ? 24 : 42) + 8, still: () => !tmM && !tmRaf, wait: up ? 350 : 60, few: feedFew()});
 }
 function feedHero(loop) {   // on My fish: the fish in the big tank. loop: on Care the food keeps coming
   const f = curFish(), box = $('hero'), el = box && box.querySelector('.fishmid canvas'); if (!el || !f) return; const W = box.clientWidth, H = box.clientHeight, a = analyse(f), sp = SP.find(s => s.id === f.speciesId), big = W > 700, m0 = heroM;
-  feedTime(box, [{el, id: lookOf(sp, fishNow(a), f.sex), foods: feedFoods(sp.id), disc: isDisc(sp)}], {top: big ? 34 : 26, floor: H - (big ? 60 : 48), loop: loop === true, still: () => heroM === m0, wait: 60});
+  feedTime(box, [{el, id: lookOf(sp, fishNow(a), f.sex), foods: feedFoods(sp.id), disc: isDisc(sp)}], {top: big ? 34 : 26, floor: H - (big ? 60 : 48), loop: loop === true, still: () => heroM === m0, wait: 60, few: loop === true ? 0 : feedFew()});
 }
 // ----- The feed and clean buttons on the tank -----
 // Feed as often as you like. It only fills in the log when a fish is due today, and Clean only when a water change is due; the rest is play, and forgotten when the page is closed.
