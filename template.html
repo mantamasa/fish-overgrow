@@ -2214,7 +2214,6 @@ function init() {
   $('themeBtn').addEventListener('click', toggleTheme);
   applyTheme(document.documentElement.dataset.theme);
   resetInputs();
-  renderFish();
 }
 // ---------- light and dark ----------
 const THEME_ICONS = {dark: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/>',
@@ -3027,14 +3026,15 @@ function addTankPage() {   // the whole page while a tank is being added
       ${customDimsHTML('nt', null, '')}
       <div class="row" style="grid-column: 1 / -1"><button class="btn primary" onclick="addTank()">Save tank</button><button class="btn" onclick="toggleAddTank()">Cancel</button></div></div><div class="hint" id="nt_msg"></div></div>`;
 }
-function tankSays(T, M) {   // short lines under the fish of a tank: what they need grown up, who wants company, who else is in there
+function tankSays(T, M, card) {   // short lines under the fish of a tank: what they need grown up, who wants company, who else is in there
   const {gs, tank} = M; if (!gs.length) return '';
   const one = gs.length === 1 && gs[0].n === 1, needs = one ? 'it needs' : 'they need', now = M.need(0).vol / tank.gal, rec = M.rec && tn(M.rec);
   const out = [M.outgrown === null ? `All grown up, ${needs} about ${volTxt(roundVol(M.peak.vol))} of the ${volTxt(tank.gal)} in here.` :
-    `All grown up, ${needs} about ${volTxt(roundVol(M.peak.vol))} and a ${fp(M.peak.l, M.peak.w)} base, so plan on ${rec ? `a ${/ custom/.test(rec) ? rec.replace(/ custom.*$/, ' custom') : rec} tank` : 'a custom tank or indoor pond'}.${now <= 1 ? ` Right now ${one ? 'it uses' : 'they use'} ${Math.round(now * 100)}% of the room.` : ''}`];
+    `All grown up, ${needs} about ${volTxt(roundVol(M.peak.vol))} and a ${fp(M.peak.l, M.peak.w)} base, so plan on ${rec ? `a ${/ custom/.test(rec) ? rec.replace(/ custom.*$/, ' custom') : rec} tank` : 'a custom tank or indoor pond'}.${now <= 1 && !card ? ` Right now ${one ? 'it uses' : 'they use'} ${Math.round(now * 100)}% of the room.` : ''}`];
   out.push(...gs.filter(g => g.n < g.sp.min_group_size).map(g => `&#9888; ${esc(g.sp.name)} does best in groups of ${g.sp.min_group_size}+ (you have ${g.n}).`));
   const breed = BDB.females.filter(x => !isSample(x) && !x.fishId && x.tankId === T.id && LB.species.some(s => s.id === x.speciesId));
   if (breed.length) out.push(`On Breeding in this tank: ${breed.map(x => `<button type="button" class="linkbtn" onclick="homeBreed('${x.id}')">${esc(x.name)}</button>`).join(', ')}. They are not counted in the space here.${breed.some(x => x.ask) ? ' Tap the name to say if she is already on My fish.' : ''}`);
+  if (card) return `<div class="card hroom"><h2>Room to grow</h2><span class="hbar${now > 1 ? ' o' : ''}" aria-hidden="true"><i style="width:${Math.min(100, Math.max(2, now * 100)).toFixed(0)}%"></i></span><p class="hnow">${now > 1 ? '<b>Too full</b> already' : `<b>${Math.round(now * 100)}%</b> used right now`}</p>${out.map(n => `<p class="hint">${n}</p>`).join('')}</div>`;
   return `<div class="hsays">${out.map(n => `<p class="hint">${n}</p>`).join('')}</div>`;
 }
 function tankRows(T, M) {

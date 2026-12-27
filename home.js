@@ -96,7 +96,8 @@ function homeTabOn(i, still) {   // light up one name, and bring it into view
   [...box.children].slice(0, homeList.length).forEach((x, k) => { x.classList.toggle('on', k === i); x.setAttribute('aria-pressed', k === i); });
   box.scrollTo({left: b.offsetLeft - (box.clientWidth - b.offsetWidth) / 2, behavior: still || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
 }
-let homeShown = null;   // the tank the panel was last drawn for
+const homeWide = window.matchMedia('(min-width: 900px)');   // two columns
+let homeSides = null, homeShown = null;   // the tank the panel was last drawn for
 function homeDetails() {
   const i = homeIndex(), {T, M} = homeList[i], jobs = homeAgenda(homeList[i]), mine = homeFish(M), row = document.querySelector('#homeMore .hfish'), left = row && homeShown === T.id ? row.scrollLeft : 0;
   if (homeShown !== T.id) {   // another tank: back to today
@@ -104,15 +105,20 @@ function homeDetails() {
     if (!T.loose && TDB.sel !== T.id) { TDB.sel = T.id; saveT(); }
     if (row) foldOpen = null;
   }
-  const cards = M.gs.map(g => {
+  const wide = homeWide.matches, cards = M.gs.map(g => {
     const f = g.linked, now = g.at(0), name = esc(f ? f.name : g.sp.name), inner = `<span class="hsq">${smallFish(lookOf(g.sp, now, g.sex), 62)}${g.n > 1 ? `<i>&times;${g.n}</i>` : ''}</span><b>${name}</b><small>${fl(now)}</small>`;
     return f ? `<button type="button" onclick="openFish('${f.id}')">${inner}</button>` : `<div>${inner}</div>`;
   }).join('');
   homeTabs(); homeTabOn(i, homeShown !== T.id && !row);
   $('homeMain').innerHTML = homeLine(jobs) || `<p class="hnone">${M.gs.length ? 'Nothing coming up in this tank.' : 'Nothing to do here yet. Add a fish to get started.'}</p>`;
   $('homeMore').innerHTML = `<div class="sechead"><h2>In this tank</h2>${mine.length ? '<span>Tap a fish to open it</span>' : ''}</div><div class="hfish">${cards}<button type="button" class="addt" onclick="homeAddAsk('${T.id}', this)" aria-label="Add a fish to ${esc(T.name)}"><span class="hsq" aria-hidden="true">+</span><b>Add</b><small>&nbsp;</small></button></div>${
-    T.loose ? `<p class="hint hsays">${esc(mine[0].name)} is not in one of your tanks yet. <button type="button" class="linkbtn" onclick="moveAsk('${mine[0].id}', this)">Choose one</button></p>` : tankSays(T, M)}<div class="tkmix">${mixCard(M)}</div>`;
-  $('homeRows').innerHTML = T.loose ? '' : tankRows(T, M);
+    T.loose ? `<p class="hint hsays">${esc(mine[0].name)} is not in one of your tanks yet. <button type="button" class="linkbtn" onclick="moveAsk('${mine[0].id}', this)">Choose one</button></p>` : wide ? '' : tankSays(T, M)}<div class="tkmix">${mixCard(M)}</div>`;
+  $('homeRoom').innerHTML = wide && !T.loose ? tankSays(T, M, true) : ''; $('homeRows').innerHTML = T.loose ? '' : tankRows(T, M);
+  if (wide) {   // each goes under the side that is shorter, so neither has a big empty space
+    const [a, b] = document.querySelectorAll('.hgrid > div'), tall = c => [...c.children].reduce((h, e) => h + ($('homeRoom') === e || $('homeRows') === e ? 0 : e.offsetHeight), 0), h = [tall(a), tall(b)];
+    const kept = homeSides && homeSides.id === T.id ? homeSides.at : null, at = ['homeRoom', 'homeRows'].map((id, k) => { const e = $(id), i = kept ? kept[k] : +(h[1] < h[0] - 40); (i ? b : a).append(e); h[i] += e.offsetHeight; return i; });
+    homeSides = {id: T.id, at};   // and stays there while you are busy with this tank
+  }
   document.querySelector('#homeMore .hfish').scrollLeft = left; homeShown = T.id;
   document.querySelectorAll('#homeTanks > .hslide').forEach((el, k) => { el.inert = k !== i; });
   const v = $('tanksView'); paintChipFish(v); paintMix(v);
@@ -138,7 +144,7 @@ function renderTanks() {
   v.innerHTML = `<h1 class="vh">My tanks</h1>${lkLamp()}<div class="tmwrap bleed"><div class="htanks" id="homeTanks" role="region" aria-label="Your tanks">${homeList.map(homeSlide).join('')}</div>${tmSlider('tm_sl', TM_REST)}</div>
     <div class="hpanel bleed"><div class="htabs" id="homeTabs" role="group" aria-label="Choose a tank"></div>
     ${sample ? `<p class="samplenote">This is a sample tank so you can look around. ${addHint('fish', 'homeAddFirst')}</p>` : ''}
-    <div class="hgrid"><div id="homeMain" aria-live="polite"></div><div id="homeMore"></div></div><div id="homeRows"></div>
+    <div class="hgrid"><div><div id="homeMain" aria-live="polite"></div><div id="homeRoom"></div>${homeWide.matches ? '<div id="homeRows"></div>' : ''}</div><div><div id="homeMore"></div></div></div>${homeWide.matches ? '' : '<div id="homeRows"></div>'}
     ${sample ? `<p class="samplenote moved">Used this app on another phone or at its old address? Tap Export data there, then Import data here.</p><div class="row fishfoot">${dataButtons()}</div>` : ''}</div>`;
   lkPaint(v); homeList.forEach(({M}, i) => tmFirst($('homeTanks').children[i], M));
   homeShown = null; homeDetails();
@@ -146,27 +152,27 @@ function renderTanks() {
   if (m && sel === homeSel && TMW.gs.length) { $('tm_sl').value = Math.min(m, TMW.horizon); tmRefresh(true); }   // something was changed while looking ahead: stay there
   if (window.scrollY !== y) window.scrollTo(0, y);
 }
-function leaveTanks() { tmReset(); homeStay = false; }   // the next visit starts at today, with the first to outgrow in front
+function leaveTanks() { tmReset(); homeStay = false; homeSides = null; }   // the next visit starts at today, with the first to outgrow in front
 
 // ----- Looking ahead: the slider in the sand -----
 // Before you buy has the same tank and slider for the fish in the shop: tmBar and tmSlide are the ones of the page that is open.
 // Every tank is drawn right to its ruler, from today on. Moving the slider makes the fish grow, and once they need more room the picture zooms out to the tank they need.
-const TM_REST = 'Drag to see them grow', TM_GO = '<svg viewBox="0 0 10 16" aria-hidden="true"><path d="M2 2l6 6-6 6"/></svg>'.repeat(3);
-const tmSlider = (id, words) => `<div class="tmsl"><b id="${id}_t">${words}${TM_GO}</b><input type="range" id="${id}" aria-label="${words}"></div>`;
+const TM_REST = 'Drag to see them grow';
 const tmBar = () => $(curTab === 'buy' ? 'br_sl' : 'tm_sl');
 let TMW = null, tmM = 0;   // the tank in view as tankModel gives it; months ahead on the slider, 0 is today
 let tmAt = 0, tmTo = 0, tmIn = 0, tmRaf = 0, tmPalm = 0, tmAuto = 0;   // tmAt: the month on screen, a moment behind the slider. tmIn: 0 shows their own tank, 1 the one they need. tmPalm: 1 shows the hand, 0 the person
 const palmFor = (M, m) => (m && tankNeeded(M, m) || M.tank).l < 32 ? 1 : 0;
 const tmSlide = () => { if (curTab === 'buy') return $('buySlide'); const i = homeList.findIndex(x => x.M === TMW), t = $('homeTanks'); return i < 0 || !t ? null : t.children[i]; };   // the slide of the tank the slider is for
 // The pill is as wide as the tank, so a thumb often lands on it just to scroll the page. Only a tap or a move sideways counts; a browser's own slider would jump there at once.
-function tmWire() {
-  const sl = tmBar(), pill = sl.parentElement; let hold = null;
-  sl.addEventListener('input', () => { tmStop(); tmRefresh(); });
-  const put = x => { const r = pill.getBoundingClientRect(), v = String(Math.round(Math.max(0, Math.min(1, (x - hold.off - r.left - 26) / (r.width - 52))) * sl.max)); if (sl.value !== v) { sl.value = v; tmRefresh(); } };
+const tmWire = () => pillWire(tmBar(), tmRefresh, tmStop);
+function pillWire(sl, moved, touched = () => {}) {   // the long pill in the sand: moved after every change, touched when somebody takes hold of it
+  const pill = sl.parentElement; let hold = null;
+  sl.addEventListener('input', () => { touched(); moved(); });
+  const put = x => { const r = pill.getBoundingClientRect(), v = String(Math.round(Math.max(0, Math.min(1, (x - hold.off - r.left - 26) / (r.width - 52))) * sl.max)); if (sl.value !== v) { sl.value = v; moved(); } };
   pill.addEventListener('pointerdown', e => {
     if (e.button || hold && hold.id !== e.pointerId) return;
     const r = pill.getBoundingClientRect(), off = e.clientX - r.left - 26 - sl.value / (sl.max || 1) * (r.width - 52), on = Math.abs(off) < 32;   // on: the handle itself, which then keeps its place under the finger
-    hold = {id: e.pointerId, x: e.clientX, off: on ? off : 0, drag: e.pointerType === 'mouse'}; tmStop(); sl.focus({preventScroll: true, focusVisible: false});
+    hold = {id: e.pointerId, x: e.clientX, off: on ? off : 0, drag: e.pointerType === 'mouse'}; touched(); sl.focus({preventScroll: true, focusVisible: false});
     if (hold.drag) { e.preventDefault(); pill.setPointerCapture(e.pointerId); pill.classList.add('held'); put(e.clientX); }
   });
   pill.addEventListener('pointermove', e => {
@@ -290,4 +296,4 @@ function homeAdd(tid) {   // My fish's form, with this tank already chosen
   const pick = $('nf_tank'); if (pick && [...pick.options].some(o => o.value === 't:' + tid)) { pick.value = 't:' + tid; tankPick('nf'); mixPreview('nf'); }
   window.scrollTo(0, 0);
 }
-renderTanks();
+renderFish(); renderTanks();

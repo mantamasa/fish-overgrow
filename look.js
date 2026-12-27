@@ -124,6 +124,9 @@ function lkRuler(cm, soft) {
 
 // − [slider] +
 const lkSlider = (id, label, prev, next, cls = '') => `<div class="lksl timebar ${cls}"><button type="button" id="${prev}" aria-label="Back in time">${icon('minus')}</button><div class="lkslm"><b id="${id}_t">${label}</b><input type="range" id="${id}" aria-label="Drag through time"></div><button type="button" id="${next}" aria-label="Forward in time">${icon('plus')}</button></div>`;
+// the long pill that lies in the sand of a tank
+const TM_GO = '<svg viewBox="0 0 10 16" aria-hidden="true"><path d="M2 2l6 6-6 6"/></svg>'.repeat(3);
+const tmSlider = (id, words) => `<div class="tmsl"><b id="${id}_t">${words}${TM_GO}</b><input type="range" id="${id}" aria-label="${words}"></div>`;
 const lkFill = sl => sl.style.setProperty('--p', `${((sl.value - sl.min) / ((sl.max - sl.min) || 1) * 100).toFixed(2)}%`);
 const lkBox = (label, val, sub = '', cls = '', go = '') => { const t = go ? 'button' : 'div'; return `<${t} class="lkbox ${cls}"${go ? ` type="button" onclick="${go}"` : ''}><small>${label}</small><b>${val}</b>${sub ? `<small class="lks">${sub}</small>` : ''}</${t}>`; };
 const lkCard = (title, sub, go, cls = '') => `<button type="button" class="lkgo ${cls}" onclick="${go}"><span><b>${title}</b><small>${sub}</small></span><i aria-hidden="true">${icon('go')}</i></button>`;
