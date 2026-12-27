@@ -83,7 +83,7 @@ const homeCount = M => M.gs.reduce((a, g) => a + g.n, 0);
 function homeSlide(x, i) {
   const {T, M} = x, [a, b] = homeTitle(x);
   return `<div class="hslide" role="group" aria-label="${esc(T.name)}, tank ${i + 1} of ${homeList.length}"><div class="lktitle"><b>${a}</b> <b class="w2">${b}</b><p class="gt" aria-hidden="true"></p></div>
-    <div class="ltank">${lkArt('lamp', 'data-deep="54"')}<div class="tmbox" data-u="${i}" role="img"><i></i><div class="tmover" aria-hidden="true"></div><div class="hwhen"${isSample(T) || !sideMQ.matches ? '' : ' title="Double-click to change"'}><b>${esc(T.name.replace(' (sample data)', ''))}${isSample(T) ? SAMPLE_TAG : ''}</b><small>${volTxt(M.tank.gal)}${T.id === homeFirst && homeList.length > 1 && M.outgrown > 0 ? ', first to outgrow' : ''}</small></div></div>${murkLayer(T)}${playHTML(T, homeCount(M))}${shareBtn('tank', 'Share this tank', T.id)}<div class="tmrule"></div></div></div>`;
+    <div class="ltank">${lkArt('lamp', 'data-deep="54"')}<div class="tmbox" data-u="${i}" role="img"><i></i><div class="tmover" aria-hidden="true"></div><div class="hwhen"${isSample(T) || !sideMQ.matches ? '' : ' title="Double-click to change"'}><b>${esc(T.name.replace(' (sample data)', ''))}${isSample(T) ? SAMPLE_TAG : ''}</b><small>${volTxt(M.tank.gal)}${T.id === homeFirst && homeList.length > 1 && M.outgrown > 0 ? ', first to outgrow' : ''}</small></div></div>${murkLayer(T)}${playHTML(T, homeCount(M))}${shareBtn('tank', 'Share this tank', T.id)}${tankUnits()}<div class="tmrule"></div></div></div>`;
 }
 // ----- Everything under the tank, for the one in view -----
 // The names of your tanks, thin enough for a few side by side, and a + for another one. The orange circle on the corner: how many things there are to do there today.
@@ -109,12 +109,12 @@ function homeDetails() {
     if (row) foldOpen = null;
   }
   const wide = homeWide.matches, cards = M.gs.map(g => {
-    const f = g.linked, now = g.at(0), name = esc(f ? f.name : g.sp.name), inner = `<span class="hsq">${smallFish(iconOf(g.sp, now, g.sex), 62)}${g.n > 1 ? `<i>&times;${g.n}</i>` : ''}</span><b>${name}</b><small>${fl(now)}</small>`;
+    const f = fishOf(g, T), now = g.at(0), name = esc(g.linked ? f.name : g.sp.name), inner = `<span class="hsq">${smallFish(iconOf(g.sp, now, g.sex), 62)}${g.n > 1 ? `<i>&times;${g.n}</i>` : ''}</span><b>${name}</b><small>${fl(now)}</small>`;
     return f ? `<button type="button" onclick="openFish('${f.id}')">${inner}</button>` : `<div>${inner}</div>`;
   }).join('');
   homeTabs(); homeTabOn(i, homeShown !== T.id && !row); navSoon();
   $('homeMain').innerHTML = homeLine(jobs) || `<p class="hnone">${M.gs.length ? 'Nothing coming up in this tank.' : 'Nothing to do here yet. Add a fish to get started.'}</p>`;
-  $('homeMore').innerHTML = `<div class="sechead"><h2>In this tank</h2>${mine.length ? `<span>${clk('Tap a fish to open it')}</span>` : ''}</div><div class="hfish">${cards}<button type="button" class="addt" onclick="homeAddAsk('${T.id}', this)" aria-label="Add a fish to ${esc(T.name)}"><span class="hsq" aria-hidden="true">+</span><b>Add</b><small>&nbsp;</small></button></div>${
+  $('homeMore').innerHTML = `<div class="sechead"><h2>In this tank</h2>${M.gs.length ? `<span>${clk('Tap a fish to open it')}</span>` : ''}</div><div class="hfish">${cards}<button type="button" class="addt" onclick="homeAddAsk('${T.id}', this)" aria-label="Add a fish to ${esc(T.name)}"><span class="hsq" aria-hidden="true">+</span><b>Add</b><small>&nbsp;</small></button></div>${
     T.loose ? `<p class="hint hsays">${esc(mine[0].name)} is not in one of your tanks yet. <button type="button" class="linkbtn" onclick="moveAsk('${mine[0].id}', this)">Choose one</button></p>` : wide ? '' : tankSays(T, M)}<div class="tkmix">${mixCard(M)}</div>`;
   $('homeRoom').innerHTML = wide && !T.loose ? tankSays(T, M, true) : ''; $('homeRows').innerHTML = T.loose ? '' : tankRows(T, M);
   if (sideMQ.matches) { const mix = document.querySelector('#homeMore .tkmix'); $('homeMix').replaceChildren(mix); const box = $('homeMix').parentElement, none = !mix.childElementCount; box.classList.remove('flip'); box.classList.toggle('nomix', none); box.classList.toggle('flip', !none && $('homeMore').offsetHeight > $('homeMix').firstElementChild.offsetHeight); }   // many fish: the rows go under the other card
@@ -230,7 +230,7 @@ function tmPill(sl, m, words) {   // the words are in the longer part of the bar
   if (say._is !== words) say.innerHTML = say._is = words; pill.classList.toggle('tight', false); if (m) pill.classList.toggle('tight', say.offsetWidth > Math.max(p, 1 - p) * (pill.clientWidth - 52) - 18);
 }
 function tmSizes(slide, M, m) {   // the line under the title: how long everybody is
-  const fit = slide._fit; slide.querySelector('.gt').innerHTML = M.gs.slice(0, fit).map(g => `<span><b>${g.n > 1 ? g.n + ' &times; ' : ''}${esc(g.linked ? g.linked.name : g.sp.name)}</b> <em>${fl(g.at(m))}</em></span>`).join('') + (fit < M.gs.length ? `<span>+${M.gs.length - fit} more</span>` : '');
+  const fit = slide._fit; slide.querySelector('.gt').innerHTML = M.gs.slice(0, fit).map(g => `<span><b>${g.n > 1 ? g.n + ' &times; ' : ''}${esc(g.linked ? g.linked.name : g.sp.name)}</b> <em>${fl(g.at(m))}${wideWord(g.sp)}</em></span>`).join('') + (fit < M.gs.length ? `<span>+${M.gs.length - fit} more</span>` : '');
 }
 function tmCorner(slide) {   // where the tank's name is, so the fish keep off it
   const when = slide.querySelector('.hwhen'), w = Math.max(...[...when.children].map(e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().width; }));

@@ -1,12 +1,12 @@
 // ----- The welcome and the guided tour: shown once to somebody new, and again from Settings -----
-// The page is dimmed except for what a step is about. A card says what it is for, and stays in one place so Next can be tapped again and again.
+// The page is dimmed except for what a step is about. A card says what it is for: it sits next to that thing and points at it.
 // live: what can really be used during a step (true: the ringed thing itself). The rest of the page is covered.
 const TOUR_KEY = 'fishgrow.tour';
 const TOUR = [
-  {tab: 'tanks', spot: '.lktitle', title: 'My tanks', text: () => `This is your tank! The words up top tell you how long your fish will still fit.${ownTanks().length || ownFish().length ? '' : ' These fish are just an example until you add yours.'}`},
+  {tab: 'tanks', spot: '.lktitle', title: 'My tanks', text: () => `This is your tank! These words tell you how long your fish will still fit.${ownTanks().length || ownFish().length ? '' : ' These fish are just an example until you add yours.'}`},
   {tab: 'tanks', demo: 'tm_sl', spot: '.tmsl', live: true, title: 'Watch them grow', text: () => 'Drag this to jump ahead in time. Go on, try it! When your tank gets too small, you\'ll see how big the next one should be.'},
-  {tab: 'tanks', deep: true, spot: '#homeMain .hjob', live: true, title: 'What to do next', murky: true, text: () => tourMurky() ? 'Uh oh, the water is getting dirty! Change it for real, then ' + clk('tap') + ' the button and watch it clear up. Feeding time and bigger tanks show up here too.' : 'Feeding time, water changes, a bigger tank: it\'s all here, the most urgent on top. All done? Just ' + clk('tap') + ' the button. The little food button on the tank feeds them too.'},
-  {tab: 'buy', spot: '#pickName', live: true, title: 'Before you buy', text: () => `Spotted a cute fish at the shop? ${matchMedia('(pointer: fine)').matches ? 'Click' : 'Tap'} here to pick it.`},
+  {tab: 'tanks', deep: true, spot: '#homeMain .hjob', live: true, keep: '.hslide:not([inert]) .tpfeed', title: 'What to do next', murky: true, text: () => tourMurky() ? 'Uh oh, the water is getting dirty! Change it for real, then ' + clk('tap') + ' the button and watch it clear up. Feeding time and bigger tanks show up here too.' : 'Feeding time, water changes, a bigger tank: it\'s all here, the most urgent on top. All done? Just ' + clk('tap') + ' the button. The little food button on the tank feeds them too.'},
+  {tab: 'buy', spot: '#pickName', live: true, keep: '.lktitle', tip: .9, title: 'Before you buy', text: () => `Spotted a cute fish at the shop? ${matchMedia('(pointer: fine)').matches ? 'Click' : 'Tap'} here to pick it.`},
   {tab: 'buy', demo: 'br_sl', spot: '.tmsl', live: true, title: 'See it all grown up', text: () => 'Your turn: drag this and watch it grow! You\'ll see how big it really gets, and the tank it will need.'},
   {tab: 'buy', spot: '#buySize', live: true, title: 'Got a tank already?', text: () => `${matchMedia('(pointer: fine)').matches ? 'Click' : 'Tap'} here and pick it, or type its size. We'll tell you how long your new fish will fit in it.`},
   {tab: 'fish', spot: '.chip.add', menu: '#navAddFish', live: () => DB.fish.length > 1 ? '.chip.add, #hero' : '.chip.add', title: 'My fish', text: () => (sideMQ.matches ? 'Click here to add your fish. All your tanks and fish stay in this menu, so you can jump to any of them.' + (matchMedia('(hover: hover)').matches ? ' Drag a fish to move it to another tank.' : '') : clk('Tap') + ' + to add your fish.') + ' We\'ll tell you how big it is now, and when it needs a bigger tank.' + (phoneMQ.matches ? ' Got more than one? Swipe the tank to see the next.' : '')},
@@ -26,7 +26,7 @@ function tourOpen(at = -1) {
   if (tour) { if (tour.away) tourResume(); return; }
   tourPill(-1); if (formOpen(curTab)) { adding = addingTank = addingFemale = addingFry = false; formStep(); showTab(curTab, true); }
   const el = document.createElement('div'); el.className = 'tour'; el.id = 'tour';
-  el.innerHTML = `<svg class="tourdim" aria-hidden="true"><mask id="tourmask"><rect width="100%" height="100%" fill="#fff"/><rect class="h"/><rect class="h"/><rect class="h"/></mask><rect class="d" width="100%" height="100%" mask="url(#tourmask)"/></svg><div class="tourblock"></div><i class="tourring" aria-hidden="true"></i>${tourHand()}<div class="tourbox" role="dialog" aria-labelledby="tourH" aria-describedby="tourP"></div>`;
+  el.innerHTML = `<svg class="tourdim" aria-hidden="true"><mask id="tourmask"><rect width="100%" height="100%" fill="#fff"/><rect class="h"/><rect class="h"/><rect class="h"/></mask><rect class="d" width="100%" height="100%" mask="url(#tourmask)"/></svg><div class="tourblock"></div><i class="tourring" aria-hidden="true"></i>${tourHand()}<div class="tourbox" role="dialog" aria-labelledby="tourH" aria-describedby="tourP"></div><svg class="tourtail" aria-hidden="true"><path/><polyline/></svg>`;
   tour = {el, n: -1, from: curTab, y: scrollY, pend: false, now: null, raf: 0, last: document.activeElement, sub: fishTab, breed: breedTab, away: false}; tmReset();
   document.body.appendChild(el); document.body.style.overflow = 'hidden'; tour.close = () => tourShut(); popOpened(tour.close);
   el.addEventListener('click', e => {
@@ -212,8 +212,8 @@ function tourStep(n) {
 // Where the clear parts go: the tank of the page, its button in the menu, and the thing the step is about.
 function tourFit(glide) {
   const t = tour; if (!t || t.away) return;
-  const s = TOUR[t.n], box = t.el.querySelector('.tourbox'), W = innerWidth, H = innerHeight, phone = phoneMQ.matches; box.style.cssText = ''; box.dataset.arr = '';
-  if (!s) { t.hot = null; tourCover([]); tourMove([null, null, null], glide); return; }
+  const s = TOUR[t.n], box = t.el.querySelector('.tourbox'), W = innerWidth, H = innerHeight, phone = phoneMQ.matches; box.style.cssText = ''; box.dataset.arr = ''; box.classList.remove('slim');
+  if (!s) { t.el.querySelector('.tourtail').style.display = 'none'; t.hot = null; tourCover([]); tourMove([null, null, null], glide); return; }
   window.scrollTo(0, 0);
   // the page may be zooming in or out right now: measure it as it will be when it stands still
   const v = $(curTab + 'View'), zoom = ['tz-in', 'tz-out', 'tz-lid', 'tz-lamp'].filter(c => v.classList.contains(c)); v.classList.remove(...zoom);
@@ -232,18 +232,31 @@ function tourFit(glide) {
   if (tank) { const top = phone || left ? 0 : bar.y + bar.h; page = {x: x0, y: top, w: W - x0, h: Math.max(tank.y + tank.h, spot && !inMenu ? spot.y + spot.h + 5 : 0) - top}; }
   const raise = up => { const was = window.scrollY; window.scrollTo(0, was + up); up = window.scrollY - was; spot.y -= up; if (nav) nav = at(navE, 3); if (page) { const end = page.y + page.h - up; page.y = Math.max(0, phone || left ? 0 : at(document.querySelector('.menubar')).y + bar.h, 0); page.h = end - page.y; } };   // the menu may move along or stay
   if (spot && !inMenu && spot.y + spot.h > H - 8 && spot.y + spot.h - H < 200) raise(Math.ceil(spot.y + spot.h - H + 10));   // a low screen
-  // the card: just above the menu on a phone, at the bottom on a computer, and next to the button when that is in the top corner
-  const target = s.at ? spot : nav, corner = s.at && !phone || inMenu, bh = box.offsetHeight, bw = box.offsetWidth;
-  let y = phone ? bar.y - bh - 16 : corner && spot ? spot.y + spot.h + 16 : H - bh - 24, x = corner && spot ? Math.min(W - bw - 16, spot.x + spot.w / 2 - bw / 2) : H < 521 && !phone ? W - bw - 16 : x0 + (W - x0 - bw) / 2;
-  if (inMenu && spot) { x = spot.x + spot.w + 24; y = Math.min(H - bh - 16, spot.y + spot.h / 2 - bh / 2); }   // next to the button in the menu
-  if (side) x = spot.x - bw - 24;
-  if (spot && !corner && y < spot.y + spot.h + 6 && y + bh > spot.y - 6 && x < spot.x + spot.w && x + bw > spot.x) {   // never on top of what it is about: move the page up a little, or else the card
-    const up = Math.ceil(spot.y + spot.h + 12 - y);
-    if (!low && up <= (s.tab === 'tanks' ? 240 : 140) && window.scrollY === base) raise(up); else y = spot.y - bh - 14;
-  }
-  y = Math.max(8, y); box.style.left = x + 'px'; box.style.top = y + 'px';
-  const down = phone && target && target.y > y + bh - 4 && target.y - y - bh < 40; if (inMenu && spot) { box.dataset.arr = 'left'; box.style.setProperty('--ay', Math.max(24, Math.min(bh - 24, spot.y + spot.h / 2 - y)) + 'px'); }
-  else if (target && (down || corner)) { box.dataset.arr = down ? 'down' : 'up'; box.style.setProperty('--ax', Math.max(24, Math.min(bw - 24, target.x + target.w / 2 - x)) + 'px'); }
+  // the card: next to what it is about, on the side where it covers least of what you should see, and pointing at it
+  const tail = t.el.querySelector('.tourtail'); tail.style.display = 'none';
+  if (spot) {
+    const fixed = !!(s.at || inMenu), end = phone ? (s.at && spot.y > H / 2 ? spot.y : bar.y) - 10 : H - 8, see = v.querySelectorAll([s.keep, s.demo && '.hslide:not([inert]) .tmrule'].filter(Boolean).join() || 'nothing');
+    const keep = [...see, ...tourLive().filter(e => e.id !== 'hero' && !e.contains(about) && !about.contains(e))].map(e => at(e)).filter(Boolean), room = () => document.documentElement.scrollHeight - H - scrollY;
+    const place = (side, bw, bh) => {
+      const flat = side === 'left' || side === 'right', cx = spot.x + spot.w / 2, cy = spot.y + spot.h / 2, fit = (q, a, b) => Math.max(a, Math.min(b, q)), gap = 20; let bad = 0, x, y;
+      const hits = (r, g = 0) => x < r.x + r.w + g && x + bw > r.x - g && y < r.y + r.h + g && y + bh > r.y - g, cover = r => Math.max(0, Math.min(x + bw, r.x + r.w) - Math.max(x, r.x)) * Math.max(0, Math.min(y + bh, r.y + r.h) - Math.max(y, r.y));
+      if (flat) { y = fit(cy - bh / 2, 8, Math.max(8, end - bh)); x = side === 'right' ? spot.x + spot.w + gap : spot.x - gap - bw; }
+      else { x = fit(cx - bw / 2, x0 + 10, W - bw - 10); y = side === 'up' ? spot.y - gap - bh : spot.y + spot.h + gap; for (let k = 0; k < 2; k++) keep.forEach(r => { if (hits(r, 4)) y = side === 'up' ? r.y - 6 - bh : r.y + r.h + 6; }); }   // a bit further off when something you need is in between
+      const far = side === 'up' ? spot.y - y - bh : side === 'down' ? y - spot.y - spot.h : gap, lift = side === 'down' ? Math.max(0, y + bh - end) : 0, tip = flat ? fit(cy, y + 30, y + bh - 30) : fit(spot.x + spot.w * (s.tip || .5), x + 30, x + bw - 30);
+      if (far > 95) bad += 2; if (lift && (fixed || lift > Math.min(room(), s.tab === 'tanks' ? 240 : 140))) bad += 2; if (y < 6 || x < 6 || x + bw > W - 6 || y + bh - lift > end + 2) bad += 3; if (flat ? tip < spot.y || tip > spot.y + spot.h : tip < spot.x || tip > spot.x + spot.w) bad += 2;
+      if (hits(spot)) bad += 3; keep.forEach(r => { if (hits(r)) bad += 1; });
+      return {side, x, y, bw, bh, far, lift, tip, flat, cost: bad * 1000 + (tank && !s.at ? cover(tank) / (bw * bh) * (s.demo ? 300 : 100) : 0) + lift * .1 + (bw < 400 ? 8 : 0) + {down: 0, right: 3, left: 3, up: 5}[side]};
+    };
+    const sizes = [box.offsetWidth, ...(phone ? [] : [350])].map(w => { box.style.width = w + 'px'; box.classList.toggle('slim', !phone && w <= 360); return [w, box.offsetHeight]; }); let p = sizes.flatMap(([w, h]) => ['down', 'right', 'left', 'up'].map(q => place(q, w, h))).reduce((a, q) => q.cost < a.cost ? q : a);
+    if (p.lift && !fixed) { raise(Math.ceil(p.lift)); keep.forEach((r, i) => { r.y -= p.lift; }); p = place(p.side, p.bw, p.bh); }
+    const x = Math.max(6, Math.min(W - p.bw - 6, p.x)), y = Math.max(8, Math.min(H - p.bh - 8, p.y)); box.classList.toggle('slim', !phone && p.bw <= 360); box.style.width = p.bw + 'px'; box.style.left = x + 'px'; box.style.top = y + 'px'; box.dataset.arr = p.side;
+    // the pointer: from the edge of the card to just before the ring
+    const len = {up: spot.y - y - p.bh, down: y - spot.y - spot.h, left: spot.x - x - p.bw, right: x - spot.x - spot.w}[p.side] - 3, b = 13 + Math.min(5, len / 14), L = len + 3;   // 3 of it lie over the card's own edge
+    if (len > 5) {
+      const q = {up: [[0, 0], [b, L], [2 * b, 0]], down: [[0, L], [b, 0], [2 * b, L]], left: [[0, 0], [L, b], [0, 2 * b]], right: [[L, 0], [0, b], [L, 2 * b]]}[p.side].map(c => c.join(' ')), tl = {up: [p.tip - b, y + p.bh - 3], down: [p.tip - b, y - len], left: [x + p.bw - 3, p.tip - b], right: [x - len, p.tip - b]}[p.side];
+      tail.style.cssText = `left:${tl[0].toFixed(1)}px;top:${tl[1].toFixed(1)}px;width:${(p.flat ? L : 2 * b).toFixed(1)}px;height:${(p.flat ? 2 * b : L).toFixed(1)}px;--tc:${{up: '0 -30px -30px', down: '-30px -30px 0', left: '-30px -30px -30px 0', right: '-30px 0 -30px -30px'}[p.side]}`; tail.children[0].setAttribute('d', `M${q.join('L')}Z`); tail.children[1].setAttribute('points', q.join());
+    }
+  } else { box.style.left = x0 + (W - x0 - box.offsetWidth) / 2 + 'px'; box.style.top = Math.max(8, (phone ? bar.y : H) - box.offsetHeight - 16) + 'px'; }
   t.hot = [nav, s.live ? null : spot]; tourMove([page, nav, spot], glide);
   tourCover(tourLive().map(e => { const r = e.getBoundingClientRect(); return {x: r.x, y: r.y, w: r.width, h: r.height}; }));
 }

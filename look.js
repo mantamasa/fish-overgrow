@@ -264,7 +264,7 @@ function navDraw() {
   const page = infoOpen ? '' : curTab, mine = page === 'fish' && !adding ? DB.sel : null, link = mine && fishLink(DB.fish.find(f => f.id === mine) || {}), here = page === 'tanks' && !addingTank ? homeSel : link ? link.T.id : null;
   const many = list.reduce((n, x) => n + x.M.gs.length, 0) > 8;   // then only the tank you are in shows its fish
   const row = (g, T) => {
-    const f = g.linked || (isSample(T) && DB.fish.find(x => isSample(x) && x.speciesId === g.sp.id)), name = esc(g.linked ? g.linked.name : g.sp.name), on = f && f.id === mine;
+    const f = fishOf(g, T), name = esc(g.linked ? g.linked.name : g.sp.name), on = f && f.id === mine;
     return `<button type="button" class="nvs${on ? ' on' : ''}"${on ? ' aria-current="true"' : ''} aria-label="${name}${g.n > 1 ? `, ${g.n}` : ''}" title="${name}${g.linked && !isSample(f) ? '&#10;Drag to move it, double-click to rename it' : ''}"${g.linked && !isSample(f) ? ` data-f="${f.id}"` : ''} data-k="${f ? f.id : T.id + g.sp.id}" onclick="${f ? `navFish('${f.id}')` : `navTank('${T.id}')`}">${smallFish(iconOf(g.sp, g.at(0), g.sex), 38)}<span>${name}</span>${g.n > 1 ? `<small>&times;${g.n}</small>` : ''}</button>`; };
   const group = (id, name, xs, go) => {
     const todo = xs.reduce((n, x) => n + toDoN(x), 0), on = xs.some(x => x.T.id === here), fish = xs.flatMap(x => x.M.gs.map(g => row(g, x.T))), up = !fish.length || (id in navFolds ? navFolds[id] : !many || on || xs.some(x => x.M.gs.some(g => g.linked && g.linked.id === mine)));

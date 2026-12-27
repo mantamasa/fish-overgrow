@@ -251,7 +251,7 @@ function stepBreed(d) {   // the arrows: the next group in Fry, the next mother 
 function breedStage({unit, big, note = '', pills = [], body, share, label, cls = ''}) {
   const list = breedTab === 'fry' ? fryGroups().map(g => g.b) : mothers(), arrows = list.length < 2 && (breedTab !== 'fry' || list.includes(curBrood(curFemale())) || !list.length) ? '' : `<button type="button" class="lkarr l" onclick="stepBreed(-1)" aria-label="Previous">${icon('back')}</button><button type="button" class="lkarr r" onclick="stepBreed(1)" aria-label="Next">${icon('next')}</button>`;
   return `<div class="fstage bleed"><div class="lk in ${cls}" role="group" aria-label="${esc(label)}">${lkArt('look')}${body}<div class="lkmon"><small>${unit}</small><b>${big}</b>${note ? `<em>${note}</em>` : ''}</div>
-    <div class="lkpills">${pills.filter(Boolean).map((p, i) => `<span class="lkpill${i ? ' b' : ''}">${p}</span>`).join('')}</div>${share === false ? '' : shareBtn('breed', share || 'Share a breeding card')}${arrows}</div><i class="lkledge"></i></div>`;
+    <div class="lkpills">${pills.filter(Boolean).map((p, i) => `<span class="lkpill${i ? ' b' : ''}">${p}</span>`).join('')}</div>${share === false ? '' : shareBtn('breed', share || 'Share a breeding card')}${tankUnits()}${arrows}</div><i class="lkledge"></i></div>`;
 }
 // a fish w wide, or less when it is a tall one. i: which one it is in the tank (the big one is 0), so that each bobs at its own moment and pace
 const breedFish = (id, w, tall, i = 0) => { const b = spriteBox(id), t = 3.7 + i * .37 % 1.1; return lkFish(id, Math.min(w, tall * b.w / b.h), 'bobs', `animation-duration:${t.toFixed(2)}s;animation-delay:${(-t * (i * .618 % 1)).toFixed(2)}s`); };

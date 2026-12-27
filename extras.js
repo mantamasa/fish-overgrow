@@ -215,6 +215,7 @@ let plusFrom = null;   // what gets the keyboard back when the pop-up closes, if
 function plusShut() {
   const ov = $('plusov'); if (!ov) return;
   ov.remove(); document.body.style.overflow = ''; popDone(); (plusFrom && plusFrom.isConnected ? plusFrom : $(phoneMQ.matches ? 'logBtn' : 'plusBtn')).focus({preventScroll: true}); plusFrom = null;
+  if (importSay) { const done = importSay; importSay = null; done(null); }   // the question about an imported file was closed
 }
 // The fish you are looking at, if any: it is already ticked when the question comes up.
 function plusHere() {
@@ -603,6 +604,15 @@ function breedCard(f, size) {   // size: the "expanded art" card
     }});
 }
 // The round button in the corner of a tank. kind: fish, tank (with its id) or breed.
+// Computers: two round buttons in the corner of every tank, to switch cm / in and L / gal right there. Elsewhere the switches are in Settings.
+const tankUnits = () => { const b = (k, now, say) => `<button type="button" class="tkunit" data-k="${k}" onclick="flipUnit('${k}')" aria-label="${say}" title="${say}">${now}</button>`;
+  return `<div class="tkunits">${b('u', unit, unit === 'cm' ? 'Centimetres. Click for inches' : 'Inches. Click for centimetres')}${b('v', vunit, vunit === 'L' ? 'Litres. Click for gallons' : 'Gallons. Click for litres')}</div>`; };
+function flipUnit(k) {
+  const id = {tanks: 'tm_sl', fish: 'h_sl', buy: 'br_sl'}[curTab], was = $(id) && $(id).value, y = scrollY;
+  document.querySelector(k === 'u' ? `#units [data-u="${unit === 'cm' ? 'in' : 'cm'}"]` : `#vunits [data-v="${vunit === 'L' ? 'gal' : 'L'}"]`).click();
+  const sl = $(id); if (sl && was && sl.value !== was) { sl.value = was; sl.dispatchEvent(new Event('input', {bubbles: true})); }   // the slider stays where it was
+  window.scrollTo(0, y); const b = [...document.querySelectorAll(`.tkunit[data-k="${k}"]`)].find(x => x.getClientRects().length && !x.closest('[inert]')); if (b) b.focus({preventScroll: true});
+}
 const shareBtn = (kind, what, id = '') => `<button type="button" class="sharebtn" onclick="shareIt(this, '${kind}', '${id}')" aria-label="${what}" title="${what}">${SHARE_ART}</button>`;
 let cardSize = localStorage.getItem('fishgrow.card') === 'size';   // every card comes in two kinds: the normal one, and the expanded art one that is true to size
 function cardFor(kind, id) {

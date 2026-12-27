@@ -71,6 +71,7 @@ function paintChipFish(root) {
   root.querySelectorAll('canvas.chipfish').forEach(c => { const b = fishBitmap(c.dataset.sp, +c.dataset.w); c.width = b.width; c.height = b.height; c.getContext('2d').drawImage(b, 0, 0); });
 }
 const ICONS = {
+  swap: '<path d="M4 9h14l-4-4M20 15H6l4 4"/>',
   ruler: '<path d="M3.5 16.5 16.5 3.5l4 4-13 13z"/><path d="m7.5 12.5 2 2M10.5 9.5l2 2M13.5 6.500l2 2"/>',
   tank: '<rect x="3" y="5" width="18" height="14" rx="2.500"/><path d="M3 10c3-1.6 6 1.6 9 0s6-1.6 9 0"/>',
   fish: '<path d="M3 12c3-5 9-6 13-1l5-4v10l-5-4c-4 5-10 4-13-1z"/>',
@@ -241,7 +242,7 @@ function drawHero() {
     lkFill(sl); $('h_sl_t').textContent = s.m === 0 ? 'Today, drag through time' : fishTab === 'tank' ? `${s.label}, ${dateAt(s.m)}` : s.label;
     $('h_prev').disabled = s.m <= -T.got + .05; $('h_next').disabled = s.m >= T.H - .01;
   }
-  $('hero').setAttribute('aria-label', `${f.name}, ${s.label.toLowerCase()}, ${fl(s.cm)} long${$('hero').querySelector('.crack') ? ', longer than its tank, so the glass is cracked' : ''}`);
+  $('hero').setAttribute('aria-label', `${f.name}, ${s.label.toLowerCase()}, ${fl(s.cm)} ${isDisc(SP.find(x => x.id === f.speciesId)) ? 'wide' : 'long'}${$('hero').querySelector('.crack') ? ', bigger than its tank, so the glass is cracked' : ''}`);
 }
 // Behind the glass, right to the scale of the fish: a hand (palm 1) or a person (palm 0), and a bit of both in between. x: the middle, px: pixels per cm, y0: the head stays below this.
 function heroWho(box, body) {
@@ -296,27 +297,29 @@ function scalePic(dt = 0) {   // one picture, a moment behind the slider. True w
   const seen = {l: SC.l, w: SC.w, h: SC.h}, px = W / (seen.l * 2.54), o0 = SC.in ? ownBox(T, seen, W, floor + 4) : null, own = o0 && !o0.same ? o0 : null;
   heroWho(box, (W, H, t, f) => whoLooks(W, f, seen, SC.palm)); box.style.setProperty('--in', SC.in.toFixed(3));
   box.querySelector('.scover').innerHTML = own ? `<i class="tmown" style="left:${own.x}px;top:${own.y}px;width:${own.w}px;height:${own.h - 5}px"></i>` : '';
-  const size = (id, cm, w1, h1) => { const b = spriteBox(id), w = drawnCm(id, cm) * px, h = w * b.h / b.w, q = Math.min(1, w1 / w, h1 / h); return {id, b, w: w * q, h: h * q, cut: q < 1}; };
+  const size = (id, cm, w1, h1) => { const b = spriteBox(id), w = drawnCm(id, cm) * px, h = w * b.h / b.w, q = Math.min(1, w1 * spanOf(id) / w, h1 / h); return {id, b, w: w * q, h: h * q, cut: q < 1}; };
   const put = (cls, z, x, y) => { const el = box.querySelector('.' + cls), bmp = fishBitmap(z.id, Math.max(3, Math.min(Math.round(z.w), z.b.w))); el.width = bmp.width; el.height = bmp.height; el.getContext('2d').drawImage(bmp, 0, 0); el.style.cssText = `left:${(x - z.w / 2).toFixed(1)}px;top:${(y - z.h / 2).toFixed(1)}px;width:${z.w.toFixed(1)}px`; el.hidden = false; };
   const say = (cls, text, x, y) => { const e = box.querySelector('.' + cls); e.hidden = !text; if (!text) return; if (e.textContent !== text) e.textContent = text; const w = e.offsetWidth; e.style.left = Math.max(12, Math.min(W - w - 12, x - w / 2)) + 'px'; e.style.top = y + 'px'; };
   // the fish itself: in the open water, clear of its old tank where there is room for that
   const me = size(lookOf(sp, SC.cm, f.sex), SC.cm, W * .95, (floor - top) * .97), free = own && own.y - words > me.h + 10, aside = own && own.x > me.w + 26;
-  const cap = v => Math.max(me.h > floor - words ? top + me.h / 2 : words + me.h / 2, Math.min(floor - 4 - me.h / 2, v)), x1 = aside ? Math.max(me.w / 2 + 8, Math.min(own.x - 12 - me.w / 2, Math.max(own.x / 2, me.w / 2 + (big ? 84 : 58)))) : W * .5, y1 = cap(free && !aside ? (words + own.y) / 2 - 4 : words + (floor - words) * .46);
+  let x1 = aside ? Math.max(me.w / 2 + 8, Math.min(own.x - 12 - me.w / 2, Math.max(own.x / 2, me.w / 2 + (big ? 84 : 58)))) : W * .5;
+  const cap = v => Math.max(me.h > floor - words ? top + me.h / 2 : words + me.h / 2, Math.min(floor - 4 - me.h / 2, v)), y1 = cap(free && !aside ? (words + own.y) / 2 - 4 : words + (floor - words) * .46);
+  if (me.w > W * .95) x1 = W * .975 - me.w / 2;   // a ray whose tail does not fit any more: the disc stays in the picture
   if (SC.x === null) { SC.x = x1; SC.y = y1; } SC.x += (x1 - SC.x) * k; SC.y += (y1 - SC.y) * k; if (Math.hypot(x1 - SC.x, y1 - SC.y) < .6) { SC.x = x1; SC.y = y1; } else busy = true;
   put('sfish', me, SC.x, SC.y);
   const cv = box.querySelector('.sfish'); cv.dataset.look = me.id; if (!own) { const p = noseAt(cv, isDisc(sp)); SC.nose = {x: Math.min(.95, p.x / W), y: p.y / H}; }
   crackGlass(box, cv, SC.cm, T, own ? {x: own.x, y: own.y, w: own.w, h: own.h - 5} : {x: 0, y: 0, w: W, h: H}, SC.nose || {x: .93, y: .5});
   // its adult size around it, as long as it is not there yet
   const line = box.querySelector('.sadult'), z = size(lookOf(sp, Linf, f.sex), Linf, W * .93, floor - words - 24), grown = SC.cm / Linf >= .93 || me.w > z.w * .9; line.toggleAttribute('hidden', grown);
-  if (!grown) { const x = Math.max(z.w / 2 + W * .03, Math.min(W * .97 - z.w / 2, SC.x)), y = Math.max(words + 22 + z.h / 2, Math.min(floor - 3 - z.h / 2, SC.y));
+  if (!grown) { const x = Math.min(W * .97 - z.w / 2, Math.max(z.w / 2 + W * .03, SC.x)), y = Math.max(words + 22 + z.h / 2, Math.min(floor - 3 - z.h / 2, SC.y));
     line.setAttribute('viewBox', `0 0 ${z.b.w} ${z.b.h}`); line.style.cssText = `left:${(x - z.w / 2).toFixed(1)}px;top:${(y - z.h / 2).toFixed(1)}px;width:${z.w.toFixed(1)}px;height:${z.h.toFixed(1)}px`; if (line._id !== z.id) { line._id = z.id; line.innerHTML = `<path d="${fishLine(z.id)}"/>`; }
-    say('sadult_t', `Adult, ${fl(Linf)}${z.cut && drawnCm(z.id, Linf) * px > W ? ', longer than this tank' : ''}`, x, y - z.h / 2 - 23);
+    say('sadult_t', `Adult, ${fl(Linf)}${wideWord(sp)}${z.cut && Linf * px > W ? `, ${isDisc(sp) ? 'wider' : 'longer'} than this tank` : ''}`, x, y - z.h / 2 - 23);
   } else say('sadult_t', '');
   // and as it is today: in its own tank once that is the smaller one
   const away = Math.abs(SC.cm / F.now - 1) > .06, now = away ? size(lookOf(sp, F.now, f.sex), F.now, own ? Math.min(W * .5, own.w - 16) : W * .5, Math.min((floor - words) * .5, own ? own.h - 14 : 1e4)) : null, tag = box.querySelector('.sown_t'); tag.hidden = !own;
   const out = own && (own.h < 74 || own.w < tag.offsetWidth + 20 || now && own.h < now.h + 50), x0 = own ? own.x + 10 : 16;   // out: no room in the box for the name of the tank, so it goes above it
   if (own) { tag.style.left = `${out ? Math.max(12, Math.min(W - tag.offsetWidth - 12, own.x + own.w / 2 - tag.offsetWidth / 2)) : own.x + 9}px`; tag.style.top = `${out ? own.y - 30 : floor - 33}px`; }
-  if (now) { const y = floor - now.h / 2 - (own ? out ? 9 : 42 : 12); put('stoday', now, x0 + now.w / 2, y); const e = box.querySelector('.stoday_t'); say('stoday_t', `Today, ${fl(F.now)}`, 0, y - 11); e.style.left = `${x0 + now.w + 8}px`; if (own && x0 + now.w + 14 + e.offsetWidth > own.x + own.w) e.hidden = true; } else { box.querySelector('.stoday').hidden = true; say('stoday_t', ''); }
+  if (now) { const y = floor - now.h / 2 - (own ? out ? 9 : 42 : 12); put('stoday', now, x0 + now.w / 2, y); const e = box.querySelector('.stoday_t'); say('stoday_t', `Today, ${fl(F.now)}${wideWord(sp)}`, 0, y - 11); e.style.left = `${x0 + now.w + 8}px`; if (own && x0 + now.w + 14 + e.offsetWidth > own.x + own.w) e.hidden = true; } else { box.querySelector('.stoday').hidden = true; say('stoday_t', ''); }
   const rule = $('fstage').querySelector('.lkrule'); if (rule) rule.outerHTML = lkRuler(seen.l * 2.54, busy);
   return busy;
 }
@@ -350,7 +353,7 @@ function wireHero() {
 const noLength = () => !($('lg_size') && $('lg_size').value);
 wireSwipe('fishView', {   // in the tank: the next fish, and round again at both ends. The tank stays, the fish and the words about it move
   ready: (v, at) => DB.fish.length > 1 && at.closest('#hero') && noLength(),
-  panes: v => v.querySelectorAll('#hero > :not(.lkart, .tmwho, .scover, .lkarr, .tmsl, .sharebtn, .tplay, .tpnote, .tmurk)'),
+  panes: v => v.querySelectorAll('#hero > :not(.lkart, .tmwho, .scover, .lkarr, .tmsl, .sharebtn, .tkunits, .tplay, .tpnote, .tmurk)'),
   step: go => { const n = DB.fish.length; selectFish(DB.fish[(DB.fish.findIndex(x => x.id === DB.sel) + go + n) % n].id); }
 }, {   // anywhere else: the next tab
   ready: v => v.querySelector('.fpane') && noLength(),
@@ -421,7 +424,7 @@ function stepFish(d) {   // the arrows on the tank: the next fish, and round aga
 }
 const fishArrows = () => DB.fish.length < 2 ? '' : `<button type="button" class="lkarr l" onclick="stepFish(-1)" aria-label="Previous fish">${icon('back')}</button><button type="button" class="lkarr r" onclick="stepFish(1)" aria-label="Next fish">${icon('next')}</button>`;
 function fishStage(f, F) {
-  const murk = murkLayer(fishTankOf(f)), end = `${fishArrows()}</div>`;
+  const murk = murkLayer(fishTankOf(f)), end = `${tankUnits()}${fishArrows()}</div>`;
   if (fishTab === 'tank') return `<div class="lk in scale" id="hero" role="group">${lkArt('look')}<svg class="tmwho" aria-hidden="true"></svg><div class="scover" aria-hidden="true"></div><svg class="sadult" aria-hidden="true" hidden></svg><canvas class="lkf stoday" hidden></canvas><canvas class="lkf sfish bobs"></canvas>${murk}
       <div class="lkmon sm"><small id="h_unit"></small><b id="h_age"></b></div><div class="lkpills"><span class="lkpill" id="fk_fit"></span></div><span class="lktag sadult_t" hidden></span><span class="lktag stoday_t" hidden></span><b class="tmtag own sown_t" hidden>${F.link ? esc(F.link.T.name) : 'Its tank'}, ${volTxt(F.A.tank.gal)}</b>${tmSlider('h_sl', 'Drag to see it grow')}${end}${lkRuler(F.A.tank.l * 2.54)}`;
   if (fishTab === 'growth') return growStage(f, F, murk + end);
@@ -436,7 +439,7 @@ function growStage(f, F, end) {
   const {A, sp, at, now, need, q} = F, W = stageW(), big = W > 640, H = big ? 500 : 372, steps = big ? [0, 6, 12, 18, 24] : [0, 12, 24], len = m => m ? Math.max(now, at(m)) : now;
   const over = need && q.p50 <= 0, lim = over ? (A.Lc > 0 && A.Lc < now ? A.Lc : now * .86) : need ? Math.max(now, at(q.p50)) : A.Lc, last = len(24), hiCm = Math.max(last, Math.min(lim, last * 1.5));
   const ids = steps.map(m => lookOf(sp, len(m), f.sex)), boxes = ids.map(spriteBox), wide = steps.map((m, i) => drawnCm(ids[i], len(m)));
-  const x = m => (big ? .1 : .15) * W + m / 24 * W * (big ? .78 : .68), px = Math.min(W * (big ? .19 : .3) / Math.max(...wide), (big ? 130 : 84) / Math.max(...wide.map((w, i) => w * boxes[i].h / boxes[i].w)));
+  const x = m => (big ? .1 : .15) * W + m / 24 * W * (sideMQ.matches ? !big ? .6 : W < 720 ? .64 : .68 : big ? .78 : .68), px = Math.min(W * (big ? .19 : .3) / Math.max(...wide), (big ? 130 : 84) / Math.max(...wide.map((w, i) => w * boxes[i].h / boxes[i].w)));
   const y0 = H - (big ? 96 : 84), y1 = big ? 132 : 116, y = cm => y0 - cm / hiCm * (y0 - y1), line = Math.max(big ? 112 : 92, y(Math.min(lim, hiCm)));
   const pts = Array.from({length: 49}, (_, i) => `${i ? 'L' : 'M'}${x(i / 2).toFixed(1)} ${y(len(i / 2)).toFixed(1)}`).join('');
   const fish = steps.map((m, i) => { const w = Math.max(12, wide[i] * px), h = w * boxes[i].h / boxes[i].w, X = Math.max(12, Math.min(W - w - 12, x(m) - w / 2)), Y = y(len(m)) - h / 2, out = len(m) > lim * 1.001; return `${lkFish(ids[i], w, 'at', `left:${X.toFixed(1)}px;top:${Y.toFixed(1)}px`)}<span class="gtag${out ? ' o' : ''}" style="left:${(X + w / 2).toFixed(1)}px;top:${(Y + h + 4).toFixed(1)}px">${fl(len(m))}</span><span class="lktag gw" style="left:${x(m).toFixed(1)}px">${m === 0 ? 'Now' : m % 12 ? m + ' months' : m === 12 ? '1 year' : '2 years'}</span>`; }).join('');
@@ -497,7 +500,7 @@ function tankView(f, F) {
   const report = `<div class="sheet"><div class="shead"><span>${esc(f.name)} today</span><span>${showDate(todayISO())}</span></div>
       ${row('ruler', lenWord(sp), last ? 'Last logged ' + showDate(last.date) : 'Estimated from its starting size', fl(now))}
       ${row('tank', 'Tank', 'Current home', volTxt(A.tank.gal))}
-      ${F.G ? row('fish', 'Tankmates', 'Counted in the dates above', F.G.gs.reduce((a, g) => a + g.n, 0) - f.count) : row('fish', 'Tank limit', 'Longest fish it can hold', A.Lc > 0 ? fl(A.Lc) : 'None')}
+      ${F.G ? row('fish', 'Tankmates', 'Counted in the dates above', F.G.gs.reduce((a, g) => a + g.n, 0) - f.count) : row('fish', 'Tank limit', isDisc(sp) ? 'Widest ray it can hold' : 'Longest fish it can hold', A.Lc > 0 ? fl(A.Lc) : 'None')}
       ${row('need', 'Needs today', `At least a ${fp(sp.length_multiplier * now / 2.54, sp.width_multiplier * now / 2.54)} base`, volTxt(F.space))}
       ${row('up', 'Adult needs', F.G ? 'Everyone, fully grown' : 'When fully grown', volTxt(plan.mega.gal))}</div>`;
   const by = q.p50 <= 0 ? 'now' : `by ${dateAt(q.p50)}`, next = P.steps.find(s => !s.own);   // the button names the tank that comes next in the list
@@ -657,7 +660,7 @@ function renderFish() {
   // keep half-typed form values across re-renders
   const keep = {}; v.querySelectorAll('input,select').forEach(el => { if (el.id) keep[el.id] = el.value; });
   syncTanks();
-  if (!DB.fish.length) DB.fish = [sampleFish()];
+  if (!DB.fish.length) DB.fish = sampleFish();
   const f = DB.fish.find(x => x.id === DB.sel) || DB.fish[0], only = !hasOwn(DB.fish);
   DB.sel = f.id;
   const showForm = adding;
@@ -665,7 +668,7 @@ function renderFish() {
   const F = showForm ? null : fishFacts(f);
   const head = (ask, sub, pic) => `<div class="vhead"><div><h1>My fish</h1>${ask ? `<p class="ask-h">${ask}</p>` : ''}<p class="sub">${sub}</p></div>${pic ? `<div class="ava">${smallFish(pic, 50)}</div>` : ''}</div>`;
   const chips = () => `<div class="chips">${DB.fish.map(x => { const on = x.id === f.id;
-    return `<button type="button" class="chip${on ? ' on' : ''}" aria-pressed="${on}" aria-label="${esc(x.name)}" title="${esc(x.name)}" onclick="selectFish('${x.id}')">${smallFish(lookNow(x), 34)}${on ? `<span>${esc(lidName(x.name))}</span>` : ''}${isSample(x) ? SAMPLE_TAG : ''}</button>`; }).join('')}</div>`;
+    return `<button type="button" class="chip${on ? ' on' : ''}" aria-pressed="${on}" aria-label="${esc(x.name)}" title="${esc(x.name)}" onclick="selectFish('${x.id}')">${smallFish(lookNow(x), 34)}${on ? `<span>${esc(lidName(x.name))}</span>` : ''}${on && isSample(x) ? SAMPLE_TAG : ''}</button>`; }).join('')}</div>`;
 
   if (showForm) {
     let h = head('', 'Each fish gets its own growth curve, tank plan and care notes.');
@@ -684,7 +687,7 @@ function renderFish() {
     v.innerHTML = h; v.classList.add('plainpage'); restore(v, keep); paintChipFish(v); return;
   }
 
-  const kind = `${esc(kindOf(F.sp, f.sex))} &middot; about ${fmtAge(F.age).replace('about ', '')} old${mumOf(f.id) ? ` &middot; <button type="button" class="linkbtn" onclick="homeBreed('${mumOf(f.id).id}')">Breeding</button>` : ''}`;
+  const kind = `${kindOf(F.sp, f.sex) === f.name ? '' : esc(kindOf(F.sp, f.sex)) + ' &middot; '}about ${fmtAge(F.age).replace('about ', '')} old${mumOf(f.id) ? ` &middot; <button type="button" class="linkbtn" onclick="homeBreed('${mumOf(f.id).id}')">Breeding</button>` : ''}`;
   let h = `<h1 class="vh">My fish: ${esc(f.name)}</h1>` + lkLid(sideMQ.matches ? '' : chips(), '', `${sideMQ.matches ? '' : '<button type="button" class="chip add" onclick="toggleAdd()" aria-label="Add a fish">+</button>'}<button type="button" class="lkic" onclick="fishEdit()" aria-label="Edit ${esc(f.name)}" title="Edit">${icon('pen')}</button>`) + `<div class="fstage bleed" id="fstage">${fishStage(f, F)}${fishTab === 'tank' ? '' : '<i class="lkledge"></i>'}</div>`;
   h += `<div class="subtabs" role="group" aria-label="View">${FISH_TABS.map(([k, t]) => `<button type="button" class="${k === fishTab ? 'on' : ''}" aria-pressed="${k === fishTab}" onclick="setFishTab('${k}')">${t}</button>`).join('')}</div>`;
   let notes = `<p class="fsub"><b>${esc(f.name)}</b> &middot; ${kind}</p>`;
