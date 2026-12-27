@@ -3,6 +3,13 @@
 const REFS = (/*REFERENCES*/{sections: []}).sections;
 const INFO = {about: () => aboutPage(), references: () => refsPage(), contact: () => aboutPage()};
 let infoOpen = null, infoFrom = null;   // which page is open, and how far down the last screen was
+// The people whose ideas are in the app: shown on both pages.
+const THANKS = [
+  ['My brother, Arsena E', ['for the idea of picking a fish from pictures', 'for the tank pictures and the upgrade timeline', 'for the warning about how much space and money a megatank takes', 'for making the forms easier to fill in', 'for the idea of the welcome tour']],
+  ['Phoebe F', ['for the idea of one simple menu at the bottom on phones', 'for the headline on every page', 'for the back to top button']],
+  ['Rafersa "Echa" N', ['for the whole breeding tracker idea: when fry are due, and when to keep them apart from the adults']],
+  ['Adrian', ['for the idea of finding out which fish you have from a photo (not in the app yet)']]];
+const thanksCard = () => `<div class="card thanks"><h2>Special thanks to</h2>${THANKS.map(([who, why]) => `<h3>${who}</h3><ul class="refown">${why.map(w => `<li>${w}</li>`).join('')}</ul>`).join('')}</div>`;
 const aboutPage = () => `<h1 tabindex="-1">About</h1><div class="card about"><div class="aboutfish" aria-hidden="true">${['florida-gar', 'red-tail-catfish', 'endlicheri-bichir'].map(id => `<canvas data-sp="${id}"></canvas>`).join('')}</div>
   <p>Hi, I'm Prana. Thanks for checking this out.</p>
   <p>I graduated from the University of British Columbia (UBC) in Natural Resources Conservation, and I'm now doing my master's in Business Analytics there.</p>
@@ -12,7 +19,7 @@ const aboutPage = () => `<h1 tabindex="-1">About</h1><div class="card about"><di
   <p>So I made this, with help from my brother and some amazing friends. You pick a fish, and it'll show you how big it's likely to get, how fast it'll grow, and roughly when you'll need a bigger tank. It's meant to be something you check before buying a fish, but you can also use it to keep track of a fish you already have and plan your next tank upgrade.</p>
   <p>It's just a side project, and I'm not making money off it (for now anyway, until I need more money for more fish). Mostly, I'd just like to see fewer fish stuck in tanks they've outgrown.</p>
   <p>Thanks for using it! If you have any ideas, spot something that looks off, or just want to share your fish, feel free to reach out.</p>
-  <p class="sign">Prana</p></div>${contactCard()}`;
+  <p class="sign">Prana</p></div>${thanksCard()}${contactCard()}`;
 // The app has no server, so Web3Forms (web3forms.com) turns a message into an email. It keeps a copy for as long as the form settings there say (3 years unless changed).
 const MAIL = 'cardinalpajama@gmail.com', MAIL_KEY = '5aa0dbfb-84b0-4ab4-a0c7-8863c6ceb524';   // the Web3Forms key is meant to be public: all it can do is send a message to MAIL
 let draft = {msg: '', from: ''}, sending = false, sendNo = 0;   // what was typed stays if you look at another page first
@@ -74,7 +81,8 @@ const refsPage = () => `<h1 tabindex="-1">References</h1><p class="sub">The scie
     <li>Light feeding at ${Math.round((1 - FEED_PACE.light) * 100)}% slower and Heavy at ${Math.round((FEED_PACE.heavy - 1) * 100)}% faster.</li>
     <li>How long and wide a tank should be for each fish, and how much water it needs.</li>
     <li>When a fish is small enough to be eaten by another.</li>
-    <li>Tank prices.</li></ul></div>`;
+    <li>Tank prices.</li></ul></div>
+  ${thanksCard()}`;
 function openInfo(id) {
   if (!infoOpen) infoFrom = window.scrollY;
   leaveNo++;   // a tab tapped just before no longer opens on top of this

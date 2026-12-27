@@ -685,6 +685,7 @@
   .reflist details { margin: 8px 0 0 1.6em; font-size: .88rem; } .reflist summary { padding: 11px 0; font-weight: 700; cursor: pointer; }
   .reflist .refpages { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0 12px; } .reflist .refpages li { margin: 0; padding: 0; } .reflist .refpages li::before { display: none; }
   .refpages a { display: block; padding: 8px 0; }
+  .thanks h3 { margin: 16px 0 0; font-size: 1.02rem; font-weight: 800; color: var(--ink); } .thanks h2 + h3 { margin-top: 4px; }
   .contact { scroll-margin-top: 14px; } .contact h2:focus { outline: none; }
   .contact p { margin: 0 0 14px; line-height: 1.5; } .contact a { font-weight: 700; overflow-wrap: anywhere; } .contact .hint { margin-bottom: 0; }
   .contact textarea, .contact input[type=email] { box-sizing: border-box; display: block; width: 100%; min-height: 48px; margin: 0 0 14px; padding: 11px 14px; border: 1px solid var(--line-hi); border-radius: 16px; background: var(--field); color: var(--ink); font: inherit; font-size: 1rem; }
