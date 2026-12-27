@@ -65,6 +65,16 @@
      "pages": "fishbase.se"
     },
     {
+     "ref": "Guidarium. (2026). <i>Indonesian giant snakehead</i>. Retrieved December 26, 2026, from ",
+     "url": "https://guidarium.com/fishes/indonesian-giant-snakehead",
+     "use": "Giant snakehead growth when young, and care."
+    },
+    {
+     "ref": "jelly. (2009, August 12). <i>Auranti growth rate</i> [Online forum post]. MonsterFishKeepers.",
+     "url": "https://www.monsterfishkeepers.com/forums/threads/auranti-growth-rate.263507",
+     "use": "Orange-spotted snakehead growth, from one keeper."
+    },
+    {
      "ref": "Khairul, Machrizal, R., Dimenta, R. H., Rambe, B. H., Hanum, F., &amp; Limbong, C. H. (2021). The population dynamics of <i>Helostoma temminckii</i> in the swampy waters of Barumun River, South Labuhan Batu Regency, Indonesia. <i>AACL Bioflux, 14</i>(2), 635&ndash;642.",
      "url": "https://bioflux.com.ro/docs/2021.635-642.pdf",
      "use": "Kissing gourami growth."
@@ -105,6 +115,11 @@
      "use": "Niger catfish growth, from keepers. Read in a search summary."
     },
     {
+     "ref": "Pierce, R. A., II, Parcell, J., Boessen, C., &amp; Hicks, C. (2025). <i>Paddlefish production: Opportunities for Missouri pond and lake owners</i> (G9470). University of Missouri Extension.",
+     "url": "https://extension.missouri.edu/publications/g9470",
+     "use": "American paddlefish growth in the first year, and adult size."
+    },
+    {
      "ref": "Ricky. (2019, November 30). <i>Blood parrot fish care: Lifespan, tank mates, diet, &amp; health</i>. Fish Tank Setups.",
      "url": "https://fishtanksetups.com/blood-parrot-fish-care/",
      "use": "Blood parrot size after a year."
@@ -130,6 +145,11 @@
      "use": "Comet goldfish adult size."
     },
     {
+     "ref": "Texas Parks and Wildlife Department. (n.d.). <i>Alligator gar (Atractosteus spatula)</i>. Retrieved December 26, 2026, from ",
+     "url": "https://tpwd.texas.gov/huntwild/wild/species/alg/",
+     "use": "Alligator gar size at different ages."
+    },
+    {
      "ref": "Yang, A. (n.d.). <i>Comet goldfish 101: Care, size, lifespan and tank setup</i>. Aquarium Source. Retrieved December 24, 2026, from ",
      "url": "https://www.aquariumsource.com/comet-goldfish/",
      "use": "Comet goldfish size and tank."
@@ -139,6 +159,16 @@
   {
    "title": "Care guides",
    "items": [
+    {
+     "ref": "American paddlefish. (n.d.). In <i>Wikipedia</i>. Retrieved December 26, 2026, from ",
+     "url": "https://en.wikipedia.org/wiki/American_paddlefish",
+     "use": "Paddlefish size, food, colours and protection."
+    },
+    {
+     "ref": "Arapaima gigas. (n.d.). In <i>Wikipedia</i>. Retrieved December 26, 2026, from ",
+     "url": "https://en.wikipedia.org/wiki/Arapaima_gigas",
+     "use": "Arapaima size, breathing, colours and protection."
+    },
     {
      "ref": "Asian arowana. (n.d.). In <i>Wikipedia</i>. Retrieved December 24, 2026, from ",
      "url": "https://en.wikipedia.org/wiki/Asian_arowana",
@@ -165,9 +195,44 @@
      "use": "Peacock bass size."
     },
     {
+     "ref": "Deadliestviper7. (2018, September 27). <i>The care guide to paddlefish</i> [Online forum post]. MonsterFishKeepers.",
+     "url": "https://www.monsterfishkeepers.com/forums/threads/the-care-guide-to-paddlefish.708823/",
+     "use": "Paddlefish care, from keepers."
+    },
+    {
+     "ref": "Florida Museum of Natural History. (2025). <i>Alligator gar</i>. Retrieved December 26, 2026, from ",
+     "url": "https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/alligator-gar/",
+     "use": "Alligator gar size, colours and lifespan."
+    },
+    {
+     "ref": "Giant snakehead. (n.d.). In <i>Wikipedia</i>. Retrieved December 26, 2026, from ",
+     "url": "https://en.wikipedia.org/wiki/Giant_snakehead",
+     "use": "Giant snakehead names, red young and tankmates."
+    },
+    {
+     "ref": "Guidarium. (2026). <i>Arapaima</i>. Retrieved December 26, 2026, from ",
+     "url": "https://guidarium.com/fishes/arapaima",
+     "use": "Arapaima care: jumping, tankmates and space."
+    },
+    {
+     "ref": "Kementerian Kelautan dan Perikanan. (2020). <i>Peraturan Menteri Kelautan dan Perikanan Nomor 19/PERMEN-KP/2020</i>.",
+     "url": "https://peraturan.bpk.go.id/Download/151860/Permen%20KKP%20Nomor%2019%20tahun%202020.pdf",
+     "use": "The Indonesian list of banned fish, which includes all gars."
+    },
+    {
      "ref": "Maidenhead Aquatics. (n.d.). <i>Florida garfish</i>. Fishkeeper. Retrieved December 24, 2026, from ",
      "url": "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/florida-garfish",
      "use": "Florida gar care and food."
+    },
+    {
+     "ref": "Maidenhead Aquatics. (n.d.). <i>Golden cobra snakehead</i>. Fishkeeper. Retrieved December 26, 2026, from ",
+     "url": "https://www.fishkeeper.co.uk/fish/freshwater/anabantids/golden-cobra-snakehead",
+     "use": "Orange-spotted snakehead care and winter rest."
+    },
+    {
+     "ref": "Maidenhead Aquatics. (n.d.). <i>Sterlet</i>. Fishkeeper. Retrieved December 26, 2026, from ",
+     "url": "https://fishkeeper.co.uk/fish/freshwater/pond-fish/sterlet",
+     "use": "Sterlet care, water, food and adult size."
     },
     {
      "ref": "Practical Fishkeeping. (2016a, June 13). <i>The common plec: A big problem</i>.",
@@ -204,6 +269,31 @@
      "url": "https://www.seriouslyfish.com",
      "use": "Water, food, habits, tank sizes and tankmates for most of the fish here.",
      "pages": "seriouslyfish.com"
+    },
+    {
+     "ref": "Smithsonian's National Zoo and Conservation Biology Institute. (n.d.). <i>Arapaima</i>. Retrieved December 26, 2026, from ",
+     "url": "https://nationalzoo.si.edu/animals/arapaima",
+     "use": "Arapaima size, food and colours."
+    },
+    {
+     "ref": "Southern Regional Aquaculture Center. (n.d.). <i>Production of paddlefish</i> (Publication No. 437).",
+     "url": "https://www.srac.msstate.edu/pdfs/Fact%20Sheets/437%20Production%20of%20Paddlefish.pdf",
+     "use": "Paddlefish water, food, round tanks and growth in ponds."
+    },
+    {
+     "ref": "Sterlet. (n.d.). In <i>Wikipedia</i>. Retrieved December 26, 2026, from ",
+     "url": "https://en.wikipedia.org/wiki/Sterlet",
+     "use": "Sterlet size, food and protection."
+    },
+    {
+     "ref": "Swell UK. (n.d.). <i>Sterlet</i>. Retrieved December 26, 2026, from ",
+     "url": "https://www.swelluk.com/sterlet",
+     "use": "The pond size a sterlet needs."
+    },
+    {
+     "ref": "U.S. Fish and Wildlife Service. (n.d.). <i>Summary of species currently listed as injurious wildlife</i>. Retrieved December 26, 2026, from ",
+     "url": "https://www.fws.gov/page/summary-of-species-currently-listed-as-injurious-wildlife",
+     "use": "The US rules on live snakeheads."
     },
     {
      "ref": "Witherell, M. (2024, September 26). <i>Koi fish care sheet</i>. PetMD.",
@@ -267,6 +357,16 @@
    "intro": "Every fish in the app is pixel art drawn for TankGrowth. These photos were only looked at for shape and colour. None of them are in the app.",
    "items": [
     {
+     "ref": "5snake5. (2008). <i>Acipenser ruthenus - Sterlet</i> [Photograph]. Wikimedia Commons.",
+     "url": "https://commons.wikimedia.org/wiki/File:Acipenser_ruthenus_-_Sterlet.jpg",
+     "use": "Sterlet. CC0."
+    },
+    {
+     "ref": "5snake5. (2017). <i>Channa aurantimaculata- lateral</i> [Photograph]. Wikimedia Commons.",
+     "url": "https://commons.wikimedia.org/wiki/File:Channa_aurantimaculata-_lateral.jpg",
+     "use": "Orange-spotted snakehead. CC BY-SA 4.0."
+    },
+    {
      "ref": "A2zphotography. (2017). <i>Scleropages Formosus</i> [Photograph]. Wikimedia Commons.",
      "url": "https://commons.wikimedia.org/wiki/File:Scleropages_Formosus.jpg",
      "use": "Asian arowana. CC BY 4.0."
@@ -277,6 +377,16 @@
      "use": "Datnoid. CC BY-SA 4.0."
     },
     {
+     "ref": "Bjoertvedt. (2009). <i>Arapaima gigas 01</i> [Photograph]. Wikimedia Commons.",
+     "url": "https://commons.wikimedia.org/wiki/File:Arapaima_gigas_01.JPG",
+     "use": "Arapaima. CC BY-SA 3.0."
+    },
+    {
+     "ref": "Bleeker, P. (1878). <i>Channa micropeltes</i> [Drawing]. Wikimedia Commons.",
+     "url": "https://commons.wikimedia.org/wiki/File:Channa_micropeltes_after_bleeker_1878.jpg",
+     "use": "Colours of a young giant snakehead. Public domain."
+    },
+    {
      "ref": "Cheng, C. (2007). <i>Scleropages formosus at Taipei Zoo 2007-07-11</i> [Photograph]. Wikimedia Commons.",
      "url": "https://commons.wikimedia.org/wiki/File:Scleropages_formosus_at_Taipei_Zoo_2007-07-11.jpg",
      "use": "Asian arowana. CC BY-SA 2.0."
@@ -285,6 +395,11 @@
      "ref": "Chernilevsky, G. (2008). <i>Red parrot fish 2008 G1</i> [Photograph]. Wikimedia Commons.",
      "url": "https://commons.wikimedia.org/wiki/File:Red_parrot_fish_2008_G1.jpg",
      "use": "Blood parrot. Public domain."
+    },
+    {
+     "ref": "Chernilevsky, G. (2012). <i>Channa micropeltes 2012 G1</i> [Photograph]. Wikimedia Commons.",
+     "url": "https://commons.wikimedia.org/wiki/File:Channa_micropeltes_2012_G1.jpg",
+     "use": "Giant snakehead. Public domain."
     },
     {
      "ref": "Drachenschwerttr&auml;ger36. (2007). <i>Zügelfransenlipper</i> [Photograph]. Wikimedia Commons.",
@@ -317,6 +432,16 @@
      "use": "Tiger shovelnose."
     },
     {
+     "ref": "Hume, G. (2013). <i>Alligator gar (Atractosteus spatula) I</i> [Photograph]. Wikimedia Commons.",
+     "url": "https://commons.wikimedia.org/wiki/File:Alligator_gar_(Atractosteus_spatula)_I.jpg",
+     "use": "Alligator gar. CC BY-SA 4.0."
+    },
+    {
+     "ref": "isla_yelo. (2008). <i>Arapaima gigas - Manila Ocean Park 01</i> [Photograph]. Wikimedia Commons.",
+     "url": "https://commons.wikimedia.org/wiki/File:Arapaima_gigas_-_Manila_Ocean_Park_01.jpg",
+     "use": "Arapaima. CC BY-SA 2.0."
+    },
+    {
      "ref": "JJPhoto. (n.d.). [Photograph of <i>Piaractus brachypomus</i>]. Seriously Fish.",
      "url": "https://www.seriouslyfish.com/species/piaractus-brachypomus",
      "use": "Red bellied pacu."
@@ -342,6 +467,11 @@
      "use": "Peacock bass. Public domain."
     },
     {
+     "ref": "Karelj. (2011). <i>Acipenser ruthenus Prague Vltava 1</i> [Photograph]. Wikimedia Commons.",
+     "url": "https://commons.wikimedia.org/wiki/File:Acipenser_ruthenus_Prague_Vltava_1.jpg",
+     "use": "Sterlet. Public domain."
+    },
+    {
      "ref": "Karelj. (2011). <i>Potamotrygon leopoldi Prague 2011 2</i> [Photograph]. Wikimedia Commons.",
      "url": "https://commons.wikimedia.org/wiki/File:Potamotrygon_leopoldi_Prague_2011_2.jpg",
      "use": "Leopoldi stingray. CC BY-SA 3.0."
@@ -362,6 +492,11 @@
      "use": "Jardini arowana. CC BY-SA 3.0."
     },
     {
+     "ref": "Knepp, T. (2001). <i>Paddlefish Polyodon spathula</i> [Illustration]. Wikimedia Commons.",
+     "url": "https://commons.wikimedia.org/wiki/File:Paddlefish_Polyodon_spathula.jpg",
+     "use": "American paddlefish. Public domain."
+    },
+    {
      "ref": "LuisGomez111. (2007). <i>ButterflyPeacockBass 01</i> [Photograph]. Wikimedia Commons.",
      "url": "https://commons.wikimedia.org/wiki/File:ButterflyPeacockBass_01.jpg",
      "use": "Peacock bass. CC BY-SA 3.0."
@@ -375,6 +510,16 @@
      "ref": "Matthew1968. (2006). <i>Kissfish</i> [Photograph]. Wikimedia Commons.",
      "url": "https://commons.wikimedia.org/wiki/File:Kissfish.jpg",
      "use": "Kissing gourami. CC BY-SA 3.0."
+    },
+    {
+     "ref": "Melanochromis. (2008a). <i>Channa micropeltes juvenile 2349</i> [Photograph]. Wikimedia Commons.",
+     "url": "https://commons.wikimedia.org/wiki/File:Channa_micropeltes_juvenile_2349.jpg",
+     "use": "Young giant snakehead. Public domain."
+    },
+    {
+     "ref": "Melanochromis. (2008b). <i>Channa aurantimaculata 2364</i> [Photograph]. Wikimedia Commons.",
+     "url": "https://commons.wikimedia.org/wiki/File:Channa_aurantimaculata_2364.jpg",
+     "use": "Orange-spotted snakehead. Public domain."
     },
     {
      "ref": "mendel. (n.d.). <i>Freshwater angelfish biodome</i> [Photograph]. Wikimedia Commons.",
@@ -412,6 +557,11 @@
      "use": "Silver arowana."
     },
     {
+     "ref": "Robertson, C., &amp; Robertson, C. (2004). <i>Alligator gar (Atractosteus spatula), Brazos River system, Texas</i> [Photograph]. Wikimedia Commons.",
+     "url": "https://commons.wikimedia.org/wiki/File:Alligator_gar_(Atractosteus_spatula),_Brazos_River_system,_Texas_(Nov._2004).jpg",
+     "use": "Alligator gar. CC BY-SA 4.0."
+    },
+    {
      "ref": "Robertson, C., &amp; Robertson, C. (2011). <i>Potamotrygonidae Potamotrygon motoro (5806483821)</i> [Photograph]. Wikimedia Commons.",
      "url": "https://commons.wikimedia.org/wiki/File:Potamotrygonidae_Potamotrygon_motoro_(5806483821).jpg",
      "use": "Where a stingray's eyes sit. CC BY 2.0."
@@ -420,6 +570,11 @@
      "ref": "Sdkb. (2026). <i>Oxydoras niger (ripsaw catfish) in National Aquarium</i> [Photograph]. Wikimedia Commons.",
      "url": "https://commons.wikimedia.org/wiki/File:Oxydoras_niger_(ripsaw_catfish)_in_National_Aquarium.jpg",
      "use": "Niger catfish. CC BY-SA 4.0."
+    },
+    {
+     "ref": "Shizhao. (2008). <i>Arapaima gigas at Beijing aquarium</i> [Photograph]. Wikimedia Commons.",
+     "url": "https://commons.wikimedia.org/wiki/File:Arapaima_gigas_at_Beijing_aquarium.JPG",
+     "use": "Arapaima. CC BY-SA 3.0."
     },
     {
      "ref": "Shizhao. (2008). <i>Helostoma temminckii</i> [Photograph]. Wikimedia Commons.",
@@ -475,6 +630,11 @@
      "ref": "Trương, M. K. (2022). <i>Pangasianodon hypophthalmus in Dong Nai river, Vietnam</i> [Photograph]. Wikimedia Commons.",
      "url": "https://commons.wikimedia.org/wiki/File:Pangasianodon_hypophthalmus_in_Dong_Nai_river,_Vietnam.png",
      "use": "Iridescent shark. CC0."
+    },
+    {
+     "ref": "USFWS Mountain-Prairie. (2024). <i>Polyodon spathula juvenile</i> [Photograph]. Wikimedia Commons.",
+     "url": "https://commons.wikimedia.org/wiki/File:Polyodon_spathula_juvenile.jpg",
+     "use": "American paddlefish. Public domain."
     },
     {
      "ref": "Valenzuela, G. (2008). <i>Epalzeorhynchos frenatum</i> [Photograph]. Wikimedia Commons.",

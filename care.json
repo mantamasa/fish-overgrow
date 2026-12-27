@@ -1689,5 +1689,401 @@
    ]
   ],
   "sometimes": []
+ },
+ "american-paddlefish": {
+  "temp": [
+   10,
+   25
+  ],
+  "ph": [
+   6.0,
+   9.0
+  ],
+  "feed_every_days": null,
+  "feed_note": "The sources give no schedule for tanks. In the wild it filters tiny animals from the water nearly all the time.",
+  "foods": [
+   "Daphnia",
+   "Brine shrimp",
+   "Floating pellets"
+  ],
+  "avoid": [
+   "Food that sinks and sits"
+  ],
+  "habits": [
+   [
+    "Always swimming",
+    "It must keep moving to breathe. Use a round or very long tank"
+   ],
+   [
+    "Needs oxygen",
+    "Handles low oxygen badly. Keep the water moving"
+   ],
+   [
+    "Grows large",
+    "Can pass 150 cm. Better in a pond or public aquarium"
+   ],
+   [
+    "Jumper",
+    "Keepers have lost fish over the edge"
+   ],
+   [
+    "Eats tiny fish",
+    "Mostly filters plankton, but keepers saw it take small fish"
+   ],
+   [
+    "Needs papers",
+    "Protected trade: buy captive-bred"
+   ]
+  ],
+  "sources": [
+   [
+    "SRAC fact sheet 437",
+    "https://www.srac.msstate.edu/pdfs/Fact%20Sheets/437%20Production%20of%20Paddlefish.pdf"
+   ],
+   [
+    "MU Extension",
+    "https://extension.missouri.edu/publications/g9470"
+   ],
+   [
+    "MonsterFishKeepers",
+    "https://www.monsterfishkeepers.com/forums/threads/the-care-guide-to-paddlefish.708823/"
+   ],
+   [
+    "FishBase",
+    "https://www.fishbase.se/summary/Polyodon-spathula.html"
+   ],
+   [
+    "Wikipedia",
+    "https://en.wikipedia.org/wiki/American_paddlefish"
+   ]
+  ],
+  "sometimes": []
+ },
+ "sterlet": {
+  "temp": [
+   4,
+   18
+  ],
+  "ph": [
+   7.0,
+   8.0
+  ],
+  "feed_every_days": 1,
+  "feed_note": "Several small feeds a day are better than one big one. Feed the other fish first. Keep small feeds going in winter, down to 4 °C.",
+  "foods": [
+   "Sturgeon pellets",
+   "Sinking pellets",
+   "Earthworms"
+  ],
+  "avoid": [
+   "Plant-based food"
+  ],
+  "habits": [
+   [
+    "Cool water",
+    "Keep it below 18 °C. Not for tropical tanks"
+   ],
+   [
+    "Needs oxygen",
+    "Wants a lot of it, above all in summer"
+   ],
+   [
+    "Big space",
+    "A pond of 4,000 L or more, at least 1 m deep"
+   ],
+   [
+    "Keep weed out",
+    "It can get stuck in blanketweed and die"
+   ],
+   [
+    "Careful with medicine",
+    "Many pond treatments harm it. Read the label"
+   ],
+   [
+    "Needs papers",
+    "Protected trade: buy captive-bred"
+   ]
+  ],
+  "sources": [
+   [
+    "Fishkeeper",
+    "https://fishkeeper.co.uk/fish/freshwater/pond-fish/sterlet"
+   ],
+   [
+    "Swell UK",
+    "https://www.swelluk.com/sterlet"
+   ],
+   [
+    "Wikipedia",
+    "https://en.wikipedia.org/wiki/Sterlet"
+   ]
+  ],
+  "sometimes": []
+ },
+ "orange-spotted-snakehead": {
+  "temp": [
+   10,
+   28
+  ],
+  "ph": [
+   6.0,
+   8.0
+  ],
+  "feed_every_days": null,
+  "feed_note": "The sources give no schedule. Feed much less in the cool winter months.",
+  "foods": [
+   "Prawns",
+   "Mussels",
+   "Earthworms",
+   "Fish strips",
+   "River shrimp",
+   "Bloodworms when young"
+  ],
+  "avoid": [
+   "Beef heart and other meat",
+   "Feeder fish"
+  ],
+  "habits": [
+   [
+    "Keep alone",
+    "Can turn on its own kind, even a settled pair"
+   ],
+   [
+    "Cool winter",
+    "Needs a cooler rest. Do not keep it warm all year"
+   ],
+   [
+    "Air breather",
+    "Leave a gap of air above the water"
+   ],
+   [
+    "Jumper",
+    "An expert jumper. Needs a tight lid"
+   ],
+   [
+    "Eats small fish",
+    "A hunter. Best in its own tank"
+   ],
+   [
+    "Check the law",
+    "The US bans importing live snakeheads. Check your local rules"
+   ]
+  ],
+  "sources": [
+   [
+    "Seriously Fish",
+    "https://www.seriouslyfish.com/species/channa-aurantimaculata"
+   ],
+   [
+    "Fishkeeper",
+    "https://www.fishkeeper.co.uk/fish/freshwater/anabantids/golden-cobra-snakehead"
+   ],
+   [
+    "US Fish and Wildlife Service",
+    "https://www.fws.gov/page/summary-of-species-currently-listed-as-injurious-wildlife"
+   ]
+  ],
+  "sometimes": []
+ },
+ "giant-snakehead": {
+  "temp": [
+   20,
+   30
+  ],
+  "ph": [
+   6.0,
+   8.0
+  ],
+  "feed_every_days": 3,
+  "feed_note": "Older fish: 2 to 3 times a week. Young ones need food more often.",
+  "foods": [
+   "Fish strips",
+   "Prawns",
+   "Mussels",
+   "Earthworms",
+   "Bloodworms when young"
+  ],
+  "avoid": [
+   "Beef heart and other meat",
+   "Feeder fish"
+  ],
+  "habits": [
+   [
+    "Grows large",
+    "Only for the very largest tanks, or public aquariums"
+   ],
+   [
+    "Keep alone",
+    "Young ones get along, adults turn aggressive"
+   ],
+   [
+    "Eats small fish",
+    "A strong hunter. Only with fish of its own size"
+   ],
+   [
+    "Air breather",
+    "Leave a gap of air above the water"
+   ],
+   [
+    "Jumper",
+    "Even a small gap can let it out"
+   ],
+   [
+    "Check the law",
+    "The US bans importing live snakeheads. Check your local rules"
+   ]
+  ],
+  "sources": [
+   [
+    "Seriously Fish",
+    "https://www.seriouslyfish.com/species/channa-micropeltes"
+   ],
+   [
+    "Guidarium",
+    "https://guidarium.com/fishes/indonesian-giant-snakehead"
+   ],
+   [
+    "Wikipedia",
+    "https://en.wikipedia.org/wiki/Giant_snakehead"
+   ],
+   [
+    "US Fish and Wildlife Service",
+    "https://www.fws.gov/page/summary-of-species-currently-listed-as-injurious-wildlife"
+   ]
+  ],
+  "sometimes": []
+ },
+ "alligator-gar": {
+  "temp": [
+   11,
+   23
+  ],
+  "ph": [
+   6.0,
+   8.0
+  ],
+  "feed_every_days": 5,
+  "feed_note": "Adults: one or two meals a week at most. Young ones eat every day.",
+  "foods": [
+   "Prawns",
+   "Lancefish",
+   "Whole trout or sprats when big"
+  ],
+  "avoid": [
+   "Beef heart and chicken",
+   "Feeder fish"
+  ],
+  "habits": [
+   [
+    "Check the law",
+    "Banned in Indonesia, to keep or to sell. Other places have rules too"
+   ],
+   [
+    "Grows large",
+    "About 2 m. Only for ponds and public aquariums"
+   ],
+   [
+    "Eats small fish",
+    "A strong hunter. Only with calm fish of its own size"
+   ],
+   [
+    "Air breather",
+    "Leave a gap of air above the water"
+   ],
+   [
+    "Cool water",
+    "Best between 11 and 23 °C"
+   ],
+   [
+    "Gentle flow",
+    "Does not like a strong current or bright light"
+   ]
+  ],
+  "sources": [
+   [
+    "Seriously Fish",
+    "https://www.seriouslyfish.com/species/atractosteus-spatula"
+   ],
+   [
+    "Florida Museum",
+    "https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/alligator-gar/"
+   ],
+   [
+    "Texas Parks and Wildlife",
+    "https://tpwd.texas.gov/huntwild/wild/species/alg/"
+   ],
+   [
+    "Permen KP 19/2020",
+    "https://peraturan.bpk.go.id/Download/151860/Permen%20KKP%20Nomor%2019%20tahun%202020.pdf"
+   ]
+  ],
+  "sometimes": []
+ },
+ "arapaima": {
+  "temp": [
+   25,
+   29
+  ],
+  "ph": [
+   6.0,
+   6.5
+  ],
+  "feed_every_days": null,
+  "feed_note": "The sources give no schedule. Set one that suits your fish.",
+  "foods": [
+   "Whole fish",
+   "Prawns",
+   "Squid"
+  ],
+  "avoid": [],
+  "habits": [
+   [
+    "Check the law",
+    "Banned in Indonesia, to keep or to sell. Other places have rules too"
+   ],
+   [
+    "Needs papers",
+    "Protected trade: buy captive-bred"
+   ],
+   [
+    "Grows large",
+    "2 m or more. Only for huge ponds and public aquariums"
+   ],
+   [
+    "Air breather",
+    "Comes up for air every 5 to 15 minutes. Never block the surface"
+   ],
+   [
+    "Jumper",
+    "Needs a heavy, tight cover"
+   ],
+   [
+    "Eats small fish",
+    "It sucks in whole fish. Keep one, and no small tankmates"
+   ]
+  ],
+  "sources": [
+   [
+    "FishBase",
+    "https://www.fishbase.se/summary/Arapaima-gigas.html"
+   ],
+   [
+    "Smithsonian's National Zoo",
+    "https://nationalzoo.si.edu/animals/arapaima"
+   ],
+   [
+    "Wikipedia",
+    "https://en.wikipedia.org/wiki/Arapaima_gigas"
+   ],
+   [
+    "Guidarium",
+    "https://guidarium.com/fishes/arapaima"
+   ],
+   [
+    "Permen KP 19/2020",
+    "https://peraturan.bpk.go.id/Download/151860/Permen%20KKP%20Nomor%2019%20tahun%202020.pdf"
+   ]
+  ],
+  "sometimes": []
  }
 }

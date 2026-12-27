@@ -1590,6 +1590,189 @@ const FISH_SPRITES = {
       sprLine(set, [[56,20],[57,21],[57,22],[58,23]], '#66564e'); sprLine(set, [[54,21],[54,22],[55,23],[55,24]], '#66564e'); sprLine(set, [[52,21],[52,22],[51,23],[50,24],[50,25]], '#66564e');
     }
   },
+  'american-paddlefish': {   // after photos: a paddle a third of its length, tiny eyes, a long pointed gill flap with freckles, and a shark's tail
+    x0: 9, x1: 58, cy: 14,
+    prof: [[9,1.2,1.2],[13,2,2],[19,3.6,3.2],[26,4.8,4.4],[32,5,5],[36,4.2,5],[39,2.8,4],[41,1.6,2.4],[43,.8,.6],[47,.6,.4],[50,.8,.6],[53,1.6,1],[57,1.6,1],[58,.6,.4]],
+    cols: ['#59646f', '#8b949c', '#e9e6dc'], cut: [.42, .74],
+    pat: (x, y, t) => x >= 42 ? (y < 14 ? '#67727d' : '#8d969d') : t < .42 && sprHash(x, y, 501) > .82 ? '#6d7883' : null,
+    back: [
+      {p: [[12,12],[8,8],[4,2],[1,1],[2,7],[5,13],[3,18],[2,23],[4,24],[8,19],[12,16]], c: '#59646f', e: '#38414a', pat: (x, y) => (x + y) % 3 === 0 ? '#74808b' : null},   // forked tail, longer on top
+      {p: [[23,11],[19,5],[16,3],[15,5],[16,11]], c: '#59646f', e: '#38414a', pat: (x, y) => x % 2 ? '#74808b' : null},
+      {p: [[20,16],[17,22],[14,23],[15,16]], c: '#7d8790', e: '#4b555f', pat: (x, y) => x % 2 ? '#99a2aa' : null},
+      {p: [[27,17],[25,22],[21,23],[22,17]], c: '#7d8790', e: '#4b555f', pat: (x, y) => x % 2 ? '#99a2aa' : null}],
+    front: [
+      {p: [[38,12],[35,10],[31,12],[24,16],[31,18],[37,17]], c: '#7a848d', e: '#4b555f', pat: (x, y) => sprHash(x, y, 502) > .7 ? '#4b555f' : null},   // the gill flap
+      {p: [[33,18],[30,23],[26,25],[27,20]], c: '#7d8790', e: '#4b555f', pat: (x, y) => x % 2 ? '#99a2aa' : null}],
+    detail: ({set}) => {
+      sprLine(set, [[39,12],[39,13],[39,14],[40,14],[41,14]], '#c3cace'); sprEye(set, 40, 12, 2, null);
+      sprLine(set, [[41,16],[40,16],[39,17],[38,17],[37,17],[36,17]], '#3a2f33');
+      sprLine(set, [[47,14],[48,14],[49,14],[50,14],[51,14],[52,14],[53,14],[54,14],[55,14],[56,14]], '#a9b2b9');
+    }
+  },
+  'sterlet': {   // after photos: a thin upturned snout, a saw of plates along the back, a line of white plates down the side, and four whiskers
+    x0: 9, x1: 58, cy: 15,
+    prof: [[9,1,1],[14,2,1.8],[21,3.4,3],[29,4.8,4.2],[37,5.4,4.8],[42,4.8,4.6],[46,3.4,4],[50,1.6,3],[54,.8,1.8],[58,.6,.2]],
+    cols: ['#3e3936', '#6c635b', '#f1ebdc'], cut: [.44, .7],
+    pat: (x, y, t) => x >= 47 && t > .6 ? '#e8d8c4' : t < .44 && sprHash(x, y, 511) > .84 ? '#504a45' : null,
+    back: ({top}) => {
+      const f = [
+        {p: [[12,14],[8,9],[4,4],[1,2],[2,8],[5,14],[4,18],[4,22],[7,21],[12,17]], c: '#4b4541', e: '#2a2624', pat: (x, y) => (x + y) % 3 === 0 ? '#6a625b' : null},   // shark's tail
+        {p: [[22,12],[18,6],[15,5],[15,8],[17,13]], c: '#4b4541', e: '#2a2624', pat: x => x % 2 ? '#6a625b' : null},
+        {p: [[20,17],[17,22],[14,22],[16,16]], c: '#cfc3b0', e: '#8d8272'},
+        {p: [[27,18],[24,23],[21,23],[22,18]], c: '#cfc3b0', e: '#8d8272'}];
+      return f;
+    },
+    front: [{p: [[43,18],[38,20],[31,24],[31,26],[36,25],[42,22],[45,19]], c: '#5b534d', e: '#e9dfcc', pat: (x, y) => (x + y) % 3 === 0 ? '#7d736a' : null}],   // side fin with a white edge
+    detail: ({set, top}) => {
+      for (let x = 22; x <= 43; x += 3) sprLine(set, [[x, top[x] - 1], [x - 1, top[x] - 1]], '#8d8379'), set(x, top[x], '#c9bda9');   // plates along the back
+      for (let x = 12; x <= 42; x += 2) set(x, 15 + (x > 22 ? 0 : 0), '#f6f1e4');   // the line of white plates
+      sprGill(set, 44, 12, 18, '#2a2624', 2);
+      sprLine(set, [[47,13],[47,14],[48,15],[49,15],[50,14]], '#c9b78f'); sprEye(set, 48, 13, 2, null);
+      sprLine(set, [[49,18],[50,18],[51,17]], '#7a4a42');
+    },
+    post: ({set}) => { sprLine(set, [[52,19],[52,20],[51,21]], '#e8d8c4'); sprLine(set, [[55,18],[55,19],[54,20],[54,21]], '#e8d8c4'); }
+  },
+  'orange-spotted-snakehead': {   // after photos: a dark round body with ragged orange blotches, long fins all the way along, and side fins striped like a wasp
+    x0: 11, x1: 58, cy: 15,
+    prof: [[11,2.6,2.6],[16,3.4,3.4],[25,4.4,4],[34,4.8,4.4],[42,4.6,4.8],[48,4,4.8],[53,2.8,4],[56,1.6,3.2],[58,.2,2]],
+    cols: ['#2a2730', '#36323b', '#8b8b80'], cut: [.4, .8],
+    pat: (x, y, t) => {
+      if (x >= 43) return sprHash(x, y, 521) > .87 ? '#a3b0b6' : t < .55 ? '#33363f' : t < .8 ? '#525860' : null;   // pale freckles on the head
+      const k = (x - 12) % 5, n = Math.floor((x - 12) / 5), j = sprHash(n, y, 522);
+      return t > .26 && t < .9 && (t > .5 ? k < 3 : k === 1 || (k === 2 && j > .4)) && !(k === 2 && j < .22) ? (j > .7 ? '#ffb648' : '#f0932b') : null;
+    },
+    back: (() => {
+      const stripe = (x, y) => (x + 2 * y) % 5 < 2 ? '#c98a3a' : null;
+      return [
+        {p: [[43,11],[41,7],[36,5],[28,4],[20,5],[14,7],[12,10],[14,13],[42,13]], c: '#2c2933', e: '#4f8fb0', pat: stripe},     // long back fin
+        {p: [[13,12],[9,10],[5,10],[2,13],[1,16],[2,19],[5,21],[9,21],[13,18]], c: '#2c2933', e: '#4f8fb0', pat: x => x % 4 === 0 ? '#c98a3a' : null},   // round tail
+        {p: [[36,18],[34,23],[28,24],[20,24],[14,22],[13,18]], c: '#27404f', e: '#5fa3c4', pat: x => x % 3 === 0 ? '#1b2a36' : null}];
+    })(),
+    front: [{p: [[44,16],[40,16],[36,19],[35,23],[38,25],[42,23],[45,19]], c: '#f0c04a', e: '#1d1a22', pat: (x, y) => (x + (y >> 1)) % 3 === 0 ? '#1d1a22' : null}],
+    detail: ({set}) => {
+      sprGill(set, 46, 12, 18, '#17151b', 2);
+      sprEye(set, 52, 13, 2, '#b98a3c');
+      sprLine(set, [[58,17],[57,18],[56,18],[55,18],[54,18],[53,18]], '#14131a');
+    }
+  },
+  'giant-snakehead': {   // after photos: olive black back with pale ragged bars, a broad black band down the side, and a white belly
+    x0: 11, x1: 58, cy: 15,
+    prof: [[11,2.6,2.6],[16,3.6,3.4],[25,5,4.6],[34,5.4,5],[42,5,5],[48,4.2,4.6],[53,2.8,3.8],[56,1.6,2.8],[58,.4,1.6]],
+    cols: ['#4a4d3b', '#1d1d20', '#eceade'], cut: [.42, .68],
+    pat: (x, y, t) => {
+      if (x >= 45) return t < .4 ? '#565845' : t < .56 ? '#77735e' : null;
+      if (t >= .1 && t < .42 && (x + Math.round(t * 5)) % 5 === 0) return '#b9b89d';   // pale bars on the back
+      return t >= .62 && t < .8 && sprHash(x >> 1, 3, 531) > .5 ? '#1d1d20' : t < .42 && sprHash(x, y, 532) > .8 ? '#3a3d2e' : null;   // ragged lower edge
+    },
+    back: (() => {
+      const ray = x => x % 3 === 0 ? '#4c4d49' : null;
+      return [
+        {p: [[43,11],[41,7],[35,5],[26,5],[19,6],[14,8],[13,11],[42,13]], c: '#2f302e', e: '#191a1a', pat: ray},
+        {p: [[13,12],[9,9],[4,8],[2,11],[1,15],[2,19],[4,22],[9,21],[13,18]], c: '#26272a', e: '#141518', pat: (x, y) => y % 3 === 0 ? '#45474a' : null},
+        {p: [[34,19],[32,23],[25,24],[18,23],[14,21],[14,18]], c: '#5d5e59', e: '#2a2b2a', pat: x => x % 3 === 0 ? '#8a8b83' : null}];
+    })(),
+    front: [{p: [[44,17],[40,17],[36,20],[36,23],[40,24],[44,21]], c: '#4a4d49', e: '#1c1d1e', pat: x => x % 2 ? '#6b6e67' : null}],
+    detail: ({set}) => {
+      sprGill(set, 46, 12, 18, '#24251f', 2);
+      sprEye(set, 52, 13, 2, '#a5672d');
+      sprLine(set, [[58,16],[57,17],[56,17],[55,17],[54,17],[53,18],[52,18]], '#33322a');
+    }
+  },
+  'giant-snakehead-young': {   // the red snakehead of the shops: two black stripes with bright orange between them
+    x0: 11, x1: 58, cy: 15,
+    prof: [[11,2,2],[16,2.8,2.8],[25,3.8,3.6],[34,4.2,4],[42,4,4],[48,3.6,3.8],[53,2.4,3.2],[56,1.4,2.4],[58,.2,1.4]],
+    cols: ['#a4552c', '#f2641e', '#f7d9bd'], cut: [.24, .62],
+    pat: (x, y) => x <= 54 && (y === 13 || y === 17) ? '#1c1716' : x > 49 && y < 17 ? '#b0683a' : null,
+    back: (() => {
+      const ray = x => x % 3 === 0 ? '#f0a070' : null;
+      return [
+        {p: [[43,12],[41,8],[35,7],[26,7],[19,8],[14,10],[13,13],[42,14]], c: '#c9693c', e: '#7d3a1e', pat: ray},
+        {p: [[13,13],[9,10],[5,9],[2,12],[1,15],[2,18],[5,21],[9,20],[13,17]], c: '#e2401f', e: '#8c2413', pat: (x, y) => y % 3 === 0 ? '#ff7a45' : null},
+        {p: [[34,18],[32,22],[25,23],[18,22],[14,20],[14,17]], c: '#d9825a', e: '#8a4325', pat: ray}];
+    })(),
+    front: [{p: [[44,17],[40,17],[37,20],[37,22],[41,23],[44,20]], c: '#f0a878', e: '#a2552f'}],
+    detail: ({set}) => {
+      sprGill(set, 46, 12, 18, '#7d3a1e', 2);
+      sprEye(set, 52, 13, 2, '#f7c43d');
+      sprLine(set, [[58,16],[57,17],[56,17],[55,17],[54,17]], '#5c2a18');
+    }
+  },
+  'alligator-gar': {   // after photos: a long slim armoured body, brown nearly to the belly, a flat broad snout, small eye, and orange fins with dark rays set far back
+    x0: 9, x1: 58, cy: 15,
+    prof: [[9,2.2,2.4],[13,3,3.2],[18,4,4],[25,4.9,4.8],[34,5,5],[40,4.6,4.7],[45,3.9,4],[48,3.1,3.4],[50,2.7,2.8],[52,1.9,2.2],[55,1.4,1.9],[57,1.5,1.7],[58,.9,1.2]],
+    cols: ['#4f4431', '#75634a', '#bfae86'], cut: [.44, .78],
+    pat: (x, y, t) => {
+      if (x >= 51) return y <= 14 ? '#5b4e38' : y === 15 ? '#8a7857' : '#cdbd95';     // flat snout, pale lower jaw
+      if (x >= 45) return t < .5 ? '#5b4e38' : t < .74 ? '#8a7857' : null;            // head
+      return (x + 2 * y) % 4 === 0 ? (t < .44 ? '#3a3123' : t < .78 ? '#5b4d38' : '#a08d66') : (x + 2 * y) % 4 === 1 && t < .78 ? (t < .44 ? '#5f5340' : '#897656') : null;   // rows of hard scales
+    },
+    back: (() => {
+      const fin = (p, rays) => { const s = new Set(rays.flatMap(r => r.map(q => q.join()))); return {p, c: '#bd7c42', e: '#7d4a26', pat: (x, y) => s.has(x + ',' + y) ? '#3b2616' : null}; };
+      return [
+        fin([[11,12],[8,10],[5,8],[3,9],[1,12],[1,19],[3,22],[5,23],[8,21],[11,19]], [[[10,13],[9,12],[8,12],[7,11],[6,11],[5,10],[4,10]], [[10,14],[9,14],[8,14],[7,13],[6,13],[5,13],[4,12],[3,12],[2,12]], [[8,15],[7,15],[6,15],[5,15],[4,15],[3,15],[2,15]], [[10,16],[9,16],[8,17],[7,17],[6,17],[5,18],[4,18],[3,18],[2,18]], [[10,18],[9,18],[8,19],[7,19],[6,20],[5,20],[4,21]]]),   // fan tail
+        fin([[21,11],[18,7],[14,5],[10,5],[10,7],[14,13]], [[[18,10],[17,9],[16,8],[15,7],[14,6]], [[16,11],[15,10],[14,9],[13,8],[12,7],[11,6]]]),      // back fin, far back
+        fin([[24,18],[22,22],[18,25],[14,26],[14,23],[17,17]], [[[21,20],[20,21],[19,22],[18,23],[17,24]], [[18,20],[18,21],[17,22],[16,23],[15,24]]]),   // the one below it, a little ahead
+        fin([[37,18],[35,22],[31,25],[28,25],[29,22],[31,18]], [[[34,21],[33,22],[32,23],[31,24]], [[31,21],[31,22],[30,23]]])];
+    })(),
+    front: [{p: [[45,17],[43,20],[39,22],[37,21],[38,19],[41,17]], c: '#d9a06a', e: '#8f5227', pat: (x, y) => [[42,18],[41,19],[40,20]].some(q => q[0] === x && q[1] === y) ? '#8f5227' : null}],
+    detail: ({set}) => {
+      sprGill(set, 46, 12, 18, '#2f281c', 1);
+      sprLine(set, [[48,13],[48,14],[49,15],[50,15]], '#d9a84a'); sprEye(set, 49, 13, 2, null);
+      sprLine(set, [[50,16],[51,16],[52,16],[53,16],[54,16],[55,16],[56,16],[57,16]], '#2b2218');   // long flat mouth
+      set(57, 14, '#2b2218');
+    }
+  },
+  'alligator-gar-young': {   // after the owner's photos: slim, needle snout, gold back, one row of black spots, silvery blue belly, pale fins with black spots
+    x0: 9, x1: 58, cy: 15,
+    prof: [[9,1.8,1.8],[13,2.3,2.4],[20,3.3,3.2],[28,3.9,3.7],[36,3.9,3.9],[41,3.4,3.5],[45,2.8,2.7],[48,1.9,2],[51,1,1.2],[55,.7,.9],[58,.6,.8]],
+    cols: ['#8f8046', '#dccf95', '#a6d2dc'], cut: [.36, .64],
+    pat: (() => { const spots = new Set(('40,14 38,14 38,15 36,14 35,14 32,14 32,15 33,14 33,15 29,14 29,15 30,14 30,15 25,14 25,15 26,14 26,15 22,14 22,15 23,14 23,15 18,14 18,15 19,14 ' +
+      '19,15 14,14 14,15 15,14 15,15 11,14 11,15 12,14 12,15 27,14 20,14 16,14 37,12 33,12 30,12 27,12 23,12 20,13 16,13 35,13').split(' ')); return (x, y, t) => {
+      if (x >= 49) return y <= 14 ? '#7d7044' : y === 15 ? '#4a452c' : '#c4e2e8';       // needle snout, silver underneath
+      if (x >= 42) return t < .4 ? '#84764a' : y === 15 ? '#3a3a30' : (x + y) % 4 === 0 ? '#e9f7f8' : '#b4d9e0';   // dark band through the eye, silver cheek
+      if (spots.has(x + ',' + y)) return '#1f1d18';
+      if (t < .36) return (x + 2 * y) % 5 === 0 ? '#5d5430' : (x + y) % 2 ? '#99894c' : null;
+      return t > .64 && (x + 2 * y) % 5 === 0 ? '#c3e4ea' : null;
+    }; })(),
+    back: (() => {
+      const fin = (p, spots) => ({p, c: '#d3c98a', e: '#8a7f4c', pat: (x, y) => spots.some(([a, b]) => (x === a || x === a + 1) && (y === b || y === b + 1)) ? '#1f1d18' : null});
+      return [
+        fin([[11,13],[8,10],[5,9],[2,11],[1,14],[1,17],[2,20],[5,22],[8,21],[11,17]], [[7,11],[4,11],[2,14],[5,15],[8,14],[3,18],[6,18],[8,18]]),   // round tail
+        fin([[18,12],[15,8],[11,6],[9,7],[10,10],[12,13]], [[12,8],[14,10],[10,8]]),      // back fin, far back
+        fin([[20,17],[18,21],[14,24],[11,23],[12,20],[14,17]], [[15,20],[13,22]]),        // and the one below it
+        fin([[31,18],[28,22],[24,23],[24,21],[27,18]], [])];
+    })(),
+    front: [{p: [[41,17],[39,20],[35,22],[33,21],[36,18]], c: '#d3d0ae', e: '#8a8a6a'}],
+    detail: ({set}) => {
+      sprGill(set, 42, 13, 18, '#3a3a30', 1);
+      sprEye(set, 45, 13, 2, null); sprLine(set, [[44,13],[44,14],[45,15],[46,15],[47,14],[47,13]], '#b3c4c4');
+    }
+  },
+  'arapaima': {   // after photos: a long heavy body in big scales, green grey in front and red towards the tail, a flat bony head with an upturned mouth, long fins that run into a small round tail
+    x0: 7, x1: 58, cy: 15,
+    prof: [[7,2.4,2.4],[12,3.4,3.4],[18,4.6,4.4],[26,5.2,5],[34,5.2,5.2],[41,4.6,4.9],[46,3.8,4.4],[51,2.4,3.6],[55,1.4,2.6],[57,1,1.9],[58,.8,1]],
+    cols: ['#525c48', '#7c8769', '#cfcaa8'], cut: [.4, .74],
+    pat: (x, y, t) => {
+      if (x >= 47) return t < .42 ? ((x * 3 + y * 5) % 7 === 0 ? '#5c5a3c' : '#857f56') : t < .7 ? '#a09a70' : null;   // bony copper green head
+      const r = y >> 1, k = (x + (r % 2) * 2 + 40) % 4;                       // big scales, two rows high
+      if (k === 0) return x < 31 ? (t < .4 ? '#a83238' : '#d2484a') : x < 39 ? (t < .74 ? '#a86a58' : '#c99a80') : t < .74 ? '#3f4838' : '#a8a684';
+      if (k === 1 && y % 2 === 0 && x < 39) return t < .4 ? '#6b7259' : t < .74 ? '#98a284' : null;
+      return x < 16 ? (t < .4 ? '#4a4038' : t < .74 ? '#6e5a4c' : '#b59a84') : null;
+    },
+    back: (() => {
+      const f = (p, ray) => ({p, c: '#5c3034', e: '#352023', pat: (x, y) => ray(x, y) % 3 === 0 ? '#bf3d42' : null});   // red rays
+      return [f([[9,12],[6,10],[3,11],[1,13],[1,18],[3,20],[6,21],[9,19]], (x, y) => y),   // small round tail
+        f([[26,10],[21,7],[14,6],[9,8],[8,11],[12,13]], (x, y) => x - y + 60), f([[27,20],[22,23],[14,25],[9,23],[8,20],[12,17]], (x, y) => x + y),
+        {p: [[34,20],[32,23],[29,25],[27,24],[29,20]], c: '#6b5b4c', e: '#3a2f28'}];
+    })(),
+    front: [{p: [[46,18],[44,21],[40,24],[37,24],[38,21],[42,18]], c: '#7d7358', e: '#3f3a2a', pat: (x, y) => (x + y) % 3 === 0 ? '#5d553f' : null}],
+    detail: ({set}) => {
+      sprGill(set, 47, 12, 19, '#33382a', 1);
+      sprEye(set, 52, 14, 2, null); sprLine(set, [[51,14],[51,15]], '#d8b25a');
+      sprLine(set, [[58,15],[57,16],[56,16],[55,17],[54,17]], '#2a2a1e');   // mouth turned up
+      sprLine(set, [[58,16],[57,17],[56,17],[55,18]], '#d8d2b0');            // heavy lower jaw
+    }
+  },
   'datnoid': {   // after photos: a deep golden body with broad slanted black bars, a hollow forehead and a long pointed face
     x0: 13, x1: 58, cy: 15,
     prof: [[13,3,3],[17,4.6,4.4],[24,8.8,7.4],[31,10.6,8.6],[37,10.2,8.8],[43,7.6,8],[48,4.8,6.6],[53,2.6,4.8],[58,.4,2.2]],
@@ -1902,11 +2085,11 @@ function boxOf(id) {   // bounding box of the painted pixels in the 60x30 sprite
 // Resample a species sprite to fw pixels wide. Shrinking keeps hard pixel edges by thresholding the blended alpha and redrawing the outline.
 // Which picture suits a fish of this length: the small breeding species look like fry until about fry_until_cm (see fry_look_basis in species.json).
 // sex: 'f' draws the female where there is a drawing of her.
-const lookOf = (sp, cm, sex = sp.sex) => !(cm < sp.fry_until_cm) ? (sex === 'f' && FISH_SPRITES[sp.id + '-f'] ? sp.id + '-f' : sp.id) : cm < sp.newborn_cm ? 'fry-new' : 'fry';
+const lookOf = (sp, cm, sex = sp.sex) => cm < sp.young_until_cm ? sp.id + '-young' : !(cm < sp.fry_until_cm) ? (sex === 'f' && FISH_SPRITES[sp.id + '-f'] ? sp.id + '-f' : sp.id) : cm < sp.newborn_cm ? 'fry-new' : 'fry';
 // Rays are measured across the disc, and their tail comes on top of that: drawnCm is how long the whole drawing is.
 const drawnCm = (id, cm) => cm * ((FISH_SPRITES[id] || {}).span || 1);
 const isDisc = sp => !!sp && sp.measure === 'disc', lenWord = sp => isDisc(sp) ? 'Disc width' : 'Length';
-const lookNow = f => { const sp = SP.find(s => s.id === f.speciesId); return sp.fry_until_cm ? lookOf(sp, fishNow(analyse(f)), f.sex) : sp.id; };   // a fish of yours, as it is today
+const lookNow = f => { const sp = SP.find(s => s.id === f.speciesId); return sp.fry_until_cm || sp.young_until_cm ? lookOf(sp, fishNow(analyse(f)), f.sex) : sp.id; };   // a fish of yours, as it is today
 const bitmaps = {};   // drawn once for each size, then only copied from
 const fishBitmap = (id, fw) => bitmaps[id + '|' + fw] || (bitmaps[id + '|' + fw] = drawBitmap(id, fw));
 function drawBitmap(id, fw) {

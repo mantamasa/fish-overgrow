@@ -2,7 +2,7 @@
     "_meta":  {
                   "units":  "L_inf_cm and sold_size_cm in centimetres; k per year; t0 in years",
                   "model":  "L(t) = L_inf * (1 - exp(-k * (t - t0)))",
-                  "status":  "Checked 2026-12-18. L_inf/k/t0 remain my estimates except the common pleco, which is now anchored on three wild Pterygoplichthys studies (L_inf 39-45, K 0.34-0.48). FishBase has VB parameters only for Florida gar (wild). Bichir, clown loach, oscar and red tail catfish have no growth data beyond anecdotes. The small fish added 2026-12-21 use rough growth values; see each entry's notes. Nine large fish added 2026-12-22: tiger shovelnose and silver arowana values are anchored on wild studies, koi loosely on wild common carp, the rest are estimates. See each species\u0027 fishbase and sources fields.",
+                  "status":  "Checked 2026-12-18. L_inf/k/t0 remain my estimates except the common pleco, which is now anchored on three wild Pterygoplichthys studies (L_inf 39-45, K 0.34-0.48). FishBase has VB parameters only for Florida gar (wild). Bichir, clown loach, oscar and red tail catfish have no growth data beyond anecdotes. The small fish added 2026-12-21 use rough growth values; see each entry's notes. Nine large fish added 2026-12-22: tiger shovelnose and silver arowana values are anchored on wild studies, koi loosely on wild common carp, the rest are estimates. Six fish added 2026-12-26: the paddlefish, sterlet, alligator gar and arapaima lean on wild fish, the two snakeheads on keepers and size at maturity. See each species' fishbase and sources fields.",
                   "behavior_types":  [
                                          "active",
                                          "bottom",
@@ -1542,6 +1542,367 @@
       "quality": "keepers' reports: 6 inches to about 2 feet in 2 years; read in a search summary"
     }
   ]
+},
+{
+ "id": "american-paddlefish",
+ "name": "American paddlefish",
+ "scientific_name": "Polyodon spathula",
+ "scientific_aliases": [
+  "Mississippi paddlefish",
+  "Paddlefish",
+  "Spoonbill",
+  "Spoonbill cat",
+  "Spoonfish",
+  "Ikan paddlefish"
+ ],
+ "L_inf_cm": 150,
+ "k": 0.35,
+ "t0": 0.0,
+ "sold_size_cm": 10,
+ "typical_adult_cm_captive": "90-150",
+ "length_multiplier": 4,
+ "width_multiplier": 2,
+ "min_group_size": 1,
+ "behavior_type": "active",
+ "growth_speed": "very fast",
+ "confidence": "low",
+ "notes": "About a third of its length is the paddle. Wild studies give a growth speed of 0.25 to 0.58 a year, but they measure from the eye or fork, so the size here is for the whole fish, paddle included. Well-fed pond fish reach 35 to 50 cm in their first year; fish kept in tanks often grow much slower. It has to swim all the time to breathe, so it is a fish for ponds and public aquariums. The biggest on record is about 220 cm. The size when sold is an estimate.",
+ "fishbase": {
+  "vb_growth": "yes (wild)",
+  "wild_vb": "L_inf 84.9-120 cm, mostly fork length, K 0.133-0.581",
+  "max_length_cm": 221,
+  "length_type": "TL",
+  "common_length_cm": 120,
+  "speccode": 174,
+  "note": "Six wild growth records, all marked as questionable."
+ },
+ "sources": [
+  {
+   "title": "FishBase: Polyodon spathula",
+   "url": "https://www.fishbase.se/summary/Polyodon-spathula.html",
+   "quality": "max 221 cm TL, common 120 cm, 10 to 18 °C, six wild growth records"
+  },
+  {
+   "title": "MU Extension: Paddlefish Production",
+   "url": "https://extension.missouri.edu/publications/g9470",
+   "quality": "up to 20 inches in the first year with plenty of food; adults 5 feet or more; the paddle is about a third of the fish"
+  },
+  {
+   "title": "SRAC 437: Production of Paddlefish",
+   "url": "https://www.srac.msstate.edu/pdfs/Fact%20Sheets/437%20Production%20of%20Paddlefish.pdf",
+   "quality": "35 cm in about 6 months in ponds; pH 6 to 9, oxygen, round tanks so they can keep swimming"
+  },
+  {
+   "title": "Wikipedia: American paddlefish",
+   "url": "https://en.wikipedia.org/wiki/American_paddlefish",
+   "quality": "average 1.5 m; food, colours, protection"
+  },
+  {
+   "title": "MonsterFishKeepers: care guide to paddlefish",
+   "url": "https://www.monsterfishkeepers.com/forums/threads/the-care-guide-to-paddlefish.708823/",
+   "quality": "keepers on tanks, food and tankmates"
+  }
+ ]
+},
+{
+ "id": "sterlet",
+ "name": "Sterlet sturgeon",
+ "scientific_name": "Acipenser ruthenus",
+ "scientific_aliases": [
+  "Huso ruthenus",
+  "Acipenser",
+  "Sturgeon",
+  "Sterlet",
+  "Albino sterlet",
+  "Ikan sturgeon"
+ ],
+ "L_inf_cm": 90,
+ "k": 0.25,
+ "t0": -0.3,
+ "sold_size_cm": 15,
+ "typical_adult_cm_captive": "75-100",
+ "length_multiplier": 4,
+ "width_multiplier": 2,
+ "min_group_size": 1,
+ "behavior_type": "bottom",
+ "growth_speed": "medium",
+ "confidence": "low",
+ "notes": "The smallest of the pond sturgeons, and the one sold most for ponds. Other sturgeons get much bigger, so ask which one you are buying. Wild fish in a cold Siberian river grow slowly (L_inf 88 cm, k 0.12); farmed ones go faster, about 1 to 2 kg in 3 to 4 years, so the speed here sits in between. A fish for large, cool, oxygen-rich ponds. The size when sold is an estimate.",
+ "fishbase": {
+  "vb_growth": "yes (wild)",
+  "wild_vb": "L_inf 57.8-121.8 cm TL, K 0.083-0.130",
+  "max_length_cm": 125,
+  "length_type": "TL",
+  "common_length_cm": 40,
+  "speccode": 4604,
+  "note": "Listed as Huso ruthenus. Two of the three growth records are from the Yenisei river in Russia."
+ },
+ "sources": [
+  {
+   "title": "FishBase: sterlet",
+   "url": "https://www.fishbase.se/summary/4604",
+   "quality": "max 125 cm TL, three wild growth records"
+  },
+  {
+   "title": "Fishkeeper: Sterlet",
+   "url": "https://fishkeeper.co.uk/fish/freshwater/pond-fish/sterlet",
+   "quality": "up to 125 cm, 75 to 100 cm more usual; water, food, blanketweed"
+  },
+  {
+   "title": "Wikipedia: Sterlet",
+   "url": "https://en.wikipedia.org/wiki/Sterlet",
+   "quality": "100 to 125 cm, rarely over 90; food, protection"
+  },
+  {
+   "title": "Swell UK: Sterlet",
+   "url": "https://www.swelluk.com/sterlet",
+   "quality": "about 90 cm; 4,000 litres or more and at least 1 m deep for one; read in part"
+  }
+ ]
+},
+{
+ "id": "orange-spotted-snakehead",
+ "name": "Orange-spotted snakehead",
+ "scientific_name": "Channa aurantimaculata",
+ "scientific_aliases": [
+  "Channa auranti",
+  "Auranti",
+  "Auranti snakehead",
+  "Golden cobra snakehead",
+  "Orangespotted snakehead",
+  "Goldspotted snakehead",
+  "Ikan gabus auranti"
+ ],
+ "L_inf_cm": 42,
+ "k": 0.8,
+ "t0": 0.0,
+ "sold_size_cm": 12,
+ "typical_adult_cm_captive": "35-45",
+ "length_multiplier": 3.6,
+ "width_multiplier": 1.4,
+ "min_group_size": 1,
+ "behavior_type": "bottom",
+ "growth_speed": "fast",
+ "confidence": "low",
+ "notes": "No growth study was found. The speed is set from one keeper, whose fish shot up to about 30 cm and then took about two years to go from 20 to 40 cm. Books say 36 to 40 cm; some keepers report 45 cm. The size when sold is an estimate. Needs a cooler winter.",
+ "fishbase": {
+  "vb_growth": "none",
+  "max_length_cm": 36.2,
+  "length_type": "TL",
+  "common_length_cm": null,
+  "speccode": 57932,
+  "note": "No growth parameters listed. Seriously Fish gives 40 cm SL."
+ },
+ "sources": [
+  {
+   "title": "Seriously Fish: Channa aurantimaculata",
+   "url": "https://www.seriouslyfish.com/species/channa-aurantimaculata",
+   "quality": "max 40 cm SL, 150 x 60 cm floor, water, food, winter rest, temperament"
+  },
+  {
+   "title": "FishBase: Channa aurantimaculata",
+   "url": "https://www.fishbase.se/summary/57932",
+   "quality": "max 36.2 cm TL, breathes air"
+  },
+  {
+   "title": "Fishkeeper: Golden cobra snakehead",
+   "url": "https://www.fishkeeper.co.uk/fish/freshwater/anabantids/golden-cobra-snakehead",
+   "quality": "40 cm, best kept singly or as a pair, jumps, cool winter rest"
+  },
+  {
+   "title": "MonsterFishKeepers: Auranti growth rate",
+   "url": "https://www.monsterfishkeepers.com/forums/threads/auranti-growth-rate.263507",
+   "quality": "one keeper: about 8 to 16 inches in two years, fast up to 12 inches"
+  }
+ ]
+},
+{
+ "id": "giant-snakehead",
+ "name": "Giant snakehead",
+ "scientific_name": "Channa micropeltes",
+ "scientific_aliases": [
+  "Toman",
+  "Ikan toman",
+  "Toman harimau",
+  "Red snakehead",
+  "Redline snakehead",
+  "Indonesian snakehead",
+  "Giant mudfish"
+ ],
+ "L_inf_cm": 100,
+ "k": 0.4,
+ "t0": 0.0,
+ "sold_size_cm": 8,
+ "typical_adult_cm_captive": "80-100",
+ "length_multiplier": 3,
+ "width_multiplier": 1.5,
+ "min_group_size": 1,
+ "behavior_type": "active",
+ "growth_speed": "very fast",
+ "confidence": "low",
+ "notes": "Known as toman in Indonesia and Malaysia. The small red-striped ones are sold as red or redline snakeheads, and look nothing like the adult. No growth study was found: the speed is set so it reaches 50 to 60 cm at about two years, the size at which Seriously Fish says it matures. The biggest on record is 130 cm. Seriously Fish says it only suits public aquariums or the very largest private tanks. The size when sold, and the length at which the red fades here, are estimates.",
+ "young_until_cm": 25,
+ "fishbase": {
+  "vb_growth": "none",
+  "max_length_cm": 130,
+  "length_type": "SL",
+  "common_length_cm": 50,
+  "speccode": 344,
+  "note": "No growth parameters listed. Aquarium use: public aquariums only."
+ },
+ "sources": [
+  {
+   "title": "Seriously Fish: Channa micropeltes",
+   "url": "https://www.seriouslyfish.com/species/channa-micropeltes",
+   "quality": "max 130 cm SL, mature at about 2 years and 50 to 60 cm, water, food, temperament"
+  },
+  {
+   "title": "FishBase: Channa micropeltes",
+   "url": "https://www.fishbase.se/summary/344",
+   "quality": "max 130 cm SL, common 50 cm, breathes air"
+  },
+  {
+   "title": "Wikipedia: Giant snakehead",
+   "url": "https://en.wikipedia.org/wiki/Giant_snakehead",
+   "quality": "names, red young, tankmates"
+  },
+  {
+   "title": "Guidarium: Indonesian giant snakehead",
+   "url": "https://guidarium.com/fishes/indonesian-giant-snakehead",
+   "quality": "young ones grow about an inch a month; read in a search summary"
+  }
+ ]
+},
+{
+ "id": "alligator-gar",
+ "name": "Alligator gar",
+ "scientific_name": "Atractosteus spatula",
+ "scientific_aliases": [
+  "Aligator gar",
+  "Gator gar",
+  "Lepisosteus spatula",
+  "Ikan aligator",
+  "Ikan aligator gar",
+  "Ikan alligator gar"
+ ],
+ "L_inf_cm": 200,
+ "k": 0.2,
+ "t0": 0.0,
+ "sold_size_cm": 15,
+ "typical_adult_cm_captive": "90-200",
+ "length_multiplier": 3,
+ "width_multiplier": 1.5,
+ "min_group_size": 1,
+ "behavior_type": "surface",
+ "growth_speed": "fast",
+ "confidence": "low",
+ "notes": "One of the biggest freshwater fish in North America. The growth curve is fitted to three wild sizes from Texas: about 91 cm at 2.5 years, 122 cm at 5 and 213 cm at 40. The first year varies a lot: Seriously Fish says 25 to 30 cm, while wild ones in Texas can pass 70 cm by their first winter. Some keepers say tank fish stop near 90 to 120 cm. The biggest on record is about 257 cm, and it can live 50 years or more. The size when sold is an estimate. Young ones look different: slim and gold, with a needle snout and a row of black spots. The app draws that look up to 45 cm. Indonesia bans keeping and selling it.",
+  "young_until_cm": 45,
+ "fishbase": {
+  "vb_growth": "none",
+  "max_length_cm": 260,
+  "length_type": "TL",
+  "common_length_cm": 200,
+  "speccode": 1073,
+  "note": "No growth parameters listed. Aquarium use: public aquariums."
+ },
+ "sources": [
+  {
+   "title": "Texas Parks and Wildlife: Alligator Gar",
+   "url": "https://tpwd.texas.gov/huntwild/wild/species/alg/",
+   "quality": "about 3 feet at 2.5 years, 4 feet at 5, 7 feet at 40; up to 8 feet"
+  },
+  {
+   "title": "FishBase: Atractosteus spatula",
+   "url": "https://www.fishbase.se/summary/Atractosteus-spatula.html",
+   "quality": "max 260 cm TL, common 200 cm, can breathe air"
+  },
+  {
+   "title": "Seriously Fish: Atractosteus spatula",
+   "url": "https://www.seriouslyfish.com/species/atractosteus-spatula",
+   "quality": "25 to 30 cm after the first year, 11 to 23 °C, water, food, tankmates"
+  },
+  {
+   "title": "Florida Museum: Alligator Gar",
+   "url": "https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/alligator-gar/",
+   "quality": "usually about 2 m; colours, spots on young fish, poisonous eggs"
+  },
+  {
+   "title": "MonsterFishKeepers: gar care guide",
+   "url": "https://www.monsterfishkeepers.com/forums/threads/must-read-the-gar-captive-care-guide.372360",
+   "quality": "about 36 to 48 inches in tanks; read in a search summary"
+  },
+  {
+   "title": "Indonesia: Permen KP 19/2020",
+   "url": "https://peraturan.bpk.go.id/Download/151860/Permen%20KKP%20Nomor%2019%20tahun%202020.pdf",
+   "quality": "all Atractosteus and Lepisosteus gars are on the banned list"
+  }
+ ]
+},
+{
+ "id": "arapaima",
+ "name": "Arapaima",
+ "scientific_name": "Arapaima gigas",
+ "scientific_aliases": [
+  "Pirarucu",
+  "Paiche",
+  "Giant arapaima",
+  "Ikan arapaima",
+  "Arapaima gigas"
+ ],
+ "L_inf_cm": 240,
+ "k": 0.3,
+ "t0": -0.1,
+ "sold_size_cm": 22,
+ "typical_adult_cm_captive": "200-240",
+ "length_multiplier": 3,
+ "width_multiplier": 1.5,
+ "min_group_size": 1,
+ "behavior_type": "surface",
+ "growth_speed": "very fast",
+ "confidence": "medium",
+ "notes": "One of the biggest freshwater fish in the world. The growth curve follows a study of wild fish in the Brazilian Amazon (L_inf 248 cm, k 0.255), with the start changed so that babies begin small. That gives about 67 cm at 1 year, 112 cm at 2 and 188 cm at 5. A second curve in FishBase from the same reserve goes to 386 cm, but more slowly. Most adults are 2 to 2.4 m, and old reports go up to 4.5 m. It must come up for air every 5 to 15 minutes. Males turn redder than females. Indonesia bans keeping and selling it.",
+ "fishbase": {
+  "vb_growth": "yes (wild)",
+  "wild_vb": "L_inf 248 cm TL, K 0.255, t0 -0.72; L_inf 386 cm TL, K 0.099, t0 -0.93",
+  "max_length_cm": 450,
+  "length_type": "TL",
+  "common_length_cm": 200,
+  "speccode": 2076,
+  "note": "Both growth records are from the Mamiraua Reserve in Brazil. Neither is marked as questionable."
+ },
+ "sources": [
+  {
+   "title": "FishBase: Arapaima gigas",
+   "url": "https://www.fishbase.se/summary/Arapaima-gigas.html",
+   "quality": "two wild growth records; max 450 cm TL, common 200 cm; 25 to 29 °C; must breathe air"
+  },
+  {
+   "title": "Wikipedia: Arapaima gigas",
+   "url": "https://en.wikipedia.org/wiki/Arapaima_gigas",
+   "quality": "commonly 200 cm, about 10 kg in the first year, mature at about 5 years or 165 cm; colours, protected trade"
+  },
+  {
+   "title": "Smithsonian's National Zoo: Arapaima",
+   "url": "https://nationalzoo.si.edu/animals/arapaima",
+   "quality": "2.2 to 2.4 m is common; food, breathing, colours"
+  },
+  {
+   "title": "Guidarium: Arapaima",
+   "url": "https://guidarium.com/fishes/arapaima",
+   "quality": "jumper, one adult only, needs a specialist facility; partly estimates"
+  },
+  {
+   "title": "AquariumFish.net shop page",
+   "url": "https://aquariumfish.ecwid.com/Premium-Farm-Raised-Arapaima-8-to-10-long-p47742121",
+   "quality": "sold at 8 to 10 inches; seen in a search result"
+  },
+  {
+   "title": "Indonesia: Permen KP 19/2020",
+   "url": "https://peraturan.bpk.go.id/Download/151860/Permen%20KKP%20Nomor%2019%20tahun%202020.pdf",
+   "quality": "on the banned list"
+  }
+ ]
 }
 ]
 }

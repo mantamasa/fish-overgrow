@@ -26,8 +26,8 @@ const sexRow = f => !hasSexes(f.speciesId) ? '' : `<div class="sexrow" role="gro
 // ----- Can they live together? -----
 // Which species eat others, nip, or crossbreed comes from the pages linked under Care.
 // Those pages say "anything that fits in its mouth" but give no size. The share of the hunter's length used here is this app's own rough rule.
-const HUNTS = {'red-tail-catfish': .5, 'endlicheri-bichir': .5, 'florida-gar': .5, 'tiger-shovelnose': .5, 'silver-arowana': .5, 'asian-arowana': .5, 'jardini-arowana': .5, 'motoro-stingray': .33, 'leopoldi-stingray': .33, 'clown-knifefish': .5, 'iridescent-shark': .5, 'peacock-bass': .5, 'datnoid': .5,
-  'oscar': .33, 'black-ghost-knifefish': .33, 'bala-shark': .33, 'red-bellied-pacu': .33, 'giant-gourami': .33, 'tinfoil-barb': .33, 'angelfish': .25, 'blood-parrot': .25, 'niger-catfish': .25};
+const HUNTS = {'red-tail-catfish': .5, 'endlicheri-bichir': .5, 'florida-gar': .5, 'alligator-gar': .5, 'arapaima': .5, 'tiger-shovelnose': .5, 'silver-arowana': .5, 'asian-arowana': .5, 'jardini-arowana': .5, 'motoro-stingray': .33, 'leopoldi-stingray': .33, 'clown-knifefish': .5, 'iridescent-shark': .5, 'peacock-bass': .5, 'datnoid': .5, 'giant-snakehead': .5, 'orange-spotted-snakehead': .5,
+  'oscar': .33, 'black-ghost-knifefish': .33, 'bala-shark': .33, 'red-bellied-pacu': .33, 'giant-gourami': .33, 'tinfoil-barb': .33, 'angelfish': .25, 'blood-parrot': .25, 'niger-catfish': .25, 'american-paddlefish': .2};
 const CROSSES = [['guppy', 'endler'], ['platy', 'swordtail'], ['motoro-stingray', 'leopoldi-stingray']], NIPS = [['clown-loach', 'guppy'], ['clown-loach', 'betta'], ['clown-loach', 'angelfish']];
 const LEVELS = {bad: 'Not safe', warn: 'Watch out', note: 'Caution', ok: 'Looks fine'};
 const joinNames = list => list.length < 2 ? list[0] || '' : `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}`;
@@ -44,13 +44,13 @@ function mixCheck(gs, me) {
       let m = 1; while (m <= 120 && !(q.at(m) < p.at(m) * share)) m++;
       if (m <= 120) later.push({q, m}); else if (q.at(0) < p.at(0) || q.at(120) < p.at(120)) fine.push(q);
     });
-    const P = esc(p.name);
-    if (now.length) add('bad', p, now[0], `${P} could eat ${joinNames(now.map(q => esc(q.name)))}`, `${P} is about ${fl(p.at(0))} and ${esc(now[0].name)} about ${fl(now[0].at(0))}. It eats anything that fits in its mouth.`);
+    const P = esc(p.name), eats = p.sp.id === 'american-paddlefish' ? 'It mostly filters plankton, but it may take small fish.' : 'It eats anything that fits in its mouth.';
+    if (now.length) add('bad', p, now[0], `${P} could eat ${joinNames(now.map(q => esc(q.name)))}`, `${P} is about ${fl(p.at(0))} and ${esc(now[0].name)} about ${fl(now[0].at(0))}. ${eats}`);
     if (later.length) {
       later.sort((x, y) => x.m - y.m); const first = later[0];
-      add('warn', p, first.q, `${P} could eat ${joinNames(later.map(x => esc(x.q.name)))} later`, `Maybe from around ${dateAt(first.m)}, when ${P} is about ${fl(p.at(first.m))}. It eats anything that fits in its mouth.`);
+      add('warn', p, first.q, `${P} could eat ${joinNames(later.map(x => esc(x.q.name)))} later`, `Maybe from around ${dateAt(first.m)}, when ${P} is about ${fl(p.at(first.m))}. ${eats}`);
     }
-    if (fine.length && !now.length && !later.length) add('note', p, fine[0], `Keep an eye on ${P}`, `It eats anything that fits in its mouth. ${joinNames(fine.map(q => esc(q.name)))} should stay too big for that.`);
+    if (fine.length && !now.length && !later.length) add('note', p, fine[0], `Keep an eye on ${P}`, `${eats} ${joinNames(fine.map(q => esc(q.name)))} should stay too big for that.`);
   });
   const of = id => gs.filter(g => g.sp.id === id), first = id => me && me.sp.id === id ? me : of(id)[0];
   CROSSES.forEach(([a, b]) => {
@@ -69,6 +69,10 @@ function mixCheck(gs, me) {
     if (first(id)) add(lvl, rs, first(id), `${esc(rs.name)} may bully ${esc(first(id).name)}`, why);
   });
   if (many('datnoid') > 1 && many('datnoid') < 5) add('warn', dn, dn, 'Datnoids may fight', 'Adults turn on their own kind. Keep one, or a group of five or more in a very large tank.');
+  const os = first('orange-spotted-snakehead'), gs2 = first('giant-snakehead');
+  if (many('orange-spotted-snakehead') > 1) add('warn', os, os, 'Orange-spotted snakeheads may fight', 'They are hard on their own kind, and even a settled pair can turn on each other. Keep one, or be ready to split them up.');
+  if (os && kinds.length > 1) add('warn', os, gs.find(x => x.sp.id !== os.sp.id), 'An orange-spotted snakehead is best on its own', 'It hunts, and it needs a cooler winter that most tankmates will not like.');
+  if (many('giant-snakehead') > 1) add('warn', gs2, gs2, 'Giant snakeheads may fight', 'Young ones get along. Once grown, from about 50 cm, they turn aggressive. Keep one.');
   const bp = first('blood-parrot'); if (many('blood-parrot') === 2) add('note', bp, bp, 'Two blood parrots can be tricky', 'One often bosses the other around. One, or three and more, tends to go better.');
   if (many('kissing-gourami') === 2) add('warn', kg, kg, 'Never keep just two kissing gouramis', 'The stronger one keeps bullying the weaker one. Keep one, or raise a group together from young in a big tank.');
   gs.filter((g, i) => g.sp.keep_alone && gs.findIndex(x => x.sp.id === g.sp.id) === i).forEach(g => {
