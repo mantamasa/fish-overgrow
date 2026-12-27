@@ -378,7 +378,7 @@ function homeView(f, F) {
   const used = F.fitsNow ? F.space / A.tank.gal : null;
   const up = !need ? lkBox('Bigger tank', 'Not needed', q.p10 < 1e8 ? 'but borderline' : 'big enough for life', '', "setFishTab('tank')") : q.p50 <= 0 ? lkBox('Bigger tank', 'Now', 'already too small', 'o', "setFishTab('tank')") : lkBox('Bigger tank in', countdown(q.p50), `around ${dateAt(q.p50)}`, 'o', "setFishTab('tank')");
   const len = lkBox(lenWord(F.sp), '<span id="h_len"></span>', '<span id="h_full"></span>', 'lenbox', "setFishTab('growth')", lkSide(now / Math.max(now, A.map.Linf))), rate = lkBox('Growth rate', '+' + fl(F.rate), 'a month', '', "setFishTab('growth')", growArt(F));
-  const room = used === null ? '' : lkBox('Tank room used', Math.round(used * 100) + '%', `${volTxt(roundVol(F.space))} of ${volTxt(A.tank.gal)}`, '', '', lkWater(used));
+  const room = used === null ? '' : lkBox('Tank room used', Math.round(used * 100) + '%', `${volTxt(roundVol(F.space))} of ${volTxt(A.tank.gal)}`, '', 'fishEdit()', lkWater(used));
   // on a computer: everything once, in one row of numbers and one of things to do. The slider is in the tank
   if (!phoneMQ.matches) return `<div class="ovpc"><div class="lkboxes"${room ? '' : ' style="--n:3"'}>${len}${rate}${room}${up}</div>
     ${sexRow(f)}

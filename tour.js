@@ -1,20 +1,21 @@
 // ----- The welcome and the guided tour: shown once to somebody new, and again from Settings -----
 // The page is dimmed except for what a step is about. A card says what it is for, and stays in one place so Next can be tapped again and again.
+// live: what can really be used during a step (true: the ringed thing itself). The rest of the page is covered.
 const TOUR_KEY = 'fishgrow.tour';
 const TOUR = [
   {tab: 'tanks', spot: '.lktitle', title: 'My tanks', text: () => `This is your tank! The words up top tell you how long your fish will still fit.${ownTanks().length || ownFish().length ? '' : ' These fish are just an example until you add yours.'}`},
-  {tab: 'tanks', demo: 'tm_sl', spot: '.tmsl', title: 'Watch them grow', text: () => 'Drag this to jump ahead in time! When your tank gets too small, you\'ll see how big the next one should be.'},
-  {tab: 'tanks', deep: true, spot: '#homeMain .hjob', title: 'What to do next', text: () => 'Feeding time, water changes, a bigger tank: it\'s all here, the most urgent on top. All done? Just tap the button.'},
-  {tab: 'buy', spot: '#pickName', title: 'Before you buy', text: () => `Spotted a cute fish at the shop? ${matchMedia('(pointer: fine)').matches ? 'Click' : 'Tap'} here to pick it.`},
-  {tab: 'buy', demo: 'br_sl', spot: '.tmsl', title: 'See it all grown up', text: () => 'Drag this and watch it grow! You\'ll see how big it really gets, and the tank it will need.'},
-  {tab: 'buy', spot: '#buySize', title: 'Got a tank already?', text: () => `${matchMedia('(pointer: fine)').matches ? 'Click' : 'Tap'} here and pick it, or type its size. We'll tell you how long your new fish will fit in it.`},
-  {tab: 'fish', spot: '.chip.add', title: 'My fish', text: () => 'Tap + to add your fish. We\'ll tell you how big it is now, and when it needs a bigger tank.' + (phoneMQ.matches ? ' Got more than one? Swipe the tank to see the next.' : '')},
-  {tab: 'fish', sub: 'growth', demo: 'grow', spot: '.subtabs .on', title: 'Growth', text: () => 'Watch your fish get bigger over time. If it pops out of the water, it\'s too big for its tank!'},
-  {tab: 'breed', demo: 'days', spot: '.lkmon', title: 'Breeding', text: () => 'Got a pregnant fish? See when her babies are coming, and when they\'re big enough to join the big tank. Tap the babies to see them up close. You can give each group a name.'},
-  {tab: 'tanks', at: () => phoneMQ.matches ? $('logBtn') : $('plusBtn'), title: 'Log', text: () => 'Fed your fish? Changed the water? Save it here. Measure your fish now and then too, so our guesses get better. Got a new fish or tank? Add it here.'},
-  {tab: 'tanks', at: () => [...document.querySelectorAll('.setbtn, [onclick*="setOpen"]')].find(tourVis), title: 'Settings', text: () => 'Dark or light, cm or inches, litres or gallons: you pick! You can watch this tour again here too.'}];
+  {tab: 'tanks', demo: 'tm_sl', spot: '.tmsl', live: true, title: 'Watch them grow', text: () => 'Drag this to jump ahead in time. Go on, try it! When your tank gets too small, you\'ll see how big the next one should be.'},
+  {tab: 'tanks', deep: true, spot: '#homeMain .hjob', live: true, title: 'What to do next', text: () => 'Feeding time, water changes, a bigger tank: it\'s all here, the most urgent on top. All done? Just tap the button.'},
+  {tab: 'buy', spot: '#pickName', live: true, title: 'Before you buy', text: () => `Spotted a cute fish at the shop? ${matchMedia('(pointer: fine)').matches ? 'Click' : 'Tap'} here to pick it.`},
+  {tab: 'buy', demo: 'br_sl', spot: '.tmsl', live: true, title: 'See it all grown up', text: () => 'Your turn: drag this and watch it grow! You\'ll see how big it really gets, and the tank it will need.'},
+  {tab: 'buy', spot: '#buySize', live: true, title: 'Got a tank already?', text: () => `${matchMedia('(pointer: fine)').matches ? 'Click' : 'Tap'} here and pick it, or type its size. We'll tell you how long your new fish will fit in it.`},
+  {tab: 'fish', spot: '.chip.add', live: () => DB.fish.length > 1 ? '.chip.add, #hero' : '.chip.add', title: 'My fish', text: () => 'Tap + to add your fish. We\'ll tell you how big it is now, and when it needs a bigger tank.' + (phoneMQ.matches ? ' Got more than one? Swipe the tank to see the next.' : '')},
+  {tab: 'fish', sub: 'growth', demo: 'grow', spot: '.subtabs .on', live: '.subtabs', title: 'Growth', text: () => 'Watch your fish get bigger over time. If it pops out of the water, it\'s too big for its tank!'},
+  {tab: 'breed', demo: 'days', spot: '.lkmon', live: '.bhop, .lkarr', title: 'Breeding', text: () => 'Got a pregnant fish? See when her babies are coming, and when they\'re big enough to join the big tank. Tap the babies to see them up close. You can give each group a name.'},
+  {tab: 'tanks', at: () => phoneMQ.matches ? $('logBtn') : $('plusBtn'), live: true, title: 'Log', text: () => 'Fed your fish? Changed the water? Open this to save it. Measure your fish now and then too, so our guesses get better. Got a new fish or tank? Add it here.'},
+  {tab: 'tanks', at: () => [...document.querySelectorAll('.setbtn, [onclick*="setOpen"]')].find(tourVis), live: true, title: 'Settings', text: () => 'Dark or light, cm or inches, litres or gallons: open it and pick! You can watch this tour again here too.'}];
 const tourVis = e => e && e.getClientRects().length > 0;
-let tour = null;   // while it is open: {el, n, from, y, pend, now, raf, last}
+let tour = null, tourLeft = -1;   // tour, while it is open: {el, n, from, y, pend, now, raf, last}. tourLeft: the step to go back to, after somebody went off to use something
 
 function tourFirst() {   // only for somebody who has not seen it and has nothing saved yet
   let seen = true; try { seen = !!localStorage.getItem(TOUR_KEY); } catch (e) {}   // a browser that saves nothing would show it every time, so there it stays away
@@ -22,36 +23,63 @@ function tourFirst() {   // only for somebody who has not seen it and has nothin
   if (ownFish().length || ownTanks().length || BDB.females.some(f => !isSample(f))) { try { localStorage.setItem(TOUR_KEY, '1'); } catch (e) {} }   // already uses the app, so not later either
   else if (!infoOpen) tourOpen();
 }
-function tourOpen() {
-  if (tour) return;
+function tourOpen(at = -1) {
+  if (tour) { if (tour.away) tourResume(); return; }
+  tourPill(-1); if (formOpen(curTab)) { adding = addingTank = addingFemale = addingFry = false; formStep(); showTab(curTab, true); }
   const el = document.createElement('div'); el.className = 'tour'; el.id = 'tour';
-  el.innerHTML = `<svg class="tourdim" aria-hidden="true"><mask id="tourmask"><rect width="100%" height="100%" fill="#fff"/><rect class="h"/><rect class="h"/><rect class="h"/></mask><rect class="d" width="100%" height="100%" mask="url(#tourmask)"/></svg><i class="tourring" aria-hidden="true"></i>${tourHand()}<div class="tourbox" role="dialog" aria-modal="true" aria-labelledby="tourH" aria-describedby="tourP"></div>`;
-  tour = {el, n: -1, from: curTab, y: scrollY, pend: false, now: null, raf: 0, last: document.activeElement, sub: fishTab, grab: null}; tmReset();
-  document.body.appendChild(el); document.body.style.overflow = 'hidden'; popOpened(() => tourShut());
+  el.innerHTML = `<svg class="tourdim" aria-hidden="true"><mask id="tourmask"><rect width="100%" height="100%" fill="#fff"/><rect class="h"/><rect class="h"/><rect class="h"/></mask><rect class="d" width="100%" height="100%" mask="url(#tourmask)"/></svg><div class="tourblock"></div><i class="tourring" aria-hidden="true"></i>${tourHand()}<div class="tourbox" role="dialog" aria-labelledby="tourH" aria-describedby="tourP"></div>`;
+  tour = {el, n: -1, from: curTab, y: scrollY, pend: false, now: null, raf: 0, last: document.activeElement, sub: fishTab, breed: breedTab, away: false}; tmReset();
+  document.body.appendChild(el); document.body.style.overflow = 'hidden'; tour.close = () => tourShut(); popOpened(tour.close);
   el.addEventListener('click', e => {
     const b = e.target.closest('[data-go]'); if (b) { tourGo(b.dataset.go); return; }
-    if (tour.n < 0 || !tour.hot || e.target.closest('.tourbox') || tourSlider()) return;
+    if (tour.n < 0 || !tour.hot || e.target.closest('.tourbox')) return;
     if (tour.hot.some(r => r && e.clientX >= r.x && e.clientX <= r.x + r.w && e.clientY >= r.y && e.clientY <= r.y + r.h)) tourGo('next');   // tapping the thing itself also goes on
   });
-  el.addEventListener('pointerdown', e => { tour.grab = null; const sl = tourSlider(); if (!sl || e.target.closest('.tourbox')) return;   // a step with a slider: it can really be used
-    const r = sl.closest('.tmsl').getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
-    tourRest(); tour.grab = sl; const b = [...sl.closest('.tmsl').querySelectorAll('button')].find(b => { const q = b.getBoundingClientRect(); return e.clientX >= q.left && e.clientX <= q.right; }); if (b) b.click(); else { el.setPointerCapture(e.pointerId); tourDrag(e, true); } });
-  el.addEventListener('pointermove', e => tourDrag(e));
-  ['pointerup', 'pointercancel'].forEach(k => el.addEventListener(k, () => { if (tour) tour.drag = false; }));
   let x0 = null, y0 = 0;
   el.addEventListener('touchstart', e => { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; y0 = e.touches[0].clientY; }, {passive: true});
-  el.addEventListener('touchend', e => { if (x0 === null || tour.grab) return; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0, b = e.target.closest('[data-go]'); x0 = null;
+  el.addEventListener('touchend', e => { if (x0 === null) return; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0, b = e.target.closest('[data-go]'); x0 = null;
     if (b && Math.hypot(dx, dy) < 12) { e.preventDefault(); tourGo(b.dataset.go); return; }   // right after a drag the browser can swallow the click
     if (Math.abs(dx) > 50 && Math.abs(dx) > 1.6 * Math.abs(dy) && tour.n < TOUR.length) tourGo(dx < 0 ? 'next' : 'back'); });
   document.addEventListener('keydown', tourKey, true); addEventListener('resize', tourSoon); document.fonts.ready.then(tourSoon);
-  tourStep(-1);
+  document.addEventListener('pointerdown', tourUse, true); document.addEventListener('click', tourLeave, true); document.addEventListener('click', tourUsed); document.addEventListener('input', tourInput);
+  tourStep(at);
 }
-function tourDrag(e, start) {
-  if (start) tour.drag = true; if (!tour || !tour.drag || !tour.grab) return;
-  const sl = tour.grab, r = sl.getBoundingClientRect(), k = tourKnob(sl); tourSet(sl, (e.clientX - r.left - k) / (r.width - 2 * k));
+// ----- Using the real thing during the tour -----
+const tourOut = e => tour && !tour.away && !tour.pend && tour.n >= 0 && !tour.el.contains(e.target);   // on the page itself, not on the card
+function tourUse(e) { if (tourOut(e)) tourRest(); }   // somebody takes over: the show stops
+function tourLeave(e) { if (tourOut(e) && e.target.closest('.chip.add')) tourPark(); }   // the form is about to open: step aside first, so the phone's Back button stays right
+let tourInputY = null;
+function tourInput(e) {   // the words above a slider can take another line, so the ring follows it
+  if (!tourOut(e) || tour.show) return; const y = e.target.getBoundingClientRect().top; if (y !== tourInputY) { tourFit(); tourInputY = e.target.getBoundingClientRect().top; }
 }
+function tourUsed(e) { if (tour && !tour.away && tour.n >= 0 && !tour.el.contains(e.target)) tourCheck(); }
+function tourCheck() {   // after something was used: did it open a pop-up, or go to another page or a form?
+  const t = tour, s = TOUR[t.n]; if (!s || t.pend) return;
+  if (popClose !== t.close) { t.away = true; tourRest(); t.el.hidden = true; return; }   // it comes back when that closes
+  if (curTab !== s.tab || formOpen(curTab) || infoOpen) { tourPark(); return; }
+  document.body.style.overflow = 'hidden'; tourSoon();
+}
+function tourResume() {   // the pop-up has closed
+  const t = tour; if (!t || !t.away || popClose !== t.close) return;
+  t.away = false; t.el.hidden = false; const h = t.el.querySelector('h2'); tourCheck(); if (tour === t && h) h.focus({preventScroll: true});
+}
+function tourPark() {   // off to a form or another page: the tour waits in a small button
+  const t = tour, n = t.n; if (curTab !== 'breed') breedTab = t.breed; if (curTab !== 'fish') fishTab = t.sub; tourEnd(t); if (popClose === t.close) popDone(); tourPill(n);
+}
+function tourPill(n) {
+  const old = $('tourpill'); if (old) old.remove(); tourLeft = n; if (n < 0) return;
+  const p = document.createElement('div'); p.id = 'tourpill'; p.innerHTML = '<button type="button" onclick="tourOpen(tourLeft)">Back to the tour</button><button type="button" class="x" aria-label="End the tour" onclick="tourPill(-1)">&times;</button>'; document.body.appendChild(p);
+}
+// The part that catches every tap: all of the screen, without the things that are live.
+function tourCover(rects) {
+  const b = tour.el.querySelector('.tourblock'), W = innerWidth, H = innerHeight; if (!rects.length) { b.style.clipPath = ''; return; }
+  const cut = (k, w, max) => [...new Set([0, max, ...rects.flatMap(r => [r[k], r[k] + r[w]]).map(v => Math.max(0, Math.min(max, v)))])].sort((a, c) => a - c), X = cut('x', 'w', W), Y = cut('y', 'h', H); let d = '';
+  for (let i = 1; i < X.length; i++) for (let j = 1; j < Y.length; j++) { const x = (X[i] + X[i - 1]) / 2, y = (Y[j] + Y[j - 1]) / 2; if (!rects.some(r => x > r.x && x < r.x + r.w && y > r.y && y < r.y + r.h)) d += `M${X[i - 1]} ${Y[j - 1]}H${X[i]}V${Y[j]}H${X[i - 1]}Z`; }
+  b.style.clipPath = `path("${d || 'M0 0'}")`;
+}
+const tourLive = () => { const s = tour && TOUR[tour.n]; if (!s || !s.live || tour.pend) return []; const q = typeof s.live === 'function' ? s.live() : s.live, v = $(s.tab + 'View');
+  return (q === true ? [s.at ? s.at() : v.querySelector(s.spot)] : [...v.querySelectorAll(q)]).filter(tourVis); };
 // ----- The little shows: a hand drags the slider, the growth line draws itself, the days count up -----
-const tourSlider = () => { const s = tour && TOUR[tour.n]; return s && /_sl$/.test(s.demo || '') && !tour.pend ? $(s.demo) : null; };
 const tourKnob = () => 23;   // half as wide as the knob
 function tourSet(sl, p) { const v = String(Math.round(Math.max(0, Math.min(1, p)) * sl.max)); if (sl.value !== v) { sl.value = v; sl.dispatchEvent(new Event('input')); } }
 const TOUR_HAND = ['....kk......', '...kwwk.....', '...kwwk.....', '...kwwk.....', '...kwwkkk...', '...kwwkwwkk.', '.kkkwwkwwkwk', 'kwwkwwwwwwwk', 'kwwwwwwwwwwk', '.kwwwwwwwwwk', '..kwwwwwwwwk', '..kwwwwwwwk.', '...kwwwwwwk.', '...kkkkkkkk.'];
@@ -92,11 +120,13 @@ function tourShow(n) {
   t.show = requestAnimationFrame(step);
 }
 function tourKey(e) {
-  const f = [...tour.el.querySelectorAll('button')], i = f.indexOf(document.activeElement);
+  if (tour.away) return;
+  const me = document.activeElement, box = [...tour.el.querySelectorAll('button')], use = tourLive().flatMap(x => x.matches('button, input') ? [x] : [...x.querySelectorAll('button, input')]).filter(x => tourVis(x) && !x.disabled), f = [...box, ...use], i = f.indexOf(me);
+  if (use.includes(me) && !['Escape', 'Tab'].includes(e.key)) { tourRest(); return; }   // the keys work the thing itself
   if (e.key === 'Escape') { e.preventDefault(); tourGo('skip'); }
   else if (e.key === 'ArrowRight' || e.key === 'Enter' && i < 0) { e.preventDefault(); if (tour.n < TOUR.length) tourGo('next'); }
   else if (e.key === 'ArrowLeft') { e.preventDefault(); tourGo('back'); }
-  else if (e.key === 'Tab' && (e.shiftKey ? i <= 0 : i === f.length - 1)) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); }
+  else if (e.key === 'Tab' && f.length) { e.preventDefault(); f[(i + (e.shiftKey ? (i < 0 ? 0 : -1) : 1) + f.length) % f.length].focus({preventScroll: true}); }
   e.stopPropagation();
 }
 function tourGo(k) {
@@ -104,11 +134,14 @@ function tourGo(k) {
   else { tourShut(); popDone(); if (k === 'buy' || k === 'fish') { showTab(k); window.scrollTo(0, 0); if (k === 'fish' && !adding) toggleAdd(); } }
 }
 function tourBack() { const t = tour; if (t.back) t.back(); t.back = null; }
+function tourEnd(t) {
+  tourRest(); t.back = null; tour = null; cancelAnimationFrame(t.raf); t.el.remove(); document.body.style.overflow = ''; document.removeEventListener('keydown', tourKey, true); removeEventListener('resize', tourSoon);
+  document.removeEventListener('pointerdown', tourUse, true); document.removeEventListener('click', tourLeave, true); document.removeEventListener('click', tourUsed); document.removeEventListener('input', tourInput);
+  try { localStorage.setItem(TOUR_KEY, '1'); } catch (e) {}
+}
 function tourShut() {
   const t = tour; if (!t) return; tourRest(); tourBack();
-  const drawn = curTab === 'fish' && fishTab !== t.sub; fishTab = t.sub; tmReset();
-  tour = null; cancelAnimationFrame(t.raf); t.el.remove(); document.body.style.overflow = ''; document.removeEventListener('keydown', tourKey, true); removeEventListener('resize', tourSoon);
-  try { localStorage.setItem(TOUR_KEY, '1'); } catch (e) {}
+  const drawn = curTab === 'fish' && fishTab !== t.sub || curTab === 'breed' && breedTab !== t.breed; fishTab = t.sub; breedTab = t.breed; tmReset(); tourEnd(t);
   if (curTab !== t.from || t.pend || drawn) showTab(t.from, true);
   window.scrollTo(0, t.y); if (t.last && t.last.isConnected && t.last !== document.body) t.last.focus({preventScroll: true});
 }
@@ -118,7 +151,7 @@ function tourTank() {
   return `<div class="tourtank" aria-hidden="true">${lkArt('look')}<div class="tourfish">${lkFish(sp.id, 210)}</div><span class="a">${n(7)} in the shop</span><span class="b">${n(sp.L_inf_cm)} grown up</span></div>`;
 }
 function tourStep(n) {
-  const t = tour, s = TOUR[n], box = t.el.querySelector('.tourbox'), own = ownFish().length || ownTanks().length; tourRest(); tourBack(); t.n = n; tmReset();
+  const t = tour, s = TOUR[n], box = t.el.querySelector('.tourbox'), own = ownFish().length || ownTanks().length; tourRest(); tourBack(); t.n = n; tmReset(); tourCover([]);
   const draw = () => {
     t.el.classList.toggle('mid', !s); box.scrollTop = 0;
     box.innerHTML = s ? `<div class="tourtop"><h2 id="tourH" tabindex="-1">${s.title}</h2><button type="button" class="tourskip" data-go="skip">Skip tour</button></div><p id="tourP">${s.text()}</p>
@@ -137,9 +170,9 @@ function tourStep(n) {
 }
 // Where the clear parts go: the tank of the page, its button in the menu, and the thing the step is about.
 function tourFit(glide) {
-  const t = tour; if (!t) return;
+  const t = tour; if (!t || t.away) return;
   const s = TOUR[t.n], box = t.el.querySelector('.tourbox'), W = innerWidth, H = innerHeight, phone = phoneMQ.matches; box.style.cssText = ''; box.dataset.arr = '';
-  if (!s) { t.hot = null; tourMove([null, null, null], glide); return; }
+  if (!s) { t.hot = null; tourCover([]); tourMove([null, null, null], glide); return; }
   window.scrollTo(0, 0);
   // the page may be zooming in or out right now: measure it as it will be when it stands still
   const v = $(curTab + 'View'), zoom = ['tz-in', 'tz-out', 'tz-lid', 'tz-lamp'].filter(c => v.classList.contains(c)); v.classList.remove(...zoom);
@@ -168,7 +201,8 @@ function tourFit(glide) {
   }
   y = Math.max(8, y); box.style.left = x + 'px'; box.style.top = y + 'px';
   const down = phone && target && target.y > y + bh - 4 && target.y - y - bh < 40; if (target && (down || corner)) { box.dataset.arr = down ? 'down' : 'up'; box.style.setProperty('--ax', Math.max(24, Math.min(bw - 24, target.x + target.w / 2 - x)) + 'px'); }
-  t.hot = [nav, spot]; tourMove([page, nav, spot], glide);
+  t.hot = [nav, s.live ? null : spot]; tourMove([page, nav, spot], glide);
+  tourCover(tourLive().map(e => { const r = e.getBoundingClientRect(); return {x: r.x, y: r.y, w: r.width, h: r.height}; }));
 }
 function tourSoon() { tourFit(); setTimeout(tourFit, 60); setTimeout(tourFit, 300); }   // the page may still be redrawing itself for its new size
 function tourMove(to, glide) {   // the clear parts slide to their next place

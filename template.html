@@ -2808,15 +2808,16 @@ function stepBack(kind) {   // closed on the page itself: take its step out agai
   if (!skipPop && history.state && history.state[kind]) { skipPop = setTimeout(endSkip, 600); history.back(); }
 }
 function endSkip() { clearTimeout(skipPop); skipPop = 0; later.splice(0).forEach(pushStep); }
-function popOpened(close) { popClose = close; pushStep({pop: true}); }
-function popDone() { if (popClose) { popClose = null; stepBack('pop'); } }
+const popUnder = [];   // a pop-up that was opened from the tour: the tour is still there below it
+function popOpened(close) { if (popClose) popUnder.push(popClose); popClose = close; pushStep({pop: true}); }
+function popDone() { if (popClose) { popClose = popUnder.pop() || null; stepBack('pop'); if (popClose) setTimeout(tourResume); } }
 function formStep() {   // call after an add form opens or closes
   const s = later[later.length - 1] || history.state || {}, open = formOpen(curTab);
   if (open && !s.own) pushStep({own: true}); else if (!open && s.own) stepBack('own'); else if (!open && s.form && !later.length) history.replaceState({...s, form: false}, '');
 }
 window.addEventListener('popstate', e => {
   if (skipPop) { endSkip(); return; }
-  if (popClose) { const close = popClose; popClose = null; close(); return; }
+  if (popClose) { const close = popClose; popClose = null; close(); popClose = popUnder.pop() || popClose; if (popClose) setTimeout(tourResume); return; }
   if (INFO[location.hash.slice(1)]) { readHash(); return; }
   const s = e.state || {}, t = s.tab || curTab;
   if (infoOpen && t === curTab) { leaveInfo(); return; }
