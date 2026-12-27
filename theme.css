@@ -646,6 +646,7 @@
   .shareov[hidden] { display: none; }
   .sharedlg { box-sizing: border-box; width: min(400px, 100%); max-height: 100%; display: flex; flex-direction: column; padding: 16px; border: 1px solid var(--hair); border-radius: 28px; background: var(--card); outline: none; }
   .sharedlg img { flex: 0 1 auto; min-height: 0; align-self: center; display: block; max-width: 100%; max-height: 60vh; object-fit: contain; border: 1px solid var(--line-hi); border-radius: 14px; }
+  .cardseg { flex: none; display: flex; margin-bottom: 12px; } .cardseg[hidden] { display: none; } .cardseg button { flex: 1; min-height: 42px; }
   .sharego { flex: none; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; margin-top: 14px; }
   .sharego .btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 8px 10px; }
   .sharego .btn[hidden] { display: none; }
