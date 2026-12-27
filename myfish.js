@@ -230,7 +230,7 @@ function drawHero() {
   const fill = document.querySelector('#fishView .lenbox .boxart g'); if (fill) fill.style.transform = `translateX(${lkAcross(s.cm / Linf).toFixed(1)}px)`;
   if (fishTab === 'tank') drawScale(f, F, s, Linf);
   else {   // the fish grows with time: widest at adult size
-    const box = spriteBox(lookOf(sp, 1e6, f.sex)), stage = $('h_stage'), W = stage.clientWidth || 320, maxW = Math.min(W * .97, 640, (stage.clientHeight || 190) * box.w / box.h);
+    const box = spriteBox(lookOf(sp, 1e6, f.sex)), stage = $('h_stage'), W = stage.clientWidth || 320, maxW = Math.min(W * .97, 760, (stage.clientHeight || 190) * box.w / box.h);
     const w = Math.round(maxW * (.36 + .64 * Math.sqrt(Math.min(1, s.cm / Linf))));
     const look = lookOf(sp, s.cm, f.sex), own = spriteBox(look);   // fry until it has grown out of looking like one, so it changes as you drag
     const cv = $('h_fish'), bmp = fishBitmap(look, w < own.w ? w : own.w);
@@ -336,7 +336,7 @@ function measureDock(F, f) {
   const lastDate = F.last ? F.last.date : f.acquired, due = isoDate(lastDate); due.setDate(due.getDate() + 35);
   const guess = guessed(f), days = guess ? 0 : Math.round((due - isoDate(todayISO())) / DAY);
   return `<button type="button" class="dock" onclick="toggleLog()" aria-expanded="${logOpen}"><span class="n">${days > 0 ? days : '!'}</span>
-    <span><b>${days > 0 ? 'Next measurement' : 'Time to measure'}</b><small>${days > 0 ? `${showDate(localISO(due))} &middot; in ${days} day${days === 1 ? '' : 's'}` : guess ? 'The length so far is a guess' : `Last one ${showDate(lastDate)}`}. Tap to log a ${lenWord(F.sp).toLowerCase()}.</small></span>
+    <span><b>${days > 0 ? 'Next measurement' : 'Time to measure'}</b><small>${days > 0 ? `${showDate(localISO(due))} &middot; in ${days} day${days === 1 ? '' : 's'}` : guess ? 'The length so far is a guess' : `Last one ${showDate(lastDate)}`}. ${clk('Tap')} to log a ${lenWord(F.sp).toLowerCase()}.</small></span>
     <span class="plus" aria-hidden="true">${logOpen ? '&times;' : '+'}</span></button>`;
 }
 
@@ -361,7 +361,7 @@ function fishStage(f, F) {
 }
 // Growth: the water line stands for the longest the fish can be in its tank, so you see it come out of the water.
 function growStage(f, F, end) {
-  const {A, sp, at, now, need, q} = F, W = document.documentElement.clientWidth, big = W > 640, H = big ? 500 : 372, steps = big ? [0, 6, 12, 18, 24] : [0, 12, 24], len = m => m ? Math.max(now, at(m)) : now;
+  const {A, sp, at, now, need, q} = F, W = stageW(), big = W > 640, H = big ? 500 : 372, steps = big ? [0, 6, 12, 18, 24] : [0, 12, 24], len = m => m ? Math.max(now, at(m)) : now;
   const over = need && q.p50 <= 0, lim = over ? (A.Lc > 0 && A.Lc < now ? A.Lc : now * .86) : need ? Math.max(now, at(q.p50)) : A.Lc, last = len(24), hiCm = Math.max(last, Math.min(lim, last * 1.5));
   const ids = steps.map(m => lookOf(sp, len(m), f.sex)), boxes = ids.map(spriteBox), wide = steps.map((m, i) => drawnCm(ids[i], len(m)));
   const x = m => (big ? .1 : .15) * W + m / 24 * W * (big ? .78 : .68), px = Math.min(W * (big ? .19 : .3) / Math.max(...wide), (big ? 130 : 84) / Math.max(...wide.map((w, i) => w * boxes[i].h / boxes[i].w)));
@@ -539,7 +539,7 @@ function growthView(f, F) {
   if (F.G) notes.push('The tank limit line on the graph is for this fish alone. Upgrade dates count its tankmates.');
   if (F.need && q.p50 > 0 && !F.G) notes.push(`Upgrade date range: ${dateAt(q.p10)} to ${q.p90 >= inf ? 'later than ' + dateAt(240) : dateAt(q.p90)}.`);
   const due = addDays(isoDate(last ? last.date : f.acquired), 35), wait = Math.round((due - isoDate(todayISO())) / DAY);
-  return `<div class="lkboxes">${lkBox('This month', '+' + fl(months[0]), `slowing to +${fl(months[11])}${phoneMQ.matches ? '' : ' in a year'}`, '', '', growArt(F))}${lkBox('Next measurement', wait > 0 && !guessed(f) ? dateTxt(due, {month: 'short', day: 'numeric'}) : 'Now', wait > 0 && !guessed(f) ? `in ${daysTxt(wait)}, tap to log` : 'tap to log it', wait > 0 && !guessed(f) ? '' : 'o', 'toggleLog()', wait > 0 && !guessed(f) ? lkMarks(1 - wait / 35) : '')}</div>
+  return `<div class="lkboxes">${lkBox('This month', '+' + fl(months[0]), `slowing to +${fl(months[11])}${phoneMQ.matches ? '' : ' in a year'}`, '', '', growArt(F))}${lkBox('Next measurement', wait > 0 && !guessed(f) ? dateTxt(due, {month: 'short', day: 'numeric'}) : 'Now', wait > 0 && !guessed(f) ? `in ${daysTxt(wait)}, ${clk('tap')} to log` : clk('tap to log it'), wait > 0 && !guessed(f) ? '' : 'o', 'toggleLog()', wait > 0 && !guessed(f) ? lkMarks(1 - wait / 35) : '')}</div>
     ${logOpen ? logCard(f) : ''}
     <div class="card"><h2>Measurements</h2><table class="logtbl"><thead><tr><th>Date</th><th>${lenWord(sp)}</th><th></th></tr></thead><tbody>
       ${logs.slice(0, few ? 3 : logs.length).map(m => `<tr><td>${showDate(m.date)}</td><td>${fl(m.cm)}</td><td><button class="btn small danger" onclick="delMeasurement('${m.id}')">Delete</button></td></tr>`).join('')}
@@ -563,7 +563,7 @@ function careView(f, F) {
       <details class="fdset" ${feedOpen === null ? (feed.every ? '' : 'open') : feedOpen ? 'open' : ''} ontoggle="feedOpen = this.open"><summary><span><b>${feed.every ? 'Change the schedule' : 'No schedule yet'}</b><small>${!feed.every ? 'Choose how often to feed' : feed.auto ? 'Each feeding is logged for you' : 'You get a reminder on feeding days'}</small></span></summary>
       <div class="feedpick"><label for="st_feed">Schedule</label><select id="st_feed" onchange="setFeed(this.value)">${FEED_EVERY.map(([v, t]) => `<option value="${v}" ${String(feed.every || '') === String(v) ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
       <h3 class="fdh">Logging</h3><div class="subtabs two fdlog"><button type="button" class="${feed.auto ? '' : 'on'}" aria-pressed="${!feed.auto}" onclick="setFeedAuto(false)">Remind me</button><button type="button" class="${feed.auto ? 'on' : ''}" aria-pressed="${feed.auto}" onclick="setFeedAuto(true)">Log it for me</button></div>
-      <p class="hint">${feed.auto ? 'Counts as fed on every feeding day, so My tanks stops asking. Switch back if you start missing days.' : (feed.every ? 'My tanks and Overview show when feeding is due, and you tap once it is done.' : 'Pick a schedule and My tanks and Overview will show when feeding is due.') + ' Never miss a day, or use an auto feeder? Let the app log it.'}</p></details></div>
+      <p class="hint">${feed.auto ? 'Counts as fed on every feeding day, so My tanks stops asking. Switch back if you start missing days.' : (feed.every ? 'My tanks and Overview show when feeding is due, and you ' + clk('tap') + ' once it is done.' : 'Pick a schedule and My tanks and Overview will show when feeding is due.') + ' Never miss a day, or use an auto feeder? Let the app log it.'}</p></details></div>
     <h2 class="sect">Habits and setup</h2><div class="habits">${care.habits.map(h => habitBox(HABIT_PIC[h[0]], h[0], noteTxt(h[1]))).join('')}
       ${habitBox('temp', `${care.temp[0]}&ndash;${care.temp[1]} &deg;C`, 'Water temperature')}${habitBox('ph', `pH ${care.ph[0].toFixed(1)}&ndash;${care.ph[1].toFixed(1)}`, 'Water acidity')}</div>
     <p class="caresrc">Care notes: ${care.sources.map(s => `<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join(' &middot; ')}. Check them against your own fish.</p>`;
@@ -592,7 +592,7 @@ function renderFish() {
   const F = showForm ? null : fishFacts(f);
   const head = (ask, sub, pic) => `<div class="vhead"><div><h1>My fish</h1>${ask ? `<p class="ask-h">${ask}</p>` : ''}<p class="sub">${sub}</p></div>${pic ? `<div class="ava">${smallFish(pic, 50)}</div>` : ''}</div>`;
   const chips = () => `<div class="chips">${DB.fish.map(x => { const on = x.id === f.id;
-    return `<button type="button" class="chip${on ? ' on' : ''}" aria-pressed="${on}" aria-label="${esc(x.name)}" title="${esc(x.name)}" onclick="selectFish('${x.id}')">${smallFish(lookNow(x), 34)}${on ? `<span>${esc(lidName(x.name))}</span>` : ''}${isSample(x) ? SAMPLE_TAG : ''}</button>`; }).join('')}</div>`;
+    return `<button type="button" class="chip${on ? ' on' : ''}" aria-pressed="${on}" aria-label="${esc(x.name)}" title="${esc(x.name)}" onclick="selectFish('${x.id}')">${smallFish(lookNow(x), 34)}${on || sideMQ.matches ? `<span>${esc(lidName(x.name))}</span>` : ''}${isSample(x) ? SAMPLE_TAG : ''}</button>`; }).join('')}</div>`;
 
   if (showForm) {
     let h = head('', 'Each fish gets its own growth curve, tank plan and care notes.');
@@ -621,9 +621,16 @@ function renderFish() {
   if (isSample(f) && !only) h += `<div class="samplebar"><span>This is sample data.</span><button class="btn small" onclick="delFish(true)">Remove sample</button></div>`;
   h += `<div class="row fishfoot">${dataButtons()}${only ? '' : `<button class="btn danger" onclick="delFish()">Delete this fish</button>`}</div>`;
   v.innerHTML = h; v.classList.remove('plainpage');
+  if (sideMQ.matches) {
+    const q = s => [...v.querySelectorAll(s)], pane = v.querySelector('.fpane'), g = sideOpen(v, q('.lklight, #fstage'), [pane, ...q('.samplebar, .fishfoot')]); g.classList.add('low'); if (fishTab === 'home') g.classList.add('tall');
+    if (fishTab === 'tank') sideUnder(g, [], q('#fishtanks'));
+    if (fishTab === 'growth') { const c = pane.querySelector('.legend').closest('.card'), w = [c, ...(c.nextElementSibling ? [c.nextElementSibling] : [])]; sideUnder(g, [], w); }
+    if (fishTab === 'care') sideUnder(g, [], q('.fpane > .sect, .habits, .caresrc'));
+  }
   restore(v, keep);
   paintChipFish(v);
   showChip(v); placeTabs();
+  sideNames(v);
   lkPaint(v);
   if (fishTab === 'home' || fishTab === 'tank') { wireHero(); drawHero(); }
 }

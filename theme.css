@@ -639,7 +639,7 @@
   @media (max-width: 700px) { .sitefoot { gap: 0; margin-bottom: 40px; } }   /* clear of the back-to-top arrow */
   .sitefoot a[aria-current] { color: var(--muted); text-decoration: none; }
   #infoView { max-width: 720px; margin: 0 auto; } #infoView h1:focus { outline: none; }
-  #infoView:not(.hidden) ~ p.foot { display: none; }
+  #infoView:not(.hidden) ~ .foot { display: none; }
   .infoback { margin-bottom: 14px; }
   .about p { margin: 0 0 14px; font-size: 1.02rem; line-height: 1.65; } .about .sign { margin: 20px 0 4px; font-size: 1.15rem; font-weight: 800; color: var(--accent); }
   .aboutfish { display: flex; align-items: center; justify-content: space-between; gap: 10px; max-width: 460px; margin: 4px auto 18px; } .aboutfish canvas { flex: 1; min-width: 0; width: 30%; height: auto; image-rendering: pixelated; }

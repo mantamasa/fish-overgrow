@@ -111,10 +111,11 @@ function homeDetails() {
   }).join('');
   homeTabs(); homeTabOn(i, homeShown !== T.id && !row);
   $('homeMain').innerHTML = homeLine(jobs) || `<p class="hnone">${M.gs.length ? 'Nothing coming up in this tank.' : 'Nothing to do here yet. Add a fish to get started.'}</p>`;
-  $('homeMore').innerHTML = `<div class="sechead"><h2>In this tank</h2>${mine.length ? '<span>Tap a fish to open it</span>' : ''}</div><div class="hfish">${cards}<button type="button" class="addt" onclick="homeAddAsk('${T.id}', this)" aria-label="Add a fish to ${esc(T.name)}"><span class="hsq" aria-hidden="true">+</span><b>Add</b><small>&nbsp;</small></button></div>${
+  $('homeMore').innerHTML = `<div class="sechead"><h2>In this tank</h2>${mine.length ? `<span>${clk('Tap a fish to open it')}</span>` : ''}</div><div class="hfish">${cards}<button type="button" class="addt" onclick="homeAddAsk('${T.id}', this)" aria-label="Add a fish to ${esc(T.name)}"><span class="hsq" aria-hidden="true">+</span><b>Add</b><small>&nbsp;</small></button></div>${
     T.loose ? `<p class="hint hsays">${esc(mine[0].name)} is not in one of your tanks yet. <button type="button" class="linkbtn" onclick="moveAsk('${mine[0].id}', this)">Choose one</button></p>` : wide ? '' : tankSays(T, M)}<div class="tkmix">${mixCard(M)}</div>`;
   $('homeRoom').innerHTML = wide && !T.loose ? tankSays(T, M, true) : ''; $('homeRows').innerHTML = T.loose ? '' : tankRows(T, M);
-  if (wide) {   // each goes under the side that is shorter, so neither has a big empty space
+  if (sideMQ.matches) { const mix = document.querySelector('#homeMore .tkmix'); $('homeMix').replaceChildren(mix); const box = $('homeMix').parentElement, none = !mix.childElementCount; box.classList.remove('flip'); box.classList.toggle('nomix', none); box.classList.toggle('flip', !none && $('homeMore').offsetHeight > $('homeMix').firstElementChild.offsetHeight); }   // many fish: the rows go under the other card
+  else if (wide) {   // each goes under the side that is shorter, so neither has a big empty space
     const [a, b] = document.querySelectorAll('.hgrid > div'), tall = c => [...c.children].reduce((h, e) => h + ($('homeRoom') === e || $('homeRows') === e ? 0 : e.offsetHeight), 0), h = [tall(a), tall(b)];
     const kept = homeSides && homeSides.id === T.id ? homeSides.at : null, at = ['homeRoom', 'homeRows'].map((id, k) => { const e = $(id), i = kept ? kept[k] : +(h[1] < h[0] - 40); (i ? b : a).append(e); h[i] += e.offsetHeight; return i; });
     homeSides = {id: T.id, at};   // and stays there while you are busy with this tank
@@ -141,11 +142,18 @@ function renderTanks() {
   const lone = String(homeSel).startsWith('f:') && DB.fish.find(f => f.id === homeSel.slice(2)), link = lone && fishLink(lone); if (link) homeSel = link.T.id;   // it has a tank now
   if (!homeList.some(x => x.T.id === homeSel)) homeSel = homeList[0].T.id;
   const sample = isSample(homeList[0].T);
-  v.innerHTML = `<h1 class="vh">My tanks</h1>${lkLamp()}<div class="tmwrap bleed"><div class="htanks" id="homeTanks" role="region" aria-label="Your tanks">${homeList.map(homeSlide).join('')}</div>${tmSlider('tm_sl', TM_REST)}</div>
-    <div class="hpanel bleed"><div class="htabrow"><div class="htabs" id="homeTabs" role="group" aria-label="Choose a tank"></div><button type="button" class="tadd" onclick="toggleAddTank()" aria-label="Add a tank">+</button></div>
-    ${sample ? `<p class="samplenote">This is a sample tank so you can look around. ${addHint('fish', 'homeAddFirst')}</p>` : ''}
+  const tank = `${lkLamp()}<div class="tmwrap bleed"><div class="htanks" id="homeTanks" role="region" aria-label="Your tanks">${homeList.map(homeSlide).join('')}</div>${tmSlider('tm_sl', TM_REST)}</div>`,
+    tabs = `<div class="htabrow"><div class="htabs" id="homeTabs" role="group" aria-label="Choose a tank"></div><button type="button" class="tadd" onclick="toggleAddTank()" aria-label="Add a tank">+</button></div>`,
+    note = sample ? `<p class="samplenote">This is a sample tank so you can look around. ${addHint('fish', 'homeAddFirst')}</p>` : '',
+    moved = sample ? `<p class="samplenote moved">Used this app on another phone or at its old address? Tap Export data there, then Import data here.</p><div class="row fishfoot">${dataButtons()}</div>` : '';
+  if (sideMQ.matches) {
+    v.innerHTML = `<h1 class="vh">My tanks</h1><div class="sp bleed"><div class="spl">${tank}<div class="spt"><div id="homeMore"></div><div id="homeRows"></div><div id="homeMix"></div></div></div><div class="spr">${tabs}${note}<div id="homeMain" aria-live="polite"></div><div id="homeRoom"></div>${moved}</div></div>`;
+    sideStick(v.querySelector('.sp'));
+  } else v.innerHTML = `<h1 class="vh">My tanks</h1>${tank}
+    <div class="hpanel bleed">${tabs}
+    ${note}
     <div class="hgrid"><div><div id="homeMain" aria-live="polite"></div><div id="homeRoom"></div>${homeWide.matches ? '<div id="homeRows"></div>' : ''}</div><div><div id="homeMore"></div></div></div>${homeWide.matches ? '' : '<div id="homeRows"></div>'}
-    ${sample ? `<p class="samplenote moved">Used this app on another phone or at its old address? Tap Export data there, then Import data here.</p><div class="row fishfoot">${dataButtons()}</div>` : ''}</div>`;
+    ${moved}</div>`;
   lkPaint(v); homeList.forEach(({M}, i) => tmFirst($('homeTanks').children[i], M));
   homeShown = null; homeDetails();
   homeWire(); tmWire(); homeStay = true;

@@ -147,7 +147,9 @@ const FLAG_ART = (() => {
     ID: all('#fff') + '<path fill="#ce1126" d="M0 0h30v10H0z"/>',
     TH: all('#a51931') + '<path fill="#f4f5f8" d="M0 3.330h30v13.340H0z"/><path fill="#2d2a4a" d="M0 6.670h30v6.660H0z"/>',
     CN: all('#ee1c25') + star(5, 5.200, 3.200) + star(10.200, 2, 1.200) + star(12.300, 4.200, 1.200) + star(12.300, 7.200, 1.200) + star(10.200, 9.300, 1.200),
-    HK: all('#de2910') + [0, 72, 144, 216, 288].map(a => `<ellipse cx="15" cy="6.300" rx="1.900" ry="3.300" fill="#fff" transform="rotate(${a} 15 10)"/>`).join('')
+    HK: all('#de2910') + [0, 72, 144, 216, 288].map(a => `<ellipse cx="15" cy="6.300" rx="1.900" ry="3.300" fill="#fff" transform="rotate(${a} 15 10)"/>`).join(''),
+    JP: all('#fff') + '<circle cx="15" cy="10" r="6" fill="#bc002d"/>',
+    PH: '<path fill="#0038a8" d="M0 0h30v10H0z"/><path fill="#ce1126" d="M0 10h30v10H0z"/><path fill="#fff" d="M0 0l17.300 10L0 20z"/><g fill="#fcd116"><circle cx="5.800" cy="10" r="2"/>' + [0, 45, 90, 135, 180, 225, 270, 315].map(a => `<path d="M5.300 7.600l.5-1.700.5 1.700z" transform="rotate(${a} 5.800 10)"/>`).join('') + [[1.6, 2.9], [1.6, 17.1], [14.4, 10]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".9"/>`).join('') + '</g>'
   };
 })();
 const flagEmoji = cc => String.fromCodePoint(...[...cc].map(c => 0x1F1A5 + c.charCodeAt(0)));
@@ -159,7 +161,7 @@ function flag(cc) {
   }
   return flagsOk ? `<i class="flag" aria-hidden="true">${flagEmoji(cc)}</i>` : `<svg class="flag" viewBox="0 0 30 20" aria-hidden="true">${FLAG_ART[cc]}</svg>`;
 }
-const LANGS = [['GB', 'ENG', 'English'], ['ID', 'IDN', 'Indonesian'], ['TH', 'THA', 'Thai'], ['CN', 'CHN', 'Mandarin'], ['HK', 'HKG', 'Cantonese']];   // only English is ready; the rest are shown greyed out
+const LANGS = [['GB', 'ENG', 'English'], ['ID', 'IDN', 'Indonesian'], ['TH', 'THA', 'Thai'], ['CN', 'CHN', 'Mandarin'], ['HK', 'HKG', 'Cantonese'], ['JP', 'JPN', 'Japanese'], ['PH', 'PHL', 'Filipino']];   // only English is ready; the rest are shown greyed out
 function setOpen(from) {
   if ($('setPop')) return;
   const box = document.createElement('div'), dark = () => document.documentElement.dataset.theme !== 'light'; box.className = 'shareov'; box.id = 'setPop';
@@ -214,3 +216,26 @@ addEventListener('load', () => {
   const next = () => { const j = jobs.shift(); if (!j) return; if (!j[0] || j[0] !== curTab && !$(j[0] + 'View').firstElementChild) j[1](); idle(next); };
   setTimeout(() => idle(next), 600);
 });
+
+// ----- Computers: the tank on the left, and beside it a panel with what you can do -----
+// Only from 1100 px wide. Below that everything stays in one column. The width of the panel is also in look.css (--sw).
+const sideMQ = window.matchMedia('(min-width: 1100px) and (min-height: 521px)');
+const sideW = () => sideMQ.matches ? Math.max(372, Math.min(470, innerWidth * .285)) : 0, stageW = () => Math.round(document.documentElement.clientWidth - sideW());   // stageW: the room a tank gets
+function sideOpen(v, left, right) {   // puts what is already on the page into the two columns
+  const g = document.createElement('div'); g.className = 'sp bleed'; g.innerHTML = '<div class="spl"></div><div class="spr"></div>'; v.append(g);
+  g.children[0].append(...left); g.children[1].append(...right); sideStick(g); return g;
+}
+function sideUnder(g, list, wide = []) {   // what comes under the tank: the wide things first, then the rest in two columns, each under the one that is shorter
+  g.children[0].append(...wide.map(e => { e.classList.add('spw'); return e; })); if (!list.length) return;
+  const b = document.createElement('div'); b.className = 'spb' + (list.length < 2 ? ' one' : ''); b.innerHTML = '<div></div><div></div>'; g.children[0].append(b);
+  const [x, y] = b.children; list.forEach(e => (y.offsetHeight < x.offsetHeight ? y : x).append(e));
+}
+// While you scroll, the shorter column waits for the longer one instead of leaving a gap.
+const sideTop = c => { c.style.top = Math.min(68, innerHeight - c.offsetHeight) + 'px'; }, sideSee = new ResizeObserver(l => l.forEach(e => sideTop(e.target)));
+function sideStick(g) { sideSee.disconnect(); [...g.children].forEach(c => { sideTop(c); sideSee.observe(c); }); }
+window.addEventListener('resize', () => document.querySelectorAll('.sp > *').forEach(sideTop));
+sideMQ.addEventListener('change', () => { if (!infoOpen) ({buy: render, fish: renderFish, tanks: renderTanks, breed: renderBreeding})[curTab](); });
+function sideNames(v) {   // every name beside its picture. No room next to the tabs in the middle: the tabs move over to the panel. Still too many: pictures only
+  const row = v.querySelector('.lklidrow .chips'); v.classList.remove('lidr'); if (!row || !sideMQ.matches) return; const full = () => row.scrollWidth > row.clientWidth + 1;
+  row.classList.add('names'); if (full()) v.classList.add('lidr'); if (full()) { row.classList.remove('names'); v.classList.remove('lidr'); }
+}

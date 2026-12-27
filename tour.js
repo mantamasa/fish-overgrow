@@ -5,12 +5,12 @@ const TOUR_KEY = 'fishgrow.tour';
 const TOUR = [
   {tab: 'tanks', spot: '.lktitle', title: 'My tanks', text: () => `This is your tank! The words up top tell you how long your fish will still fit.${ownTanks().length || ownFish().length ? '' : ' These fish are just an example until you add yours.'}`},
   {tab: 'tanks', demo: 'tm_sl', spot: '.tmsl', live: true, title: 'Watch them grow', text: () => 'Drag this to jump ahead in time. Go on, try it! When your tank gets too small, you\'ll see how big the next one should be.'},
-  {tab: 'tanks', deep: true, spot: '#homeMain .hjob', live: true, title: 'What to do next', murky: true, text: () => tourMurky() ? 'Uh oh, the water is getting dirty! Change it for real, then tap the button and watch it clear up. Feeding time and bigger tanks show up here too.' : 'Feeding time, water changes, a bigger tank: it\'s all here, the most urgent on top. All done? Just tap the button.'},
+  {tab: 'tanks', deep: true, spot: '#homeMain .hjob', live: true, title: 'What to do next', murky: true, text: () => tourMurky() ? 'Uh oh, the water is getting dirty! Change it for real, then ' + clk('tap') + ' the button and watch it clear up. Feeding time and bigger tanks show up here too.' : 'Feeding time, water changes, a bigger tank: it\'s all here, the most urgent on top. All done? Just ' + clk('tap') + ' the button.'},
   {tab: 'buy', spot: '#pickName', live: true, title: 'Before you buy', text: () => `Spotted a cute fish at the shop? ${matchMedia('(pointer: fine)').matches ? 'Click' : 'Tap'} here to pick it.`},
   {tab: 'buy', demo: 'br_sl', spot: '.tmsl', live: true, title: 'See it all grown up', text: () => 'Your turn: drag this and watch it grow! You\'ll see how big it really gets, and the tank it will need.'},
   {tab: 'buy', spot: '#buySize', live: true, title: 'Got a tank already?', text: () => `${matchMedia('(pointer: fine)').matches ? 'Click' : 'Tap'} here and pick it, or type its size. We'll tell you how long your new fish will fit in it.`},
-  {tab: 'fish', spot: '.chip.add', live: () => DB.fish.length > 1 ? '.chip.add, #hero' : '.chip.add', title: 'My fish', text: () => 'Tap + to add your fish. We\'ll tell you how big it is now, and when it needs a bigger tank.' + (phoneMQ.matches ? ' Got more than one? Swipe the tank to see the next.' : '')},
-  {tab: 'breed', demo: 'days', spot: '.lkmon', live: '.bhop, .lkarr', title: 'Breeding', text: () => 'Got a pregnant fish? See when her babies are coming, and when they\'re big enough to join the big tank. Tap the babies to see them up close. You can give each group a name.'},
+  {tab: 'fish', spot: '.chip.add', live: () => DB.fish.length > 1 ? '.chip.add, #hero' : '.chip.add', title: 'My fish', text: () => clk('Tap') + ' + to add your fish. We\'ll tell you how big it is now, and when it needs a bigger tank.' + (phoneMQ.matches ? ' Got more than one? Swipe the tank to see the next.' : '')},
+  {tab: 'breed', demo: 'days', spot: '.lkmon', live: '.bhop, .lkarr', title: 'Breeding', text: () => 'Got a pregnant fish? See when her babies are coming, and when they\'re big enough to join the big tank. ' + clk('Tap') + ' the babies to see them up close. You can give each group a name.'},
   {tab: 'tanks', at: () => phoneMQ.matches ? $('logBtn') : $('plusBtn'), live: true, title: 'Log', text: () => 'Fed your fish? Changed the water? Open this to save it. Measure your fish now and then too, so our guesses get better. Got a new fish or tank? Add it here.'},
   {tab: 'tanks', at: () => [...document.querySelectorAll('.setbtn, [onclick*="setOpen"]')].find(tourVis), live: true, title: 'Settings', text: () => 'Dark or light, cm or inches, litres or gallons: open it and pick! You can watch this tour again here too.'}];
 const tourVis = e => e && e.getClientRects().length > 0;
@@ -80,7 +80,7 @@ function tourFill() {
   else if (addingFry) { tourPut('nb_name', 'Balcony tub'); tourPut('nb_age', 1); tourPut('nb_ageu', '7'); tourPut('nb_count', 20); go = 'addFry()'; }
   else { tourPut('bn_name', 'Bella'); tourPut('bn_size', tourLen(lbSpecies($('bn_species').value).adult_cm * MUM_SIZE)); tourPut('bn_birth', ago(10)); go = 'addFemale()'; }
   tourForm = {was: tourAll()}; const b = $(curTab + 'View').querySelector(`[onclick="${go}"]`), h = b && b.closest('.card').querySelector('h2'); if (!b) return;
-  b.classList.add('tourtap'); h.insertAdjacentHTML('afterend', `<p class="tourhint">We filled this in as an example. Just tap <b>${b.textContent}</b>, or change it to your own.</p>`);
+  b.classList.add('tourtap'); h.insertAdjacentHTML('afterend', `<p class="tourhint">We filled this in as an example. Just ${clk('tap')} <b>${b.textContent}</b>, or change it to your own.</p>`);
 }
 function tourFormWatch() {   // after every tap while the tour waits
   if (tourLeft < 0 || tour) return;

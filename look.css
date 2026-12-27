@@ -156,8 +156,8 @@
   .setrow { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 14px; padding: 14px 0; border-top: 1px solid var(--line); font-weight: 700; } .setrow span small { display: block; color: var(--muted); font-weight: 600; font-size: .84rem; }
   .langbtn { display: inline-flex; align-items: center; gap: 8px; } .langbtn .ic, .langbtn > svg:last-child { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; } .langbtn[aria-expanded="true"] > svg:last-child { transform: rotate(180deg); }
   .flag { font: normal 1.25rem/1 "Apple Color Emoji", "Noto Color Emoji", "Segoe UI Emoji", sans-serif; } svg.flag { width: 24px; height: 16px; border-radius: 3px; box-shadow: 0 0 0 1px #0003; }
-  .langs { flex: 1 0 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .langs[hidden] { display: none; }
-  .langs button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 6px 8px; border: 1.5px solid var(--cabl); border-radius: 14px; background: var(--door); color: var(--ink); font: 800 .95rem var(--font); cursor: pointer; } .langs button.on { border-color: var(--acc); box-shadow: inset 0 0 0 1px var(--acc); }
+  .langs { flex: 1 0 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; } .langs[hidden] { display: none; }
+  .langs button { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 6px 4px; border: 1.5px solid var(--cabl); border-radius: 14px; background: var(--door); color: var(--ink); font: 800 .95rem var(--font); cursor: pointer; } .langs button.on { border-color: var(--acc); box-shadow: inset 0 0 0 1px var(--acc); }
   .langs button:disabled { cursor: default; color: var(--soft); background: none; } .langs button:disabled .flag { filter: grayscale(.7); opacity: .65; } .langs small { grid-column: 1 / -1; color: var(--muted); font-size: .84rem; font-weight: 600; }
   .setrow .row { display: flex; flex-wrap: wrap; gap: 8px; width: auto; } .setrow .seg button { min-height: 40px; padding: 6px 14px; font-size: .92rem; } .setdlg .pickhead { margin-bottom: 6px; }
 
@@ -390,6 +390,41 @@
   label, th, .ul, .stat .l, .tcard dt { letter-spacing: 0; text-transform: none; } .plusov label { font-size: .9rem; }
 
   @media (min-width: 641px) and (max-width: 1000px) { #fishView .lkchips { flex-basis: calc(22vw - 52px); } .lklidrow .chip .stag { display: none; } }   /* no room for the tag here; the line under the tank says it is a sample */
+
+  /* ----- computers: the tank on the left, a panel with what you can do on the right (look.js: sideMQ) ----- */
+  @media (min-width: 1100px) and (min-height: 521px) {
+    .sp { --sw: clamp(372px, 28.5vw, 470px); position: relative; display: grid; grid-template-columns: minmax(0, 1fr) var(--sw); align-items: start; min-height: calc(100vh - 68px); background: linear-gradient(var(--cabl), var(--cabl)) right var(--sw) top / 1px 100% no-repeat, linear-gradient(color-mix(in srgb, var(--door) 45%, var(--bg)) 0 0) right / var(--sw) 100% no-repeat; }
+    .sp.low { min-height: calc(100vh - 132px); }
+    .spl, .spr { position: sticky; min-width: 0; } .spr { padding: 18px 20px 22px; box-sizing: border-box; } .spl { padding-bottom: 18px; } .low > .spl { z-index: 5; }   /* the lamp light shines over the edge of the lid */
+   
+    .spr > *, .spr .card { max-width: none; } .spr .card { margin: 0 0 12px; padding: 16px 18px; } .spr .fsub { margin: 0 2px 14px; font-size: 1.02rem; line-height: 1.4; } .spr > .fpane { padding: 0; }
+    .spr .grid { grid-template-columns: 1fr 1fr; gap: 12px; } .spr .grid > :is(.wide, .row, .bpick, .wide-m:first-child, :only-child) { grid-column: 1 / -1; } .spr .grid > .wide-m:not(:first-child) { grid-column: auto; } .spr #fishset .grid > .row { grid-column: auto; } .spr .grid .btn.primary, .spr .grid .row > .btn:only-child { width: 100%; } .spr :is(.fishfoot, #bset .row) { flex-wrap: nowrap; gap: 7px; } .spr :is(.fishfoot, #bset .row) .btn { flex: 1 1 auto; padding-left: 6px; padding-right: 6px; font-size: .92rem; white-space: nowrap; } .spr .fishfoot { margin-top: 14px; justify-content: center; }
+    .spw, .spb, .spt { width: calc(100% - 44px); max-width: 1240px; margin: 16px auto 0 !important; box-sizing: border-box; } .spw + .spw { margin-top: 12px !important; } .spw.lkboxes { margin-bottom: 0 !important; }
+    .spb, .spt { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 14px; align-items: start; } .spb.one { display: block; } .spb .card, .spb .upcard, .spb .lkgo { margin: 0 0 14px !important; }
+
+    /* My tanks */
+    .spr .htabrow { justify-content: flex-start; margin: -2px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--cabl); } .spr #homeMain { margin: 0; } .spr .hroom { margin: 16px 0 0 !important; }
+    .spt { grid-template-rows: auto 1fr; gap: 0 22px; } .spt #homeRows { grid-column: 1; margin-top: 14px; } .spt #homeMix { grid-column: 2; grid-row: 1 / 3; } .spt.flip #homeMore { grid-row: 1 / 3; } .spt.flip #homeMix { grid-row: 1; } .spt.flip #homeRows { grid-column: 2; grid-row: 2; } .spt.nomix #homeRows { grid-column: 2; grid-row: 1; margin-top: 0; } .spt.nomix #homeMix { display: none; } .spt .folds { display: block; margin: 0; } .spt .folds .foldh:not(:first-child) { border-top: 1px solid var(--hair) !important; } .spt .card { margin: 0; } .spt .sechead { margin-top: 4px; }
+
+    .bsts.row.tight { gap: 0 34px; } .tight .bst { padding: 15px 15px 14px; grid-template-columns: 30px minmax(0, 1fr); } .tight .bst .n { width: 30px; height: 30px; } .tight .bst .lkpill { grid-column: 2; justify-self: start; margin-top: 6px; } .tight .bst .t b { font-size: 1.04rem; } .tight .bst .t small { font-size: .9rem; }
+    .bsts.row.tight .bst + .bst::before { left: -36.5px; width: 34px; } .bsts.row.tight .bst + .bst::after { left: -33px; top: calc(50% - 14px); width: 28px; height: 28px; font-size: .95rem; }
+
+    /* My fish */
+    section.lidr > .subtabs { left: auto !important; right: clamp(66px, calc(2.2vw + 54px), 96px); transform: none !important; } #fishView.lidr > .subtabs { width: 400px; } #fishView.lidr .lkchips { flex-basis: calc(100% - 560px); } #breedView.lidr .lkchips { flex-basis: calc(100% - 440px); }
+    .lklidrow .chips.names .chip span { display: inline; } .chips:not(.names) .chip:not(.on) span:not(.stag) { display: none; } #fishView .lkchips { flex-basis: calc(50vw - 330px); } #breedView .lkchips { flex-basis: calc(50vw - 240px); } .chips.names .chip { padding: 0 13px 0 9px; font-weight: 700; }
+    .tall .lk.in { height: clamp(430px, calc(100vh - 145px), 1100px); } .tall .fishmid { top: 90px; bottom: 110px; height: auto; }
+    .spr .ovpc .lkboxes { --n: 2 !important; } .spr .ovtri { grid-auto-flow: row; } .spr .lkbox { min-height: 104px; box-sizing: border-box; } .spr .tktop { display: block; } .spr .tktop .lkgo { margin: 0 0 12px; } .spr .tktop .scnote ~ .scsay { display: block; margin: 0 4px 14px; padding: 0; border: 0; } .spr .pc2 { display: block; } .spr .sheet { margin: 0 0 12px; }
+
+    /* Breeding */
+    .spl .lk.in:not(.scale, .grow) { min-height: 430px; } .spl .bbox.small { right: 12%; width: 220px; } .spl .mumtank .fishmid { left: 60px; right: 34%; } .spw.fsubrow .fsub { margin: 0 4px; }
+
+    /* Before you buy */
+    .spl #buyTop .lkcab { padding: 0 22px; } .spr .bygrid { display: flex; margin: 0; } .spr .bypm { order: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; } .spr .byabout { display: block; order: 3; } .spr :is(.bynote, .bymega) { order: 1; } .spr .byabout .bybtn { margin-top: 4px; } .spr .bymega { padding: 0 0 14px; } .spr .mghead { margin: 0; }
+    .spr .pmrow { padding: 0; } .spr .pmnum { margin: 0 6px; font-size: 1.3rem; } .spr .pmrow button { width: 38px; height: 38px; }
+    .spb:not(.one) .bychart .gchart { margin: 0; }
+  }
+  @media (min-width: 641px) { details.foot > summary { width: fit-content; margin: 0 auto; padding: 6px 0; cursor: pointer; } details.foot[open] > summary { margin-bottom: 6px; } details.foot > summary i { margin-left: 8px; color: var(--acc); font-style: normal; font-weight: 700; } details.foot[open] > summary i { display: none; } }
+  @media (max-width: 640px) { details.foot > summary { display: inline; list-style: none; pointer-events: none; } details.foot > summary::-webkit-details-marker { display: none; } details.foot > summary i { display: none; } }
 
   /* ----- a phone held sideways: lower tanks, so all of one fits on the screen ----- */
   @media (min-width: 641px) and (max-height: 520px) {
