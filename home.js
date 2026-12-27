@@ -415,7 +415,7 @@ function playFeed() {
     undoable(`${due.length > 2 ? `${due.length} fish` : due.map(f => f.name).join(' and ')} logged as fed today`, () => was.forEach(([f, d]) => { if (d) f.lastFed = d; else delete f.lastFed; }));
   }
   x.feed(); playFed();
-  if (!due.length) playSay(playDirt(x.T) ? 'Leftover food rots and dirties the water. Time to clean it.' : 'Careful, overfeeding can make fish sick and dirties the water.');
+  if (!due.length) playSay(playDirt(x.T) ? 'Water\'s getting dirty!' : 'Careful, don\'t overfeed!');
 }
 function playClean() {
   const x = playNow(), {T} = x, log = waterDue(T), was = T.water, seen = x.el.querySelector('.tmurk').style.opacity; playOf(T).n = 0;
