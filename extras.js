@@ -14,7 +14,6 @@ const sexField = id => `<div id="${id}_wrap" hidden><label for="${id}">Male or f
 const sexOptions = now => [['', 'Not sure'], ['m', 'Male'], ['f', 'Female'], ['mix', 'Some of each']].map(([v, t]) => `<option value="${v}" ${v === (now || '') ? 'selected' : ''}>${t}</option>`).join('');
 const readSex = (id, speciesId) => { const el = $(id), v = el && hasSexes(speciesId) ? el.value : ''; return SEXES[v] ? {sex: v} : {}; };
 // "Some of each" is drawn as half females and half males.
-const splitSexes = gs => gs.flatMap(g => g.sex !== 'mix' ? [g] : g.n < 2 ? [{...g, sex: ''}] : [{...g, sex: 'f', n: Math.ceil(g.n / 2)}, {...g, sex: 'm', n: Math.floor(g.n / 2)}]);
 function setSex(v) {   // the buttons under the time slider; tapping the chosen one again clears it
   const f = curFish(); if (f.sex === v) delete f.sex; else f.sex = v;
   save(); renderFish();

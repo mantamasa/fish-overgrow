@@ -93,18 +93,11 @@ function fishFacts(f) {
   const link = fishLink(f), G = link && link.T.fish.length > 1 ? tankModel(link.T) : null;
   const when = G ? (G.outgrown === null ? 1e9 : G.outgrown) : 0;
   const q = G ? {p10: when, p50: when, p90: when} : A.q, need = q.p50 < inf;
-  const soon = Math.max(now, at((need ? q.p50 : 0) + BUFFER_MONTHS));
-  const lasts = t => G ? G.lasts(t) : outgrow({at}, t, f.count, sp, 0);   // null = never outgrown
-  const fitsSoon = t => G ? G.fitsIn(t, G.need((need ? q.p50 : 0) + BUFFER_MONTHS)) : adequate(t, soon, f.count, sp);
-  const bigger = LADDER.filter(t => t.gal > A.tank.gal && fitsSoon(t));
-  const step = bigger[0] || null;
-  let longest = step;
-  bigger.forEach(t => { const a = lasts(t), b = lasts(longest); if (b !== null && (a === null || a > b)) longest = t; });
   const rate = Math.max(0, at(1) - at(0));
   const fitsNow = G ? G.fits(0) : adequate(A.tank, now, f.count, sp);
   // the same share of the tank's volume that My tanks shows
   const space = link ? (G ? G.need(0).vol : volNeeded(now / 2.54, f.count)) : null;
-  return {A, sp, inf, last, at, now, q, need, step, longest, lasts, rate, link, G, fitsNow, space, age: Math.max(0, A.map.a0 + sp.t0 + A.eNow)};
+  return {A, sp, inf, last, at, now, q, need, rate, link, G, fitsNow, space, age: Math.max(0, A.map.a0 + sp.t0 + A.eNow)};
 }
 
 // Feeding: a schedule in days (from the care notes unless changed) counted from the last "fed today".
@@ -278,7 +271,7 @@ function drawScale(f, F, s, Linf) {
   const ahead = Math.max(0, s.m), fits = G ? G.fits(ahead) : adequate(A.tank, s.cm, f.count, sp), up = nextTankAt(F, f, s);
   $('fk_fit').className = 'lkpill ' + (fits ? 'b' : 'o');
   $('fk_fit').textContent = fits ? (s.m === 0 ? 'Fits today' : 'Still fits') : (s.m === 0 ? 'Tank too small' : 'Tank too small by then');
-  const line = $('fk_up'); line.hidden = fits; if (!fits) line.innerHTML = `<b>Too small ${s.m === 0 ? 'today' : 'by then'}.</b> It would need ${up.custom ? 'a custom tank or pond of about ' : ''}${volTxt(up.gal)}, ${fp(up.l, up.w).replace(/ /g, '\u00a0')}.`;
+  const line = $('fk_up'); line.hidden = fits; if (!fits) line.innerHTML = `<b>Too small ${s.m === 0 ? 'today' : 'by then'}.</b> It would need ${up.custom ? 'a custom tank or pond of about ' : 'at least '}${volTxt(up.gal)}, ${fp(up.l, up.w).replace(/ /g, '\u00a0')}.`;
 }
 // The tank to move up to at this moment: the smallest bigger one that still fits a few months on, else a custom one for the adult.
 function nextTankAt(F, f, s) {
@@ -424,13 +417,16 @@ function fishPlan(f, F) {
   const curves = {mid: makeCurve(sp, now, SCEN.mid), fast: makeCurve(sp, now, SCEN.fast), slow: makeCurve(sp, now, SCEN.slow)};
   const fits = F.fitsNow && (!need || q.p50 > 0);
   const own = !fits ? null : {tank: A.tank, own: true, start: 0, end: need ? q.p50 : null, endFast: need ? q.p10 : null, endSlow: need && q.p90 < 1e8 ? q.p90 : null};
-  return {sp, P: planSteps(curves, f.count, sp, own)};
+  const mates = F.G ? tankModel({...F.link.T, fish: F.link.T.fish.filter(e => e.fishId !== f.id)}).need : null, P = planSteps(curves, f.count, sp, own, mates);   // a tank for everyone who lives with it
+  // full grown, for when no tank on the list is big enough
+  const them = mates ? mates(HORIZON_MONTHS) : NO_MATES, L = P.mid.Linf / 2.54, gal = Math.max(10, Math.round((volNeeded(L, f.count) + them.vol) / 5) * 5), l = Math.max(them.l, sp.length_multiplier * L), w = Math.max(them.w, sp.width_multiplier * L), h = Math.max(18, Math.min(48, gal * 231 / (l * w))), grow = Math.max(1, Math.sqrt(gal * 231 / (l * w * h)));
+  return {sp, P, mega: {gal, l: l * grow, w: w * grow, h, label: 'custom'}};
 }
 function fishEdit() { setFishTab('tank'); const c = $('fishset'); c.scrollIntoView({block: 'start'}); window.scrollBy(0, -90); const i = c.querySelector('input, select'); if (i) i.focus({preventScroll: true}); }
-function showOptions() { $('tankopts').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); }
+function showTanks() { $('fishtanks').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); }
 
 function tankView(f, F) {
-  const {A, sp, now, step, longest, need, q, last} = F;
+  const {A, sp, now, need, q, last} = F, plan = fishPlan(f, F), P = plan.P;
   const Lin = A.map.Linf / 2.54;
   const row = (ic, title, sub, val) => `<div class="srow"><i class="ico">${icon(ic)}</i><div><b>${title}</b><small>${sub}</small></div><em>${val}</em></div>`;
   const report = `<div class="sheet"><div class="shead"><span>${esc(f.name)} today</span><span>${showDate(todayISO())}</span></div>
@@ -439,34 +435,21 @@ function tankView(f, F) {
       ${F.G ? row('fish', 'Tankmates', 'Counted in the dates above', F.G.gs.reduce((a, g) => a + g.n, 0) - f.count) : row('fish', 'Tank limit', 'Longest fish it can hold', A.Lc > 0 ? fl(A.Lc) : 'None')}
       ${row('need', 'Needs today', `At least a ${fp(sp.length_multiplier * now / 2.54, sp.width_multiplier * now / 2.54)} base`, volTxt(F.G ? F.space : volNeeded(now / 2.54, f.count)))}
       ${row('up', 'Adult needs', F.G ? 'Everyone, fully grown' : 'When fully grown', volTxt(F.G ? F.G.peak.vol : volNeeded(Lin, f.count)))}</div>`;
-  const by = q.p50 <= 0 ? 'now' : `by ${dateAt(q.p50)}`, goal = step;
+  const by = q.p50 <= 0 ? 'now' : `by ${dateAt(q.p50)}`, next = P.steps.find(s => !s.own);   // the button names the tank that comes next in the list
   const move = !need ? `<div class="lkgo calm"><span><b>No bigger tank needed</b><small>${q.p10 < F.inf ? 'Borderline for an adult, so keep an eye on it' : `${volTxt(A.tank.gal)} is big enough for life`}</small></span></div>`
-    : step ? lkCard(`Move up to ${volTxt(goal.gal).replace(' ', '&nbsp;')}`, `${fp(goal.l, goal.w)}, ${by}`, 'showOptions()') : lkCard('Plan a custom tank or pond', `Nothing on the list is big enough, ${by}`, 'showOptions()');
+    : next && !next.beyond ? lkCard(`Move up to ${volTxt(next.tank.gal).replace(' ', '&nbsp;')}`, `${fp(next.tank.l, next.tank.w)}, ${by}`, 'showTanks()') : lkCard('Plan a custom tank or pond', `At least ${megaShape(P, plan.mega) ? fp(plan.mega.l, plan.mega.w) : volTxt(plan.mega.gal)} for life, needed ${by}`, 'showTanks()');
   const top = `<div class="tktop"><p class="scnote" id="fk_up" aria-live="polite" hidden></p>${move}<p class="hint scsay">${F.link ? esc(F.link.T.name) + ', ' : ''}${esc(tn(A.tank))}, ${esc(tkDims(A.tank))}. The fish is drawn to the ruler.</p></div>`;
 
-  const option = (t, id, flag) => { const l = F.lasts(t); return `<div class="card opt${flag ? ' best' : ''}">${flag ? `<span class="flag">${flag}</span>` : ''}<canvas id="${id}" aria-hidden="true"></canvas>
-    <div><b>${tn(t)}</b><span>${fp(t.l, t.w)}<br>${l === null ? 'big enough for life' : 'lasts to about ' + dateAt(l)}<br>rough price ${usd(t.cost)}</span></div></div>`; };
-  let next = '';
-  if (need && step) next = `<h2 class="sect" id="tankopts">Your next tank</h2>` + (longest === step ? option(step, 'op_long', 'RIGHT SIZE') : option(longest, 'op_long', 'LASTS LONGEST') + option(step, 'op_step', ''));
-  else if (need) next = `<h2 class="sect" id="tankopts">Your next tank</h2><div class="card">Nothing on the list is big enough. Plan a custom tank or an indoor pond.</div>`;
-  let road = '';
-  if (need && step) {
-    const a = Math.max(0, q.p50), b = F.lasts(longest);
-    const share = [Math.max(2, a), b === null ? 14 : Math.max(4, b - a), 6];
-    const tot = share[0] + share[1] + (b === null ? 0 : share[2]);
-    road = `<h2 class="sect">Roadmap</h2><div class="road"><div style="flex:${Math.max(share[0] / tot, .2)}">${volTxt(A.tank.gal)}</div><div style="flex:${Math.max(share[1] / tot, .3)}">${volTxt(longest.gal)}</div>${b === null ? '' : `<div style="flex:.28">Bigger</div>`}</div>
-      <div class="when"><span>today</span><span>${a > 0 ? dateAt(a) : 'now'}</span><span>${b === null ? 'for life' : dateAt(b)}</span></div>`;
-  }
-  const forever = `<div class="card forever"><h2>Forever home</h2><p>Fully grown, about ${fl(A.map.Linf)}: at least <b>${volTxt(volNeeded(Lin, f.count))}</b> with a ${fp(sp.length_multiplier * Lin, sp.width_multiplier * Lin)} base, by this app's sizing rule.${f.speciesId === 'red-tail-catfish' ? ' Seriously Fish says about ' + volTxt(10368 / L_PER_GAL) + '.' : ''}</p></div>`;
+  const forever = `<div class="card forever"><h2>Forever home</h2><p>${F.G ? 'On its own and fully' : 'Fully'} grown, about ${fl(A.map.Linf)}: at least <b>${volTxt(volNeeded(Lin, f.count))}</b> with a ${fp(sp.length_multiplier * Lin, sp.width_multiplier * Lin)} base, by this app's sizing rule.${f.speciesId === 'red-tail-catfish' ? ' Seriously Fish says about ' + volTxt(10368 / L_PER_GAL) + '.' : ''}</p></div>`;
 
   // the growth graph and the tank cards
-  const plan = fishPlan(f, F), P = plan.P, m90 = Math.max(0, (-Math.log(.1) / P.mid.k - P.mid.a0) * 12);
+  const m90 = Math.max(0, (-Math.log(.1) / P.mid.k - P.mid.a0) * 12);
   let T = Math.min(120, Math.max(24, Math.ceil(m90 * 1.15 / 6) * 6));
   const ends = P.steps.map(s => s.end).filter(e => e != null);
   if (ends.length) T = Math.min(120, Math.max(T, Math.ceil(Math.max(...ends) * 1.2 / 6) * 6));
   const graph = `<div class="card"><h2>How fast it grows</h2>${chart(P, plan.sp, T, 'Now', true)}<p class="hint">The pale band shows slower to faster growth.</p></div>`;
-  const tanks = `<div class="bytanks"><h2>Your tanks, in order</h2>${fishTimelineRows(f, plan)}
-      <p class="hint">Each fish is drawn at the size it will be when that tank is outgrown.${F.G ? ` The graph and the later steps are sized for ${esc(f.name)} alone.` : ''}</p></div>`;
+  const tanks = `<div class="bytanks" id="fishtanks"><h2>Your tanks, in order</h2>${fishTimelineRows(f, plan)}
+      <p class="hint">Each fish is drawn at the size it will be when that tank is outgrown.${F.G ? ' The bigger tanks have room for everyone it lives with.' : ''}</p></div>`;
 
   const lk = F.link;
   const home = isSample(f) ? '' : `<div class="wide"><label for="st_home">Which tank</label><select id="st_home" onchange="setHome(this.value)">${lk ? '' : '<option value="" selected>Not in a tank yet</option>'}${ownTanks().map(t => `<option value="${t.id}" ${lk && lk.T === t ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}${lk && lk.T.fish.length === 1 ? '' : '<option value="__new">+ New tank</option>'}${lk ? '<option value="">Take it out of the tank</option>' : ''}</select></div>`;
@@ -479,13 +462,11 @@ function tankView(f, F) {
       ${lk ? `<div class="row" style="align-items:end"><button type="button" class="btn" onclick="openTank('${lk.T.id}')">Open tank</button></div>` : ''}</div>
       ${F.G ? `<p class="hint">Changing the size changes ${esc(lk.T.name)} for every fish in it.</p>` : ''}</div>`;
   const lives = tankmates(f, F);
-  return top + `<div class="pc2"><div>${lives && `<div class="card livesin"><h2>Lives in</h2>${lives}</div>`}${report}</div><div>${settings}${next}${road}</div></div>` + forever + tanks + graph;
+  return top + tanks + `<div class="pc2"><div>${lives && `<div class="card livesin"><h2>Lives in</h2>${lives}</div>`}${report}</div><div>${settings}${forever}</div></div>` + graph;
 }
 // The cards are built by the same code as Before you buy, which reads what it needs from upCtx.
 function fishTimelineRows(f, plan) {
-  const {sp, P} = plan, adultIn = P.mid.Linf / 2.54, gal = Math.max(10, Math.round(volNeeded(adultIn, f.count) / 5) * 5);
-  const l = sp.length_multiplier * adultIn, w = sp.width_multiplier * adultIn;
-  upCtx = {P, sp, n: f.count, mid: P.mid, mine: true, mega: {gal, l, w, h: Math.max(18, Math.min(48, gal * 231 / (l * w))), label: 'custom'}};
+  upCtx = {P: plan.P, sp: plan.sp, n: f.count, mid: plan.P.mid, mine: true, mega: plan.mega};
   return tankSteps(upCtx);
 }
 
@@ -662,8 +643,4 @@ function renderFish() {
   showChip(v); placeTabs();
   lkPaint(v);
   if (fishTab === 'home' || fishTab === 'tank') { wireHero(); drawHero(); }
-  if (fishTab === 'tank') {
-    const {A, sp, now, step, longest} = F;
-    [['op_long', longest], ['op_step', step]].forEach(([id, t]) => { if ($(id) && t) paintTank($(id), t, [{sp, Lcm: now, n: f.count, sex: f.sex}], 'thumb'); });
-  }
 }

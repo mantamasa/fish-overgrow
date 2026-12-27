@@ -517,6 +517,8 @@ function planSteps({mid, fast, slow}, n, sp, own, mates) {
   const steps = [];
   if (own) { steps.push(own); if (own.end === null) return {mid, fast, slow, steps}; }
   let t = own ? own.end : 0, idx = pickTank(mid, t, n, sp, mates);
+  const same = x => x.gal <= own.tank.gal && x.l <= own.tank.l && x.w <= own.tank.w;   // the step after your own tank is never that tank again
+  if (own && idx !== -1 && same(LADDER[idx])) idx = LADDER.findIndex(x => !same(x) && adequate(x, mid.at(t), n, sp, mates && mates(t)));
   for (let guard = 0; guard < 12; guard++) {
     if (idx === -1) { steps.push({beyond:true, start:t}); break; }
     const tank = LADDER[idx];
@@ -2052,30 +2054,7 @@ function nfLabel() {   // rays are measured by width, so the label follows the s
   const h = $('nf_species'); if (h) document.querySelector('label[for="nf_size"]').textContent = `${lenWord(SP.find(x => x.id === h.value) || SP[0])} then (${unit})`;
 }
 
-// ---------- tank scene (Before you buy) ----------
-// A side view of the tank for the chosen step of the plan, with the fish drawn to the same scale as the tank.
-const TK_DARK = {glass: '#4a83b3', trim: '#293a50', trimHi: '#3b5070', stand: '#162234', standHi: '#25364e', floor: '#03070f', floorHi: '#10203a',
-  air: '#07111f', surf: '#7fb9e4', water: ['#174a76', '#133f66', '#103556', '#0d2b47'], gravel: ['#8a7a5c', '#6e6048', '#a39577', '#5a4e3b'],
-  rock: ['#7f8d8f', '#5d6c6f'], plant: ['#3f9d5c', '#2d7a47'], dim: '#819cb9', ghost: '#8dc1ee', ghostFill: 'rgba(141,193,238,.16)', man: '#4d86b4',
-  weed: ['#4fb56c', '#3b9a58', '#2d7a47'], weedFar: ['#194f5e', '#154350']};
-const TK_LIGHT = {...TK_DARK, glass: '#3f86b0', trim: '#35566e', trimHi: '#4d7390', stand: '#45657d', standHi: '#5d8099', floor: '#b4cfe3', floorHi: '#93b7d1',
-  air: '#e4f4fd', surf: '#effbff', water: ['#6cc3ea', '#5cb5e2', '#4da7d8', '#3f99cd'], dim: '#3f6a86', ghost: '#c4581a', ghostFill: 'rgba(255,201,159,.16)', man: '#5ac1f0', weedFar: ['#2f8f8a', '#287f7c']};
-const TK_C = {...TK_DARK};
-const PIX_FONT = {'0':'111101101101111','1':'010110010010111','2':'111001111100111','3':'111001111001111','4':'101101111001001','5':'111100111001111','6':'111100111101111',
-  '7':'111001001001001','8':'111101111101111','9':'111101111001111','i':'010000010010010','n':'000111101101101','c':'000111100100111','m':'000111111101101',',':'000000000010100'};
-function tkText(ctx, str, cx, y, c) {   // tiny 3x5 pixel text, centred on cx
-  const w = str.length * 4 - 1; let x = Math.round(cx - w / 2);
-  ctx.fillStyle = c;
-  for (const ch of str) {
-    const gl = PIX_FONT[ch]; if (gl) for (let i = 0; i < 15; i++) if (gl[i] === '1') ctx.fillRect(x + i % 3, y + Math.floor(i / 3), 1, 1);
-    x += 4;
-  }
-  return w;
-}
-function tkBox(ctx, x, y, w, h, c) {   // filled rectangle with a 1px ink outline around it
-  ctx.fillStyle = SPR_OUT; ctx.fillRect(x - 1, y - 1, w + 2, h + 2);
-  ctx.fillStyle = c; ctx.fillRect(x, y, w, h);
-}
+// ---------- fish pictures ----------
 const spriteBoxes = {}, spriteBox = id => spriteBoxes[id] || (spriteBoxes[id] = boxOf(id));
 function boxOf(id) {   // bounding box of the painted pixels in the 60x30 sprite
   let x0 = SPR_W, x1 = -1, y0 = SPR_H, y1 = -1;
@@ -2120,182 +2099,7 @@ const SCALE_REF = {
   hand: {w: 5.53, h: 7.5, vb: [88, 56, 185, 251], d: HAND_PATH, label: '19 cm', labelIn: '7 in'},
   man: {w: 25.6, h: 66.9, vb: [158, 0, 196, 512], d: MAN_PATH, label: '170 cm', labelIn: '67 in'}
 };
-function paintScaleRef(ctx, ref, x0, y0, w, h) {
-  const [vx, vy, vw, vh] = ref.vb, path = new Path2D(ref.d), k = w / vw;
-  ctx.save(); ctx.translate(x0, y0); ctx.scale(k, h / vh); ctx.translate(-vx, -vy);
-  ctx.lineJoin = 'round'; ctx.lineWidth = 2.2 / k; ctx.strokeStyle = SPR_OUT; ctx.stroke(path);
-  ctx.fillStyle = TK_C.man; ctx.fill(path);
-  ctx.restore();
-}
-// groups: [{sp, Lcm, n}], so a tank can hold several species. Returns how many fish were drawn.
-// small: a thumbnail without the hand or person. 'thumb' also trims the empty space and drops the width label.
-// ghost: a bigger tank to show as a dashed outline behind this one. fixed: keep the picture the same height whatever is in it.
-// Monster tanks (over 9 ft long) are drawn at least 105 cm tall: the heights we work out for them are only a volume rule and look like a tray.
-// A height somebody typed in is always kept.
-const drawnH = t => t.l >= 108 && !(t.custom && t.est === false) ? Math.max(t.h, 41.4) : t.h;
-function paintTank(canvas, tank, groups, small, ghost, fixed) {
-  groups = splitSexes(groups);
-  if (ghost) ghost = {...ghost, h: tank.l >= 108 ? Math.max(drawnH(tank), ghost.h) : Math.max(tank.h, drawnH(ghost))};   // the outline is never lower than the tank
-  tank = {...tank, h: drawnH(tank)};
-  const boxL = Math.max(tank.l, ghost ? ghost.l : 0), boxH = Math.max(tank.h, ghost ? ghost.h : 0);
-  const narrow = phoneMQ.matches || small, ref = small ? null : SCALE_REF[boxL < 32 ? 'hand' : 'man'], man = ref === SCALE_REF.man;
-  const TK_W = narrow ? 240 : 360;   // phones get a smaller canvas, so the same picture is drawn larger
-  let TK_H = narrow ? (man ? 170 : 142) : (man ? 215 : 176);
-  // scale: pixels per inch, so a bigger tank is drawn bigger until it fills the picture. Beside a person the stand is a real 28 in, and a lower 18 in under a tall tank.
-  const STAND_IN = tank.h > 36 ? 18 : 28, gapIn = ref ? (man ? 8 : 3) : 0, wide = boxL + gapIn + (ref ? ref.w : 0);
-  const refText = ref ? (unit === 'cm' ? ref.label : ref.labelIn) : '', side = ref ? refText.length * 4 + 8 : 0;   // room for the height label
-  const s = man ? Math.min((TK_W - 24 - side) / wide, (TK_H - 30) / Math.max(boxH + STAND_IN, ref.h), 9)
-    : Math.min((TK_W - (ref ? 24 + side : 40)) / wide, (TK_H - 42) / Math.max(boxH * 1.16, ref ? ref.h : 0), 9);
-  const tw = Math.round(tank.l * s), th = Math.round(tank.h * s), stand = man ? Math.round(STAND_IN * s) : Math.max(5, Math.round(th * .16));
-  const gw = ghost ? Math.round(ghost.l * s) : 0, gtall = ghost ? Math.round(ghost.h * s) : 0, bw = Math.max(tw, gw);
-  const gap = Math.round(gapIn * s), rw0 = ref ? Math.round(ref.w * s) : 0, rh0 = ref ? Math.round(ref.h * s) : 0, groupW = bw + gap + rw0 + side;
-  // everything is centred up and down as one block, so a short tank doesn't sit at the bottom of an empty frame
-  const tall = Math.max(Math.max(th, gtall) + stand, rh0), labelH = small === 'thumb' ? 4 : 20;
-  // the scale above uses the full height; the picture is then cut down so a long, low tank has no big empty area over it
-  if (!fixed && (!small || small === 'thumb')) TK_H = Math.min(TK_H, tall + labelH + (small ? 10 : 28));
-  const left = Math.round((TK_W - groupW) / 2), tx = left + Math.round((bw - tw) / 2), gx = left + Math.round((bw - gw) / 2), floorY = Math.round((TK_H - (tall + labelH)) / 2) + tall;
-  // the tank is drawn once onto a still background (and a glass-shine layer); the fish are drawn over it on every animation frame
-  // a picture with a hand or person is drawn with at least as many pixels as the screen shows it at, then shrunk smoothly, so the figure's curves don't turn into steps
-  const shownW = canvas.clientWidth || canvas.parentElement.clientWidth || (phoneMQ.matches ? 320 : 640);
-  const R = ref ? Math.min(6, Math.max(2, Math.ceil(shownW * (window.devicePixelRatio || 1) / TK_W))) : 1;
-  canvas.classList.toggle('smooth', !!ref);
-  canvas.width = TK_W * R; canvas.height = TK_H * R;
-  const bgc = document.createElement('canvas'); bgc.width = TK_W * R; bgc.height = TK_H * R;
-  const ctx = bgc.getContext('2d'); ctx.scale(R, R);
-  const px = (x, y, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, 1, 1); };
-  const standY = floorY - stand, ty = standY - th;
-  // floor or shelf that everything stands on
-  ctx.fillStyle = TK_C.floor; ctx.fillRect(Math.max(0, left - 16), floorY, Math.min(TK_W, groupW + 32), 3);
-  ctx.fillStyle = TK_C.floorHi; ctx.fillRect(Math.max(0, left - 16), floorY, Math.min(TK_W, groupW + 32), 1);
-  if (ref) {
-    const rx0 = left + bw + gap, bx = rx0 + rw0 + 3;
-    paintScaleRef(ctx, ref, rx0, floorY - rh0, rw0, rh0);
-    // a height mark down the right side, so the figure reads as how tall it is, not how wide
-    ctx.fillStyle = TK_C.dim; ctx.fillRect(bx, floorY - rh0, 1, rh0); ctx.fillRect(bx - 2, floorY - rh0, 5, 1); ctx.fillRect(bx - 2, floorY - 1, 5, 1);
-    tkText(ctx, refText, bx + 4 + (refText.length * 4 - 1) / 2, floorY - Math.round(rh0 / 2) - 2, TK_C.dim);
-  }
-  if (ghost) { ctx.fillStyle = TK_C.ghostFill; ctx.fillRect(gx, standY - gtall, gw, gtall); }
-  // stand with two door seams
-  tkBox(ctx, tx - 3, standY, tw + 6, stand, TK_C.stand);
-  ctx.fillStyle = TK_C.standHi; ctx.fillRect(tx - 3, standY, tw + 6, 1);
-  if (tw > 60) { ctx.fillStyle = SPR_OUT; ctx.fillRect(tx + Math.round(tw / 3), standY + 2, 1, stand - 3); ctx.fillRect(tx + Math.round(tw * 2 / 3), standY + 2, 1, stand - 3); }
-  // glass box: glass-coloured frame, dark hood on top, then the water inside
-  tkBox(ctx, tx, ty, tw, th, TK_C.glass);
-  const g = tw > 140 ? 2 : 1, hood = Math.max(3, Math.round(th * .07));
-  ctx.fillStyle = TK_C.trim; ctx.fillRect(tx, ty, tw, hood);
-  ctx.fillStyle = TK_C.trimHi; ctx.fillRect(tx, ty, tw, 1);
-  const ix = tx + g, iw = tw - 2 * g, iy = ty + hood, ih = th - hood - g;
-  ctx.fillStyle = TK_C.air; ctx.fillRect(ix, iy, iw, ih);
-  const wTop = iy + Math.max(2, Math.round(ih * .07)), wH = iy + ih - wTop;
-  for (let y = 0; y < wH; y++) {   // water in four bands, dithered where they meet
-    const f = y / wH * 4, b = Math.min(3, Math.floor(f)), edge = b > 0 && f - b < .12;
-    for (let x = 0; x < iw; x++) px(ix + x, wTop + y, TK_C.water[edge && (x + y) % 2 ? b - 1 : b]);
-  }
-  ctx.fillStyle = TK_C.surf; ctx.fillRect(ix, wTop, iw, 1);
-  for (let x = 1; x < iw; x += 2) px(ix + x, wTop + 1, TK_C.surf);
-  // gravel with an uneven top edge
-  const gh = Math.max(3, Math.round(wH * .1)), gTop = iy + ih - gh;
-  for (let x = 0; x < iw; x++) {
-    const bump = sprHash(x, 3, 9) < .3 ? 1 : 0;
-    for (let y = gTop - bump; y < iy + ih; y++) px(ix + x, y, TK_C.gravel[Math.floor(sprHash(x, y, 5) * 4)]);
-  }
-  // plants and rocks, sized from the tank and kept at fixed fractions of its width
-  const wd = wTop + 3;
-  [[.07, .5, 11], [.5, .34, 23], [.93, .45, 37], [.62, .3, 41]].forEach(([fx, fh, seed], k) => {
-    if (k === 3 && iw < 200) return;
-    const bx = ix + Math.round(iw * fx), top = Math.round(gTop - Math.max(6, (gTop - wd) * fh)), wide = iw > 150 ? 2 : 1;
-    for (let blade = -1; blade <= 1; blade++) {
-      const bt = top + Math.round(Math.abs(blade) * (gTop - top) * .25);
-      for (let y = gTop; y >= bt; y--) {
-        const sway = Math.round(Math.sin((gTop - y) / 5 + seed + blade) * 1.4) + blade * (wide + 1);
-        ctx.fillStyle = TK_C.plant[(y + blade + 2) % 2]; ctx.fillRect(Math.max(ix, Math.min(ix + iw - wide, bx + sway)), y, wide, 1);
-      }
-    }
-  });
-  [[.26, .09], [.78, .07]].forEach(([fx, fw], k) => {
-    const rw = Math.max(7, Math.round(iw * fw)), rh = Math.max(4, Math.round(rw * .55)), rx = ix + Math.round(iw * fx);
-    for (let y = 0; y < rh; y++) {
-      const half = Math.round(rw / 2 * Math.sqrt(1 - Math.pow((rh - y - .5) / rh, 2)));
-      for (let x = -half; x < half; x++) px(rx + x, gTop - rh + y + 2, y < rh * .45 ? TK_C.rock[0] : TK_C.rock[1]);
-      px(rx - half - 1, gTop - rh + y + 2, SPR_OUT); px(rx + half, gTop - rh + y + 2, SPR_OUT);
-    }
-    ctx.fillStyle = SPR_OUT; ctx.fillRect(rx - Math.round(rw / 4), gTop - rh + 1, Math.round(rw / 2), 1);
-  });
-  // fish, each species to the same scale as the tank; mixed groups are interleaved so the species are spread through the water
-  const wy0 = wTop + 3, wy1 = gTop + 1, CAP = 14, total = groups.reduce((a, g) => a + g.n, 0);
-  const counts = groups.map(g => total > CAP ? Math.max(1, Math.floor(g.n * CAP / total)) : g.n);
-  while (counts.reduce((a, c) => a + c, 0) > CAP) { const i = counts.indexOf(Math.max(...counts)); if (counts[i] <= 1) break; counts[i]--; }
-  const info = groups.map(g => {
-    const look = lookOf(g.sp, g.Lcm, g.sex), b = spriteBox(look);
-    let fw = Math.max(6, Math.round(drawnCm(look, g.Lcm) / 2.54 * s));
-    fw = Math.max(3, Math.min(fw, Math.round((iw - 4) * .96), Math.round((wy1 - wy0) * b.w / b.h)));
-    const bmp = fishBitmap(look, fw);
-    return {fw, bmp, fh: bmp.height, flipped: flipBitmap(bmp)};
-  });
-  const order = []; for (let k = 0, left = true; left; k++) { left = false; counts.forEach((c, gi) => { if (k < c) { order.push(gi); left = true; } }); }
-  const shown = order.length, cols = Math.max(1, Math.min(shown, Math.round(Math.sqrt(shown * (iw / Math.max(1, wy1 - wy0)))))), rows = Math.ceil(shown / cols);
-  const swimmers = [];
-  order.forEach((gi, i) => {
-    const {fw, fh, bmp, flipped} = info[gi], col = i % cols, row = Math.floor(i / cols);
-    const regionW = iw - 4 - fw, regionH = Math.max(0, wy1 - wy0 - fh);
-    const fx = shown === 1 ? .5 : (col + .5 + (sprHash(i, 1, 4) - .5) * .7) / cols;
-    const fyy = isDisc(groups[gi].sp) ? 1 : shown === 1 ? .45 : (row + .5 + (sprHash(i, 2, 4) - .5) * .6) / rows;
-    swimmers.push({x: Math.round(ix + 2 + Math.max(0, Math.min(1, fx)) * regionW), y: Math.round(wy0 + Math.max(0, Math.min(1, fyy)) * regionH), fw, bmp, flipped,
-      flip: shown > 1 && sprHash(i, 7, 3) > .5, box: {x0: ix + 2, x1: ix + iw - 2 - fw, y0: wy0, y1: wy1 - fh},
-      ay: Math.max(1, Math.min(3, Math.round(fh * .1))), ax: Math.max(1, Math.min(5, Math.round(fw * .12))),   // how far it bobs and drifts, in pixels
-      p1: 2.8 + sprHash(i, 3, 6) * 1.4, p2: 6 + sprHash(i, 4, 6) * 3, f1: sprHash(i, 5, 6) * 6.28, f2: sprHash(i, 6, 6) * 6.28});   // slow, out-of-step cycles (seconds)
-  });
-  swimmers.sort((a, b) => b.fw - a.fw);   // big fish behind small ones
-  // glass shine over the water, drawn above the fish
-  const fgc = document.createElement('canvas'); fgc.width = TK_W * R; fgc.height = TK_H * R;
-  const fx2 = fgc.getContext('2d'); fx2.scale(R, R);
-  if (tank.murk) { fx2.fillStyle = `rgba(86,100,34,${(tank.murk * .6).toFixed(2)})`; fx2.fillRect(ix, wTop, iw, iy + ih - wTop); }   // cloudy when a water change is due
-  fx2.fillStyle = 'rgba(255,255,255,.10)';
-  fx2.fillRect(ix + 3, wTop + 3, 2, Math.max(0, Math.round(wH * .5))); fx2.fillRect(ix + 7, wTop + 3, 1, Math.max(0, Math.round(wH * .3)));
-  if (ghost) {   // dashed outline of the tank to move up to, over the fish
-    fx2.fillStyle = TK_C.ghost;
-    for (let x = 0; x < gw; x += 6) { const d = Math.min(4, gw - x); fx2.fillRect(gx + x, standY - gtall, d, 1); fx2.fillRect(gx + x, standY - 1, d, 1); }
-    for (let y = 0; y < gtall; y += 6) { const d = Math.min(4, gtall - y); fx2.fillRect(gx, standY - gtall + y, 1, d); fx2.fillRect(gx + gw - 1, standY - gtall + y, 1, d); }
-  }
-  // width label under the tank
-  const lab = unit === 'cm' ? Math.round(tank.l * 2.54) + ' cm' : Math.round(tank.l) + ' in';
-  const ty2 = floorY + 9, lw = lab.length * 4 - 1, mid = tx + tw / 2;
-  if (small !== 'thumb') {
-  ctx.fillStyle = TK_C.dim;
-  ctx.fillRect(tx, ty2 + 2, Math.max(0, Math.round(mid - lw / 2 - 4) - tx), 1); ctx.fillRect(Math.round(mid + lw / 2 + 4), ty2 + 2, Math.max(0, tx + tw - Math.round(mid + lw / 2 + 4)), 1);
-  ctx.fillRect(tx, ty2, 1, 5); ctx.fillRect(tx + tw - 1, ty2, 1, 5);
-  tkText(ctx, lab, mid, ty2, TK_C.dim);
-  }
-  canvas._scene = {bg: bgc, fg: fgc, fish: swimmers, r: R, w: TK_W, h: TK_H};
-  drawScene(canvas, 0);
-  return shown;
-}
-function flipBitmap(bmp) {
-  const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height;
-  const x = c.getContext('2d'); x.translate(bmp.width, 0); x.scale(-1, 1); x.drawImage(bmp, 0, 0);
-  return c;
-}
-// One animation frame: still tank, then each fish nudged by a slow stepped bob and drift (like an idle sprite), then the glass shine.
-function drawScene(canvas, t) {
-  const sc = canvas._scene; if (!sc) return;
-  const ctx = canvas.getContext('2d');
-  ctx.setTransform(sc.r, 0, 0, sc.r, 0, 0); ctx.imageSmoothingEnabled = false;
-  ctx.clearRect(0, 0, sc.w, sc.h);
-  ctx.drawImage(sc.bg, 0, 0, sc.w, sc.h);
-  sc.fish.forEach(f => {
-    const b = f.box;
-    const x = Math.max(b.x0, Math.min(Math.max(b.x0, b.x1), f.x + Math.round(Math.sin(t * 6.283 / f.p2 + f.f2) * f.ax)));
-    const y = Math.max(b.y0, Math.min(Math.max(b.y0, b.y1), f.y + Math.round(Math.sin(t * 6.283 / f.p1 + f.f1) * f.ay)));
-    ctx.drawImage(f.flip ? f.flipped : f.bmp, x, y);
-  });
-  ctx.drawImage(sc.fg, 0, 0, sc.w, sc.h);
-}
 const calmMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
-setInterval(() => {   // about 8 frames a second, only for visible tanks
-  if (calmMQ.matches || document.hidden) return;
-  const t = performance.now() / 1000;
-  ['tk_cv', 'fk_cv', 'tm_cv', 'th_cv'].forEach(id => { const c = document.getElementById(id); if (c && c._scene && c.offsetParent) drawScene(c, t); });
-}, 125);
 const tkMem = {};   // the moment the person dragged a slider to, kept across redraws
 function tkDims(tank) {   // "\u2248" marks a shape that was assumed from the volume
   const d = [tank.l, tank.w, tank.h];
@@ -2403,7 +2207,6 @@ const THEME_ICONS = {dark: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 2
   light: '<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/>'};
 function applyTheme(t) {
   document.documentElement.dataset.theme = t;
-  Object.assign(TK_C, t === 'light' ? TK_LIGHT : TK_DARK);   // the tank pictures are painted, so they need their own colours
   document.querySelector('meta[name=theme-color]').content = t === 'light' ? '#cde8fb' : '#0a1629';
   const b = $('themeBtn'), label = `Switch to ${t === 'light' ? 'dark' : 'light'} mode`;
   b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${THEME_ICONS[t]}</svg>`;
@@ -2577,6 +2380,11 @@ function megaCard(n, mates, need) {
     <div class="mg3">${[['Water', volTxt(need.gal)], ['Tanks, rough', need.cost], ['Weight', need.weight]].map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>
     <p class="hint">About ${numTxt(tubs)} full bathtubs, as heavy as ${cars > 1 ? `${cars} family cars` : 'a family car'}. Filters, heating and power cost extra. Don't buy this fish unless a megatank or indoor pond is your plan.</p></div>`;
 }
+// Some fish outgrow the biggest tank on the list by its width or length, not its water. Then a volume would look smaller than the tank they have.
+function megaShape(P, mega) {
+  const i = P.steps.findIndex(s => s.beyond), t = i > 0 ? P.steps[i - 1].tank : null;
+  return !t || mega.gal > t.gal ? '' : mega.w > t.w ? 'Wider' : 'Longer';
+}
 // The tanks one after another, joined by a line. All of them are drawn to one scale.
 function tankSteps(c) {
   const S = c.P.steps, V = document.documentElement.clientWidth, row = V > 1000, tk = s => s.beyond ? c.mega : s.tank, room = row ? (Math.min(1240, V - 48) - (S.length - 1) * 54) / S.length - 46 : Math.min(620, V - 114);
@@ -2585,7 +2393,7 @@ function tankSteps(c) {
     const t = tk(s), fin = !s.beyond && s.end === null, cm = s.beyond || fin ? c.mid.Linf : c.P.mid.at(s.end), id = lookOf(c.sp, cm), b = spriteBox(id), w = t.l * px, h = t.h * px, many = Math.min(4, c.n), rows = many > 2 ? 2 : 1;
     let fw = Math.min(w * (many > 1 ? .56 : .92), drawnCm(id, cm) / 2.54 * px); fw = Math.max(9, Math.min(fw, (h * .82 / (rows > 1 ? 1.6 : 1)) * b.w / b.h));
     const fish = Array.from({length: many}, (_, k) => lkFish(id, fw, '', `left:${((many === 1 ? .52 : k % 2 ? .72 : .29) * w - fw / 2).toFixed(1)}px;top:${((rows > 1 ? (k < 2 ? .3 : .68) : .46) * h - fw * b.h / b.w / 2).toFixed(1)}px`)).join('');
-    const name = s.beyond ? `${volTxt(c.mega.gal)} megatank or pond` : s.name || s.pick ? `${s.name ? esc(s.name) + ', ' : ''}${volTxt(t.gal)}` : tn(t).replace(' custom / indoor pond', ' custom or pond').replace(/ \(.*/, ''), sub = s.beyond ? fp(c.mega.l, c.mega.w) : `${fp(t.l, t.w)}, ${s.pick ? 'the size you picked' : s.own ? 'already yours' : 'about ' + usd(t.cost)}`;
+    const name = s.beyond ? `${megaShape(c.P, c.mega) || volTxt(c.mega.gal)} megatank or pond` : s.name || s.pick ? `${s.name ? esc(s.name) + ', ' : ''}${volTxt(t.gal)}` : tn(t).replace(' custom / indoor pond', ' custom or pond').replace(/ \(.*/, ''), sub = s.beyond ? fp(c.mega.l, c.mega.w) : `${fp(t.l, t.w)}, ${s.pick ? 'the size you picked' : s.own ? 'already yours' : 'about ' + usd(t.cost)}`;
     const mark = s.pick ? 'Your pick' : s.own ? 'Yours' : fin && i === 0 ? 'All it needs' : i === 0 && S.length > 1 && !c.mine && !s.beyond ? 'Starter' : '';
     const till = s.beyond ? `<b class="o">Needed from about ${dateAt(s.start)}</b>` : fin ? `<b class="g">${i ? `Needed from about ${dateAt(s.start)}, fits for life` : 'Fits for life'}</b>` : s.end <= 0 ? '<b class="o">Too small already</b>' : `<b>Outgrown around ${dateAt(s.end)}</b><small>Could be ${rangeText(s.endFast, s.endSlow)}</small>`;
     return `<li class="bst${s.beyond ? ' far' : ''}"><i class="n">${i + 1}</i><div class="t"><b>${name}</b><small>${sub}</small></div>${mark ? `<span class="lkpill${fin ? ' b' : ''}">${mark}</span>` : ''}<div class="pic" style="width:${w.toFixed(1)}px;height:${h.toFixed(1)}px" aria-hidden="true">${fish}</div><div class="e">${till}</div></li>`; }).join('')}</ol>`;
