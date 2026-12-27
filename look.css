@@ -10,7 +10,7 @@
     --or: #ff9a3d; --org: linear-gradient(100deg, #f8a85f, #ee7f2c); --orink: #331500; --ortxt: #ffb066; --goarr: #c9601a;
     --hood: linear-gradient(#142338, #0a1423); --lampbar: linear-gradient(#2f4b6c, #1a3049); --frame: linear-gradient(90deg, #0a1420, #22384f 45%, #0d1a29); --frameh: linear-gradient(#2a435e, #0f1d2d);
     --cabn: linear-gradient(#13243a, #0b1626 70%); --cabl: #ffffff1c; --door: #0e1e32; --gline: rgba(169, 216, 255, .55); --glassl: #6fa8d8a0;
-    --join: #6fa3d0; --barq: linear-gradient(#46739b, #335a80); --barnow: linear-gradient(#a8dbff, #4aa3ee); --baror: linear-gradient(#ffb566, #ee7f2c); --conea: .3; --coneb: .05; --title2: #ffe3b0; --good: #7fd489; --menu: linear-gradient(#0f1c2e, #0a1423); --menua: #0f1c2e; --menub: #081220; --sqb: #ffffff14;
+    --join: #6fa3d0; --barq: linear-gradient(#46739b, #335a80); --barnow: linear-gradient(#a8dbff, #4aa3ee); --baror: linear-gradient(#ffb566, #ee7f2c); --conea: .09; --coneb: .015; --title2: #ffe3b0; --good: #7fd489; --menu: linear-gradient(#0f1c2e, #0a1423); --menua: #0f1c2e; --menub: #081220; --sqb: #ffffff14;
     --bg: #09121f; --bg-top: #0a1629; --card: #0e1e32; --card-hi: #1a3049; --chip: #1a3049; --line-hi: #2f4b6c; --hair: #ffffff1c; --nav-bg: #0a1626; --icon: #8ea6c0;
   }
   :root[data-theme="light"] {
@@ -21,7 +21,7 @@
     --or: #ee8a3c; --ortxt: #b9560f;
     --hood: linear-gradient(#fff, #dbeaf6); --lampbar: linear-gradient(#fff, #cfe1f0); --frame: linear-gradient(90deg, #b9d3e8, #fff 45%, #cfe1f0); --frameh: linear-gradient(#fff, #cfe1f0);
     --cabn: linear-gradient(#fff, #e6f2fb 75%); --cabl: #1d5a8a2e; --door: #f8fcff; --gline: rgba(255, 255, 255, .95); --glassl: #7db4dc;
-    --join: #5b93bd; --barq: linear-gradient(#bfe0f8, #86bff0); --barnow: linear-gradient(#3d9be6, #1272bd); --conea: .75; --coneb: .25; --title2: #24527c; --good: #3f9141; --menu: linear-gradient(#fff, #eef6fc); --menua: #fff; --menub: #e6f2fb; --sqb: #1272bd17;
+    --join: #5b93bd; --barq: linear-gradient(#bfe0f8, #86bff0); --barnow: linear-gradient(#3d9be6, #1272bd); --conea: .225; --coneb: .075; --title2: #24527c; --good: #3f9141; --menu: linear-gradient(#fff, #eef6fc); --menua: #fff; --menub: #e6f2fb; --sqb: #1272bd17;
     --bg: #eaf4fc; --bg-top: #dff0fc; --card: #fff; --card-hi: #e2f1fc; --chip: #d5ecfc; --line-hi: #b5d4eb; --hair: #1d5a8a2e; --nav-bg: #fff; --icon: #6a87a1;
   }
   body { background: linear-gradient(var(--bg-top), transparent 460px) no-repeat, var(--bg); }
