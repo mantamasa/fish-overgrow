@@ -148,7 +148,7 @@ const lkLamp = () => `<div class="lklamp bleed" aria-hidden="true"><i class="con
 const FLAG_ART = (() => {
   const star = (x, y, r) => `<path d="M${Array.from({length: 10}, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .4 : r; return `${(x + Math.cos(a) * q).toFixed(2)} ${(y + Math.sin(a) * q).toFixed(2)}`; }).join('L')}Z" fill="#ffde00"/>`, all = c => `<path fill="${c}" d="M0 0h30v20H0z"/>`;
   return {
-    GB: all('#012169') + '<path d="M0 0l30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0l30 20M30 0L0 20" stroke="#c8102e" stroke-width="1.6"/><path d="M15 0v20M0 10h30" stroke="#fff" stroke-width="6.600"/><path d="M15 0v20M0 10h30" stroke="#c8102e" stroke-width="4"/>',
+    US: all('#fff') + `<path stroke="#b22234" stroke-width="1.540" d="${[0, 1, 2, 3, 4, 5, 6].map(i => `M0 ${(.77 + i * 3.077).toFixed(2)}h30`).join('')}"/><path fill="#3c3b6e" d="M0 0h13v10.770H0z"/><g fill="#fff">${[2.2, 5.4, 8.600].map(y => [2.2, 5.100, 8, 10.900].map(x => `<circle cx="${x}" cy="${y}" r=".8"/>`).join('')).join('')}</g>`,
     ID: all('#fff') + '<path fill="#ce1126" d="M0 0h30v10H0z"/>',
     TH: all('#a51931') + '<path fill="#f4f5f8" d="M0 3.330h30v13.340H0z"/><path fill="#2d2a4a" d="M0 6.670h30v6.660H0z"/>',
     CN: all('#ee1c25') + star(5, 5.200, 3.200) + star(10.200, 2, 1.200) + star(12.300, 4.200, 1.200) + star(12.300, 7.200, 1.200) + star(10.200, 9.300, 1.200),
@@ -166,7 +166,7 @@ function flag(cc) {
   }
   return flagsOk ? `<i class="flag" aria-hidden="true">${flagEmoji(cc)}</i>` : `<svg class="flag" viewBox="0 0 30 20" aria-hidden="true">${FLAG_ART[cc]}</svg>`;
 }
-const LANGS = [['GB', 'ENG', 'English'], ['ID', 'IDN', 'Indonesian'], ['TH', 'THA', 'Thai'], ['CN', 'CHN', 'Mandarin'], ['HK', 'HKG', 'Cantonese'], ['JP', 'JPN', 'Japanese'], ['PH', 'PHL', 'Filipino']];   // only English is ready; the rest are shown greyed out
+const LANGS = [['US', 'ENG', 'English'], ['ID', 'IDN', 'Indonesian'], ['TH', 'THA', 'Thai'], ['CN', 'CHN', 'Mandarin'], ['HK', 'HKG', 'Cantonese'], ['JP', 'JPN', 'Japanese'], ['PH', 'PHL', 'Filipino']];   // only English is ready; the rest are shown greyed out
 function setOpen(from) {
   if ($('setPop')) return;
   const box = document.createElement('div'), dark = () => document.documentElement.dataset.theme !== 'light'; box.className = 'shareov'; box.id = 'setPop';
