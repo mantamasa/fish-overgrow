@@ -610,3 +610,10 @@
   .dytank > .sharebtn { position: absolute; z-index: 4; right: 12px; top: 18px; } .on > .dylab { max-width: calc(100% - 86px); }
   @media (min-width: 1100px) and (min-height: 521px) { .dytank > .sharebtn { right: 16px; top: 22px; width: 48px; height: 48px; } .dytank > .sharebtn .ic { width: 23px; height: 23px; } }
   .brand :is(.logo, .bname) { cursor: pointer; } .brand .logo { position: relative; border-radius: 10px; } .brand .logo::after { content: ''; position: absolute; inset: -10px; } .brand .logo:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
+
+  /* Habits and setup: the words beside the picture where there is room */
+  @media (min-width: 641px) { .habits .mini.habit { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 1fr auto auto 1fr; gap: 1px 14px; justify-items: start; padding: 11px 15px; border-radius: 18px; text-align: left; } .habits .hpic { grid-column: 1; grid-row: 1 / -1; align-self: center; margin: 0; } .habits b { grid-column: 2; grid-row: 2; font-size: 1rem; } .habits em { grid-column: 2; grid-row: 3; font-size: .9rem; } }
+  /* the tour waits while you look around: what goes on has to stand out */
+  #tourpill.next { align-items: center; padding: 6px 4px 6px 6px; border: 2px solid var(--or); background: var(--door); box-shadow: 0 0 22px color-mix(in srgb, var(--or) 55%, transparent), 0 6px 20px #0007; } #tourpill.next span { padding: 0 12px 0 14px; color: var(--ink); font: 700 .95rem/1.25 var(--font); white-space: nowrap; } #tourpill.next { width: max-content; } #tourpill i { font-style: normal; } @media (max-width: 420px) { #tourpill i { display: none; } } #tourpill.next button:not(.x) { display: flex; align-items: center; gap: 6px; padding: 0 14px 0 18px; border-radius: 99px; background: var(--org); } #tourpill.next button svg { width: 18px; height: 18px; } #tourpill.next .x { color: var(--soft); }
+  @media (max-width: 640px) { #toast.act { width: max-content; } }
+  body:has(#tourpill) #toast { bottom: calc(166px + env(safe-area-inset-bottom)); }

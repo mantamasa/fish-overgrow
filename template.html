@@ -3142,6 +3142,7 @@ function tankSays(T, M) {   // how full a tank is: what they need grown up, who 
   out.push(...gs.filter(g => g.n < g.sp.min_group_size).map(g => `&#9888; ${esc(g.sp.name)} does best in groups of ${g.sp.min_group_size}+ (you have ${g.n}).`));
   const breed = BDB.females.filter(x => !isSample(x) && !x.fishId && x.tankId === T.id && LB.species.some(s => s.id === x.speciesId));
   if (breed.length) out.push(`On Breeding in this tank: ${breed.map(x => `<button type="button" class="linkbtn" onclick="homeBreed('${x.id}')">${esc(x.name)}</button>`).join(', ')}. They are not counted in the space here.${breed.some(x => x.ask) ? clk(' Tap the name to say if she is already on My fish.') : ''}`);
+  if (now <= 1) out.push(`Fitting is only the minimum. More room is always better for ${one ? 'it' : 'them'}.`);
   return `<div class="card hroom"><h2>Room to grow</h2><span class="hbar${now > 1 ? ' o' : ''}" aria-hidden="true"><i style="width:${Math.min(100, Math.max(2, now * 100)).toFixed(0)}%"></i></span><p class="hnow">${now > 1 ? '<b>Too full</b> already' : `<b>${Math.round(now * 100)}%</b> used right now`}</p>${out.filter(Boolean).map(n => `<p class="hint">${n}</p>`).join('')}</div>`;
 }
 function tankRows(T, M) {

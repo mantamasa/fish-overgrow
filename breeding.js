@@ -677,8 +677,8 @@ function addBirth() {
   const f = curFemale(), date = $('bb_date').value, n = parseInt($('bb_count').value, 10);
   if (!date || date > todayISO()) { $('bb_msg').textContent = 'Pick a date that is not in the future.'; return; }
   const was = f.births.find(b => b.date === date); if (was) { was.count = n >= 0 ? Math.min(n, 9999) : null; saveB(); renderBreeding(false); toast(was.count === null ? 'Saved without a number' : `Changed to ${was.count} fry`); return; }
-  f.births.push({id: uid(), date, count: n >= 0 ? Math.min(n, 9999) : null});
-  saveB(); renderBreeding(false);
+  const b = {id: uid(), date, count: n >= 0 ? Math.min(n, 9999) : null}; f.births.push(b);
+  saveB(); renderBreeding(false); if (fryGroups().some(g => g.b === b)) toast('Added to Fry too', 'See them', () => { BDB.sel = f.id; BDB.grp = b.id; if (curTab !== 'breed') showTab('breed'); setBreedTab('fry'); window.scrollTo(0, 0); });
 }
 function delEntry(kind, id) {
   const f = curFemale(); if (!confirm('Delete this entry?')) return;

@@ -7,7 +7,7 @@ const TOUR = [
   {tab: 'day', spot: '.dyff .ad', menu: '#navAddFish', live: '.dyff .ad', title: 'Now let\'s add fish!', text: () => (sideMQ.matches ? 'Click here to add your fish. All your tanks and fish stay in this menu, so you can jump to any of them.' + (matchMedia('(hover: hover)').matches ? ' Drag a fish to move it to another tank.' : '') : clk('Tap') + ' + to add your fish.') + ' We\'ll tell you how big it is now, and when it needs a bigger tank.'},
   {tab: 'day', deep: true, get spot() { return tourMurky() ? '#dayJobs [data-j="water"]' : '#dayJobs :is(.hjob, .dyjob, .hnone, .dyfree)'; }, live: true, keep: '.dytank.on .tpfeed', title: 'What to do today', murky: true, text: () => tourMurky() ? 'Uh oh, the water is getting dirty! Change it for real, then ' + clk('tap') + ' the button and watch it clear up. Feeding time shows up here too.' : 'Feeding time, water changes, measuring: it\'s all here, for all your tanks, the most urgent on top. All done? Just ' + clk('tap') + ' the button. The little food button on the tank feeds them too.'},
   {tab: 'tanks', spot: '.lktitle', title: 'My tanks', text: () => 'This page looks ahead, one tank at a time. These words tell you how long your fish will still fit.'},
-  {tab: 'tanks', demo: 'tm_sl', spot: '.tmsl', live: true, title: 'Watch them grow', text: () => 'Drag this to jump ahead in time. Go on, try it! When your tank gets too small, you\'ll see how big the next one should be.'},
+  {tab: 'tanks', demo: 'tm_sl', spot: '.tmsl', live: true, title: 'Watch them grow', text: () => 'Drag this to jump ahead in time. Go on, try it! When your tank gets too small, you\'ll see how big the next one should be. The person (or hand) behind the glass shows the real size, next to your fish.'},
   {tab: 'buy', spot: '#pickName', live: true, keep: '.lktitle', tip: .9, title: 'Before you buy', text: () => `Spotted a cute fish at the shop? ${matchMedia('(pointer: fine)').matches ? 'Click' : 'Tap'} here to pick it.`},
   {tab: 'buy', demo: 'br_sl', spot: '.tmsl', live: true, title: 'See it all grown up', text: () => 'Your turn: drag this and watch it grow! You\'ll see how big it really gets, and the tank it will need.'},
   {tab: 'buy', spot: '#buySize', live: true, title: 'Got a tank already?', text: () => `${matchMedia('(pointer: fine)').matches ? 'Click' : 'Tap'} here and pick it, or type its size. We'll tell you how long your new fish will fit in it.`},
@@ -33,8 +33,6 @@ function tourOpen(at = -1) {
   document.body.appendChild(el); document.body.style.overflow = 'hidden'; tour.close = () => tourShut(); popOpened(tour.close);
   el.addEventListener('click', e => {
     const b = e.target.closest('[data-go]'); if (b) { tourGo(b.dataset.go); return; }
-    if (tour.n < 0 || !tour.hot || e.target.closest('.tourbox')) return;
-    if (tour.hot.some(r => r && e.clientX >= r.x && e.clientX <= r.x + r.w && e.clientY >= r.y && e.clientY <= r.y + r.h)) tourGo('next');   // tapping the thing itself also goes on
   });
   let x0 = null, y0 = 0;
   el.addEventListener('touchstart', e => { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; y0 = e.touches[0].clientY; }, {passive: true});
@@ -70,8 +68,8 @@ function tourResume() {   // the pop-up has closed
 function tourPark() {   // off to a form or another page: the tour waits in a small button
   const t = tour, n = t.n; if (curTab !== 'breed') breedTab = t.breed; if (curTab !== 'fish') fishTab = t.sub; tourEnd(t); if (popClose === t.close) popDone(); tourPill(n); setTimeout(tourFormWatch);
 }
-// ----- A form opened from the tour is filled in with an example, so that only Save is left. Saved or cancelled, the tour goes on by itself -----
-let tourForm = null, tourEx = [];   // tourForm: {was} while such a form is open. tourEx: ids of what was saved from an example as it was
+// ----- A form opened from the tour is filled in with an example, so that only Save is left. Cancelled, the tour comes back by itself. Saved, you can look around first: a button goes on to the next step -----
+let tourForm = null, tourFree = false, tourEx = [];   // tourForm: {was} while such a form is open. tourFree: something was saved, so look around as long as you like. tourEx: ids of what was saved from an example as it was
 const tourAll = () => ({fish: ownFish().map(f => f.id), tanks: ownTanks().map(x => x.id), fry: BDB.females.filter(x => !isSample(x)).flatMap(x => [x.id, ...x.births.map(b => b.id)])});
 const tourFormOn = () => adding || addingTank || addingFemale || addingFry;
 const tourPut = (id, v) => { const e = $(id); if (!e || v === undefined || v === null) return; e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); e.dispatchEvent(new Event('change', {bubbles: true})); };
@@ -88,11 +86,11 @@ function tourFill() {
   b.classList.add('tourtap'); h.insertAdjacentHTML('afterend', `<p class="tourhint">We filled this in as an example. Just ${clk('tap')} <b>${b.textContent}</b>, or change it to your own.</p>`);
 }
 function tourFormWatch() {   // after every tap while the tour waits
-  if (tourLeft < 0 || tour) return;
+  if (tourLeft < 0 || tour || tourFree) return;
   if (!tourForm) { tourFill(); return; } if (tourFormOn()) return;
   const now = tourAll(), was = tourForm.was, fresh = Object.fromEntries(Object.keys(now).map(k => [k, now[k].filter(id => !was[k].includes(id))])), saved = Object.values(fresh).some(l => l.length), n = tourLeft; tourForm = null;
-  if (saved) tourEx.push(fresh);
-  setTimeout(() => { if (tour || tourLeft !== n) return; if (popClose || tourFormOn() || infoOpen) return; tourOpen(saved ? n + 1 : n); }, saved ? 1600 : 250);   // saved: time to see it
+  if (saved) { tourEx.push(fresh); tourPill(n + 1, true); return; }
+  setTimeout(() => { if (tour || tourLeft !== n || popClose || tourFormOn() || infoOpen) return; tourOpen(n); }, 250);
 }
 document.addEventListener('click', () => { if (tourLeft >= 0) setTimeout(tourFormWatch); });
 const tourMade = () => tourEx.flatMap(x => [...ownFish().filter(f => x.fish.includes(f.id) && f.name === 'Bubbles' || x.fry.length && f.name === 'Bella' && x.fish.includes(f.id)), ...ownTanks().filter(q => x.tanks.includes(q.id) && q.name === 'Living room'), ...BDB.females.filter(f => x.fry.includes(f.id) && ['Balcony tub', 'Bella'].includes(f.name))]);   // still called what the example was called
@@ -102,9 +100,9 @@ function tourTidy() {   // the examples out again, with the tank that was made f
   DB.sel = DB.fish.length ? DB.fish[0].id : null; TDB.sel = TDB.tanks.length ? TDB.tanks[0].id : null; BDB.sel = BDB.females.length ? BDB.females[0].id : null; BDB.grp = homeSel = null; tkMem.fk = null; tourEx = [];
   save(); saveT(); saveB(); renderFish(); renderTanks(); renderBreeding(false); showTab(curTab, true);
 }
-function tourPill(n) {
-  const old = $('tourpill'); if (old) old.remove(); tourLeft = n; tourForm = null; if (n < 0) return;
-  const p = document.createElement('div'); p.id = 'tourpill'; p.innerHTML = '<button type="button" onclick="tourOpen(tourLeft)">Back to the tour</button><button type="button" class="x" aria-label="End the tour" onclick="tourPill(-1)">&times;</button>'; document.body.appendChild(p);
+function tourPill(n, next) {   // next: the step before it is done
+  const old = $('tourpill'); if (old) old.remove(); tourLeft = n; tourForm = null; tourFree = !!next; if (n < 0) return;
+  const p = document.createElement('div'); p.id = 'tourpill'; p.className = next ? 'next' : ''; p.innerHTML = (next ? '<span>Saved!<i> Look around</i></span>' : '') + `<button type="button" onclick="tourOpen(tourLeft)">${next ? 'Next step ' + icon('next') : 'Back to the tour'}</button>`+'<button type="button" class="x" aria-label="End the tour" onclick="tourPill(-1)">&times;</button>'; document.body.appendChild(p);
 }
 // The part that catches every tap: all of the screen, without the things that are live.
 function tourCover(rects) {
@@ -218,7 +216,7 @@ function tourStep(n) {
 function tourFit(glide) {
   const t = tour; if (!t || t.away) return;
   const s = TOUR[t.n], box = t.el.querySelector('.tourbox'), W = innerWidth, H = innerHeight, phone = phoneMQ.matches; box.style.cssText = ''; box.dataset.arr = ''; box.classList.remove('slim');
-  if (!s) { t.el.querySelector('.tourtail').style.display = 'none'; t.hot = null; tourCover([]); tourMove([null, null, null], glide); return; }
+  if (!s) { t.el.querySelector('.tourtail').style.display = 'none'; tourCover([]); tourMove([null, null, null], glide); return; }
   window.scrollTo(0, 0); if (s.pre) s.pre();
   // the page may be zooming in or out right now: measure it as it will be when it stands still
   const v = $(curTab + 'View'), zoom = ['tz-in', 'tz-out', 'tz-lid', 'tz-lamp'].filter(c => v.classList.contains(c)); v.classList.remove(...zoom);
@@ -263,7 +261,7 @@ function tourFit(glide) {
       tail.style.cssText = `left:${tl[0].toFixed(1)}px;top:${tl[1].toFixed(1)}px;width:${(p.flat ? L : 2 * b).toFixed(1)}px;height:${(p.flat ? 2 * b : L).toFixed(1)}px;--tc:${{up: '0 -30px -30px', down: '-30px -30px 0', left: '-30px -30px -30px 0', right: '-30px 0 -30px -30px'}[p.side]}`; tail.children[0].setAttribute('d', `M${q.join('L')}Z`); tail.children[1].setAttribute('points', q.join());
     }
   } else { box.style.left = x0 + (W - x0 - box.offsetWidth) / 2 + 'px'; box.style.top = Math.max(8, (phone ? bar.y : H) - box.offsetHeight - 16) + 'px'; }
-  t.hot = [nav, s.live ? null : spot]; tourMove([page, nav, spot], glide);
+  tourMove([page, nav, spot], glide);
   tourCover(tourLive().map(e => { const r = e.getBoundingClientRect(); return {x: r.x, y: r.y, w: r.width, h: r.height}; }));
 }
 function tourSoon() { tourFit(); setTimeout(tourFit, 60); setTimeout(tourFit, 300); }   // the page may still be redrawing itself for its new size
