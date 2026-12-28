@@ -1,24 +1,24 @@
 
 // =====================================================================
-// MY TANKS: swipe through your tanks, each drawn to the ruler along its front, and drag the slider in the sand to see one grow.
+// MY TANKS: swipe through your tanks, each drawn to scale, and drag the slider in the sand to see one grow.
 // The panel beside or under the tank follows the one in view: the next tank it needs, its fish, who gets along, its details and settings. What there is to do today is on My home (day.js).
 // Uses helpers from the main script (tankModel, tankRows), My fish (feeding) and Breeding (predictDrop).
 // =====================================================================
 let homeSel = null, homeList = [], homeAim = 0, homeGoing = false;   // id of the tank in view; the tanks as {T, M}; the one being scrolled to, and whether it was picked by name
 let homeFirst = null, homeStay = false;   // the tank that is outgrown first; whether the page is open already, so the tanks keep their order while you change things
 
-// Your tanks, plus one of its own for each fish that isn't in any tank yet. Before anything is added: the sample tank.
+// Your tanks, plus one of its own for each fish that isn't in any tank yet. Before anything is added: the sample tanks.
 function homeTanks() {
   syncTanks();
   const loose = ownFish().filter(f => !fishLink(f)).map(f => ({id: 'f:' + f.id, name: `${f.name}'s tank`, tank: f.tank, custom: f.custom, loose: true, fish: [{id: f.id, fishId: f.id}]}));
   let list = ownTanks().concat(loose);
-  if (!list.length) { if (!TDB.tanks.length) TDB.tanks = [sampleTank()]; list = TDB.tanks.slice(); }
+  if (!list.length) { if (!TDB.tanks.length) TDB.tanks = sampleTanks(); list = TDB.tanks.slice(); }
   const all = list.map(T => { const M = tankModel(T); return {T, M, G: growOn(M, M.horizon)}; });
-  return TDB.byHand ? all : all.sort((a, b) => homeRank(a.M) - homeRank(b.M));   // the first to outgrow in front, until you put them in an order yourself
+  return TDB.byHand || isSample(list[0]) ? all : all.sort((a, b) => homeRank(a.M) - homeRank(b.M));   // the first to outgrow in front, until you put them in an order yourself
 }
 const homeRank = M => !M.gs.length ? 1e7 : M.outgrown === null ? 1e6 : M.outgrown;
 const homeFish = M => M.gs.map(g => g.linked).filter(Boolean);
-const homeWho = ({T, M}) => isSample(T) ? M.gs.map(g => fishOf(g, T)).filter(Boolean) : homeFish(M);   // also for the sample tank, whose fish have a page of their own
+const homeWho = ({T, M}) => isSample(T) ? M.gs.map(g => fishOf(g, T)).filter(Boolean) : homeFish(M);   // also for a sample tank, whose fish have a page of their own
 const homeUntil = m => { const d = new Date(); d.setDate(d.getDate() + m * 30.44); return d; };
 // Months until this tank is too small, or null for never. A fish on its own has a finer estimate, the one My fish shows.
 const homeLasts = ({M}) => { const f = homeFish(M); if (f.length !== 1 || M.gs.length !== 1) return M.outgrown; const F = fishFacts(f[0]); return F.need ? F.q.p50 : null; };
@@ -84,7 +84,7 @@ const homeCount = M => M.gs.reduce((a, g) => a + g.n, 0);
 function homeSlide(x, i) {
   const {T, M} = x, [a, b] = homeTitle(x);
   return `<div class="hslide" role="group" aria-label="${esc(T.name)}, tank ${i + 1} of ${homeList.length}"><div class="lktitle"><b>${a}</b> <b class="w2">${b}</b><p class="gt" aria-hidden="true"></p></div>
-    <div class="ltank">${lkArt('lamp', 'data-deep="54"')}<div class="tmbox" data-u="${i}" role="img"><i></i><div class="tmover" aria-hidden="true"></div><div class="hwhen"${isSample(T) || !sideMQ.matches ? '' : ' title="Double-click to change"'}><b>${esc(T.name.replace(' (sample data)', ''))}${isSample(T) ? SAMPLE_TAG : ''}</b><small>${volTxt(M.tank.gal)}${T.id === homeFirst && homeList.length > 1 && M.outgrown > 0 ? ', first to outgrow' : ''}</small></div></div>${shareBtn('tank', 'Share this tank', T.id)}${tankUnits()}<div class="tmrule"></div></div></div>`;
+    <div class="ltank">${lkArt('lamp', 'data-deep="54"')}<div class="tmbox" data-u="${i}" role="img"><i></i><div class="tmover" aria-hidden="true"></div><div class="hwhen"${isSample(T) || !sideMQ.matches ? '' : ' title="Double-click to change"'}><b>${esc(T.name.replace(' (sample data)', ''))}${isSample(T) ? SAMPLE_TAG : ''}</b><small>${volTxt(M.tank.gal)}${T.id === homeFirst && homeList.length > 1 && M.outgrown > 0 ? ', first to outgrow' : ''}</small></div></div>${shareBtn('tank', 'Share this tank', T.id)}${tankExtras(T)}${tankUnits()}<div class="tmrule"></div></div></div>`;
 }
 // ----- Everything under the tank, for the one in view -----
 // The names of your tanks, thin enough for a few side by side, and a + for another one.
@@ -158,8 +158,8 @@ function renderTanks() {
   const sel = homeSel, m = tmM; tmReset(); homeSel = sel; homeFill();
   const sample = isSample(homeList[0].T), at = '<div id="homeMain" aria-live="polite"></div><div id="homeRoom"></div>', steps = '<div id="homeSteps" class="spw"></div>', two = '<div class="spt"><div id="homeMore"></div><div id="homeRows"></div></div>';
   const tank = `${lkLamp()}<div class="tmwrap bleed"><div class="htanks" id="homeTanks" role="region" aria-label="Your tanks">${homeList.map(homeSlide).join('')}</div>${tmSlider('tm_sl', TM_REST)}</div>`,
-    tabs = `<div class="htabrow"><div class="htabs" id="homeTabs" role="group" aria-label="Choose a tank"></div><button type="button" class="tadd" onclick="toggleAddTank()" aria-label="Add a tank">+</button></div>`,
-    note = sample ? `<p class="samplenote">This is a sample tank so you can look around. ${addHint('fish', 'homeAddFirst')}</p>` : '';
+    tabs = `<div class="htabrow"><div class="htabs" id="homeTabs" role="group" aria-label="Choose a tank"></div><button type="button" class="tadd" onclick="toggleAddTank()" aria-label="Add a tank">+</button>${sample ? '' : `<button type="button" class="tbin" onclick="delHere(this)" aria-label="Delete this tank" title="Delete">${icon('trash')}</button>`}</div>`,
+    note = sample ? `<p class="samplenote">These are sample tanks so you can look around. ${addHint('fish', 'homeAddFirst')}</p>` : '';
   if (sideMQ.matches) {
     v.innerHTML = `<h1 class="vh">My tanks</h1><div class="sp bleed"><div class="spl">${tank}${steps}${two}</div><div class="spr">${tabs}${note}${at}<div id="homeMix"></div></div></div>`;
     sideStick(v.querySelector('.sp'));
@@ -174,7 +174,7 @@ function leaveTanks() { tmReset(); homeStay = false; }   // the next visit start
 
 // ----- Looking ahead: the slider in the sand -----
 // Before you buy has the same tank and slider for the fish in the shop: tmBar and tmSlide are the ones of the page that is open.
-// Every tank is drawn right to its ruler, from today on. Moving the slider makes the fish grow, and once they need more room the picture zooms out to the tank they need.
+// Every tank is drawn to scale, from today on. Moving the slider makes the fish grow, and once they need more room the picture zooms out to the tank they need.
 const TM_REST = 'Drag to see them grow';
 // The slider ends with everyone full grown. Growing gets very slow by then, so the last tenth of the slider goes through those years faster and faster. to(m): the real month for a place on the slider.
 function growOn(M, T) {
@@ -196,15 +196,15 @@ function pillWire(sl, moved, touched = () => {}) {   // the long pill in the san
     if (e.button || hold && hold.id !== e.pointerId) return;
     const r = pill.getBoundingClientRect(), off = e.clientX - r.left - 26 - sl.value / (sl.max || 1) * (r.width - 52), on = Math.abs(off) < 32;   // on: the handle itself, which then keeps its place under the finger
     hold = {id: e.pointerId, x: e.clientX, off: on ? off : 0, drag: e.pointerType === 'mouse'}; touched(); sl.focus({preventScroll: true, focusVisible: false});
-    if (hold.drag) { e.preventDefault(); pill.setPointerCapture(e.pointerId); pill.classList.add('held'); put(e.clientX); }
+    if (hold.drag) { e.preventDefault(); pill.setPointerCapture(e.pointerId); pill.classList.add('held'); put(e.clientX); moved(); }
   });
   pill.addEventListener('pointermove', e => {
     if (!hold || hold.id !== e.pointerId) return;
-    if (!hold.drag && Math.abs(e.clientX - hold.x) > 3) { hold.drag = true; pill.setPointerCapture(e.pointerId); pill.classList.add('held'); }
+    if (!hold.drag && Math.abs(e.clientX - hold.x) > 3) { hold.drag = true; pill.setPointerCapture(e.pointerId); pill.classList.add('held'); moved(); }
     if (hold.drag) put(e.clientX);
   });
-  pill.addEventListener('pointerup', e => { if (hold && hold.id === e.pointerId) { if (!hold.drag) put(e.clientX); hold = null; pill.classList.remove('held'); } });
-  pill.addEventListener('pointercancel', () => { hold = null; pill.classList.remove('held'); });   // the page is being scrolled
+  pill.addEventListener('pointerup', e => { if (hold && hold.id === e.pointerId) { if (!hold.drag) put(e.clientX); hold = null; pill.classList.remove('held'); moved(); } });
+  pill.addEventListener('pointercancel', () => { hold = null; if (pill.classList.contains('held')) { pill.classList.remove('held'); moved(); } });   // the page is being scrolled
 }
 function tmStop() { if (tmAuto) tmTo = tmM; cancelAnimationFrame(tmAuto); tmAuto = 0; }
 function tmPlay(ms, wait = 0) {   // the slider moves by itself, from today to when they are grown
@@ -232,9 +232,10 @@ function tmWords() {   // everything on the page that says how it will be by the
   sl.setAttribute('aria-valuetext', `${m ? tmSay(M, m) : 'Today'}: ${a} ${b}${up ? `. ${tmNeeds(M, m)}` : ''}`);
   document.querySelectorAll('#homeMore .hfish > :not(.addt) small').forEach((e, i) => { if (M.gs[i]) e.textContent = fl(M.gs[i].at(m)); });
 }
-function tmPill(sl, m, words) {   // the words are in the longer part of the bar; the date goes when even that is too short
-  const pill = sl.parentElement, p = m / (sl.max || 1), say = $(sl.id + '_t'); pill.style.setProperty('--p', p.toFixed(4)); pill.classList.toggle('go', m > 0); pill.classList.toggle('far', p > .5);
-  if (say._is !== words) say.innerHTML = say._is = words; pill.classList.toggle('tight', false); if (m) pill.classList.toggle('tight', say.offsetWidth > Math.max(p, 1 - p) * (pill.clientWidth - 52) - 18);
+function tmPill(sl, m, words) {   // the words are in the longer part of the bar; the date goes when even that is too short. While you hold it they float above the handle
+  const pill = sl.parentElement, held = pill.classList.contains('held'); if (held && words.includes('<svg')) words = !m || words.startsWith('Today') ? 'Today' : 'Full grown';
+  const p = m / (sl.max || 1), say = $(sl.id + '_t'); pill.style.setProperty('--p', p.toFixed(4)); pill.classList.toggle('go', m > 0); pill.classList.toggle('far', p > .5);
+  if (say._is !== words) say.innerHTML = say._is = words; pill.classList.toggle('tight', false); if (m && !held) pill.classList.toggle('tight', say.offsetWidth > Math.max(p, 1 - p) * (pill.clientWidth - 52) - 18);
 }
 function tmSizes(slide, M, m) {   // the line under the title: how long everybody is
   const fit = slide._fit; slide.querySelector('.gt').innerHTML = M.gs.slice(0, fit).map(g => `<span><b>${g.n > 1 ? g.n + ' &times; ' : ''}${esc(g.linked ? g.linked.name : g.sp.name)}</b> <em>${fl(g.at(m))}${wideWord(g.sp)}</em></span>`).join('') + (fit < M.gs.length ? `<span>+${M.gs.length - fit} more</span>` : '');
@@ -254,7 +255,7 @@ function tmReset() {   // back to today
   if (!was || !sl || !slide) return;
   sl.value = 0; tmWords(); if (slide.clientWidth) tmDraw(slide, TMW, 0, 0, tmPalm = palmFor(TMW, 0));
 }
-// The picture follows the slider a moment behind it. Fish, tank, person and ruler all come from the one month on screen, so they always change size together.
+// The picture follows the slider a moment behind it. Fish, tank and person all come from the one month on screen, so they always change size together.
 function tmGlide() {
   let last = performance.now();
   const step = now => {
@@ -270,12 +271,12 @@ function tmDraw(slide, M, m, into, palm, moving, dt = 0) {   // true while a fis
   const box = slide.querySelector('.tmbox'), W = box.clientWidth, H = box.clientHeight, T = M.tank, e = into * into * (3 - 2 * into), at = slide._at, fade = Math.exp(-dt / 170); let up = e ? tankNeeded(M, m) : null, busy = false;
   if (up && e < 1) up = {l: T.l + (up.l - T.l) * e, w: T.w + (up.w - T.w) * e, h: T.h + (up.h - T.h) * e};   // too small today already: the first move of the slider zooms out to the tank they need
   const seen = up || T, own = up && ownBox(T, up, W, H);
-  tankToScale(box, seen, M.gs.map(g => ({sp: g.sp, Lcm: g.at(m), n: g.n, sex: g.sex})), own && !own.same ? own : null, {name: up ? null : slide._name, head: palm < .5 && personAt(W, H, seen)}, (k, x, y, w) => {
+  tankToScale(box, seen, M.gs.map(g => ({sp: g.sp, Lcm: g.at(m), n: g.n, sex: g.sex})), own && !own.same ? own : null, {name: up ? null : slide._name, head: palm < .5 && personAt(W, H, seen), say: into > 0 && (g => fl(g.Lcm))}, (k, x, y, w) => {
     const p = at.get(k) || {x, y, dx: 0, dy: 0}, far = Math.hypot(x - p.x, y - p.y) > 7;   // a new place, for example up into the extra room: it swims there
     p.dx = moving ? p.dx * fade + (far ? p.x - x : 0) : 0; p.dy = moving ? p.dy * fade + (far ? p.y - y : 0) : 0; if (Math.hypot(p.dx, p.dy) < .6) p.dx = p.dy = 0; else busy = true;
     p.x = x; p.y = y; at.set(k, p); return [x + p.dx, y + p.dy, w];
   });
-  tankLookIn(box, T, up, up && (M.buy ? buyNeeds : tmNeeds)(M, m), palm, M.buy && M.buy.tag); slide.querySelector('.tmrule').innerHTML = lkRuler(seen.l * 2.54, moving); slide.classList.toggle('need', !!up); box.style.setProperty('--in', e.toFixed(3));
+  tankLookIn(box, T, up, up && (M.buy ? buyNeeds : tmNeeds)(M, m), palm, M.buy && M.buy.tag); if (M.gs.length) lkTime(slide.querySelector('.tmrule'), tmBar(), {at: x => x / M.horizon, last: M.horizon * .9, end: 'Full grown'}); slide.classList.toggle('need', !!up); box.style.setProperty('--in', e.toFixed(3));
   if (M.buy) buyShop(slide, M, m, seen, own && !own.same ? own : null, moving); else tmCrack(box, M, m, own && !own.same ? own : null); return busy;
 }
 function tmCrack(box, M, m, own) {   // on the tank they are in now, also while that is the small one in the picture

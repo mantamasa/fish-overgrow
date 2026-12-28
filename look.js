@@ -101,13 +101,21 @@ function lkFishes(root) {
   root.querySelectorAll('canvas.lkf[data-sp]').forEach(c => { const key = c.dataset.sp + c.dataset.w; if (c._key === key) return; c._key = key; const b = fishBitmap(c.dataset.sp, Math.max(6, Math.min(+c.dataset.w, spriteBox(c.dataset.sp).w))); c.width = b.width; c.height = b.height; c.getContext('2d').drawImage(b, 0, 0); });
 }
 
-// the ruler along the front of a tank: a mark every 5 cm (or 2 in), a number every 50 cm (20 in)
-// soft: the ruler changes length while you look at it, so marks that are about to go fade out first
-function lkRuler(cm, soft) {
-  const per = unit === 'cm' ? 1 : 2.54, len = cm / per, st = len > 240 ? 10 : unit === 'cm' ? 5 : len > 40 ? 2 : 1, big = unit === 'cm' ? (len > 240 ? 100 : len > 90 ? 50 : len > 45 ? 20 : 10) : len > 60 ? 20 : len > 24 ? 10 : 5; let h = '';
-  const [end, st2, big2] = unit === 'cm' ? (len > 240 ? [] : len > 90 ? [240, 10, 100] : len > 45 ? [90, 5, 50] : [45, 5, 20]) : len > 240 ? [] : len > 60 ? [240, 10, 20] : len > 40 ? [60, 2, 20] : len > 24 ? [40, 2, 10] : [24, 1, 10], go = soft && end ? Math.max(0, Math.min(1, (end - len) / (end * .06))) : 1, dim = keep => keep || go === 1 ? '' : `;opacity:${go.toFixed(2)}`;
-  for (let v = 0; v <= len + .01; v += st) { const mj = v % big === 0; h += `<i class="${mj ? 'mj' : v % (big / 2) === 0 ? 'hf' : ''}" style="left:${v / len * 100}%${dim(v % st2 === 0)}"></i>`; if (mj && v < len * .88) h += `<em style="left:${v / len * 100}%${dim(v % big2 === 0)}"${v ? v > len * .76 ? ' class="nr"' : '' : ' class="z"'}>${v}</em>`; }
-  return `<div class="lkrule" aria-hidden="true">${h}<em class="end">${Math.round(len)} ${unit}</em></div>`;
+// The ruler under a slider: months and years, each mark right under the handle at that time.
+// at(m): where a month is on the slider, 0 to 1. last: the last month that gets a mark. end: the word at the far end. now: where today is on the slider
+function lkTime(host, sl, {at, last, end, now = 0}) {
+  const pill = sl.parentElement, wrap = pill.parentElement, W = host.clientWidth, r = pill.getBoundingClientRect(); if (!W || !r.width) return;
+  const key = [W, r.width, last, end, now].join(); if (host._key === key) return; host._key = key;
+  const a = r.left - wrap.getBoundingClientRect().left + 26 - (host.getBoundingClientRect().left - (host.closest('.hslide') || wrap).getBoundingClientRect().left), w = r.width - 52, X = m => a + w * at(m), wide = W >= 600, near = 7.6;   // near: about how wide a letter is
+  const gap = st => { let g = 1e9; for (let m = st; m <= last + .01; m += st) g = Math.min(g, X(m) - X(m - st)); return g; }, say = m => m % 12 ? `${m} ${wide ? m === 1 ? 'month' : 'months' : 'mo'}` : `${m / 12} ${wide ? m === 12 ? 'year' : 'years' : 'yr'}`;
+  const big = [1, 2, 3, 6, 12, 24, 36, 60, 120].find(st => gap(st) >= (wide ? 88 : 58)) || 120, small = [1, 2, 3, 6, 12, 24].find(st => big % st === 0 && gap(st) >= 7) || big, x0 = a + w * now, x1 = a + w, from = Math.max(6, x0 - 5 * near / 2), to = Math.min(W - 6, x1 + end.length * near / 2);
+  let h = `<i class="mj" style="left:${x0.toFixed(1)}px"></i><i class="mj" style="left:${x1.toFixed(1)}px"></i><em class="e0" style="left:${from.toFixed(1)}px">Today</em><em class="e1" style="right:${(W - to).toFixed(1)}px">${end}</em>`;
+  if (x0 > a + 8) h += `<i class="hf" style="left:${a.toFixed(1)}px"></i>`;   // the day you got it
+  for (let m = small; m <= last + .01; m += small) {
+    const x = X(m), mj = m % big === 0, t = say(m), half = t.length * near / 2; if (x > x1 - 5) break;
+    h += `<i class="${mj ? 'mj' : m % 12 === 0 ? 'hf' : ''}" style="left:${x.toFixed(1)}px"></i>`; if (mj && x - half > from + 5 * near + 8 && x + half < to - end.length * near - 8) h += `<em style="left:${x.toFixed(1)}px">${t}</em>`;
+  }
+  host.innerHTML = `<div class="lkrule" aria-hidden="true">${h}</div>`;
 }
 
 // − [slider] +
@@ -255,27 +263,27 @@ function sideNames(v) {   // every name beside its picture. No room next to the 
 // ----- Computers: the menu on the left -----
 // The pages, and under them your tanks with the fish that live in them. On a big screen it is always open. On a laptop it is a slim strip that gets wider,
 // over the page, when you point at it; everything in it stays at the same height, so nothing moves away from the mouse.
-let navUp = false, navHTML = '', navLit = null, navRaf = 0, navTimer = 0; const navFolds = {};   // navFolds: the tanks you folded or unfolded yourself
+let navUp = false, navHTML = '', navLit = null, navRaf = 0, navTimer = 0, navDel = false; const navFolds = {};   // navFolds: the tanks you folded or unfolded yourself
 const navSoon = () => { if (!navRaf) navRaf = requestAnimationFrame(() => { navRaf = 0; navDraw(); }); };
 const navBar = () => document.querySelector('.menubar');
 function navWide(on) {
-  clearTimeout(navTimer); if (navEdit && navEdit.nav) on = true; navUp = on && sideMQ.matches && !navMQ.matches && !tour; navBar().classList.toggle('open', navUp); navBar().classList.toggle('wide', navUp || navMQ.matches && sideMQ.matches);
+  clearTimeout(navTimer); if (navEdit && navEdit.nav || navDel) on = true; navUp = on && sideMQ.matches && !navMQ.matches && !tour; navBar().classList.toggle('open', navUp); navBar().classList.toggle('wide', navUp || navMQ.matches && sideMQ.matches);
   $('navMore').setAttribute('aria-expanded', navUp);
 }
 function navDraw() {
   if (navDrag || navEdit) return;   // it is drawn again after the drop, or once the box is closed
   const box = $('navTanks'); if (navUp && (navMQ.matches || !sideMQ.matches)) navUp = false; navWide(navUp);
-  if (!sideMQ.matches) { if (navHTML) box.innerHTML = navHTML = ''; return; }
+  if (!sideMQ.matches) { if (navDel) { navDel = false; navDelMode(false); return; } if (navHTML) box.innerHTML = navHTML = ''; return; }
   const at = id => { const i = homeList.findIndex(x => x.T.id === id); return i < 0 ? 999 : i; }, list = TDB.byHand ? homeTanks() : homeTanks().sort((a, b) => at(a.T.id) - at(b.T.id)), tanks = list.filter(x => !x.T.loose), own = ownFish(), nth = x => own.findIndex(f => 'f:' + f.id === x.T.id), loose = list.filter(x => x.T.loose).sort((a, b) => nth(a) - nth(b));   // in the order My tanks has them; the ones without a tank in the order you gave them
   const page = infoOpen ? '' : curTab, mine = page === 'fish' && !adding ? DB.sel : null, link = mine && fishLink(DB.fish.find(f => f.id === mine) || {}), both = page === 'day' || page === 'tanks' && !addingTank, here = both ? homeSel : link ? link.T.id : null;
-  const many = list.reduce((n, x) => n + x.M.gs.length, 0) > 8;   // then only the tank you are in shows its fish
+  const many = list.reduce((n, x) => n + x.M.gs.length, list.length) > 10;   // then only the tank you are in shows its fish
   const row = (g, T) => {
     const f = fishOf(g, T), name = esc(g.linked ? g.linked.name : g.sp.name), on = f && f.id === mine;
     return `<button type="button" class="nvs${on ? ' on' : ''}"${on ? ' aria-current="true"' : ''} aria-label="${name}${g.n > 1 ? `, ${g.n}` : ''}" title="${name}${g.linked && !isSample(f) ? '&#10;Drag to move it, double-click to rename it' : ''}"${g.linked && !isSample(f) ? ` data-f="${f.id}"` : ''} data-k="${f ? f.id : T.id + g.sp.id}" onclick="${f ? `navFish('${f.id}')` : `navTank('${T.id}')`}">${smallFish(iconOf(g.sp, g.at(0), g.sex), 38)}<span>${name}</span>${g.n > 1 ? `<small>&times;${g.n}</small>` : ''}${isSample(T) ? SAMPLE_TAG : ''}</button>`; };
   const group = (id, name, xs, go) => {
-    const todo = xs.reduce((n, x) => n + toDoN(x), 0), on = xs.some(x => x.T.id === here), fish = xs.flatMap(x => x.M.gs.map(g => row(g, x.T))), up = !fish.length || (id in navFolds ? navFolds[id] : !many || on || xs.some(x => x.M.gs.some(g => g.linked && g.linked.id === mine)));
-    const own = id !== 'loose' && !isSample(xs[0].T); return `<div class="nvg${own && tanks.length > 1 ? ' mv' : ''}${on && both ? ' on' : ''}" data-g="${id}"><div class="nvh">${fish.length ? `<button type="button" class="nvf" data-k="f${id}" aria-expanded="${up}" aria-label="${up ? 'Hide' : 'Show'} the fish in ${name}" onclick="navFold('${id}', ${!up})">${icon('down')}</button>` : ''}<button type="button" class="nvt" data-k="t${id}"${on && both ? ' aria-current="true"' : ''} title="${name}${own ? `&#10;${tanks.length > 1 ? 'Drag to change the order, double' : 'Double'}-click the name or the size to change it` : ''}" onclick="${go}"><b>${name}</b><em>${xs.length === 1 && !xs[0].T.loose ? volTxt(xs[0].M.tank.gal) : ''}</em>${todo ? `<i class="vh">, ${toDoSay(todo)}</i>` : ''}</button></div>${up ? fish.join('') : ''}${toDoDot(todo, `navJobs('${(xs.find(x => toDoN(x)) || xs[0]).T.id}')`)}</div>`; };
-  const html = `<h2 class="nvhead">Your tanks</h2>${tanks.map(x => group(x.T.id, esc(x.T.name.replace(' (sample data)', '')), [x], `navTank('${x.T.id}')`)).join('')}${loose.length ? group('loose', 'No tank yet', loose, `navTank('${loose[0].T.id}')`) : ''}
+    const todo = xs.reduce((n, x) => n + toDoN(x), 0), on = xs.some(x => x.T.id === here), fish = xs.flatMap(x => x.M.gs.map(g => row(g, x.T))), up = !fish.length || navDel || (id in navFolds ? navFolds[id] : !many || on || xs.some(x => x.M.gs.some(g => g.linked && g.linked.id === mine)));
+    const own = id !== 'loose' && !isSample(xs[0].T); return `<div class="nvg${own ? ' own' : ''}${own && tanks.length > 1 ? ' mv' : ''}${on && both ? ' on' : ''}" data-g="${id}"><div class="nvh">${fish.length ? `<button type="button" class="nvf" data-k="f${id}" aria-expanded="${up}" aria-label="${up ? 'Hide' : 'Show'} the fish in ${name}" onclick="navFold('${id}', ${!up})">${icon('down')}</button>` : ''}<button type="button" class="nvt" data-k="t${id}"${on && both ? ' aria-current="true"' : ''} title="${name}${own ? `&#10;${tanks.length > 1 ? 'Drag to change the order, double' : 'Double'}-click the name or the size to change it` : ''}" onclick="${go}"><b>${name}</b><em>${xs.length === 1 && !xs[0].T.loose ? volTxt(xs[0].M.tank.gal) : ''}</em>${todo ? `<i class="vh">, ${toDoSay(todo)}</i>` : ''}</button></div>${up ? fish.join('') : ''}${toDoDot(todo, `navJobs('${(xs.find(x => toDoN(x)) || xs[0]).T.id}')`)}</div>`; };
+  const html = `${navDel ? '<p class="nvask">What do you want to delete? Click a tank or a fish.</p>' : '<h2 class="nvhead">Your tanks</h2>'}${tanks.map(x => group(x.T.id, esc(x.T.name.replace(' (sample data)', '')), [x], `navTank('${x.T.id}')`)).join('')}${loose.length ? group('loose', 'No tank yet', loose, `navTank('${loose[0].T.id}')`) : ''}
     <button type="button" class="nva" id="navAddFish" onclick="navAdd('add')" aria-label="Add a fish"><i aria-hidden="true">+ Fish</i><span aria-hidden="true">+ Add a fish</span></button><button type="button" class="nva" id="navAddTank" onclick="navAdd('tank')" aria-label="Add a tank"><i aria-hidden="true">+ Tank</i><span aria-hidden="true">+ Add a tank</span></button>`;
   if (html === navHTML) return;
   const me = box.contains(document.activeElement) ? document.activeElement : null, k = me && (me.dataset.k || me.id); navHTML = html; box.innerHTML = html; paintChipFish(box);
@@ -283,6 +291,19 @@ function navDraw() {
   if (k) { const e = $(k) || [...box.querySelectorAll('[data-k]')].find(x => x.dataset.k === k); if (e) e.focus({preventScroll: true}); }   // these are rebuilt, so keep keyboard focus in place
   if (tour && !tour.away && !tour.pend && tour.n >= 0) tourFit(true);   // a tank that folded open moves what the tour points at
 }
+// ----- Delete: click it and then the fish or the tank, or drag one onto it -----
+function navDelMode(on = !navDel) {
+  if (on && !ownFish().length && !ownTanks().length) { toast('These are samples. Add your own first, then you can delete here.'); return; }
+  navDel = on; navDelBtn(); document.documentElement.classList.toggle('navdel', on);
+  navHTML = ''; navDraw(); if (on) $('navTanks').scrollTop = 0; else if (!navBar().matches(':hover')) navWide(false);
+}
+function navDelBtn() { const b = $('delBtn'); b.innerHTML = navDel ? 'Cancel' : `${icon('trash')}<span>Delete</span>`; b.setAttribute('aria-pressed', navDel); b.title = navDel ? '' : 'Click, then pick a fish or a tank. Or drag one here'; }
+document.addEventListener('click', e => {
+  if (!navDel || $('plusov')) return; const list = e.target.closest('#navTanks'), row = list && e.target.closest('.nvs[data-f]'), name = list && e.target.closest('.nvt'), g = name && name.closest('.nvg').dataset.g; if (e.target.closest('#delBtn, .nvf')) return;
+  if (!list) { navDelMode(false); return; } e.stopPropagation(); e.preventDefault();
+  if (row) { navDelMode(false); delFish(false, row.dataset.f, $('delBtn')); } else if (g && g !== 'loose') { navDelMode(false); delTank(g, $('delBtn')); }
+}, true);
+addEventListener('keydown', e => { if (navDel && e.key === 'Escape' && !$('plusov')) { e.preventDefault(); navDelMode(false); $('delBtn').focus({preventScroll: true}); } });
 // ----- Pointing at an orange circle says what the number is -----
 const cntTip = document.createElement('div'); cntTip.className = 'cnttip'; cntTip.hidden = true; cntTip.setAttribute('aria-hidden', 'true'); document.body.appendChild(cntTip);
 addEventListener('pointerover', e => {
@@ -374,7 +395,7 @@ $('dayView').addEventListener('dblclick', e => {   // and on the tank with its l
   const el = e.target.closest('.dytank.on .dylab :is(b, small)'); if (el && !tour) editOpen({tid: homeSel, size: el.tagName === 'SMALL'}, el, el.parentElement);
 });
 $('navTanks').addEventListener('pointerdown', e => {   // only on the fish's own row, or on the name of a tank
-  const row = e.target.closest('.nvs[data-f], .nvg.mv .nvt'); if (!row || e.button || e.pointerType === 'touch' || tour || navDrag || navEdit) return;
+  const row = e.target.closest('.nvs[data-f], .nvg.own .nvt'); if (!row || navDel || e.button || e.pointerType === 'touch' || tour || navDrag || navEdit) return;
   const box = $('navTanks'), bar = navBar(), fid = row.dataset.f, tid = fid ? null : row.closest('.nvg').dataset.g, x0 = e.clientX, y0 = e.clientY, stop = new AbortController(), on = (t, fn) => window.addEventListener(t, fn, {capture: true, signal: stop.signal});
   let x = x0, y = y0, ghost = null, raf = 0;
   const line = document.createElement('i'); line.className = 'nvline';
@@ -387,8 +408,10 @@ $('navTanks').addEventListener('pointerdown', e => {   // only on the fish's own
     (fid ? row : row.closest('.nvg')).classList.add('lifted'); document.documentElement.classList.add('nvdrag'); tick();
   };
   const aim = () => {
-    const B = bar.getBoundingClientRect(), V = box.getBoundingClientRect(); if (tid) {   // between two tanks
-      const all = [...box.querySelectorAll('.nvg.mv')], at = g => g.getBoundingClientRect(), inn = x >= B.left && x <= B.right && y >= V.top && y <= V.bottom, before = all.find(g => g.dataset.g !== tid && y < at(g).top + at(g).height / 2);
+    const B = bar.getBoundingClientRect(), V = box.getBoundingClientRect(), D = $('delBtn').getBoundingClientRect(), del = x >= D.left - 9 && x <= D.right + 9 && y >= D.top - 5 && y <= D.bottom + 5;
+    navDrag.del = del; $('delBtn').classList.toggle('over', del); ghost.classList.toggle('del', del); if (del) { navDrag.to = null; line.remove(); box.querySelectorAll('.nvg').forEach(g => g.classList.remove('drop')); return; }
+    if (tid) {   // between two tanks
+      const all = [...box.querySelectorAll('.nvg.mv')], at = g => g.getBoundingClientRect(), inn = x >= B.left && x <= B.right && y >= V.top && y <= V.bottom, before = all.find(g => g.dataset.g !== tid && y < at(g).top + at(g).height / 2); if (!all.length) return;   // the only tank: it can go to Delete, and nowhere else
       navDrag.to = inn ? 'tanks' : null; navDrag.before = before ? before.dataset.g : null; if (!inn) { line.remove(); return; } if (line.parentNode !== box) box.append(line); line.style.top = `${(before ? at(before).top - 3 : at(all[all.length - 1]).bottom + 3) - V.top + box.scrollTop - 1.5}px`; return;
     }
     const hit = x >= B.left && x <= B.right && y >= V.top && y <= V.bottom ? [...box.querySelectorAll('.nvg')].find(g => { const r = g.getBoundingClientRect(); return y >= r.top - 3 && y <= r.bottom + 3; }) : null;
@@ -407,8 +430,8 @@ $('navTanks').addEventListener('pointerdown', e => {   // only on the fish's own
   };
   const end = drop => {
     if (!ghost) { stop.abort(); return; }
-    cancelAnimationFrame(raf); if (drop) aim(); const {to, before} = navDrag; navDrag = null; ghost.remove(); ghost = null; line.remove(); document.documentElement.classList.remove('nvdrag'); navHTML = '';
-    if (drop && to) tid ? navTankDrop(tid, before) : navDrop(fid, to, before); navDraw();
+    cancelAnimationFrame(raf); if (drop) aim(); const {to, before, del} = navDrag; navDrag = null; $('delBtn').classList.remove('over'); ghost.remove(); ghost = null; line.remove(); document.documentElement.classList.remove('nvdrag'); navHTML = '';
+    if (drop && del) tid ? delTank(tid, $('delBtn')) : delFish(false, fid, $('delBtn')); else if (drop && to) tid ? navTankDrop(tid, before) : navDrop(fid, to, before); navDraw();
   };
   let carried = false;
   on('pointermove', ev => { x = ev.clientX; y = ev.clientY; if (!carried && Math.hypot(x - x0, y - y0) > 5) { carried = true; begin(); } });
@@ -429,6 +452,7 @@ function navTank(id) {
   const i = curTab === 'tanks' && !infoOpen && !addingTank ? homeList.findIndex(x => x.T.id === id) : -1; if (i >= 0) { homeGo(i); return; }
   tankLeave('tanks', () => { homeSel = id; if (!id.startsWith('f:')) TDB.sel = id; addingTank = false; foldOpen = null; tmReset(); saveT(); showTab('tanks'); window.scrollTo(0, 0); });
 }
+navDelBtn();
 {
   const bar = navBar(), later = (on, ms) => { clearTimeout(navTimer); navTimer = setTimeout(() => navWide(on), ms); };
   bar.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && !navUp) later(true, 160); });

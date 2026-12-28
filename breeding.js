@@ -216,7 +216,7 @@ function groupSettings(f, b) {
     <div class="wide-m"><label for="bs_count">How many</label><input type="number" id="bs_count" min="1" step="1" value="${b.count == null ? '' : b.count}" placeholder="optional" onchange="updateGroup('count', this.value)"></div>
     <div class="wide-m"><label for="bs_born">${!layers(lbSpecies(f.speciesId)) ? 'Born on' : f.fryOnly ? 'Hatched on' : 'Date of the eggs'}</label><input type="date" id="bs_born" max="${todayISO()}" value="${b.date}" onchange="updateGroup('date', this.value)"></div>
     ${f.fryOnly ? `<div class="wide"><label for="bs_tank">Tank</label><select id="bs_tank" onchange="updateFemale('tankId', this.value)">${bTankOptions(f.tankId)}</select></div>` : ''}
-    <div class="row wide" style="align-items:end;flex-wrap:wrap;white-space:nowrap">${dataButtons()}${hasOwn(BDB.females) ? '<button class="btn danger" onclick="delGroup()">Delete</button>' : ''}</div></div>
+    <div class="row wide" style="align-items:end;flex-wrap:wrap;white-space:nowrap">${dataButtons()}</div></div>
     ${f.fryOnly ? '' : `<p class="hint">Their mother is ${esc(plainName(f))}, so they are in her tank.</p>`}<p class="hint">Data is saved only in this browser.</p></div>`;
 }
 function updateGroup(key, value) {
@@ -229,8 +229,7 @@ function updateGroup(key, value) {
 }
 function delGroup() {
   const f = curFemale(), b = curBrood(f); if (f.fryOnly) { delFemale(); return; }
-  if (!confirm(`Delete ${groupName(f, b)}? The ${layers(lbSpecies(f.speciesId)) ? 'spawn' : 'birth'} on ${showDate(b.date)} also goes from ${plainName(f)}'s page.`)) return;
-  f.births = f.births.filter(x => x.id !== b.id); BDB.grp = null; saveB(); renderBreeding(false); window.scrollTo(0, 0);
+  askSure(`Delete ${esc(groupName(f, b))}?`, `The ${layers(lbSpecies(f.speciesId)) ? 'spawn' : 'birth'} on ${showDate(b.date)} also goes from ${esc(plainName(f))}'s page.`, () => { f.births = f.births.filter(x => x.id !== b.id); BDB.grp = null; saveB(); renderBreeding(false); window.scrollTo(0, 0); }, {pic: smallFish(fryPic(f, fryModel(f, b)), 60)});
 }
 const feedSource = sp => `<p class="bsrc"><b>Feeding.</b> The growth estimate assumes ${sp.fry_feeding}; fed less, fry grow more slowly. ${sp.fry_feeding_basis} <a href="${sp.fry_feeding_source.url}" target="_blank" rel="noopener">${esc(sp.fry_feeding_source.title)}</a></p>`;
 function broodCard(b, m, title, past, extra = '') {   // past: an earlier spawn, with its numbers in a line. For the group on show they are at the top
@@ -453,7 +452,7 @@ function femaleSettings(f) {
   return `<div class="card" id="bset"><h2>Settings</h2><div class="grid">
     <div class="wide-m"><label for="bs_name">Nickname</label><input type="text" id="bs_name" maxlength="60" value="${esc(f.name)}" onchange="updateFemale('name', this.value)"></div>
     <div class="wide"><label for="bs_tank">Tank</label><select id="bs_tank" onchange="updateFemale('tankId', this.value)">${bTankOptions(f.tankId)}</select></div>
-    <div class="row wide" style="align-items:end;flex-wrap:wrap;white-space:nowrap">${dataButtons()}${hasOwn(BDB.females) ? `<button class="btn danger" onclick="delFemale()">Delete</button>` : ''}</div></div>
+    <div class="row wide" style="align-items:end;flex-wrap:wrap;white-space:nowrap">${dataButtons()}</div></div>
     ${mumLine(f)}<p class="hint">Data is saved only in this browser.</p></div>`;
 }
 
@@ -467,8 +466,7 @@ function addFryLength(bid) {
   saveB(); renderBreeding(false);
 }
 function delFryLength(bid, id) {
-  const b = curFemale().births.find(x => x.id === bid); if (!confirm('Delete this length?')) return;
-  b.lengths = b.lengths.filter(x => x.id !== id); saveB(); renderBreeding(false);
+  const b = curFemale().births.find(x => x.id === bid); askSure('Delete this length?', '', () => { b.lengths = b.lengths.filter(x => x.id !== id); saveB(); renderBreeding(false); });
 }
 function setBig(v) { const f = curFemale(), n = parseFloat(v); if (okLen(n)) f.bigCm = toCm(n); else delete f.bigCm; saveB(); renderBreeding(false); }
 
@@ -556,7 +554,7 @@ function renderBreeding(keepTyped = true) {
     const chips = `<div class="chips">${fry ? G.map(({f: x, b}) => { const name = groupName(x, b); return chip(b === brood, name, name + (x.fryOnly || b.name ? '' : `, ${showDate(b.date)}`), fryPic(x, fryModel(x, b)), `selectGroup('${x.id}','${b.id}')`, isSample(x)); }).join('')
       : mothers().map(x => chip(x === f && !noMum, plainName(x), plainName(x), herPic(x), `selectFemale('${x.id}')`, isSample(x))).join('')}</div>`;
     const add = fry ? ['toggleAddFry()', 'Add fry'] : ['toggleAddFemale()', 'Add a female'], pen = !noMum && (!fry || brood || !known);
-    h += lkLid(chips, '', `<button type="button" class="chip add" onclick="${add[0]}" aria-label="${add[1]}" title="${add[1]}">+</button>${pen ? `<button type="button" class="lkic" onclick="breedEdit()" aria-label="Edit ${esc(fry ? groupName(f, brood) : f.name)}" title="Edit">${icon('pen')}</button>` : ''}`);
+    h += lkLid(chips, '', `<button type="button" class="chip add" onclick="${add[0]}" aria-label="${add[1]}" title="${add[1]}">+</button>${pen && !only ? `<button type="button" class="lkic bin" onclick="${fry ? 'delGroup' : 'delFemale'}()" aria-label="Delete ${esc(fry ? groupName(f, brood) : plainName(f))}" title="Delete">${icon('trash')}</button>` : ''}${pen ? `<button type="button" class="lkic" onclick="breedEdit()" aria-label="Edit ${esc(fry ? groupName(f, brood) : f.name)}" title="Edit">${icon('pen')}</button>` : ''}`);
     const [stage, rest] = noMum ? [breedStage({unit: 'Day', big: '&ndash;', note: 'nothing logged', pills: ['No mother yet'], label: 'No mother yet', share: false, body: ''}), '<div class="card empty">No mother yet. Add a female to see when her fry are due.<div class="row" style="justify-content:center;margin-top:12px"><button type="button" class="btn primary" onclick="toggleAddFemale()">+ Add a female</button></div></div>']
       : !known ? ['', `<div class="card">Breeding data for this species was too thin, so it is no longer tracked here. You can still follow the fish under My fish.</div>${femaleSettings(f)}`] : fry ? fryView(f, brood) : layers(sp) ? spawnView(f) : pregnancyView(f);
     h += stage;
@@ -681,8 +679,7 @@ function addBirth() {
   saveB(); renderBreeding(false); if (fryGroups().some(g => g.b === b)) toast('Added to Fry too', 'See them', () => { BDB.sel = f.id; BDB.grp = b.id; if (curTab !== 'breed') showTab('breed'); setBreedTab('fry'); window.scrollTo(0, 0); });
 }
 function delEntry(kind, id) {
-  const f = curFemale(); if (!confirm('Delete this entry?')) return;
-  f[kind] = f[kind].filter(e => e.id !== id); saveB(); renderBreeding(false);
+  const f = curFemale(); askSure('Delete this entry?', '', () => { f[kind] = f[kind].filter(e => e.id !== id); saveB(); renderBreeding(false); });
 }
 function setMated(v) { const f = curFemale(); if (v && v <= todayISO()) f.mated = v; else delete f.mated; saveB(); renderBreeding(false); }
 function updateFemale(key, value) {
@@ -693,8 +690,7 @@ function updateFemale(key, value) {
   saveB(); renderBreeding(false);
 }
 function delFemale() {
-  const f = curFemale(); if (!confirm(`Delete ${f.name} and everything logged for ${f.fryOnly ? 'them' : 'her'} on Breeding?${f.fishId ? ' She stays on My fish.' : ''}`)) return;
-  BDB.females = BDB.females.filter(x => x.id !== f.id); BDB.sel = null; saveB(); renderBreeding(false); window.scrollTo(0, 0);
+  const f = curFemale(); askSure(`Delete ${esc(f.name || plainName(f))}?`, `Everything logged for ${f.fryOnly ? 'them' : 'her'} on Breeding goes too.${f.fishId ? ' She stays on My fish.' : ''}`, () => { BDB.females = BDB.females.filter(x => x.id !== f.id); BDB.sel = null; saveB(); renderBreeding(false); window.scrollTo(0, 0); }, {pic: f.fryOnly ? '' : smallFish(herPic(f), 70)});
 }
 function sampleFemale() {
   const ago = n => { const d = addDays(isoDate(todayISO()), -n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
