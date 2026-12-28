@@ -607,3 +607,6 @@
   @media (max-width: 640px) { .iconbar { left: 10px; right: 10px; padding-left: 6px; gap: 0; } .iconbar .lognav { flex: 0 0 max(41px, calc((100% - 10px) / 6)); padding-right: 3px; } }
   @media (max-width: 640px) { body:has(.tour) #toast { top: 14px; bottom: auto; width: max-content; } }   /* the tour's own buttons are down there */
   .on > .dylab :is(b, small, input) { pointer-events: auto; }
+  .dytank > .sharebtn { position: absolute; z-index: 4; right: 12px; top: 18px; } .on > .dylab { max-width: calc(100% - 86px); }
+  @media (min-width: 1100px) and (min-height: 521px) { .dytank > .sharebtn { right: 16px; top: 22px; width: 48px; height: 48px; } .dytank > .sharebtn .ic { width: 23px; height: 23px; } }
+  .brand :is(.logo, .bname) { cursor: pointer; } .brand .logo { position: relative; border-radius: 10px; } .brand .logo::after { content: ''; position: absolute; inset: -10px; } .brand .logo:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }

@@ -36,13 +36,13 @@ function dayTank(x, k, small) {   // small: a low tank, with only its size under
   const {T, M} = x, on = T.id === homeSel, n = toDoN(x), name = dayName(T), say = daySay(x);
   return `<section class="dytank ${on ? 'on' : 'off'}${small ? ' small' : ''}" data-id="${T.id}" style="view-transition-name:dyt${k}"${on ? ' tabindex="-1"' : ''} role="group" aria-label="${name}, ${on ? 'the lamp is on' : 'the lamp is off'}">
     <div class="dyin">${lkArt('look', `data-z="${small ? .62 : 1}"${on ? '' : ' data-off="1"'}`)}<div class="dyfs"><div class="tmover" aria-hidden="true"></div></div>${murkLayer(T)}</div><i class="dylamp" aria-hidden="true"></i>
-    <div class="dylab"><b>${name}${isSample(T) ? SAMPLE_TAG : ''}</b><small>${small ? volTxt(M.tank.gal) : say}</small></div>${on ? playHTML(T, homeCount(M)) : `<button type="button" class="dyon" onclick="dayLight('${T.id}')" aria-label="Turn on the lamp of ${name}${n ? `, ${toDoSay(n)}` : ''}"><i>${DAY_BULB}</i></button>${small ? toDoDot(n) : ''}`}</section>`;
+    <div class="dylab"><b>${name}${isSample(T) ? SAMPLE_TAG : ''}</b><small>${small ? volTxt(M.tank.gal) : say}</small></div>${on ? shareBtn('tank', 'Share this tank', T.id) + playHTML(T, homeCount(M)) : `<button type="button" class="dyon" onclick="dayLight('${T.id}')" aria-label="Turn on the lamp of ${name}${n ? `, ${toDoSay(n)}` : ''}"><i>${DAY_BULB}</i></button>${small ? toDoDot(n) : ''}`}</section>`;
 }
 // The fish of a tank, in its picture. True to the tank, but never so small that you can't see who it is.
 function dayFish(el, x) {
   const box = el.querySelector('.dyfs'), W = box.clientWidth, H = box.clientHeight, M = x.M; if (!W || !M.gs.length) return;
-  const cms = M.gs.map(g => drawnCm(lookOf(g.sp, g.at(0), g.sex), g.at(0))), px = W / (M.tank.l * 2.54), low = Math.min(...cms) * px, top = Math.max(...cms) * px, k = Math.max(1, Math.min((W > 700 ? 62 : W > 300 ? 38 : 26) / low, W * (W > 700 ? .2 : .3) / top)), lab = el.querySelector('.dylab');
-  tankToScale(box, {...M.tank, l: M.tank.l / k}, M.gs.map(g => ({sp: g.sp, Lcm: g.at(0), n: g.n, sex: g.sex})), null, {name: [lab.offsetLeft + lab.offsetWidth + 10, lab.offsetTop + lab.offsetHeight + 2], head: false}, null);
+  const cms = M.gs.map(g => drawnCm(lookOf(g.sp, g.at(0), g.sex), g.at(0))), px = W / (M.tank.l * 2.54), low = Math.min(...cms) * px, top = Math.max(...cms) * px, k = Math.max(1, Math.min((W > 700 ? 62 : W > 300 ? 38 : 26) / low, W * (W > 700 ? .2 : .3) / top)), lab = el.querySelector('.dylab'), btn = el.querySelector(':scope > .sharebtn');
+  tankToScale(box, {...M.tank, l: M.tank.l / k}, M.gs.map(g => ({sp: g.sp, Lcm: g.at(0), n: g.n, sex: g.sex})), null, {name: [lab.offsetLeft + lab.offsetWidth + 10, lab.offsetTop + lab.offsetHeight + 2, ...(btn ? [btn.offsetLeft - 8, btn.offsetTop + btn.offsetHeight + 4] : [])], head: false}, null);
   if (el.classList.contains('on')) tmCrack(box, M, 0, null);
 }
 const dayLit = () => document.querySelector('#dayView .dytank.on');
@@ -130,3 +130,4 @@ let dayBack = false;
 const dayAddTank = () => plusAsk('tank');
 function dayReturn() { dayBack = false; history.replaceState({tab: 'day'}, ''); showTab('day', true); window.scrollTo(0, 0); }
 function leaveDay() { feedStop(); homeStay = false; }
+function goHomePage() { document.querySelector('#tabs [data-t="day"]').click(); window.scrollTo(0, 0); }   // the logo and the app's name
