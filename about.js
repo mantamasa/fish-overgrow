@@ -88,7 +88,7 @@ function openInfo(id) {
   leaveNo++;   // a tab tapped just before no longer opens on top of this
   infoOpen = id; document.documentElement.dataset.tab = 'info'; navSoon();
   document.querySelectorAll('#tabs button, #iconbar button').forEach(b => b.classList.remove('on'));
-  ['buy', 'fish', 'tanks', 'breed'].forEach(k => $(k + 'View').classList.add('hidden'));
+  ['day', 'buy', 'fish', 'tanks', 'breed'].forEach(k => $(k + 'View').classList.add('hidden'));
   $('unitRow').classList.add('hidden');
   const v = $('infoView'); v.innerHTML = `<button type="button" class="btn small infoback" onclick="history.state && history.state.info ? history.back() : leaveInfo()">&larr; Back</button>${INFO[id]()}`; v.classList.remove('hidden');
   v.querySelectorAll('canvas').forEach(c => paintFish(c, c.dataset.sp));

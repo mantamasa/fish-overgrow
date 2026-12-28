@@ -186,10 +186,6 @@ function addWater() {
 }
 function delWater(id) { const T = curTank(); T.water = T.water.filter(w => w.id !== id); saveT(); renderTanks(); }
 function setWaterEvery(v) { curTank().waterEvery = +v; saveT(); renderTanks(); }
-function homeWater(id) {   // the button on My tanks: today's change, the usual amount, and the water clears as you watch
-  const T = TDB.tanks.find(t => t.id === id); if (!T) return;
-  playOf(T).n = 0; logWater(T, todayISO(), waterPct(T)); homeDetails(); playShow();
-}
 
 // ----- The Log button (in the bottom bar on phones, floating on wider screens): log something from any page, or add a fish or a tank. First what, then which fish or tank. -----
 const PLUS_X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
@@ -219,7 +215,7 @@ function plusShut() {
 }
 // The fish you are looking at, if any: it is already ticked when the question comes up.
 function plusHere() {
-  const T = curTab === 'tanks' ? ownTanks().find(t => t.id === homeSel) : null, lone = curTab === 'tanks' && String(homeSel).startsWith('f:') ? homeSel.slice(2) : null;
+  const all = curTab === 'tanks' || curTab === 'day', T = all ? ownTanks().find(t => t.id === homeSel) : null, lone = all && String(homeSel).startsWith('f:') ? homeSel.slice(2) : null;
   const f = lone ? ownFish().find(x => x.id === lone) : curTab === 'fish' ? ownFish().find(x => x.id === DB.sel) : curTab === 'breed' ? ownFish().find(x => x.id === (curFemale() || {}).fishId) : T && T.fish.length === 1 ? ownFish().find(x => x.id === T.fish[0].fishId) : null, l = !T && f && fishLink(f);
   return {f: f ? f.id : '', T: T ? T.id : l ? l.T.id : ''};
 }
@@ -234,8 +230,8 @@ function plusAsk(job) {
     window.scrollTo(0, 0); return;
   }
   if (job === 'tank') {
-    const same = curTab === 'tanks', was = addingTank; plusShut(); addingTank = true;
-    if (!same) showTab('tanks'); else if (!was) { formStep(); renderTanks(); }
+    const same = curTab === 'tanks', from = curTab, was = addingTank; plusShut(); addingTank = true;
+    if (!same) showTab('tanks'); else if (!was) { formStep(); renderTanks(); } dayBack = from === 'day';   // then you come back to My home
     window.scrollTo(0, 0); return;
   }
   let title, rows, extra = '', go;
@@ -277,7 +273,7 @@ function moveAsk(fid, btn) {
     <div class="plusgo"><button type="button" class="btn" onclick="plusShut()">Cancel</button><button type="submit" class="btn primary" id="pl_go">${from ? 'Move' : 'Save'}</button></div></form>`;
   plusPicked(); $('plusov').firstElementChild.focus({preventScroll: true});
 }
-// The Add square on My tanks: a new fish, or some of the ones you have already?
+// The Add square on My home and My tanks: a new fish, or some of the ones you have already?
 function homeAddAsk(tid, btn) {
   const T = ownTanks().find(t => t.id === tid), others = T ? ownFish().filter(f => (fishLink(f) || {}).T !== T) : []; if (!others.length) { homeAdd(tid); return; }
   if ($('plusov')) return;
@@ -288,7 +284,7 @@ function homeAddAsk(tid, btn) {
   const dlg = $('plusov').firstElementChild; paintChipFish(dlg); plusPicked(); dlg.focus({preventScroll: true});
 }
 function moveSave(fid, tid) {
-  const f = DB.fish.find(x => x.id === fid), here = curTab === 'tanks' && homeSel !== 'f:' + fid ? homeSel : null, was = fishLink(f), T = tid === '__new' ? newTank(`${f.name} tank`, f.tank, f.custom) : TDB.tanks.find(t => t.id === tid);
+  const f = DB.fish.find(x => x.id === fid), here = (curTab === 'tanks' || curTab === 'day') && homeSel !== 'f:' + fid ? homeSel : null, was = fishLink(f), T = tid === '__new' ? newTank(`${f.name} tank`, f.tank, f.custom) : TDB.tanks.find(t => t.id === tid);
   putInTank(f, T); if (here) homeSel = here; tkMem.fk = null; save(); saveT();   // you stay on the tank you were looking at, unless this was the fish without one
   return `${f.name} ${was ? 'moved to' : 'is now in'} ${T.name}`;
 }
@@ -324,8 +320,8 @@ function plusSave(e) {
     const T = TDB.tanks.find(t => t.id === ids[0]); logWater(T, todayISO(), +$('pl_pct').value); said = `Water change saved for ${T.name}`;
   }
   plusShut(); toast(said);
-  if (curTab === 'fish') renderFish(); else if (curTab === 'tanks') renderTanks(); else if (curTab === 'breed') renderBreeding();
-  if (job === 'fed') { if (curTab === 'tanks') { if (homeFish(TMW).some(f => ids.includes(f.id))) { feedTank(); playFed(); } } else if (curTab === 'fish' && ids.includes(DB.sel) && !adding) { feedHero(); playFed(); } }   // and they eat it
+  if (curTab !== 'buy') drawTab();
+  if (job === 'fed') { if (curTab === 'day') { if (homeFish(homeList[homeIndex()].M).some(f => ids.includes(f.id))) { feedTank(); playFed(); } } else if (curTab === 'fish' && ids.includes(DB.sel) && !adding) { feedHero(); playFed(); } }   // and they eat it
 }
 
 // ----- Share cards: a picture of a fish, a tank or a brood to send to friends -----

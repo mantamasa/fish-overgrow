@@ -3,16 +3,18 @@
 // live: what can really be used during a step (true: the ringed thing itself). The rest of the page is covered.
 const TOUR_KEY = 'fishgrow.tour';
 const TOUR = [
-  {tab: 'tanks', spot: '.lktitle', title: 'My tanks', text: () => `This is your tank! These words tell you how long your fish will still fit.${ownTanks().length || ownFish().length ? '' : ' These fish are just an example until you add yours.'}`},
+  {tab: 'day', spot: '.dyplus', live: true, pre: () => { const r = document.querySelector('#dayView .dyrow'); if (r) r.scrollLeft = 1e4; }, title: 'Let\'s set up your tank!', text: () => `This is My home: all your tanks, and what to do today. ${ownTanks().length || ownFish().length ? '' : 'The tank here is just an example. '}${clk('Tap')} here to add yours. A name and a size is all it needs.${homeList.length > 1 ? ' ' + clk('Tap') + ' a dark tank to turn on its lamp.' : ''}`},
+  {tab: 'day', spot: '.dyff .ad', menu: '#navAddFish', live: '.dyff .ad', title: 'Now let\'s add fish!', text: () => (sideMQ.matches ? 'Click here to add your fish. All your tanks and fish stay in this menu, so you can jump to any of them.' + (matchMedia('(hover: hover)').matches ? ' Drag a fish to move it to another tank.' : '') : clk('Tap') + ' + to add your fish.') + ' We\'ll tell you how big it is now, and when it needs a bigger tank.'},
+  {tab: 'day', deep: true, get spot() { return tourMurky() ? '#dayJobs [data-j="water"]' : '#dayJobs :is(.hjob, .dyjob, .hnone, .dyfree)'; }, live: true, keep: '.dytank.on .tpfeed', title: 'What to do today', murky: true, text: () => tourMurky() ? 'Uh oh, the water is getting dirty! Change it for real, then ' + clk('tap') + ' the button and watch it clear up. Feeding time shows up here too.' : 'Feeding time, water changes, measuring: it\'s all here, for all your tanks, the most urgent on top. All done? Just ' + clk('tap') + ' the button. The little food button on the tank feeds them too.'},
+  {tab: 'tanks', spot: '.lktitle', title: 'My tanks', text: () => 'This page looks ahead, one tank at a time. These words tell you how long your fish will still fit.'},
   {tab: 'tanks', demo: 'tm_sl', spot: '.tmsl', live: true, title: 'Watch them grow', text: () => 'Drag this to jump ahead in time. Go on, try it! When your tank gets too small, you\'ll see how big the next one should be.'},
-  {tab: 'tanks', deep: true, spot: '#homeMain .hjob', live: true, keep: '.hslide:not([inert]) .tpfeed', title: 'What to do next', murky: true, text: () => tourMurky() ? 'Uh oh, the water is getting dirty! Change it for real, then ' + clk('tap') + ' the button and watch it clear up. Feeding time and bigger tanks show up here too.' : 'Feeding time, water changes, a bigger tank: it\'s all here, the most urgent on top. All done? Just ' + clk('tap') + ' the button. The little food button on the tank feeds them too.'},
   {tab: 'buy', spot: '#pickName', live: true, keep: '.lktitle', tip: .9, title: 'Before you buy', text: () => `Spotted a cute fish at the shop? ${matchMedia('(pointer: fine)').matches ? 'Click' : 'Tap'} here to pick it.`},
   {tab: 'buy', demo: 'br_sl', spot: '.tmsl', live: true, title: 'See it all grown up', text: () => 'Your turn: drag this and watch it grow! You\'ll see how big it really gets, and the tank it will need.'},
   {tab: 'buy', spot: '#buySize', live: true, title: 'Got a tank already?', text: () => `${matchMedia('(pointer: fine)').matches ? 'Click' : 'Tap'} here and pick it, or type its size. We'll tell you how long your new fish will fit in it.`},
-  {tab: 'fish', spot: '.chip.add', menu: '#navAddFish', live: () => DB.fish.length > 1 ? '.chip.add, #hero' : '.chip.add', title: 'My fish', text: () => (sideMQ.matches ? 'Click here to add your fish. All your tanks and fish stay in this menu, so you can jump to any of them.' + (matchMedia('(hover: hover)').matches ? ' Drag a fish to move it to another tank.' : '') : clk('Tap') + ' + to add your fish.') + ' We\'ll tell you how big it is now, and when it needs a bigger tank.' + (phoneMQ.matches ? ' Got more than one? Swipe the tank to see the next.' : '')},
+  {tab: 'fish', spot: '.subtabs', live: () => DB.fish.length > 1 ? '.subtabs, #hero' : '.subtabs', title: 'My fish', text: () => 'Every fish has its own page. See how big it is now, when it needs a bigger tank, how it will grow, and how to feed it.' + (phoneMQ.matches ? ' Got more than one? Swipe the tank to see the next.' : '')},
   {tab: 'breed', demo: 'days', spot: '.lkmon', live: '.bhop, .lkarr', title: 'Breeding', text: () => 'Got a pregnant fish? See when her babies are coming, and when they\'re big enough to join the big tank. ' + clk('Tap') + ' the babies to see them up close. You can give each group a name.'},
-  {tab: 'tanks', at: () => phoneMQ.matches ? $('logBtn') : $('plusBtn'), live: true, title: 'Log', text: () => 'Fed your fish? Changed the water? Open this to save it. Measure your fish now and then too, so our guesses get better. Got a new fish or tank? Add it here.'},
-  {tab: 'tanks', at: () => [...document.querySelectorAll('.setbtn, [onclick*="setOpen"]')].find(tourVis), live: true, title: 'Settings', text: () => 'Dark or light, cm or inches, liters or gallons: open it and pick! You can watch this tour again here too.'}];
+  {tab: 'day', at: () => phoneMQ.matches ? $('logBtn') : $('plusBtn'), live: true, title: 'Log', text: () => 'Fed your fish? Changed the water? Open this to save it. Measure your fish now and then too, so our guesses get better. Got a new fish or tank? Add it here.'},
+  {tab: 'day', at: () => [...document.querySelectorAll('.setbtn, [onclick*="setOpen"]')].find(tourVis), live: true, title: 'Settings', text: () => 'Dark or light, cm or inches, liters or gallons: open it and pick! You can watch this tour again here too.'}];
 const tourVis = e => e && e.getClientRects().length > 0;
 let tour = null, tourLeft = -1;   // tour, while it is open: {el, n, from, y, pend, now, raf, last}. tourLeft: the step to go back to, after somebody went off to use something
 
@@ -46,7 +48,10 @@ function tourOpen(at = -1) {
 // ----- Using the real thing during the tour -----
 const tourOut = e => tour && !tour.away && !tour.pend && tour.n >= 0 && !tour.el.contains(e.target);   // on the page itself, not on the card
 function tourUse(e) { if (tourOut(e)) tourRest(); }   // somebody takes over: the show stops
-function tourLeave(e) { if (tourOut(e) && e.target.closest('.chip.add')) tourPark(); }   // the form is about to open: step aside first, so the phone's Back button stays right
+function tourLeave(e) {
+  if (!tourOut(e)) return; const T = homeList[homeIndex()].T, ask = ownFish().some(f => (fishLink(f) || {}).T !== T) && !T.loose && !isSample(T);   // ask: there it first asks which fish, in a pop-up
+  if (e.target.closest('.chip.add, .dyplus') || e.target.closest('.dyff .ad') && !ask) tourPark();
+}   // the form is about to open: step aside first, so the phone's Back button stays right
 let tourInputY = null;
 function tourInput(e) {   // the words above a slider can take another line, so the ring follows it
   if (!tourOut(e) || tour.show) return; const y = e.target.getBoundingClientRect().top; if (y !== tourInputY) { tourFit(); tourInputY = e.target.getBoundingClientRect().top; }
@@ -159,18 +164,18 @@ function tourGo(k) {
   else { tourShut(); popDone(); if (k === 'buy' || k === 'fish') { showTab(k); window.scrollTo(0, 0); if (k === 'fish' && !adding) toggleAdd(); } }
 }
 // ----- The step about jobs starts with dirty water, so that it clears when the water is changed -----
-const tourHome = () => homeList[homeIndex()], tourLayer = () => { const s = document.querySelectorAll('#homeTanks > .hslide')[homeIndex()]; return s && s.querySelector('.tmurk'); };
+const tourHome = () => homeList[homeIndex()], tourLayer = () => { const s = dayLit(); return s && s.querySelector('.tmurk'); };
 const tourMurky = () => { const x = tourHome(), j = x && !isSample(x.T) && homeAgenda(x)[0]; return !!x && (isSample(x.T) || !!j && j.pic === 'water' && !!j.act); };   // on your own tank: only when changing its water is the first job
 function tourDirty() {
   const t = tour, x = tourHome(), s = TOUR[t.n], el = tourLayer(); if (!s || !s.murky || !el || !tourMurky()) return;
   t.dirty = {T: x.T, was: x.T.water};
-  if (isSample(x.T)) { x.T.water = [{id: 'sample-water', date: localISO(addDays(isoDate(todayISO()), -10)), pct: 30}]; homeDetails(); }   // the sample is ten days late. Your own tank keeps its dates, it only looks cloudy
+  if (isSample(x.T)) { x.T.water = [{id: 'sample-water', date: localISO(addDays(isoDate(todayISO()), -10)), pct: 30}]; dayRest(); }   // the sample is ten days late. Your own tank keeps its dates, it only looks cloudy
   el.style.opacity = Math.max(.75, waterState(x.T).murk).toFixed(2);
 }
 function tourClean(t) {   // leaving the step: the water as it was, or clear when it was changed
   const d = t.dirty; if (!d) return; t.dirty = null; const w = d.T.water || [], done = w.length && w[w.length - 1].date === todayISO(), x = tourHome();
-  if (isSample(d.T) && !done) d.T.water = d.was; if (!x || x.T !== d.T || curTab !== 'tanks') return;
-  if (isSample(d.T) && !done) homeDetails(); const el = tourLayer(); if (el) el.style.opacity = waterState(d.T).murk.toFixed(2);
+  if (isSample(d.T) && !done) d.T.water = d.was; if (!x || x.T !== d.T || curTab !== 'day') return;
+  if (isSample(d.T) && !done) dayRest(); const el = tourLayer(); if (el) el.style.opacity = waterState(d.T).murk.toFixed(2);
 }
 function tourBack() { const t = tour; if (t.back) t.back(); t.back = null; }
 function tourEnd(t) {
@@ -214,7 +219,7 @@ function tourFit(glide) {
   const t = tour; if (!t || t.away) return;
   const s = TOUR[t.n], box = t.el.querySelector('.tourbox'), W = innerWidth, H = innerHeight, phone = phoneMQ.matches; box.style.cssText = ''; box.dataset.arr = ''; box.classList.remove('slim');
   if (!s) { t.el.querySelector('.tourtail').style.display = 'none'; t.hot = null; tourCover([]); tourMove([null, null, null], glide); return; }
-  window.scrollTo(0, 0);
+  window.scrollTo(0, 0); if (s.pre) s.pre();
   // the page may be zooming in or out right now: measure it as it will be when it stands still
   const v = $(curTab + 'View'), zoom = ['tz-in', 'tz-out', 'tz-lid', 'tz-lamp'].filter(c => v.classList.contains(c)); v.classList.remove(...zoom);
   const at = (e, p = 0) => { if (!tourVis(e)) return null; let r = e.getBoundingClientRect(); if (e.matches('.lktitle, .lkmon')) { const range = document.createRange(), walk = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), all = []; while (walk.nextNode()) if (walk.currentNode.data.trim()) { range.selectNodeContents(walk.currentNode); all.push(range.getBoundingClientRect()); }
@@ -225,7 +230,7 @@ function tourFit(glide) {
   const deep = s.deep && v.querySelector(s.spot), low = deep && s.demo && H < 521 && !phone, side = deep && !phone && !low && deep.getBoundingClientRect().left > box.offsetWidth + 50;   // low: a phone on its side, the card goes above it. side: room for the card on its left
   const over = deep ? deep.getBoundingClientRect().bottom + (low ? 14 : side ? 40 : box.offsetHeight + 40) - (phone ? bar.y : H) : 0;
   if (over > 0) { window.scrollTo(0, over); nav = at(navE, 3); }   // further down the page: bring it just above the card
-  const base = window.scrollY, tank = s.at ? null : at([...v.querySelectorAll('.ltank, .lk')].find(tourVis)), inMenu = left && !!(s.menu || s.at), about = s.at ? s.at() : inMenu ? document.querySelector(s.menu) : v.querySelector(s.spot);
+  const base = window.scrollY, tank = s.at ? null : at([...v.querySelectorAll('.ltank, .lk, .dytank.on')].find(tourVis)), inMenu = left && !!(s.menu || s.at), about = s.at ? s.at() : inMenu ? document.querySelector(s.menu) : v.querySelector(s.spot);
   if (inMenu && s.menu) { const m = $('navTanks'), b = about.getBoundingClientRect(), a = m.getBoundingClientRect(); if (b.bottom > a.bottom - 20) m.scrollTop += b.bottom - a.bottom + 40; else if (b.top < a.top + 10) m.scrollTop -= a.top - b.top + 40; }   // a long menu: scroll to it
   const spot = at(about, 5);
   v.classList.add(...zoom);
@@ -244,7 +249,7 @@ function tourFit(glide) {
       if (flat) { y = fit(cy - bh / 2, 8, Math.max(8, end - bh)); x = side === 'right' ? spot.x + spot.w + gap : spot.x - gap - bw; }
       else { x = fit(cx - bw / 2, x0 + 10, W - bw - 10); y = side === 'up' ? spot.y - gap - bh : spot.y + spot.h + gap; for (let k = 0; k < 2; k++) keep.forEach(r => { if (hits(r, 4)) y = side === 'up' ? r.y - 6 - bh : r.y + r.h + 6; }); }   // a bit further off when something you need is in between
       const far = side === 'up' ? spot.y - y - bh : side === 'down' ? y - spot.y - spot.h : gap, lift = side === 'down' ? Math.max(0, y + bh - end) : 0, tip = flat ? fit(cy, y + 30, y + bh - 30) : fit(spot.x + spot.w * (s.tip || .5), x + 30, x + bw - 30);
-      if (far > 95) bad += 2; if (lift && (fixed || lift > Math.min(room(), s.tab === 'tanks' ? 240 : 140))) bad += 2; if (y < 6 || x < 6 || x + bw > W - 6 || y + bh - lift > end + 2) bad += 3; if (flat ? tip < spot.y || tip > spot.y + spot.h : tip < spot.x || tip > spot.x + spot.w) bad += 2;
+      if (far > 95) bad += 2; if (lift && (fixed || lift > Math.min(room(), s.tab === 'tanks' || s.tab === 'day' ? 240 : 140))) bad += 2; if (y < 6 || x < 6 || x + bw > W - 6 || y + bh - lift > end + 2) bad += 3; if (flat ? tip < spot.y || tip > spot.y + spot.h : tip < spot.x || tip > spot.x + spot.w) bad += 2;
       if (hits(spot)) bad += 3; keep.forEach(r => { if (hits(r)) bad += 1; });
       return {side, x, y, bw, bh, far, lift, tip, flat, cost: bad * 1000 + (tank && !s.at ? cover(tank) / (bw * bh) * (s.demo ? 300 : 100) : 0) + lift * .1 + (bw < 400 ? 8 : 0) + {down: 0, right: 3, left: 3, up: 5}[side]};
     };
