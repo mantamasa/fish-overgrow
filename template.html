@@ -2810,7 +2810,7 @@ async function importData(input) {
   input.value = '';   // so the same file can be picked again
   if (!d) { alert('That file is not a TankGrowth export. Pick the file named fish-growth-data.json. Nothing was changed.'); return; }
   const total = d.fish.length + d.tanks.length + d.females.length; if ($('setPop')) $('setX').click();
-  const how = total ? await importAsk(d) : 'add'; if (!how) return;
+  const how = total ? await importAsk(d) : 'add'; if (!how) return; if (su && total) suEnd();   // from the setup guide: nothing left to ask
   if (how === 'replace') { DB.fish = []; TDB.tanks = []; BDB.females = []; DB.sel = TDB.sel = BDB.sel = BDB.grp = null; delete TDB.byHand; }
   const added = importWords(addImported(d));
   const kept = [[KEY, DB.fish], [TKEY, TDB.tanks], [BKEY, BDB.females]].every(([k, l]) => { const own = l.filter(x => !isSample(x)); try { return !own.length || localStorage.getItem(k).includes(own[own.length - 1].id); } catch (e) { return false; } });

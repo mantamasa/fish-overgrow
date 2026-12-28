@@ -1,4 +1,4 @@
-// ----- The welcome and the guided tour: shown once to somebody new, and again from Settings -----
+// ----- The guided tour, opened from Settings. Somebody new gets the setup guide instead (setup.js) -----
 // The page is dimmed except for what a step is about. A card says what it is for: it sits next to that thing and points at it.
 // live: what can really be used during a step (true: the ringed thing itself). The rest of the page is covered.
 const TOUR_KEY = 'fishgrow.tour';
@@ -18,12 +18,6 @@ const TOUR = [
 const tourVis = e => e && e.getClientRects().length > 0;
 let tour = null, tourLeft = -1;   // tour, while it is open: {el, n, from, y, pend, now, raf, last}. tourLeft: the step to go back to, after somebody went off to use something
 
-function tourFirst() {   // only for somebody who has not seen it and has nothing saved yet
-  let seen = true; try { seen = !!localStorage.getItem(TOUR_KEY); } catch (e) {}   // a browser that saves nothing would show it every time, so there it stays away
-  if (seen) return;
-  if (ownFish().length || ownTanks().length || BDB.females.some(f => !isSample(f))) { try { localStorage.setItem(TOUR_KEY, '1'); } catch (e) {} }   // already uses the app, so not later either
-  else if (!infoOpen) tourOpen();
-}
 function tourOpen(at = -1) {
   if (tour) { if (tour.away) tourResume(); return; }
   tourPill(-1); if (formOpen(curTab)) { adding = addingTank = addingFemale = addingFry = false; formStep(); showTab(curTab, true); }
@@ -280,4 +274,3 @@ function tourMove(to, glide) {   // the clear parts slide to their next place
   const step = () => { if (tour !== t) return; const p = Math.min(1, Math.max(0, performance.now() - t0) / ms); put(p); if (p < 1) t.raf = requestAnimationFrame(step); };
   step();
 }
-tourFirst();
