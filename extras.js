@@ -192,7 +192,7 @@ const PLUS_X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M
 const PLUS_JOBS = [['tank', 'Add new tank'], ['add', 'Add new fish'], ['water', 'Water change'], ['length', 'Log a length'], ['fed', 'Mark as fed']];
 HABIT_ART.newfish = ['............nn..', '............nn..', '..........nnnnnn', '..........nnnnnn', '.....kkk....nn..', '....koook...nn..', 'kk..koooookk....', 'kokkooooooook...', 'kooooooooowkok..', '.kooooooooooyk..', 'kooooooooooook..', 'kokkooooooook...', 'kk..kkoookkk....', '......kkk.......', '................', '................'];
 HABIT_ART.newtank = ['............nn..', '............nn..', '..........nnnnnn', '..........nnnnnn', '............nn..', '............nn..', 'kkkkkkkkkkkkkk..', 'kggggggggggggk..', 'kBBBBBBBBBBBBk..', 'kbbobboooobbbk..', 'kbboooooowobbk..', 'knbobboooobbbk..', 'knbbbbbbbbbbbk..', 'ksssSsssSssssk..', 'kkkkkkkkkkkkkk..', '................'];
-const plusPic = k => `<span class="qpic" aria-hidden="true">${pixelPic(HABIT_ART[{tank: 'newtank', add: 'newfish', water: 'water', length: 'space', fed: 'meal'}[k]])}</span>`;
+const plusPic = k => `<span class="qpic" aria-hidden="true">${pixelPic(HABIT_ART[{tank: 'newtank', add: 'newfish', water: 'water', length: 'space', fed: 'feed'}[k]])}</span>`;
 function plusMenu() {
   if ($('plusov')) return;
   const ov = document.createElement('div'); ov.className = 'shareov plusov'; ov.id = 'plusov';

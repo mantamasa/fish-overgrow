@@ -140,7 +140,10 @@ const lkRise = (lens, full) => {
   const lo = lens[0], span = Math.max(lens[lens.length - 1] - lo, full * .35, .01), p = lens.map((c, i) => `${(200 * i / (lens.length - 1)).toFixed(1)} ${(92 - 44 * (c - lo) / span).toFixed(1)}`).join('L');
   return `<svg class="boxart rise" viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true"><path d="M${p}V100H0Z"/><path class="ln" d="M${p}"/></svg>`;
 };
-const lkCard = (title, sub, go, cls = '') => `<button type="button" class="lkgo ${cls}" onclick="${go}"><span><b>${title}</b><small>${sub}</small></span><i aria-hidden="true">${icon('go')}</i></button>`;
+// A bigger tank is needed: red with a warning sign once the tank is too small, a glowing orange in the year before. Later than that it stays plain orange.
+const WARN_PIC = '<svg class="warnpic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 22.5 21h-21z"/><path class="m" d="M12 9.6v5.4"/><circle cx="12" cy="18.4" r="1.6"/></svg>';
+const needCls = months => months === null ? '' : months <= 0 ? 'alert' : months <= 12 ? 'soon' : '';
+const lkCard = (title, sub, go, cls = '') => `<button type="button" class="lkgo ${cls}" onclick="${go}">${cls === 'alert' ? WARN_PIC : ''}<span><b>${title}</b><small>${sub}</small></span><i aria-hidden="true">${icon('go')}</i></button>`;
 const lkLid = (chips, mid = '', right = '') => `<div class="lklidrow bleed"><div class="lkchips">${chips}</div>${mid}<div class="lkright">${right}</div></div><i class="lklight bleed" aria-hidden="true"></i>`;
 const lkLamp = () => `<div class="lklamp bleed" aria-hidden="true"><i class="cone"></i><i class="bar"></i><i class="glow"></i></div>`;
 
@@ -177,7 +180,8 @@ function setOpen(from) {
     <div class="setrow"><span>Language</span><button type="button" class="btn small langbtn" id="setLang" aria-expanded="false" aria-controls="langList" aria-label="Language: ${LANGS[0][2]}">${flag(LANGS[0][0])}${LANGS[0][1]}${icon('down')}</button>
       <div class="langs" id="langList" hidden>${LANGS.map(([cc, code, name], i) => `<button type="button" class="${i ? '' : 'on'}" ${i ? 'disabled' : 'aria-pressed="true"'} aria-label="${name}${i ? ', coming soon' : ''}" title="${name}">${flag(cc)}${code}</button>`).join('')}<small>More languages are coming soon</small></div></div>
     <div class="setrow data"><span>Your data<small>Saved only in this browser</small></span><div class="row">${dataButtons()}</div></div>
-    <div class="setrow"><span>New here?<small>See what each page is for</small></span><button type="button" class="btn small" id="setTour">Show the tour</button></div></div>`;
+    <div class="setrow"><span>New here?<small>See what each page is for</small></span><button type="button" class="btn small" id="setTour">Show the tour</button></div>
+    <div class="setrow"><span>Setup guide<small>Add a tank, fish or breeding group</small></span><button type="button" class="btn small" id="setSetup">Open it</button></div></div>`;
   document.body.appendChild(box);
   const row = $('unitRow'), wasHidden = row.classList.contains('hidden'), mark = () => box.querySelectorAll('#setTheme button').forEach(b => { const on = (b.dataset.m === 'dark') === dark(); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   $('setUnits').appendChild(row); row.classList.remove('hidden'); mark();
@@ -191,6 +195,7 @@ function setOpen(from) {
   $('setLang').addEventListener('click', () => { langs($('langList').hidden); if (!$('langList').hidden) $('langList').scrollIntoView({block: 'nearest'}); });
   $('langList').addEventListener('click', e => { if (e.target.closest('button:not(:disabled)')) { langs(false); $('setLang').focus({preventScroll: true}); } });
   $('setTour').addEventListener('click', () => { from = null; close(); tourOpen(); });
+  $('setSetup').addEventListener('click', () => { from = null; close(); setupOpen(true); });
   $('setTheme').addEventListener('click', e => { const m = e.target.dataset.m; if (m && (m === 'dark') !== dark()) { toggleTheme(); mark(); } });
   document.addEventListener('keydown', key); popOpened(shut); box.firstChild.focus({preventScroll: true});
 }
