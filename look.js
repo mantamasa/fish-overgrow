@@ -261,7 +261,7 @@ function sideNames(v) {   // every name beside its picture. No room next to the 
 // ----- Computers: the menu on the left -----
 // The pages, and under them your tanks with the fish that live in them. On a big screen it is always open. On a laptop it is a slim strip that gets wider,
 // over the page, when you point at it; everything in it stays at the same height, so nothing moves away from the mouse.
-let navUp = false, navHTML = '', navLit = null, navRaf = 0, navTimer = 0, navDel = false; const navFolds = {};   // navFolds: the tanks you folded or unfolded yourself
+let navUp = false, navHTML = '', navLit = null, navRaf = 0, navTimer = 0, navDel = false; const navPick = new Set(), navFolds = {};   // navPick: the fish ticked to be deleted. navFolds: the tanks you folded or unfolded yourself
 const navSoon = () => { if (!navRaf) navRaf = requestAnimationFrame(() => { navRaf = 0; navDraw(); }); };
 const navBar = () => document.querySelector('.menubar');
 function navWide(on) {
@@ -277,11 +277,11 @@ function navDraw() {
   const many = list.reduce((n, x) => n + x.M.gs.length, list.length) > 10;   // then only the tank you are in shows its fish
   const row = (g, T) => {
     const f = fishOf(g, T), name = esc(g.linked ? g.linked.name : g.sp.name), on = f && f.id === mine;
-    return `<button type="button" class="nvs${on ? ' on' : ''}"${on ? ' aria-current="true"' : ''} aria-label="${name}${g.n > 1 ? `, ${g.n}` : ''}" title="${name}${g.linked && !isSample(f) ? '&#10;Drag to move it, double-click to rename it' : ''}"${g.linked && !isSample(f) ? ` data-f="${f.id}"` : ''} data-k="${f ? f.id : T.id + g.sp.id}" onclick="${f ? `navFish('${f.id}')` : `navTank('${T.id}')`}">${smallFish(iconOf(g.sp, g.at(0), g.sex), 38)}<span>${name}</span>${g.n > 1 ? `<small>&times;${g.n}</small>` : ''}${isSample(T) ? SAMPLE_TAG : ''}</button>`; };
+    return `<button type="button" class="nvs${on ? ' on' : ''}"${on ? ' aria-current="true"' : ''} ${navDel && g.linked && !isSample(f) ? ` aria-pressed="${navPick.has(f.id)}"` : ''} aria-label="${name}${g.n > 1 ? `, ${g.n}` : ''}" title="${name}${g.linked && !isSample(f) ? '&#10;Drag to move it, double-click to rename it' : ''}"${g.linked && !isSample(f) ? ` data-f="${f.id}"` : ''} data-k="${f ? f.id : T.id + g.sp.id}" onclick="${f ? `navFish('${f.id}')` : `navTank('${T.id}')`}">${smallFish(iconOf(g.sp, g.at(0), g.sex), 38)}<span>${name}</span>${g.n > 1 ? `<small>&times;${g.n}</small>` : ''}${isSample(T) ? SAMPLE_TAG : ''}${navDel && g.linked && !isSample(f) ? `<i class="nvck${navPick.has(f.id) ? ' on' : ''}" aria-hidden="true"></i>` : ''}</button>`; };
   const group = (id, name, xs, go) => {
     const todo = xs.reduce((n, x) => n + toDoN(x), 0), on = xs.some(x => x.T.id === here), fish = xs.flatMap(x => x.M.gs.map(g => row(g, x.T))), up = !fish.length || navDel || (id in navFolds ? navFolds[id] : !many || on || xs.some(x => x.M.gs.some(g => g.linked && g.linked.id === mine)));
     const own = id !== 'loose' && !isSample(xs[0].T); return `<div class="nvg${own ? ' own' : ''}${own && tanks.length > 1 ? ' mv' : ''}${on && both ? ' on' : ''}" data-g="${id}"><div class="nvh">${fish.length ? `<button type="button" class="nvf" data-k="f${id}" aria-expanded="${up}" aria-label="${up ? 'Hide' : 'Show'} the fish in ${name}" onclick="navFold('${id}', ${!up})">${icon('down')}</button>` : ''}<button type="button" class="nvt" data-k="t${id}"${on && both ? ' aria-current="true"' : ''} title="${name}${own ? `&#10;${tanks.length > 1 ? 'Drag to change the order, double' : 'Double'}-click the name or the size to change it` : ''}" onclick="${go}"><b>${name}</b><em>${xs.length === 1 && !xs[0].T.loose ? volTxt(xs[0].M.tank.gal) : ''}</em>${todo ? `<i class="vh">, ${toDoSay(todo)}</i>` : ''}</button></div>${up ? fish.join('') : ''}${toDoDot(todo, `navJobs('${(xs.find(x => toDoN(x)) || xs[0]).T.id}')`)}</div>`; };
-  const html = `${navDel ? '<p class="nvask">What do you want to delete? Click a tank or a fish.</p>' : '<h2 class="nvhead">Your tanks</h2>'}${tanks.map(x => group(x.T.id, esc(x.T.name.replace(' (sample data)', '')), [x], `navTank('${x.T.id}')`)).join('')}${loose.length ? group('loose', 'No tank yet', loose, `navTank('${loose[0].T.id}')`) : ''}
+  const html = `${navDel ? '<p class="nvask">Tick the fish you want to delete, or click a tank to delete the tank.</p>' : '<h2 class="nvhead">Your tanks</h2>'}${tanks.map(x => group(x.T.id, esc(x.T.name.replace(' (sample data)', '')), [x], `navTank('${x.T.id}')`)).join('')}${loose.length ? group('loose', 'No tank yet', loose, `navTank('${loose[0].T.id}')`) : ''}
     <button type="button" class="nva" id="navAddFish" onclick="navAdd('add')" aria-label="Add a fish"><i aria-hidden="true">+ Fish</i><span aria-hidden="true">+ Add a fish</span></button><button type="button" class="nva" id="navAddTank" onclick="navAdd('tank')" aria-label="Add a tank"><i aria-hidden="true">+ Tank</i><span aria-hidden="true">+ Add a tank</span></button>`;
   if (html === navHTML) return;
   const me = box.contains(document.activeElement) ? document.activeElement : null, k = me && (me.dataset.k || me.id); navHTML = html; box.innerHTML = html; paintChipFish(box);
@@ -289,17 +289,18 @@ function navDraw() {
   if (k) { const e = $(k) || [...box.querySelectorAll('[data-k]')].find(x => x.dataset.k === k); if (e) e.focus({preventScroll: true}); }   // these are rebuilt, so keep keyboard focus in place
   if (tour && !tour.away && !tour.pend && tour.n >= 0) tourFit(true);   // a tank that folded open moves what the tour points at
 }
-// ----- Delete: click it and then the fish or the tank, or drag one onto it -----
+// ----- Delete: click it, then tick the fish or click a tank. Or drag one onto it -----
 function navDelMode(on = !navDel) {
   if (on && !ownFish().length && !ownTanks().length) { toast('These are samples. Add your own first, then you can delete here.'); return; }
-  navDel = on; navDelBtn(); document.documentElement.classList.toggle('navdel', on);
+  navDel = on; navPick.clear(); navDelBtn(); document.documentElement.classList.toggle('navdel', on);
   navHTML = ''; navDraw(); if (on) $('navTanks').scrollTop = 0; else if (!navBar().matches(':hover')) navWide(false);
 }
-function navDelBtn() { const b = $('delBtn'); b.innerHTML = navDel ? 'Cancel' : `${icon('trash')}<span>Delete</span>`; b.setAttribute('aria-pressed', navDel); b.title = navDel ? '' : 'Click, then pick a fish or a tank. Or drag one here'; }
+function navDelBtn() { const b = $('delBtn'), n = navPick.size ? fishSum(ownFish().filter(f => navPick.has(f.id))) : 0; document.documentElement.classList.toggle('navpick', n > 0); b.innerHTML = n ? `Delete ${n} fish` : navDel ? 'Cancel' : `${icon('trash')}<span>Delete</span>`; b.setAttribute('aria-pressed', navDel); b.title = navDel ? '' : 'Click, then pick fish or a tank. Or drag one here'; }
+function navDelGo() { const ids = [...navPick]; if (!navDel || !ids.length) { navDelMode(); return; } navDelMode(false); delMany(ids, $('delBtn')); }
 document.addEventListener('click', e => {
-  if (!navDel || $('plusov')) return; const list = e.target.closest('#navTanks'), row = list && e.target.closest('.nvs[data-f]'), name = list && e.target.closest('.nvt'), g = name && name.closest('.nvg').dataset.g; if (e.target.closest('#delBtn, .nvf')) return;
+  if (!navDel || $('plusov')) return; const list = e.target.closest('#navTanks'), row = list && e.target.closest('.nvs[data-f]'), name = list && e.target.closest('.nvt'), g = name && name.closest('.nvg').dataset.g; if (e.target.closest('#delBtn, #delCan, .nvf')) return;
   if (!list) { navDelMode(false); return; } e.stopPropagation(); e.preventDefault();
-  if (row) { navDelMode(false); delFish(false, row.dataset.f, $('delBtn')); } else if (g && g !== 'loose') { navDelMode(false); delTank(g, $('delBtn')); }
+  if (row) { const id = row.dataset.f; if (!navPick.delete(id)) navPick.add(id); navDelBtn(); navHTML = ''; navDraw(); } else if (g && g !== 'loose') { navDelMode(false); delTank(g, $('delBtn')); }
 }, true);
 addEventListener('keydown', e => { if (navDel && e.key === 'Escape' && !$('plusov')) { e.preventDefault(); navDelMode(false); $('delBtn').focus({preventScroll: true}); } });
 // ----- Pointing at an orange circle says what the number is -----

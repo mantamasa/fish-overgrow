@@ -307,7 +307,7 @@ const HOLD = '#homeMore .hfish [data-f]'; let holdT = 0, holdAt = null, holdDone
 const holdOff = () => { clearTimeout(holdT); holdT = 0; };
 function holdOpen(b) {
   holdOff(); if ($('plusov') || !b.isConnected) return; const id = b.dataset.f, f = DB.fish.find(x => x.id === id); if (!f) return; holdDone = true; if (navigator.vibrate && holdAt) navigator.vibrate(12);
-  dotsMenu(b, [['pen', 'Rename', () => nameAsk(f)], ['ruler', 'Log a length', () => { plusMenu(); plusAsk('length', id); }], ['trash', 'Delete', () => delFish(false, id, b)]]);
+  dotsMenu(b, [['pen', 'Rename', () => nameAsk(f)], ['ruler', 'Log a length', () => { plusMenu(); plusAsk('length', id); }], ['trash', 'Delete', () => delFish(false, id, b)], ...(ownFish().length > 1 ? [['check', 'Select more', () => delPick(id, b)]] : [])]);
   const e = document.querySelector('.dotpop'), r = b.getBoundingClientRect(); if (e) e.style.left = `${Math.max(10, Math.min(innerWidth - e.offsetWidth - 10, r.left))}px`;
 }
 document.addEventListener('pointerdown', e => { holdDone = false; holdOff(); const b = e.button === 0 && e.isPrimary && e.target.closest(HOLD); holdAt = b ? {x: e.clientX, y: e.clientY} : null; if (b) holdT = setTimeout(holdOpen, 480, b); });
@@ -331,17 +331,42 @@ function askSure(title, text, go, {btn = null, pic = ''} = {}) {
 function goneDraw(top) {   // after something was deleted, or put back
   syncTanks(); tkMem.fk = null; save(); saveT(); if (!infoOpen && !formOpen(curTab)) { drawTab(); if (top) window.scrollTo(0, 0); } navHTML = ''; navDraw();
 }
+const fishSum = fs => fs.reduce((n, f) => n + (f.count || 1), 0);
+function dropFish(fs) {   // gone at once, with an Undo that puts everybody back where they were
+  const was = fs.map(f => { const link = fishLink(f); return {f, i: DB.fish.indexOf(f), link, at: link ? link.T.fish.indexOf(link.e) : -1}; }).filter(x => x.i >= 0).sort((a, b) => a.i - b.i), sel = DB.sel, gone = was.some(x => x.f.id === sel), n = fishSum(fs), one = fs.length === 1 && fs[0].name; if (!was.length) return;
+  const next = DB.fish.slice(DB.fish.findIndex(f => f.id === sel) + 1).concat(DB.fish.slice().reverse()).find(f => !fs.includes(f));   // the one after it, or else the last one left
+  was.forEach(({f}) => { takeOut(f.id); if (homeSel === 'f:' + f.id) homeSel = null; }); DB.fish = DB.fish.filter(f => !fs.includes(f)); if (gone) DB.sel = next ? next.id : null; goneDraw(curTab === 'fish' && gone); if (isSample(fs[0])) return;
+  toast(one ? `${one} is deleted` : `${n} fish are deleted`, 'Undo', () => {
+    if (!hasOwn(DB.fish)) DB.fish = []; was.forEach(x => DB.fish.splice(x.i, 0, x.f)); if (gone) DB.sel = sel;
+    was.filter(x => x.link).sort((a, b) => a.at - b.at).forEach(({link, at}) => { const T = TDB.tanks.find(t => t.id === link.T.id); if (T) T.fish.splice(at, 0, link.e); }); goneDraw(); toast(one ? `${one} is back` : `${n} fish are back`);
+  });
+}
 function delFish(skip, id = DB.sel, btn) {   // skip: a sample goes without a question
   const f = DB.fish.find(x => x.id === id); if (!f) return;
-  const go = () => {
-    const i = DB.fish.indexOf(f), link = fishLink(f), at = link ? link.T.fish.indexOf(link.e) : -1, sel = DB.sel; if (i < 0) return;
-    takeOut(id); DB.fish = DB.fish.filter(x => x !== f); if (sel === id) DB.sel = DB.fish.length ? DB.fish[Math.min(i, DB.fish.length - 1)].id : null; if (homeSel === 'f:' + id) homeSel = null; goneDraw(curTab === 'fish' && sel === id); if (isSample(f)) return;
-    toast(`${f.name} is deleted`, 'Undo', () => {
-      if (!hasOwn(DB.fish)) DB.fish = []; DB.fish.splice(i, 0, f); if (sel === id) DB.sel = id; const T = link && TDB.tanks.find(t => t.id === link.T.id); if (T) T.fish.splice(at, 0, link.e); goneDraw(); toast(`${f.name} is back`);
-    });
+  if (skip && isSample(f)) { dropFish([f]); return; }
+  askSure(`Delete ${esc(f.name)}${f.count > 1 ? ` &times; ${f.count}` : ''}?`, `All ${f.count > 1 ? 'their' : 'its'} measurements go too.${mumOf(id) ? ' Her page on Breeding stays.' : ''}`, () => dropFish([f]), {btn, pic: smallFish(lookNow(f), 84)});
+}
+function delMany(ids, btn) {
+  const fs = ownFish().filter(f => ids.includes(f.id)), names = fs.map(f => esc(f.name)); if (fs.length < 2) { if (fs.length) delFish(false, fs[0].id, btn); return; }
+  const who = names.length > 6 ? `${names.slice(0, 5).join(', ')} and ${names.length - 5} more` : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`, show = fs.length > 8 ? 7 : 8;
+  askSure(`Delete these ${fishSum(fs)} fish?`, `This deletes ${who}, with all their measurements.${fs.some(f => mumOf(f.id)) ? ' Pages on Breeding stay.' : ''}`, () => dropFish(fs), {btn, pic: `<span class="surerow">${fs.slice(0, show).map(f => `<span class="hsq">${smallFish(lookNow(f), 54)}${f.count > 1 ? `<i>&times;${f.count}</i>` : ''}</span>`).join('')}${fs.length > show ? `<span class="hsq more">+${fs.length - show}</span>` : ''}</span>`});
+}
+// The trash can on My fish, and "Select more" when you hold a fish: a list of all your fish, by tank, to tick the ones to delete.
+function delPick(id, btn) {   // id: the fish it was opened from, already ticked, with its tank at the top
+  const all = ownFish(); if ($('plusov')) return; if (all.length < 2) { delFish(false, id, btn); return; }
+  const mine = fishLink(all.find(f => f.id === id) || {}), sets = TDB.tanks.filter(T => !isSample(T)).sort((a, b) => (mine && b === mine.T) - (mine && a === mine.T)).map(T => ({name: esc(T.name), fs: T.fish.map(e => all.find(f => f.id === e.fishId)).filter(Boolean)}));
+  const loose = {name: 'No tank yet', fs: all.filter(f => !fishLink(f))}; if (mine) sets.push(loose); else sets.unshift(loose);
+  const row = (f, k) => `<label class="plusrow"><input type="checkbox" name="dl_pick" data-g="${k}" value="${f.id}"${f.id === id ? ' checked' : ''}>${smallFish(lookNow(f), 44)}<span><b>${esc(f.name)}${f.count > 1 ? ` &times;${f.count}` : ''}</b><small>${esc(plusSp(f.id).name)}, ${fl(fishNow(analyse(f)))}</small></span><i aria-hidden="true"></i></label>`;
+  plusMenu(); plusFrom = btn;
+  $('plusov').innerHTML = `<form class="sharedlg plusdlg" role="dialog" aria-modal="true" aria-labelledby="pl_h" tabindex="-1" novalidate><h2 id="pl_h">Which fish do you want to delete?</h2><div class="pluslist delist">${sets.filter(s => s.fs.length).map((s, k) => `<div class="dlset" role="group" aria-label="${s.name}">${s.fs.length > 1 ? `<label class="dlgroup"><b>${s.name}</b><small>All</small><input type="checkbox" data-all="${k}" aria-label="All fish in ${s.name}"><i aria-hidden="true"></i></label>` : `<p class="dlgroup"><b>${s.name}</b></p>`}${s.fs.map(f => row(f, k)).join('')}</div>`).join('')}</div>
+    <div class="plusgo"><button type="button" class="btn" onclick="plusShut()">Cancel</button><button type="submit" class="btn primary wipe" id="pl_go"></button></div></form>`;
+  const dlg = $('plusov').firstElementChild, picks = () => [...dlg.querySelectorAll('[name="dl_pick"]:checked')].map(x => x.value), show = () => {
+    const fs = all.filter(f => picks().includes(f.id)), n = fishSum(fs), go = $('pl_go'); go.disabled = !n; go.textContent = !n ? 'Delete' : fs.length === 1 && fs[0].name.length < 13 ? `Delete ${fs[0].name}` : `Delete ${n} fish`;
+    dlg.querySelectorAll('[data-all]').forEach(a => { const x = [...dlg.querySelectorAll(`[data-g="${a.dataset.all}"]`)], on = x.filter(y => y.checked).length; a.checked = on === x.length; a.indeterminate = on > 0 && on < x.length; });
   };
-  if (skip && isSample(f)) { go(); return; }
-  askSure(`Delete ${esc(f.name)}${f.count > 1 ? ` &times; ${f.count}` : ''}?`, `All ${f.count > 1 ? 'their' : 'its'} measurements go too.${mumOf(id) ? ' Her page on Breeding stays.' : ''}`, go, {btn, pic: smallFish(lookNow(f), 84)});
+  dlg.onchange = e => { const k = e.target.dataset.all; if (k) dlg.querySelectorAll(`[data-g="${k}"]`).forEach(x => { x.checked = e.target.checked; }); show(); };
+  dlg.onsubmit = e => { e.preventDefault(); const ids = picks(); if (!ids.length) return; plusShut(); delMany(ids, btn); };
+  show(); paintChipFish(dlg); dlg.focus({preventScroll: true});
 }
 function delTank(id = TDB.sel, btn) {
   const T = TDB.tanks.find(t => t.id === id); if (!T || isSample(T)) return; const n = T.fish.length;

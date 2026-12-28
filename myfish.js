@@ -85,6 +85,7 @@ const ICONS = {
   room: '<path d="M4 4v16M20 4v16M8 12h8M8 12l3-3M8 12l3 3M16 12l-3-3M16 12l-3 3"/>'
 };
 Object.assign(ICONS, {   // on the tank
+  check: '<circle cx="12" cy="12" r="8.500"/><path d="M8.200 12.300l2.700 2.600 4.900-5.500"/>',
   feed: '<path d="M4.500 3v5.200a3.200 3.200 0 0 0 6.400 0V3M7.700 3v18"/><path d="M17 3c-1.900 0-3.200 2.100-3.200 4.700S15.100 12.400 17 12.400s3.200-2.100 3.200-4.700S18.900 3 17 3zM17 12.400V21"/>',
   clean: '<path d="M12 2.800c4.200 5.100 6.500 8 6.500 11.600a6.500 6.500 0 0 1-13 0c0-3.600 2.300-6.500 6.500-11.600z"/><path d="M8.900 14.700a3.200 3.200 0 0 0 2.900 3.100"/>'
 });
@@ -693,7 +694,7 @@ function renderFish() {
   }
 
   const kind = `${kindOf(F.sp, f.sex) === f.name ? '' : esc(kindOf(F.sp, f.sex)) + ' &middot; '}about ${fmtAge(F.age).replace('about ', '')} old${mumOf(f.id) ? ` &middot; <button type="button" class="linkbtn" onclick="homeBreed('${mumOf(f.id).id}')">Breeding</button>` : ''}`;
-  let h = `<h1 class="vh">My fish: ${esc(f.name)}</h1>` + lkLid(sideMQ.matches ? '' : chips(), '', `${sideMQ.matches ? '' : '<button type="button" class="chip add" onclick="toggleAdd()" aria-label="Add a fish">+</button>' + (isSample(f) ? '' : `<button type="button" class="lkic bin" onclick="delFish(false, DB.sel, this)" aria-label="Delete ${esc(f.name)}" title="Delete">${icon('trash')}</button>`)}<button type="button" class="lkic${isSample(f) ? '' : ' pconly'}" onclick="fishEdit()" aria-label="Edit ${esc(f.name)}" title="Edit">${icon('pen')}</button>`) + `<div class="fstage bleed" id="fstage">${fishStage(f, F)}${fishTab === 'tank' || fishTab === 'home' ? '' : '<i class="lkledge"></i>'}</div>`;
+  let h = `<h1 class="vh">My fish: ${esc(f.name)}</h1>` + lkLid(sideMQ.matches ? '' : chips(), '', `${sideMQ.matches ? '' : '<button type="button" class="chip add" onclick="toggleAdd()" aria-label="Add a fish">+</button>' + (isSample(f) ? '' : `<button type="button" class="lkic bin" onclick="delPick(DB.sel, this)" aria-label="Delete fish" title="Delete">${icon('trash')}</button>`)}<button type="button" class="lkic${isSample(f) ? '' : ' pconly'}" onclick="fishEdit()" aria-label="Edit ${esc(f.name)}" title="Edit">${icon('pen')}</button>`) + `<div class="fstage bleed" id="fstage">${fishStage(f, F)}${fishTab === 'tank' || fishTab === 'home' ? '' : '<i class="lkledge"></i>'}</div>`;
   h += `<div class="subtabs" role="group" aria-label="View">${FISH_TABS.map(([k, t]) => `<button type="button" class="${k === fishTab ? 'on' : ''}" aria-pressed="${k === fishTab}" onclick="setFishTab('${k}')">${t}</button>`).join('')}</div>`;
   let notes = `<p class="fsub"><b>${esc(f.name)}</b> &middot; ${kind}</p>`;
   if (only) notes += `<p class="samplenote">This is a sample fish so you can look around. Changes to it aren't saved.</p>`;
