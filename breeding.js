@@ -7,7 +7,8 @@ const BKEY = 'fishgrow.breeding.v1';
 let BDB = {females: [], sel: null};
 let addingFemale = false, addingFry = false;
 // An entry with fryOnly set is a batch of young with no mother logged: one birth date, and nothing about pregnancy.
-function saveB() { try { localStorage.setItem(BKEY, JSON.stringify({...BDB, females: toStore(BDB.females)})); } catch (e) {} }
+let bDemo = null;   // while the breeding tour shows Bella: {mine: your own list, n: how many babies she had}. Nothing is saved then
+function saveB() { if (bDemo) return; try { localStorage.setItem(BKEY, JSON.stringify({...BDB, females: toStore(BDB.females)})); } catch (e) {} }
 
 const BELLY = ['1 - flat, no dark spot', '2 - slightly rounded', '3 - rounded, spot getting darker', '4 - big belly, dark spot', '5 - very big or boxy, looks ready'];
 // With no birth logged: how much of a pregnancy is probably left at each belly score (a rough guess).
@@ -676,7 +677,7 @@ function addBirth() {
   if (!date || date > todayISO()) { $('bb_msg').textContent = 'Pick a date that is not in the future.'; return; }
   const was = f.births.find(b => b.date === date); if (was) { was.count = n >= 0 ? Math.min(n, 9999) : null; saveB(); renderBreeding(false); toast(was.count === null ? 'Saved without a number' : `Changed to ${was.count} fry`); return; }
   const b = {id: uid(), date, count: n >= 0 ? Math.min(n, 9999) : null}; f.births.push(b);
-  saveB(); renderBreeding(false); if (fryGroups().some(g => g.b === b)) toast('Added to Fry too', 'See them', () => { BDB.sel = f.id; BDB.grp = b.id; if (curTab !== 'breed') showTab('breed'); setBreedTab('fry'); window.scrollTo(0, 0); });
+  saveB(); renderBreeding(false); if (!bDemo && fryGroups().some(g => g.b === b)) toast('Added to Fry too', 'See them', () => { BDB.sel = f.id; BDB.grp = b.id; if (curTab !== 'breed') showTab('breed'); setBreedTab('fry'); window.scrollTo(0, 0); });
 }
 function delEntry(kind, id) {
   const f = curFemale(); askSure('Delete this entry?', '', () => { f[kind] = f[kind].filter(e => e.id !== id); saveB(); renderBreeding(false); });

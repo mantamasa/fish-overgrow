@@ -1225,6 +1225,7 @@
   .lkfig b { display: block; font-size: 1.32rem; font-weight: 800; line-height: 1.2; letter-spacing: -.02em; } .lkfig small { display: block; color: var(--soft); font-size: .92rem; font-weight: 600; line-height: 1.3; }
 
   /* settings */
+  .setdlg { overflow-y: auto; overscroll-behavior: contain; } .setdlg > * { flex: none; }
   .setrow { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 14px; padding: 14px 0; border-top: 1px solid var(--line); font-weight: 700; } .setrow span small { display: block; color: var(--muted); font-weight: 600; font-size: .84rem; }
   .langbtn { display: inline-flex; align-items: center; gap: 8px; } .langbtn .ic, .langbtn > svg:last-child { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; } .langbtn[aria-expanded="true"] > svg:last-child { transform: rotate(180deg); }
   .flag { font: normal 1.25rem/1 "Apple Color Emoji", "Noto Color Emoji", "Segoe UI Emoji", sans-serif; } svg.flag { width: 24px; height: 16px; border-radius: 3px; box-shadow: 0 0 0 1px #0003; }
@@ -1638,7 +1639,7 @@
   .dypic { flex: none; display: inline-grid; } .dypic svg { display: block; width: var(--s); height: var(--s); }
   /* the tanks: the one with its lamp on, and the ones that rest in the dark */
   .dytank { position: relative; box-sizing: border-box; overflow: hidden; min-width: 0; border: 2px solid var(--join); border-radius: 22px; background: var(--water); outline: none; } .dyin { position: absolute; inset: 0; } .dyfs { position: absolute; inset: 0 0 10px; isolation: isolate; }
-  .dypage { --dyh: 240px; } .dytank.on { height: var(--dyh); border-color: #ffe2ad; box-shadow: 0 0 24px #ffdf9f38; } .dylamp { position: absolute; z-index: 3; left: 14%; right: 14%; top: 0; height: 7px; border-radius: 0 0 7px 7px; background: #34465a; } .on > .dylamp { background: #fff6df; box-shadow: 0 3px 20px 5px #ffeec1aa; }
+  .dypage { --dyh: clamp(320px, 36.5vh, 420px); } .dytank.on { height: var(--dyh); border-color: #ffe2ad; box-shadow: 0 0 24px #ffdf9f38; } .dylamp { position: absolute; z-index: 3; left: 14%; right: 14%; top: 0; height: 7px; border-radius: 0 0 7px 7px; background: #34465a; } .on > .dylamp { background: #fff6df; box-shadow: 0 3px 20px 5px #ffeec1aa; }
   .dytank.off { border-color: color-mix(in srgb, var(--join) 38%, #07111d); background: #07111d; } .off > .dyin { filter: brightness(var(--dim, .42)) saturate(.95); } .off .tsf { animation: none; } :root[data-theme="light"] .dytank { --dim: .5; }
   .dylab { position: absolute; z-index: 3; left: 17px; top: 24px; max-width: calc(100% - 34px); color: #fff; text-shadow: 0 1px 5px #04203c; pointer-events: none; } .dylab b { display: block; overflow: hidden; font-size: 1.14rem; font-weight: 800; line-height: 1.3; white-space: nowrap; text-overflow: ellipsis; } .dylab small { display: block; font-size: .92rem; font-weight: 700; line-height: 1.35; } .off > .dylab { color: #cbd9e8; } .dylab .stag { margin-left: 7px; vertical-align: 2px; }
   .dytank > .tplay { top: auto; right: 12px; bottom: 12px; } .dytank > .tpnote { top: auto; right: 12px; bottom: 64px; }
@@ -1648,28 +1649,30 @@
   /* phones: one big tank, and under it a row of the others to swipe through */
   .dyrow { display: flex; gap: 10px; margin: 10px -14px 0; padding: 0 14px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding: 0 14px; } .dyrow::-webkit-scrollbar { display: none; } .dyrow > * { flex: 0 0 43%; height: 112px; scroll-snap-align: start; } .dyrow.two > * { flex: 1 1 0; }
   .dynew { display: grid; place-content: center; justify-items: center; box-sizing: border-box; padding: 0; border: 2px dashed var(--add); border-radius: 22px; background: none; color: var(--add); font: 800 1rem var(--font); cursor: pointer; } .dynew i { font-size: 1.5rem; font-style: normal; line-height: 1.2; } .dyone .dynew { display: flex; justify-content: center; align-items: center; gap: 8px; width: 100%; height: 48px; margin-top: 10px; border-radius: 16px; } .dyone i { font-size: 1.3rem; }
-  #dayWho { padding: 11px 0 9px; overflow: hidden; } .dyff { display: flex; gap: 8px; padding: 0 12px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; } .dyff::-webkit-scrollbar { display: none; } .dyff button { flex: 0 0 72px; width: 72px; padding: 0; border: 0; background: none; color: var(--ink); font: 800 .92rem/1.3 var(--font); text-align: center; cursor: pointer; } .dyff .hsq { width: 58px; height: 58px; margin: 0 auto 5px; border-radius: 16px; } .dyff b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .dyff .ad { color: var(--add); } .ad .hsq { border: 2px dashed var(--add); background: none; font-size: 1.6rem; font-weight: 700; }
+  .dyff { display: flex; align-items: flex-end; gap: 4px; padding: 0 2px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; } .dyff::-webkit-scrollbar { display: none; } .dyff button { flex: none; min-width: 70px; max-width: 104px; padding: 0 4px; border: 0; background: none; color: var(--ink); font: 800 .92rem/1.3 var(--font); text-align: center; cursor: pointer; } .dyff .hsq { display: grid; place-items: center; width: 64px; height: 44px; margin: 0 auto 1px; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; } .dyff .hsq canvas { max-height: 46px; } .dyff b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .dyff .ad { color: var(--add); } .ad .hsq { font-size: 2.1rem; font-weight: 700; line-height: 1; }
+  :is(.dyff, .dyfl) { --fl: 0px; --fr: 0px; -webkit-mask-image: linear-gradient(90deg, #0000, #000 var(--fl), #000 calc(100% - var(--fr)), #0000); mask-image: linear-gradient(90deg, #0000, #000 var(--fl), #000 calc(100% - var(--fr)), #0000); } :is(.dyff, .dyfl).fl { --fl: 34px; } :is(.dyff, .dyfl).fr { --fr: 34px; }
   .dylist .hday:first-of-type { margin-top: 0; } .dylist .hnone { margin: 4px 0; } .dytiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; } .dytiles button { cursor: pointer; padding: 13px 14px; } .dytiles h2 { margin-bottom: 7px; } .dynx { display: flex; align-items: center; gap: 11px; } .dynx > span:last-child { min-width: 0; } .dynx b { display: block; font-size: 1.08rem; font-weight: 800; line-height: 1.25; } .dynx small { display: block; overflow: hidden; color: var(--soft); font-size: .88rem; font-weight: 600; text-overflow: ellipsis; }
   /* the two calendars */
   .dyw, .dyg { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; } .dyw i { margin-bottom: 5px; color: var(--soft); font: 800 .82rem var(--font); text-align: center; } .dyg { grid-auto-rows: minmax(58px, 1fr); }
   .dyd { display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 4px 2px 3px; border-radius: 11px; background: var(--sqb); } .dyd > b { font-size: .8rem; line-height: 1.3; white-space: nowrap; } .dyd button { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 1px; width: 100%; min-width: 0; padding: 0; border: 0; background: none; font-family: var(--font); cursor: pointer; } .dyd.past { opacity: .5; } .dyd.now, .dym.now:not(.hit) { box-shadow: inset 0 0 0 2.5px var(--or); } .dyd.now { background: color-mix(in srgb, var(--or) 20%, var(--door)); } .dyd.now > b { color: var(--ortxt); }
   .dybox s { max-width: 100%; overflow: hidden; color: var(--soft); font: 800 .7rem/1.15 var(--font); text-align: center; text-decoration: none; text-overflow: ellipsis; white-space: nowrap; } .dyd s { font-size: .66rem; letter-spacing: -.015em; }
   .dyy { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: minmax(74px, 1fr); gap: 6px; } .dym { display: flex; flex-direction: column; align-items: center; justify-content: space-between; box-sizing: border-box; min-width: 0; padding: 7px 3px; border: 0; border-radius: 12px; background: var(--sqb); color: var(--ink); font-family: var(--font); text-align: center; } .dym b { font-size: .92rem; font-weight: 800; line-height: 1.1; } .dym b small { display: block; color: var(--soft); font-size: .74rem; font-weight: 700; } .dym > .dypic { flex: 1 1 0; width: min(100% - 4px, 64px); height: auto; min-height: 26px; max-height: 64px; margin: -3px 0 0; } .dym > .dypic svg { display: block; width: 100%; height: 100%; } .dym.hit { justify-content: space-evenly; padding: 7px 3px 6px; } .dym.hit > b { margin-bottom: auto; } .dym.hit > .dypic + s { margin-top: 1px; } .dym.hit > s:last-child { margin-bottom: auto; } .dym em { margin-top: auto; color: var(--ortxt); font: 800 .82rem var(--font); } .dym.hit { background: var(--org); cursor: pointer; } .dym.hit :is(b, s, small) { color: #241000; } .dym.hit { color: #241000; }
-  @media (min-width: 641px) { .dypage { --dyh: 320px; } .dyrow > *, .dyrow.two > * { flex: 0 0 230px; height: 140px; } .dypage { padding-top: 22px; } }
+  @media (max-width: 640px) { .dypage { padding-top: 9px; } .dypage > #dayWho { margin: 0 58px 9px 0; } .dypage > .dytanks > .dytank.on { margin-left: -14px; margin-right: -14px; border-radius: 0 0 22px 22px; } }
+  @media (min-width: 641px) { .dypage { --dyh: 380px; } .dyrow > *, .dyrow.two > * { flex: 0 0 230px; height: 140px; } .dypage { padding-top: 22px; } }
   @media (min-width: 900px) { .dypage:not(.pc) .dy3 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } }
   @media (max-height: 520px) { .dypage { --dyh: max(190px, calc(100vh - 130px)); } }
   /* computers: everything beside each other */
   @media (min-width: 1100px) and (min-height: 521px) {
-    .dypage.pc { --dyh: clamp(290px, calc(100vh - 622px), 520px); padding: 20px 0 8px; width: calc(100% - 48px) !important; } .pc.dypage > * { margin-bottom: 15px; } .pc .dyhead { display: grid; grid-template-columns: 1fr auto 1fr; } .pc .dyhead h1 { font-size: 1.7rem; } .pc .dyhead .htabrow { align-items: center; margin: 0; } .pc .htabrow .tadd { order: 0; margin: 0; } .pc .htabs { justify-content: center; padding: 8px 9px 8px 0; } .pc .htabrow button { padding: 6px 15px; } .pc .htabrow .tadd { padding: 5px 14px; }
-    .dyjobs { padding: 11px; } .dyjobs > div { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 11px; } .dyjob { display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 40px; padding: 10px 12px; border-radius: 16px; background: var(--sqb); } .dyjob .tx { flex: 1; min-width: 0; } .dyjob b { display: block; font-size: 1rem; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; } .dyjob small { display: block; margin-top: 2px; color: var(--soft); font-size: .87rem; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; } .dyjob.hot { box-shadow: inset 0 0 0 2px var(--or); } .dyjob.hot small { color: var(--ortxt); }
-    .dyjob .do { flex: none; min-height: 38px; padding: 5px 15px; border: 0; border-radius: 99px; background: var(--pill); color: var(--pillink); font: 800 .95rem var(--font); cursor: pointer; } .dyjob.big { background: var(--org); } .dyjob.big :is(b, small) { color: var(--orink); } .dyjob.big .do { background: #fff; color: var(--goarr); } .dyfree { margin: 0; padding: 9px 8px; font-weight: 700; text-align: center; }
+    .dypage.pc { --dyh: clamp(300px, calc(100vh - 500px), 560px); padding: 18px 0 8px; width: calc(100% - 48px) !important; } .pc.dypage > :not(.vh) { margin-bottom: 15px; }
+    .pc #dayWho { position: relative; padding: 10px; } .dyfl { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; border-radius: 16px; user-select: none; -webkit-user-select: none; } .dyfl::-webkit-scrollbar { display: none; } .dyfl .dyfi { flex: 0 0 clamp(236px, 19vw, 312px); box-sizing: border-box; padding: 7px 14px 7px 7px; border-radius: 16px; background: var(--sqb); } .dyfl .dyfi .hsq { width: 80px; height: 80px; } .dyfl .dyfi .nm::after { inset: 0; border-radius: 16px; } .dyfl .dyfi u { background: color-mix(in srgb, var(--ink) 13%, transparent); }
+    .dyfl.held, .dyfl.held * { cursor: grabbing !important; } .dyfl.held { scroll-behavior: auto; }
+    .dyfadd { flex: 1 0 92px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 62px; padding: 0 12px; border: 2px dashed color-mix(in srgb, var(--add) 75%, transparent); border-radius: 16px; background: none; color: var(--add); font: 800 .95rem/1.2 var(--font); cursor: pointer; } .dyfadd i { font: 700 1.45rem/1 var(--font); } .dyfadd:hover { background: color-mix(in srgb, var(--add) 13%, transparent); } .dyfl.none .dyfadd { flex: none; flex-direction: row; gap: 9px; padding: 0 22px; } .dyfl.none { align-items: center; justify-content: space-between; } .dyfl.none p { margin: 0 10px; color: var(--soft); font-weight: 700; }
+    .pc #dayJobs { min-height: 292px; padding-bottom: 8px; } .pc .dyjl { flex: 1 1 0; height: 0; margin: 0 -9px 0 0; padding: 0 9px 0 0; overflow-y: auto; scrollbar-width: thin; }
     .dypair { display: grid; gap: 15px; grid-template-columns: 2.1fr 1fr; } .dypair.l2 { grid-template-columns: 1fr 2.1fr; } .dypair.one { grid-template-columns: 1fr; } .dypair > .dytank { height: var(--dyh); } .dystack { display: grid; grid-auto-rows: calc((var(--dyh) - 12px) / 2); gap: 12px; height: var(--dyh); } .dystack.far { grid-auto-rows: calc((var(--dyh) - 12px) / 2.25); overflow-y: auto; border-radius: 22px; scrollbar-width: none; } .dystack.far::-webkit-scrollbar { display: none; }
     .dytank.on .dylab b { font-size: 1.28rem; } .dytank.on .dylab small { font-size: 1rem; } .dytank > .tplay { right: 16px; bottom: 16px; } .dytank > .tpnote { right: 16px; bottom: 74px; }
-    .dy3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; } .dy3 .dybox { display: flex; flex-direction: column; } .dy3 .dyg, .dy3 .dyy { flex: 1; } .dyl { flex: 1; display: grid; align-content: space-evenly; gap: 9px; } .dyfi { position: relative; display: flex; align-items: center; gap: 13px; min-width: 0; } .dyfi .hsq { flex: none; width: 66px; height: 66px; margin: 0; border-radius: 17px; } .dyfi .tx { flex: 1; min-width: 0; } .dyfi .nm { display: block; max-width: 100%; overflow: hidden; padding: 0; border: 0; background: none; color: var(--ink); font: 800 1.04rem/1.3 var(--font); text-align: left; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; } .dyfi .nm::after { content: ''; position: absolute; inset: -3px -6px; border-radius: 14px; } .dyfi .nm:hover::after { background: color-mix(in srgb, var(--ink) 7%, transparent); }
+    .dy3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; } .dy3 .dybox { display: flex; flex-direction: column; } .dy3 .dyg, .dy3 .dyy { flex: 1; } .dyfi { position: relative; display: flex; align-items: center; gap: 13px; min-width: 0; } .dyfi .hsq { flex: none; width: 66px; height: 66px; margin: 0; border-radius: 17px; } .dyfi .tx { flex: 1; min-width: 0; } .dyfi .nm { display: block; max-width: 100%; overflow: hidden; padding: 0; border: 0; background: none; color: var(--ink); font: 800 1.04rem/1.3 var(--font); text-align: left; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; } .dyfi .nm::after { content: ''; position: absolute; inset: -3px -6px; border-radius: 14px; } .dyfi .nm:hover::after { background: color-mix(in srgb, var(--ink) 7%, transparent); }
     .dyfi small { display: block; color: var(--soft); font-size: .88rem; font-weight: 600; } .dyfi u { display: block; overflow: hidden; height: 7px; margin: 5px 0 4px; border-radius: 9px; background: var(--sqb); } .dyfi u i { display: block; height: 100%; border-radius: 9px; background: var(--acc); } .dyfi .e { color: var(--acc); font-weight: 800; } .dyfi .linkbtn { position: relative; z-index: 1; font-size: .88rem; }
-    .dyfish.many .dyl { grid-template-columns: 1fr 1fr; align-content: start; gap: 13px 14px; max-height: 262px; padding: 3px 6px 3px 0; overflow-y: auto; scrollbar-width: thin; } .many .dyfi .hsq { width: 52px; height: 52px; border-radius: 14px; } .many .dyfi { gap: 10px; } .many .dyfi small { font-size: .82rem; } .dynone { flex: 1; display: grid; place-content: center; justify-items: center; gap: 6px; min-height: 150px; } .dynone p { margin: 0; color: var(--soft); font-weight: 700; }
   }
-  @media (min-width: 1100px) and (min-height: 521px) and (max-width: 1400px) { .dyjobs > div { grid-template-columns: repeat(min(var(--n), 2), minmax(0, 1fr)); } .dypage.pc { --dyh: clamp(280px, calc(100vh - 690px), 420px); } }
   /* the tanks slide to their new places when you turn on another lamp */
   .dymove::view-transition-group(*) { animation-duration: .24s; animation-timing-function: ease-out; } .dymove::view-transition-old(*), .dymove::view-transition-new(*) { height: 100%; animation-duration: .2s; } .dymove::view-transition-image-pair(*) { overflow: hidden; border-radius: 22px; } .dymove::view-transition-image-pair(root) { border-radius: 0; }
 
@@ -1692,9 +1695,9 @@
 
   /* ----- a bigger tank is needed: red once it is too small, glowing orange before that ----- */
   :root { --red: linear-gradient(100deg, #dc4632, #b92619); --redtxt: #b3261a; }
-  :is(.nxt.alert, .lkgo.alert, .lkbox.alert, .dyjob.big, .hjob.big .hbox, .nxt.soon, .lkgo.soon, .lkbox.soon) { position: relative; overflow: visible; } :is(.nxt.alert, .lkgo.alert, .lkbox.alert, .dyjob.big, .hjob.big .hbox, .nxt.soon, .lkgo.soon, .lkbox.soon)::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: 0 0 0 2px #ffc58a, 0 0 22px 5px #ff8a24b0; animation: needglow 2.4s ease-in-out infinite; }
-  :is(.nxt.alert, .lkgo.alert, .lkbox.alert, .dyjob.big, .hjob.big .hbox) { border-color: transparent; background: var(--red); color: #fff; } :is(.nxt.alert, .lkgo.alert, .lkbox.alert, .dyjob.big, .hjob.big .hbox) :is(b, small, .tx) { color: #fff; } :is(.nxt.alert, .lkgo.alert, .lkbox.alert, .dyjob.big, .hjob.big .hbox)::after { box-shadow: 0 0 0 2px #ff9c8c, 0 0 24px 6px #ff3b25a8; animation-duration: 1.9s; }
-  :is(.dyjob.big, .hjob.big) .do, .lkgo.alert i { background: #fff; color: var(--redtxt); } @keyframes needglow { 0%, 100% { opacity: .15; } 50% { opacity: 1; } } @media (prefers-reduced-motion: reduce) { :is(.nxt.alert, .lkgo.alert, .lkbox.alert, .dyjob.big, .hjob.big .hbox, .nxt.soon, .lkgo.soon, .lkbox.soon)::after { animation: none; opacity: .75; } }
+  :is(.nxt.alert, .lkgo.alert, .lkbox.alert, .hjob.big .hbox, .nxt.soon, .lkgo.soon, .lkbox.soon) { position: relative; overflow: visible; } :is(.nxt.alert, .lkgo.alert, .lkbox.alert, .hjob.big .hbox, .nxt.soon, .lkgo.soon, .lkbox.soon)::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: 0 0 0 2px #ffc58a, 0 0 22px 5px #ff8a24b0; animation: needglow 2.4s ease-in-out infinite; }
+  :is(.nxt.alert, .lkgo.alert, .lkbox.alert, .hjob.big .hbox) { border-color: transparent; background: var(--red); color: #fff; } :is(.nxt.alert, .lkgo.alert, .lkbox.alert, .hjob.big .hbox) :is(b, small, .tx) { color: #fff; } :is(.nxt.alert, .lkgo.alert, .lkbox.alert, .hjob.big .hbox)::after { box-shadow: 0 0 0 2px #ff9c8c, 0 0 24px 6px #ff3b25a8; animation-duration: 1.9s; }
+  .hjob.big .do, .lkgo.alert i { background: #fff; color: var(--redtxt); } @keyframes needglow { 0%, 100% { opacity: .15; } 50% { opacity: 1; } } @media (prefers-reduced-motion: reduce) { :is(.nxt.alert, .lkgo.alert, .lkbox.alert, .hjob.big .hbox, .nxt.soon, .lkgo.soon, .lkbox.soon)::after { animation: none; opacity: .75; } }
   .warnpic { flex: none; width: 32px; height: 32px; } .warnpic path, .warnpic circle { fill: #fff; stroke: #fff; stroke-width: 2.5; stroke-linejoin: round; } .warnpic .m { stroke: #c22a1c; stroke-width: 2.8; stroke-linecap: round; } .warnpic circle { fill: #c22a1c; stroke: none; } .nxt .warnpic { width: 48px; height: 48px; margin: 0 3px; } .lkgo .warnpic { width: 42px; height: 42px; } .lkgo.alert > span { flex: 1; }
   .hjob.big .hpic2 { background: var(--red); } .hjob.big .hpic2 .warnpic { width: 22px; height: 22px; margin-top: -2px; } .dym.hit.late { background: var(--red); } .dym.hit.late, .dym.hit.late :is(b, s, small) { color: #fff; } .tpath .late b.o { border-color: #c9331f !important; background: #c9331f !important; color: #fff !important; }
 
@@ -1794,6 +1797,10 @@
     .nvck { flex: none; display: grid; place-items: center; width: 20px; height: 20px; box-sizing: border-box; margin: 0 11px 0 auto; border: 2px solid color-mix(in srgb, var(--ink) 55%, transparent); border-radius: 7px; } .nvck.on { border-color: #fff; background: #d5463a; } .nvck.on::after { content: ''; width: 4px; height: 8px; border: solid #fff; border-width: 0 2.2px 2.2px 0; transform: translateY(-1px) rotate(45deg); } .menubar.wide .nvs:has(.nvck) small { padding-right: 8px; } .navdel .menubar.wide .nvs[aria-pressed="true"] { background: color-mix(in srgb, #d5463a 34%, transparent); }
     .navpick .menubar #delCan { display: block; grid-column: 1 / -1; width: 100%; height: 36px; padding: 0; border: 0; border-radius: 13px; background: color-mix(in srgb, var(--ink) 9%, transparent); color: var(--ink); font: 800 1rem var(--font); cursor: pointer; } .navpick .menubar.wide #delBtn { font-size: 1rem; }
   }
+
+  /* ----- the breeding tour ----- */
+  .btour .card:has(#bo_belly) .grid > div:not(.bpick, .row) { display: none; } .btour .card:has(#bo_belly) .bpick { grid-column: 1 / -1; }   /* only what the step is about */
+  .tourfam { position: absolute; inset: 34px 0 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; } .tourfam > span { position: static !important; display: flex; gap: 14px; } .tourfam > span > :nth-child(even) { margin-top: 9px; }
 </style>
 </head>
 <body>
@@ -5759,6 +5766,7 @@ function setOpen(from) {
       <div class="langs" id="langList" hidden>${LANGS.map(([cc, code, name], i) => `<button type="button" class="${i ? '' : 'on'}" ${i ? 'disabled' : 'aria-pressed="true"'} aria-label="${name}${i ? ', coming soon' : ''}" title="${name}">${flag(cc)}${code}</button>`).join('')}<small>More languages are coming soon</small></div></div>
     <div class="setrow data"><span>Your data<small>Saved only in this browser</small></span><div class="row">${dataButtons()}</div></div>
     <div class="setrow"><span>New here?<small>See what each page is for</small></span><button type="button" class="btn small" id="setTour">Show the tour</button></div>
+    <div class="setrow"><span>Breeding fish?<small>Follow a mom and her babies</small></span><button type="button" class="btn small" id="setBTour">Breeding tour</button></div>
     <div class="setrow"><span>Setup guide<small>Add a tank, fish or breeding group</small></span><button type="button" class="btn small" id="setSetup">Open it</button></div></div>`;
   document.body.appendChild(box);
   const row = $('unitRow'), wasHidden = row.classList.contains('hidden'), mark = () => box.querySelectorAll('#setTheme button').forEach(b => { const on = (b.dataset.m === 'dark') === dark(); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
@@ -5773,6 +5781,7 @@ function setOpen(from) {
   $('setLang').addEventListener('click', () => { langs($('langList').hidden); if (!$('langList').hidden) $('langList').scrollIntoView({block: 'nearest'}); });
   $('langList').addEventListener('click', e => { if (e.target.closest('button:not(:disabled)')) { langs(false); $('setLang').focus({preventScroll: true}); } });
   $('setTour').addEventListener('click', () => { from = null; close(); tourOpen(); });
+  $('setBTour').addEventListener('click', () => { from = null; close(); tourOpen(-1, TOUR_BREED); });
   $('setSetup').addEventListener('click', () => { from = null; close(); setupOpen(true); });
   $('setTheme').addEventListener('click', e => { const m = e.target.dataset.m; if (m && (m === 'dark') !== dark()) { toggleTheme(); mark(); } });
   document.addEventListener('keydown', key); popOpened(shut); box.firstChild.focus({preventScroll: true});
@@ -6669,7 +6678,8 @@ const BKEY = 'fishgrow.breeding.v1';
 let BDB = {females: [], sel: null};
 let addingFemale = false, addingFry = false;
 // An entry with fryOnly set is a batch of young with no mother logged: one birth date, and nothing about pregnancy.
-function saveB() { try { localStorage.setItem(BKEY, JSON.stringify({...BDB, females: toStore(BDB.females)})); } catch (e) {} }
+let bDemo = null;   // while the breeding tour shows Bella: {mine: your own list, n: how many babies she had}. Nothing is saved then
+function saveB() { if (bDemo) return; try { localStorage.setItem(BKEY, JSON.stringify({...BDB, females: toStore(BDB.females)})); } catch (e) {} }
 
 const BELLY = ['1 - flat, no dark spot', '2 - slightly rounded', '3 - rounded, spot getting darker', '4 - big belly, dark spot', '5 - very big or boxy, looks ready'];
 // With no birth logged: how much of a pregnancy is probably left at each belly score (a rough guess).
@@ -7338,7 +7348,7 @@ function addBirth() {
   if (!date || date > todayISO()) { $('bb_msg').textContent = 'Pick a date that is not in the future.'; return; }
   const was = f.births.find(b => b.date === date); if (was) { was.count = n >= 0 ? Math.min(n, 9999) : null; saveB(); renderBreeding(false); toast(was.count === null ? 'Saved without a number' : `Changed to ${was.count} fry`); return; }
   const b = {id: uid(), date, count: n >= 0 ? Math.min(n, 9999) : null}; f.births.push(b);
-  saveB(); renderBreeding(false); if (fryGroups().some(g => g.b === b)) toast('Added to Fry too', 'See them', () => { BDB.sel = f.id; BDB.grp = b.id; if (curTab !== 'breed') showTab('breed'); setBreedTab('fry'); window.scrollTo(0, 0); });
+  saveB(); renderBreeding(false); if (!bDemo && fryGroups().some(g => g.b === b)) toast('Added to Fry too', 'See them', () => { BDB.sel = f.id; BDB.grp = b.id; if (curTab !== 'breed') showTab('breed'); setBreedTab('fry'); window.scrollTo(0, 0); });
 }
 function delEntry(kind, id) {
   const f = curFemale(); askSure('Delete this entry?', '', () => { f[kind] = f[kind].filter(e => e.id !== id); saveB(); renderBreeding(false); });
@@ -7372,12 +7382,12 @@ const dayLasts = x => x.M.gs.length ? homeLasts(x) : null;   // months until thi
 const dayMonth = m => dateTxt(homeUntil(m), {month: 'short', year: 'numeric'});
 
 // ----- What there is to do, in all tanks -----
-// Everything for today, and then what comes next, so that the row on a computer is full.
-function dayJobs(wide) {
+// Everything for today, and then what comes next.
+function dayJobs() {
   const all = homeList.flatMap(x => homeAgenda(x).map(a => ({...a, x}))).filter((a, i, l) => !a.anyTank || l.findIndex(b => b.go === a.go && b.title === a.title) === i)
     .filter(a => a.pic !== 'tank' || a.big).sort((a, b) => a.t - b.t || !!b.word - !!a.word || a.p - b.p);   // a bigger tank for later has its own box
   const today = isoDate(todayISO()), now = all.filter(a => a.word || a.day), days = a => (a.t - today) / DAY, later = all.filter(a => !now.includes(a) && days(a) < (a.pic === 'fry' ? 31 : 8));
-  return [...now, ...later.slice(0, wide ? (4 - now.length % 4) % 4 || (now.length ? 0 : 4) : Math.max(1, 4 - now.length))].map(a => {
+  return [...now, ...later.slice(0, Math.max(1, 4 - now.length))].map(a => {
     const id = a.x.T.id, one = homeList.length === 1, sub = one || a.pic === 'fry' ? a.sub : dayName(a.x.T);
     return {...a, sub, go: a.pic === 'feed' ? `dayFed('${id}')` : a.pic === 'water' ? `dayWater('${id}')` : a.pic === 'tank' ? `dayPlan('${id}')` : a.go};
   });
@@ -7389,7 +7399,6 @@ function dayFold(id) {   // the water changes of a tank, on My tanks
   if (id.startsWith('f:')) { navTank(id); return; }
   openTank(id); tankFold('water'); const e = $('fold_water'); if (e) window.scrollTo({top: e.getBoundingClientRect().top + scrollY - 90, behavior: calmMQ.matches ? 'auto' : 'smooth'});
 }
-const dayCard = a => `<div class="dyjob${a.big ? ' big' : a.word ? ' hot' : ''}" data-j="${a.pic}">${a.big ? WARN_PIC : dayPic(a.pic, 32)}<span class="tx"><b>${a.title}</b><small>${homeDay(a)}, ${a.pic === 'fry' || homeList.length > 1 ? a.sub : a.sub.charAt(0).toLowerCase() + a.sub.slice(1)}</small></span>${a.act ? `<button type="button" class="do" onclick="${a.go}" aria-label="${a.act}: ${a.title}">${a.act}</button>` : ''}</div>`;
 const dayDone = () => homeList.some(x => x.M.gs.length) ? 'All done for now. Enjoy your fish!' : 'Nothing to do yet. Add a fish to get started.';
 
 // ----- The tanks -----
@@ -7424,15 +7433,36 @@ function daySwipe(el) {   // on a phone: a swipe over the big tank goes to the n
 
 // ----- The boxes -----
 const dayMates = ({T, M}) => M.gs.map(g => ({g, f: fishOf(g, T), name: esc(g.linked ? g.linked.name : g.sp.name), pic: iconOf(g.sp, g.at(0), g.sex)}));
-function dayFishBox(x) {   // who lives in the tank with the lamp on: how far they have grown, and when they eat
-  const list = dayMates(x), many = list.length > 3;
+function dayFishRow(x) {   // computers, above the tanks: who lives in the tank with the lamp on: how far they have grown, and when they eat
+  const list = dayMates(x);
   const row = ({g, f, name, pic}) => {
     const now = g.at(0), d = f && feeding(f), eats = !d ? '' : d.next === 'Not set' ? `<button type="button" class="linkbtn" onclick="openFish('${f.id}'); setFishTab('care')">Set feeding days</button>` : `<small class="e">${d.next === 'Done' ? 'Fed today' : d.next === 'Today' ? 'Eats today' : d.next === 'Tomorrow' ? 'Eats tomorrow' : `Eats ${d.next.toLowerCase()}`}</small>`;
-    return `<div class="dyfi"><span class="hsq">${smallFish(pic, many ? 44 : 56)}</span><div class="tx"><button type="button" class="nm"${f ? ` onclick="openFish('${f.id}')"` : ''}>${name}${g.n > 1 ? ` &times;${g.n}` : ''}</button><small>${fl(now)} of ${fl(Math.max(now, g.cur.Linf))}${wideWord(g.sp)}</small><u aria-hidden="true"><i style="width:${Math.round(Math.min(1, now / g.cur.Linf) * 100)}%"></i></u>${eats}</div></div>`; };
-  return `<section class="dybox dyfish${many ? ' many' : ''}"><h2><span>Fish in ${dayName(x.T)}</span>${list.length ? `<button type="button" onclick="dayAll()">See all</button>` : ''}</h2>${list.length ? `<div class="dyl">${list.map(row).join('')}</div>` : `<div class="dynone"><p>Nobody lives here yet.</p><button type="button" class="btn primary" onclick="homeAddAsk('${x.T.id}', this)">Add a fish</button></div>`}</section>`;
+    return `<div class="dyfi"><span class="hsq">${smallFish(pic, 72)}</span><div class="tx"><button type="button" class="nm"${f ? ` onclick="openFish('${f.id}')"` : ''}>${name}${g.n > 1 ? ` &times;${g.n}` : ''}</button><small>${fl(now)} of ${fl(Math.max(now, g.cur.Linf))}${wideWord(g.sp)}</small><u aria-hidden="true"><i style="width:${Math.round(Math.min(1, now / g.cur.Linf) * 100)}%"></i></u>${eats}</div></div>`; };
+  const add = `<button type="button" class="dyfadd" onclick="homeAddAsk('${x.T.id}', this)" aria-label="Add a fish to ${dayName(x.T)}"><i aria-hidden="true">+</i>${list.length ? 'Add' : 'Add a fish'}</button>`;
+  return list.length ? `<div class="dyfl" role="group" aria-label="Fish in ${dayName(x.T)}">${list.map(row).join('')}${add}</div>` : `<div class="dyfl none"><p>Nobody lives in ${dayName(x.T)} yet.</p>${add}</div>`;
 }
-const dayAll = () => { const f = dayMates(homeList[homeIndex()]).find(m => m.f); if (f) openFish(f.f.id); else showTab('fish'); };
 // Water changes: the three weeks around today. The past shows what you logged, the rest when the next ones are due.
+// The row of fish fades out where there are more of them.
+function dayMore() { const row = $('dayWho') && $('dayWho').firstElementChild; if (!row) return; const end = row.scrollWidth - row.clientWidth; row.classList.toggle('fr', row.scrollLeft < end - 2); row.classList.toggle('fl', row.scrollLeft > 2); }
+addEventListener('resize', dayMore);
+// On a computer that row goes sideways: with the mouse wheel, or by dragging it.
+{
+  const v = $('dayView'); let drag = null, held = false;
+  v.addEventListener('scroll', e => { if (e.target.parentElement && e.target.parentElement.id === 'dayWho') dayMore(); }, true);
+  v.addEventListener('wheel', e => {
+    const row = e.target.closest('.dyfl'); if (!row || e.ctrlKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
+    const was = row.scrollLeft, end = row.scrollWidth - row.clientWidth; if (e.deltaY > 0 ? was >= end - 1 : was < 1) return;   // at its end the page scrolls on
+    e.preventDefault(); row.scrollLeft = was + e.deltaY * (e.deltaMode ? 34 : 1);
+  }, {passive: false});
+  v.addEventListener('pointerdown', e => { held = false; const row = e.target.closest('.dyfl'); drag = row && e.pointerType === 'mouse' && !e.button && row.scrollWidth > row.clientWidth + 1 ? {row, x: e.clientX, left: row.scrollLeft} : null; });
+  addEventListener('pointermove', e => {
+    if (!drag) return; if (!(e.buttons & 1)) { drag.row.classList.remove('held'); drag = null; return; } const dx = e.clientX - drag.x; if (!held && Math.abs(dx) < 6) return;
+    if (!held) { held = true; drag.row.classList.add('held'); } drag.row.scrollLeft = drag.left - dx;
+  });
+  addEventListener('pointerup', () => { if (drag) drag.row.classList.remove('held'); drag = null; if (held) setTimeout(() => { held = false; }); });
+  v.addEventListener('click', e => { if (held) { e.preventDefault(); e.stopPropagation(); held = false; } }, true);   // letting go is not a click
+  v.addEventListener('dragstart', e => { if (e.target.closest('.dyfl')) e.preventDefault(); });
+}
 const dayWet = () => homeList.filter(x => !x.T.loose).map(x => ({x, w: waterState(x.T)})).filter(q => q.w.last);
 const dayNames = n => (n.length > 2 ? [n[0], `+${n.length - 1} more`] : n.length > 1 || n[0].length < 8 ? n : [n[0].split(' ')[0], n[0].split(' ').slice(1).join(' ')]).filter(Boolean).map(w => `<s>${w}</s>`).join('');   // the tanks on one day, in two short lines
 function dayWaterBox() {
@@ -7467,24 +7497,24 @@ function renderDay() {
   const v = $('dayView'); if (!v || v.classList.contains('hidden')) return;
   settle(v); feedStop(); const y = window.scrollY, row = v.querySelector('.dyrow'), left = row ? row.scrollLeft : 0, stack = v.querySelector('.dystack'), down = stack ? stack.scrollTop : 0;
   homeFill(); homeStay = true; const i = homeIndex(), x = homeList[i], pc = sideMQ.matches, sample = isSample(homeList[0].T), n = homeList.length, rest = homeList.map((q, k) => [q, k]).filter(([q]) => q !== x);
-  const head = `<header class="dyhead"><div><h1>Home</h1><p>${dateTxt(new Date(), {weekday: 'long', month: 'long', day: 'numeric'})}</p></div>${pc ? '<div class="htabrow"><div class="htabs" id="dayTabs" role="group" aria-label="Choose a tank"></div><button type="button" class="tadd dyplus" onclick="dayAddTank()" aria-label="Add a tank">+</button></div>' : ''}</header>`;
   const note = sample ? `<p class="samplenote">These are sample tanks so you can look around.</p>` : '', moved = sample ? `<div class="dymoved"><p class="samplenote moved">Used this app on another phone or at its old address? Tap Export data there, then Import data here.</p><div class="row fishfoot">${dataButtons()}</div></div>` : '';
   const plus = `<button type="button" class="dynew dyplus" onclick="dayAddTank()"><i aria-hidden="true">+</i><span>Add a tank</span></button>`;
   const tanks = !pc ? `${dayTank(x, i)}${rest.length ? `<div class="dyrow${rest.length === 1 ? ' two' : ''}" role="group" aria-label="Your other tanks">${rest.map(([q, k]) => dayTank(q, k, true)).join('')}${plus}</div>` : `<div class="dyone">${plus}</div>`}`
     : n === 1 ? `<div class="dypair one">${dayTank(x, i)}</div>` : n === 2 ? `<div class="dypair l${i + 1}">${homeList.map((q, k) => dayTank(q, k)).join('')}</div>` : `<div class="dypair l1">${dayTank(x, i)}<div class="dystack${n > 3 ? ' far' : ''}" role="group" aria-label="Your other tanks">${rest.map(([q, k]) => dayTank(q, k, true)).join('')}</div></div>`;
-  v.innerHTML = `<div class="dypage${pc ? ' pc' : ''}">${head}${note}${pc ? '<div id="dayJobs" aria-live="polite"></div>' : '<div id="dayWho"></div>'}<div class="dytanks">${tanks}</div>${pc ? '' : '<div id="dayJobs" aria-live="polite"></div>'}<div id="dayBoxes"></div>${moved}</div>`;
+  v.innerHTML = `<div class="dypage${pc ? ' pc' : ''}"><h1 class="vh">Home</h1>${pc ? note : ''}<div id="dayWho"></div><div class="dytanks">${tanks}</div>${pc ? '' : note + '<div id="dayJobs" aria-live="polite"></div>'}<div id="dayBoxes"></div>${moved}</div>`;
   dayRest(); lkPaint(v); v.querySelectorAll('.dytank').forEach(el => dayFish(el, homeList.find(q => q.T.id === el.dataset.id)));
   if (!pc && n > 1) daySwipe(dayLit());
   const r2 = v.querySelector('.dyrow'), s2 = v.querySelector('.dystack'); if (r2) r2.scrollLeft = left; if (s2) s2.scrollTop = down;
   if (window.scrollY !== y) window.scrollTo(0, y);
 }
 function dayRest() {   // everything around the tanks; they stay as they are, so the fish can go on eating
-  const x = homeList[homeIndex()], pc = sideMQ.matches, wide = pc || homeWide.matches, jobs = dayJobs(pc), box = $('dayTabs'), v = $('dayView'), who = $('dayWho'), left = who && who.firstElementChild ? who.firstElementChild.scrollLeft : 0;
-  if (box) { const at = [...box.children].indexOf(document.activeElement); box.innerHTML = homeList.map((q, k) => { const n = toDoN(q), on = q === x; return `<button type="button" class="${on ? 'on' : ''}" aria-pressed="${on}" onclick="dayLight('${q.T.id}')"><span>${dayName(q.T)}</span>${n ? `<b class="vh">, ${toDoSay(n)}</b>` : ''}${toDoDot(n)}</button>`; }).join(''); if (at >= 0 && box.children[at]) box.children[at].focus({preventScroll: true}); }
+  const x = homeList[homeIndex()], pc = sideMQ.matches, wide = pc || homeWide.matches, jobs = dayJobs(), v = $('dayView'), who = $('dayWho'), old = who.firstElementChild, left = old ? old.scrollLeft : 0, seen = pc && $('dayJobs') ? $('dayJobs').lastElementChild.scrollTop : 0;
   v.querySelectorAll('.dytank.small').forEach(el => { const n = toDoN(homeList.find(q => q.T.id === el.dataset.id)), c = el.querySelector('.cnt'); if (c) c.remove(); if (n) el.insertAdjacentHTML('beforeend', toDoDot(n)); });
-  $('dayJobs').className = 'dybox' + (pc ? ' dyjobs' : ' dylist'); $('dayJobs').innerHTML = pc ? jobs.length ? `<div style="--n:${Math.min(4, jobs.length)}">${jobs.map(dayCard).join('')}</div>` : `<p class="dyfree">${dayDone()}</p>` : `<h2>To do${homeList.length > 1 ? ', all tanks' : ''}</h2>${homeLine(jobs.map(a => ({...a, id: ''}))) || `<p class="hnone">${dayDone()}</p>`}`;
-  if (who) { who.className = 'dybox'; who.innerHTML = `<div class="dyff">${dayMates(x).map(({g, f, name, pic}) => `<button type="button"${f ? ` onclick="openFish('${f.id}')"` : ''}><span class="hsq">${smallFish(pic, 48)}</span><b>${name}${g.n > 1 ? ` &times;${g.n}` : ''}</b></button>`).join('')}<button type="button" class="ad" onclick="homeAddAsk('${x.T.id}', this)" aria-label="Add a fish to ${dayName(x.T)}"><span class="hsq" aria-hidden="true">+</span><b>Add</b></button></div>`; who.firstElementChild.scrollLeft = left; }
-  $('dayBoxes').className = wide ? 'dy3' : ''; $('dayBoxes').innerHTML = pc ? dayFishBox(x) + dayUpBox() + dayWaterBox() : wide ? dayUpBox() + dayWaterBox() : dayTiles();
+  const todo = `<h2>To do${homeList.length > 1 ? ', all tanks' : ''}</h2><div class="dyjl">${homeLine(jobs.map(a => ({...a, id: ''}))) || `<p class="hnone">${dayDone()}</p>`}</div>`;
+  if (!pc) { $('dayJobs').className = 'dybox dylist'; $('dayJobs').innerHTML = todo; }
+  who.className = pc ? 'dybox' : ''; who.innerHTML = pc ? dayFishRow(x) : `<div class="dyff">${dayMates(x).map(({g, f, name, pic}) => `<button type="button"${f ? ` onclick="openFish('${f.id}')"` : ''}><span class="hsq">${smallFish(pic, 62)}</span><b>${name}${g.n > 1 ? ` &times;${g.n}` : ''}</b></button>`).join('')}<button type="button" class="ad" onclick="homeAddAsk('${x.T.id}', this)" aria-label="Add a fish to ${dayName(x.T)}"><span class="hsq" aria-hidden="true">+</span><b>Add</b></button></div>`; who.firstElementChild.scrollLeft = left; dayMore();
+  $('dayBoxes').className = wide ? 'dy3' : ''; $('dayBoxes').innerHTML = pc ? `<section id="dayJobs" class="dybox dylist" aria-live="polite">${todo}</section>` + dayUpBox() + dayWaterBox() : wide ? dayUpBox() + dayWaterBox() : dayTiles();
+  if (pc) $('dayJobs').lastElementChild.scrollTop = seen;
   paintChipFish(v); navSoon();
 }
 // Adding a tank from here brings you back here, with its lamp on.
@@ -8042,28 +8072,56 @@ readHash();
 // The page is dimmed except for what a step is about. A card says what it is for: it sits next to that thing and points at it.
 // live: what can really be used during a step (true: the ringed thing itself). The rest of the page is covered.
 const TOUR_KEY = 'fishgrow.tour';
-const TOUR = [
-  {tab: 'day', spot: '.dyplus', live: true, pre: () => { const r = document.querySelector('#dayView .dyrow'); if (r) r.scrollLeft = 1e4; }, title: 'Let\'s set up your tank!', text: () => `This is Home: all your tanks, and what to do today. ${ownTanks().length || ownFish().length ? '' : 'The tank here is just an example. '}${clk('Tap')} here to add yours. A name and a size is all it needs.${homeList.length > 1 ? ' ' + clk('Tap') + ' a dark tank to turn on its lamp.' : ''}`},
+const TOUR_MAIN = [
+  {tab: 'day', spot: '.dyplus', menu: '#navAddTank', live: '.dyplus', pre: () => { const r = document.querySelector('#dayView .dyrow'); if (r) r.scrollLeft = 1e4; }, title: 'Let\'s set up your tank!', text: () => `This is Home: all your tanks, and what to do today. ${ownTanks().length || ownFish().length ? '' : 'The tank here is just an example. '}${clk('Tap')} here to add yours. A name and a size is all it needs.${homeList.length > 1 ? ' ' + clk('Tap') + ' a dark tank to turn on its lamp.' : ''}`},
   {tab: 'day', spot: '.dyff .ad', menu: '#navAddFish', live: '.dyff .ad', title: 'Now let\'s add fish!', text: () => (sideMQ.matches ? 'Click here to add your fish. All your tanks and fish stay in this menu, so you can jump to any of them.' + (matchMedia('(hover: hover)').matches ? ' Drag a fish to move it to another tank.' : '') : clk('Tap') + ' + to add your fish.') + ' We\'ll tell you how big it is now, and when it needs a bigger tank.'},
-  {tab: 'day', deep: true, get spot() { return tourMurky() ? '#dayJobs [data-j="water"]' : '#dayJobs :is(.hjob, .dyjob, .hnone, .dyfree)'; }, live: true, keep: '.dytank.on .tpfeed', title: 'What to do today', murky: true, text: () => tourMurky() ? 'Uh oh, the water is getting dirty! Change it for real, then ' + clk('tap') + ' the button and watch it clear up. Feeding time shows up here too.' : 'Feeding time, water changes, measuring: it\'s all here, for all your tanks, the most urgent on top. All done? Just ' + clk('tap') + ' the button. The little food button on the tank feeds them too.'},
-  {tab: 'tanks', spot: '.lktitle', title: 'My tanks', text: () => 'This page looks ahead, one tank at a time. These words tell you how long your fish will still fit.' + (homeList.length > 1 ? ' ' + clk('Tap') + ' a dark tank to switch.' : '')},
+  {tab: 'day', deep: true, get spot() { return tourMurky() ? '#dayJobs [data-j="water"]' : '#dayJobs :is(.hjob, .hnone)'; }, live: true, keep: '.dytank.on .tpfeed', title: 'What to do today', murky: true, text: () => tourMurky() ? 'Uh oh, the water is getting dirty! Change it for real, then ' + clk('tap') + ' the button and watch it clear up. Feeding time shows up here too.' : 'Feeding time, water changes, measuring: it\'s all here, for all your tanks, the most urgent on top. All done? Just ' + clk('tap') + ' the button. The little food button on the tank feeds them too.'},
+  {tab: 'tanks', get spot() { return `.hslide:nth-child(${homeIndex() + 1}) .lktitle`; }, live: '#homeRow .dyon', title: 'My tanks', text: () => 'This page looks ahead, one tank at a time. These words tell you how long your fish will still fit.' + (homeList.length > 1 && innerHeight > 520 ? ' ' + clk('Tap') + ' a dark tank to switch.' : '')},
   {tab: 'tanks', demo: 'tm_sl', spot: '.tmsl', live: true, title: 'Watch them grow', text: () => 'Drag this to jump ahead in time. Go on, try it! When your tank gets too small, you\'ll see how big the next one should be. The person (or hand) behind the glass shows the real size, next to your fish.'},
   {tab: 'buy', spot: '#pickName', live: true, keep: '.lktitle', tip: .9, title: 'Before you buy', text: () => `Spotted a cute fish at the shop? ${matchMedia('(pointer: fine)').matches ? 'Click' : 'Tap'} here to pick it.`},
   {tab: 'buy', demo: 'br_sl', spot: '.tmsl', live: true, title: 'See it all grown up', text: () => 'Your turn: drag this and watch it grow! You\'ll see how big it really gets, and the tank it will need.'},
   {tab: 'buy', spot: '#buySize', live: true, title: 'Got a tank already?', text: () => `${matchMedia('(pointer: fine)').matches ? 'Click' : 'Tap'} here and pick it, or type its size. We'll tell you how long your new fish will fit in it.`},
   {tab: 'fish', spot: '.subtabs', live: () => DB.fish.length > 1 ? '.subtabs, #hero' : '.subtabs', title: 'My fish', text: () => 'Every fish has its own page. See how big it is now, when it needs a bigger tank, how it will grow, and how to feed it.' + (phoneMQ.matches ? ' Got more than one? Swipe the tank to see the next.' : '')},
-  {tab: 'breed', demo: 'days', spot: '.lkmon', live: '.bhop, .lkarr', title: 'Breeding', text: () => 'Got a pregnant fish? See when her babies are coming, and when they\'re big enough to join the big tank. ' + clk('Tap') + ' the babies to see them up close. You can give each group a name.'},
   {tab: 'day', at: () => phoneMQ.matches ? $('logBtn') : $('plusBtn'), live: true, title: 'Log', text: () => 'Fed your fish? Changed the water? Open this to save it. Measure your fish now and then too, so our guesses get better. Got a new fish or tank? Add it here.'},
   {tab: 'day', at: () => [...document.querySelectorAll('.setbtn, [onclick*="setOpen"]')].find(tourVis), live: true, title: 'Settings', text: () => 'Dark or light, cm or inches, liters or gallons: open it and pick! You can watch this tour again here too.'}];
+// ----- The breeding tour: opens by itself the first time somebody goes to Breeding, and from Settings. It follows Bella from a round belly to grown babies. -----
+// make: how things stand when the step begins. done: was it tried? Then the step shows what came of it, or jumps on to the next one.
+const TOUR_BKEY = 'fishgrow.tour.breed', bellaIs = () => BDB.females[0], bellaLast = l => l[l.length - 1];
+const TOUR_BREED = [
+  {tab: 'breed', deep: true, spot: '.upcard.mv', make: () => bellaDay(0), title: 'Meet Bella', text: () => 'Her babies are on the way! The orange box says when to move her somewhere safe. The box ' + (sideMQ.matches ? 'next to' : 'below') + ' it says when to expect the babies.'},
+  {tab: 'breed', deep: true, make: () => bellaDay(1), get spot() { return tour.did ? '.lkbox' : '.card:has(#bo_belly)'; }, get live() { return !tour.did; }, done: () => bellaIs().obs.length > 1, get title() { return tour.did ? 'Saved!' : 'Check her belly'; },
+    text: () => tour.did ? `Her belly is now at ${bellaLast(bellaIs().obs).belly} of 5. Check her every few days, and you'll know when the babies are close.` : `A rounder belly and a darker spot mean babies soon. We picked 4 of 5 for you, so just ${clk('tap')} Save check.`},
+  {tab: 'breed', deep: true, make: () => bellaDay(2), spot: '.card:has(#bb_date)', live: true, done: () => bellaIs().births.some(b => b.date === todayISO()), jump: true, title: 'Nine days later: babies!', text: () => `Bella gave birth today! We filled in 30 babies. ${clk('Tap')} Save birth to add them.`},
+  {tab: 'breed', deep: true, make: () => bellaDay(3), get spot() { return tour.did ? '.upcard' : '.bhop'; }, get live() { return !tour.did; }, done: () => breedTab === 'fry', get title() { return tour.did ? 'When can they join?' : 'There they are!'; },
+    text: () => tour.did ? 'This box tells you when they\'re big enough to live with the other fish.' : `They stay in a breeder box, so bigger fish can't eat them. ${clk('Tap')} them to see them up close.`},
+  {tab: 'breed', deep: true, make: () => bellaDay(4), get spot() { return tour.did ? '.upcard' : '.card:has([id^="fr_size_"])'; }, get live() { return !tour.did; }, done: () => !!(bellaLast(bellaIs().births).lengths || []).length, get title() { return tour.did ? 'Even better' : 'Three weeks later'; },
+    text: () => tour.did ? 'Now we know how big they really are, so this date is a better guess.' : `Measure one of the babies now and then. We filled in a length, so just ${clk('tap')} Add length.`}];
+function bellaDay(k) {   // Bella at step k. Your own mothers and fry wait in bDemo, and come back when the tour closes
+  if (!bDemo) bDemo = {mine: {females: BDB.females, sel: BDB.sel, grp: BDB.grp}, n: 30}; else if (k === 3) { const b = bellaIs().births.find(q => q.date === todayISO()); if (b) bDemo.n = b.count; }
+  const ago = n => localISO(addDays(isoDate(todayISO()), -n)), set = (id, v) => { const e = $(id); if (e) e.value = v; }, B = [[[85, 30], [53, 24], [22, 36]], [[85, 30], [53, 24], [22, 36]], [[94, 30], [62, 24], [31, 36]], [[94, 30], [62, 24], [31, 36], [0, bDemo.n]], [[115, 30], [83, 24], [52, 36], [21, bDemo.n]]][k];
+  const f = {...sampleFemale(), births: B.map(([n, count]) => ({id: uid(), date: ago(n), count})), obs: [{id: uid(), date: ago([2, 2, 9, 9, 30][k]), belly: k < 2 ? 3 : 4, temp: 26, behaviour: [], note: ''}]};
+  BDB.females = [f]; BDB.sel = f.id; BDB.grp = k === 4 ? bellaLast(f.births).id : null; breedTab = k === 4 ? 'fry' : 'preg'; renderBreeding(false);
+  set('bo_belly', 4); set('bb_count', 30); if (k === 4) set('fr_size_' + BDB.grp, unit === 'cm' ? 1.4 : .6);
+}
+function bellaGone() { if (!bDemo) return; Object.assign(BDB, bDemo.mine); bDemo = null; }
+function tourBreedFirst() {   // the first time on Breeding
+  setTimeout(() => {
+    let seen = true; try { seen = !!localStorage.getItem(TOUR_BKEY); } catch (e) {}
+    if (!seen && !tour && tourLeft < 0 && !su && !popClose && curTab === 'breed' && !formOpen('breed') && !infoOpen) tourOpen(-1, TOUR_BREED);
+  }, 380);
+}
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-t="breed"]')) tourBreedFirst(); });
+let TOUR = TOUR_MAIN;   // the one that is open
 const tourVis = e => e && e.getClientRects().length > 0;
 let tour = null, tourLeft = -1;   // tour, while it is open: {el, n, from, y, pend, now, raf, last}. tourLeft: the step to go back to, after somebody went off to use something
 
-function tourOpen(at = -1) {
+function tourOpen(at = -1, which) {
   if (tour) { if (tour.away) tourResume(); return; }
+  if (which || at < 0) TOUR = which || TOUR_MAIN; const breed = TOUR === TOUR_BREED; if (breed) { try { localStorage.setItem(TOUR_BKEY, '1'); } catch (e) {} } document.documentElement.classList.toggle('btour', breed);
   tourPill(-1); if (formOpen(curTab)) { adding = addingTank = addingFemale = addingFry = false; formStep(); showTab(curTab, true); }
   const el = document.createElement('div'); el.className = 'tour'; el.id = 'tour';
   el.innerHTML = `<svg class="tourdim" aria-hidden="true"><mask id="tourmask"><rect width="100%" height="100%" fill="#fff"/><rect class="h"/><rect class="h"/><rect class="h"/></mask><rect class="d" width="100%" height="100%" mask="url(#tourmask)"/></svg><div class="tourblock"></div><i class="tourring" aria-hidden="true"></i>${tourHand()}<div class="tourbox" role="dialog" aria-labelledby="tourH" aria-describedby="tourP"></div><svg class="tourtail" aria-hidden="true"><path/><polyline/></svg>`;
-  tour = {el, n: -1, from: curTab, y: scrollY, pend: false, now: null, raf: 0, last: document.activeElement, sub: fishTab, breed: breedTab, away: false}; tmReset();
+  tour = {el, n: -1, from: curTab, y: scrollY, pend: false, now: null, raf: 0, last: document.activeElement, sub: fishTab, breed: breedTab, away: false, did: false}; tmReset();
   document.body.appendChild(el); document.body.style.overflow = 'hidden'; tour.close = () => tourShut(); popOpened(tour.close);
   el.addEventListener('click', e => {
     const b = e.target.closest('[data-go]'); if (b) { tourGo(b.dataset.go); return; }
@@ -8093,7 +8151,8 @@ function tourCheck() {   // after something was used: did it open a pop-up, or g
   const t = tour, s = TOUR[t.n]; if (!s || t.pend) return;
   if (popClose !== t.close) { t.away = true; tourRest(); t.el.hidden = true; return; }   // it comes back when that closes
   if (curTab !== s.tab || formOpen(curTab) || infoOpen) { tourPark(); return; }
-  document.body.style.overflow = 'hidden'; tourSoon();
+  document.body.style.overflow = 'hidden'; if (s.done && !t.did && s.done()) { if (s.jump) tourStep(t.n + 1); else tourStep(t.n, true); return; }
+  tourSoon();
 }
 function tourResume() {   // the pop-up has closed
   const t = tour; if (!t || !t.away || popClose !== t.close) return;
@@ -8147,7 +8206,7 @@ function tourCover(rects) {
 }
 const tourLive = () => { const s = tour && TOUR[tour.n]; if (!s || !s.live || tour.pend) return []; const q = typeof s.live === 'function' ? s.live() : s.live, v = $(s.tab + 'View');
   return (q === true ? [s.at ? s.at() : v.querySelector(s.spot)] : [...v.querySelectorAll(q), ...(s.menu ? [document.querySelector(s.menu)] : [])]).filter(tourVis); };
-// ----- The little shows: a hand drags the slider, the growth line draws itself, the days count up -----
+// ----- The little show: a hand drags the slider -----
 const tourKnob = () => 23;   // half as wide as the knob
 function tourSet(sl, p) { const v = String(Math.round(Math.max(0, Math.min(1, p)) * sl.max)); if (sl.value !== v) { sl.value = v; sl.dispatchEvent(new Event('input')); } }
 const TOUR_HAND = ['....kk......', '...kwwk.....', '...kwwk.....', '...kwwk.....', '...kwwkkk...', '...kwwkwwkk.', '.kkkwwkwwkwk', 'kwwkwwwwwwwk', 'kwwwwwwwwwwk', '.kwwwwwwwwwk', '..kwwwwwwwwk', '..kwwwwwwwk.', '...kwwwwwwk.', '...kkkkkkkk.'];
@@ -8159,11 +8218,6 @@ function tourRest() {   // the show stops: the step is left, or somebody takes t
 function tourShow(n) {
   const t = tour, s = TOUR[n]; tourRest(); if (!s || !s.demo) return;
   const on = () => tour === t && t.n === n, calm = calmMQ.matches;
-  if (s.demo === 'days') {   // counts up to the day she is on
-    const b = [...document.querySelectorAll('#breedView .lkmon b')].find(tourVis), full = b && b.textContent, to = parseInt(full, 10); if (!b || calm || String(to) !== full.trim() || to < 2) return;
-    const t0 = performance.now() + 500; t.undo = () => { b.textContent = full; }; b.textContent = '1';
-    const step = () => { if (!on() || !b.isConnected) return; const p = Math.min(1, Math.max(0, performance.now() - t0) / Math.min(1800, 200 + to * 90)); b.textContent = Math.max(1, Math.round(to * (1 - (1 - p) ** 2))); t.show = p < 1 ? requestAnimationFrame(step) : 0; }; t.show = requestAnimationFrame(step); return;
-  }
   const first = $(s.demo); if (!first || first.closest('.tmsl[hidden]')) return;
   if (s.demo === 'br_sl') { tmStop(); const v = first.value; t.back = () => { const sl = $('br_sl'); if (sl && curTab === 'buy') { sl.value = v; tmRefresh(true); } }; }   // your own spot on the slider comes back afterwards
   if (calm) { tourSet(first, 1); return; }
@@ -8190,9 +8244,10 @@ function tourKey(e) {
   e.stopPropagation();
 }
 function tourGo(k) {
-  if (k === 'skip' && tour.n < TOUR.length && tourMade().length) k = 'ask';   // an example is still there: ask about it first
+  if (k === 'skip' && TOUR === TOUR_MAIN && tour.n < TOUR.length && tourMade().length) k = 'ask';   // an example is still there: ask about it first
   if (k === 'ask') tourStep(TOUR.length); else if (k === 'tidy') { tourTidy(); tourStep(TOUR.length); } else if (k === 'keep') { tourEx = []; tourStep(TOUR.length); }
   else if (k === 'next') tourStep(tour.n + 1); else if (k === 'back') { if (tour.n >= 0) tourStep(tour.n - 1); }
+  else if (k === 'mum' || k === 'babies') { tourShut(); popDone(); showTab('breed'); window.scrollTo(0, 0); if (k === 'mum' && !addingFemale) toggleAddFemale(); if (k === 'babies' && !addingFry) toggleAddFry(); }
   else { tourShut(); popDone(); if (k === 'buy' || k === 'fish') { showTab(k); window.scrollTo(0, 0); if (k === 'fish' && !adding) toggleAdd(); } }
 }
 // ----- The step about jobs starts with dirty water, so that it clears when the water is changed -----
@@ -8211,13 +8266,13 @@ function tourClean(t) {   // leaving the step: the water as it was, or clear whe
 }
 function tourBack() { const t = tour; if (t.back) t.back(); t.back = null; }
 function tourEnd(t) {
-  tourRest(); tourClean(t); t.back = null; tour = null; cancelAnimationFrame(t.raf); t.el.remove(); document.body.style.overflow = ''; document.removeEventListener('keydown', tourKey, true); removeEventListener('resize', tourSoon);
+  tourRest(); tourClean(t); bellaGone(); document.documentElement.classList.remove('btour'); t.back = null; tour = null; cancelAnimationFrame(t.raf); t.el.remove(); document.body.style.overflow = ''; document.removeEventListener('keydown', tourKey, true); removeEventListener('resize', tourSoon);
   document.removeEventListener('pointerdown', tourUse, true); document.removeEventListener('click', tourLeave, true); document.removeEventListener('click', tourUsed); document.removeEventListener('input', tourInput);
   try { localStorage.setItem(TOUR_KEY, '1'); } catch (e) {}
 }
 function tourShut() {
   const t = tour; if (!t) return; tourRest(); tourBack();
-  const drawn = curTab === 'fish' && fishTab !== t.sub || curTab === 'breed' && breedTab !== t.breed; fishTab = t.sub; breedTab = t.breed; tmReset(); tourEnd(t);
+  const drawn = curTab === 'breed' && !!bDemo || curTab === 'fish' && fishTab !== t.sub || curTab === 'breed' && breedTab !== t.breed; fishTab = t.sub; breedTab = t.breed; tmReset(); tourEnd(t);
   if (curTab !== t.from || t.pend || drawn) showTab(t.from, true);
   window.scrollTo(0, t.y); if (t.last && t.last.isConnected && t.last !== document.body) t.last.focus({preventScroll: true});
 }
@@ -8226,12 +8281,17 @@ function tourTank() {
   const sp = SP.find(s => s.id === 'red-tail-catfish'), n = cm => unit === 'cm' ? `${Math.round(cm)} cm` : `${Math.round(cm / 2.54)} in`;
   return `<div class="tourtank" aria-hidden="true">${lkArt('look')}<div class="tourfish">${lkFish(sp.id, 210)}</div><span class="a">${n(7)} in the shop</span><span class="b">${n(sp.L_inf_cm)} grown up</span></div>`;
 }
-function tourStep(n) {
-  const t = tour, s = TOUR[n], box = t.el.querySelector('.tourbox'), own = ownFish().length || ownTanks().length; tourRest(); tourBack(); tourClean(t); t.n = n; tmReset(); tourCover([]);
+const tourFamily = () => `<div class="tourtank" aria-hidden="true">${lkArt('look')}<div class="tourfam">${lkFish(herPic({speciesId: 'guppy'}), 150)}<span>${[0, 1, 2, 3, 4].map(() => lkFish('fry', 27)).join('')}</span></div></div>`;
+function tourStep(n, did = false) {   // did: the same step, now that it was tried
+  const t = tour, s = TOUR[n], box = t.el.querySelector('.tourbox'), own = ownFish().length || ownTanks().length; tourRest(); tourBack(); tourClean(t); t.n = n; t.did = did; tmReset(); const breed = TOUR === TOUR_BREED, make = () => { if (s && s.make && !did) s.make(); }; tourCover([]);
   const draw = () => {
     t.el.classList.toggle('mid', !s); box.scrollTop = 0;
     box.innerHTML = s ? `<div class="tourtop"><h2 id="tourH" tabindex="-1">${s.title}</h2><button type="button" class="tourskip" data-go="skip">Skip tour</button></div><p id="tourP">${s.text()}</p>
         <div class="tourgo"><button type="button" class="btn" data-go="back">Back</button><span class="tourdots" role="img" aria-label="Step ${n + 1} of ${TOUR.length}">${TOUR.map((x, i) => `<i${i === n ? ' class="on"' : ''}></i>`).join('')}</span><button type="button" class="btn primary" data-go="next">Next</button></div>`
+      : breed && n < 0 ? `${tourFamily()}<h2 id="tourH" tabindex="-1">Breeding fish? Meet Bella!</h2><p id="tourP">She's a guppy with babies on the way. Follow her from a round belly to grown babies, it only takes a minute.${hasOwn(BDB.females) ? ' Your own fish stay just as they are.' : ''}</p>
+        <div class="tourend"><button type="button" class="btn primary" data-go="next">Show me</button><button type="button" class="btn" data-go="skip">No thanks</button></div>`
+      : breed ? `<h2 id="tourH" tabindex="-1">Now it's your turn!</h2><p id="tourP">Bella was just an example. Do you have a mom fish, or babies already? Got a betta? Those lay eggs, so you log the day they spawn instead. You can see this again in Settings.</p>
+        <div class="tourend"><button type="button" class="btn primary" data-go="mum">Add a mom fish</button><button type="button" class="btn" data-go="babies">Add babies</button><button type="button" class="btn" data-go="skip">${hasOwn(bDemo ? bDemo.mine.females : BDB.females) ? 'Done' : 'Just look around'}</button></div>`
       : n < 0 ? `${tourTank()}<h2 id="tourH" tabindex="-1">Welcome to TankGrowth</h2><p id="tourP">That tiny fish at the shop can get huge! We'll show you how big, how fast, and when it needs a bigger tank.</p>
         <div class="tourend"><button type="button" class="btn primary" data-go="next">Show me around</button><button type="button" class="btn" data-go="skip">Skip</button></div>`
       : tourMade().length ? `<h2 id="tourH" tabindex="-1">That's it, you're all set!</h2><p id="tourP">Keep ${homeNames(tourMade().filter((x, i, l) => l.findIndex(y => y.name === x.name) === i))}, or was that just for practice?</p>
@@ -8243,8 +8303,8 @@ function tourStep(n) {
   };
   draw();
   const to = s ? s.tab : t.from, sub = to === 'fish' ? s ? 'home' : t.sub : null;
-  const show = () => { if (tour !== t || t.n !== n) return; t.pend = false; if (sub) fishTab = sub; showTab(to, true); window.scrollTo(0, 0); navDraw(); tourDirty(); tourFit(true); tourShow(n); };
-  if (to !== curTab || t.pend || sub && fishTab !== sub) { t.pend = true; if (to === curTab) show(); else tankLeave(to, show); } else { tourDirty(); tourFit(true); tourShow(n); }
+  const show = () => { if (tour !== t || t.n !== n) return; t.pend = false; if (sub) fishTab = sub; showTab(to, true); window.scrollTo(0, 0); make(); navDraw(); tourDirty(); tourFit(true); tourShow(n); };
+  if (to !== curTab || t.pend || sub && fishTab !== sub) { t.pend = true; if (to === curTab) show(); else tankLeave(to, show); } else { make(); tourDirty(); tourFit(true); tourShow(n); }
 }
 // Where the clear parts go: the tank of the page, its button in the menu, and the thing the step is about.
 function tourFit(glide) {
@@ -8298,7 +8358,7 @@ function tourFit(glide) {
   tourMove([page, nav, spot], glide);
   tourCover(tourLive().map(e => { const r = e.getBoundingClientRect(); return {x: r.x, y: r.y, w: r.width, h: r.height}; }));
 }
-function tourSoon() { tourFit(); setTimeout(tourFit, 60); setTimeout(tourFit, 300); }   // the page may still be redrawing itself for its new size
+function tourSoon() { tourFit(); setTimeout(tourFit, 60); setTimeout(tourFit, 300); setTimeout(tourFit, 800); }   // the page may still be redrawing itself for its new size
 function tourMove(to, glide) {   // the clear parts slide to their next place
   const t = tour, h = [...t.el.querySelectorAll('.tourdim .h')], ring = t.el.querySelector('.tourring'), rx = [0, 24, 20];
   const mid = r => ({x: r.x + r.w / 2, y: r.y + r.h / 2, w: 0, h: 0}), was = t.now || [null, null, null];
@@ -8430,7 +8490,7 @@ function suSaveBreed() {
   const {sp, kind, name} = su.breed, f = {id: uid(), name: '', ...(kind === 'mum' ? suMum() : suFry())}, base = suBreedName(sp); if (!hasOwn(BDB.females)) BDB.females = [];
   f.name = name.trim() || mumName(kind === 'mum' ? base : base + ' fry'); if (kind === 'mum') { linkMum(f, null, 0); homeSel = 'f:' + f.fishId; DB.sel = f.fishId; }
   BDB.females.push(f); BDB.sel = f.id; BDB.grp = kind === 'fry' ? f.births[0].id : null; breedTab = kind === 'mum' ? 'preg' : 'fry'; tkMem.fk = null; save(); saveT(); saveB(); suSeen();
-  su.then = () => { showTab('breed'); window.scrollTo(0, 0); }; suTo('done');
+  su.then = () => { showTab('breed'); window.scrollTo(0, 0); tourBreedFirst(); }; suTo('done');
 }
 function suCount(d) { const e = $('su_count'); e.value = Math.max(1, Math.min(999, fishCount(e.value) + d)); e.dispatchEvent(new Event('input', {bubbles: true})); }
 const suNick = () => su.el.querySelectorAll('[data-su=nick]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === su.name));

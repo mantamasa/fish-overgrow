@@ -114,7 +114,7 @@ function suSaveBreed() {
   const {sp, kind, name} = su.breed, f = {id: uid(), name: '', ...(kind === 'mum' ? suMum() : suFry())}, base = suBreedName(sp); if (!hasOwn(BDB.females)) BDB.females = [];
   f.name = name.trim() || mumName(kind === 'mum' ? base : base + ' fry'); if (kind === 'mum') { linkMum(f, null, 0); homeSel = 'f:' + f.fishId; DB.sel = f.fishId; }
   BDB.females.push(f); BDB.sel = f.id; BDB.grp = kind === 'fry' ? f.births[0].id : null; breedTab = kind === 'mum' ? 'preg' : 'fry'; tkMem.fk = null; save(); saveT(); saveB(); suSeen();
-  su.then = () => { showTab('breed'); window.scrollTo(0, 0); }; suTo('done');
+  su.then = () => { showTab('breed'); window.scrollTo(0, 0); tourBreedFirst(); }; suTo('done');
 }
 function suCount(d) { const e = $('su_count'); e.value = Math.max(1, Math.min(999, fishCount(e.value) + d)); e.dispatchEvent(new Event('input', {bubbles: true})); }
 const suNick = () => su.el.querySelectorAll('[data-su=nick]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === su.name));

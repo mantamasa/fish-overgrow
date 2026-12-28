@@ -10,12 +10,12 @@ const dayLasts = x => x.M.gs.length ? homeLasts(x) : null;   // months until thi
 const dayMonth = m => dateTxt(homeUntil(m), {month: 'short', year: 'numeric'});
 
 // ----- What there is to do, in all tanks -----
-// Everything for today, and then what comes next, so that the row on a computer is full.
-function dayJobs(wide) {
+// Everything for today, and then what comes next.
+function dayJobs() {
   const all = homeList.flatMap(x => homeAgenda(x).map(a => ({...a, x}))).filter((a, i, l) => !a.anyTank || l.findIndex(b => b.go === a.go && b.title === a.title) === i)
     .filter(a => a.pic !== 'tank' || a.big).sort((a, b) => a.t - b.t || !!b.word - !!a.word || a.p - b.p);   // a bigger tank for later has its own box
   const today = isoDate(todayISO()), now = all.filter(a => a.word || a.day), days = a => (a.t - today) / DAY, later = all.filter(a => !now.includes(a) && days(a) < (a.pic === 'fry' ? 31 : 8));
-  return [...now, ...later.slice(0, wide ? (4 - now.length % 4) % 4 || (now.length ? 0 : 4) : Math.max(1, 4 - now.length))].map(a => {
+  return [...now, ...later.slice(0, Math.max(1, 4 - now.length))].map(a => {
     const id = a.x.T.id, one = homeList.length === 1, sub = one || a.pic === 'fry' ? a.sub : dayName(a.x.T);
     return {...a, sub, go: a.pic === 'feed' ? `dayFed('${id}')` : a.pic === 'water' ? `dayWater('${id}')` : a.pic === 'tank' ? `dayPlan('${id}')` : a.go};
   });
@@ -27,7 +27,6 @@ function dayFold(id) {   // the water changes of a tank, on My tanks
   if (id.startsWith('f:')) { navTank(id); return; }
   openTank(id); tankFold('water'); const e = $('fold_water'); if (e) window.scrollTo({top: e.getBoundingClientRect().top + scrollY - 90, behavior: calmMQ.matches ? 'auto' : 'smooth'});
 }
-const dayCard = a => `<div class="dyjob${a.big ? ' big' : a.word ? ' hot' : ''}" data-j="${a.pic}">${a.big ? WARN_PIC : dayPic(a.pic, 32)}<span class="tx"><b>${a.title}</b><small>${homeDay(a)}, ${a.pic === 'fry' || homeList.length > 1 ? a.sub : a.sub.charAt(0).toLowerCase() + a.sub.slice(1)}</small></span>${a.act ? `<button type="button" class="do" onclick="${a.go}" aria-label="${a.act}: ${a.title}">${a.act}</button>` : ''}</div>`;
 const dayDone = () => homeList.some(x => x.M.gs.length) ? 'All done for now. Enjoy your fish!' : 'Nothing to do yet. Add a fish to get started.';
 
 // ----- The tanks -----
@@ -62,15 +61,36 @@ function daySwipe(el) {   // on a phone: a swipe over the big tank goes to the n
 
 // ----- The boxes -----
 const dayMates = ({T, M}) => M.gs.map(g => ({g, f: fishOf(g, T), name: esc(g.linked ? g.linked.name : g.sp.name), pic: iconOf(g.sp, g.at(0), g.sex)}));
-function dayFishBox(x) {   // who lives in the tank with the lamp on: how far they have grown, and when they eat
-  const list = dayMates(x), many = list.length > 3;
+function dayFishRow(x) {   // computers, above the tanks: who lives in the tank with the lamp on: how far they have grown, and when they eat
+  const list = dayMates(x);
   const row = ({g, f, name, pic}) => {
     const now = g.at(0), d = f && feeding(f), eats = !d ? '' : d.next === 'Not set' ? `<button type="button" class="linkbtn" onclick="openFish('${f.id}'); setFishTab('care')">Set feeding days</button>` : `<small class="e">${d.next === 'Done' ? 'Fed today' : d.next === 'Today' ? 'Eats today' : d.next === 'Tomorrow' ? 'Eats tomorrow' : `Eats ${d.next.toLowerCase()}`}</small>`;
-    return `<div class="dyfi"><span class="hsq">${smallFish(pic, many ? 44 : 56)}</span><div class="tx"><button type="button" class="nm"${f ? ` onclick="openFish('${f.id}')"` : ''}>${name}${g.n > 1 ? ` &times;${g.n}` : ''}</button><small>${fl(now)} of ${fl(Math.max(now, g.cur.Linf))}${wideWord(g.sp)}</small><u aria-hidden="true"><i style="width:${Math.round(Math.min(1, now / g.cur.Linf) * 100)}%"></i></u>${eats}</div></div>`; };
-  return `<section class="dybox dyfish${many ? ' many' : ''}"><h2><span>Fish in ${dayName(x.T)}</span>${list.length ? `<button type="button" onclick="dayAll()">See all</button>` : ''}</h2>${list.length ? `<div class="dyl">${list.map(row).join('')}</div>` : `<div class="dynone"><p>Nobody lives here yet.</p><button type="button" class="btn primary" onclick="homeAddAsk('${x.T.id}', this)">Add a fish</button></div>`}</section>`;
+    return `<div class="dyfi"><span class="hsq">${smallFish(pic, 72)}</span><div class="tx"><button type="button" class="nm"${f ? ` onclick="openFish('${f.id}')"` : ''}>${name}${g.n > 1 ? ` &times;${g.n}` : ''}</button><small>${fl(now)} of ${fl(Math.max(now, g.cur.Linf))}${wideWord(g.sp)}</small><u aria-hidden="true"><i style="width:${Math.round(Math.min(1, now / g.cur.Linf) * 100)}%"></i></u>${eats}</div></div>`; };
+  const add = `<button type="button" class="dyfadd" onclick="homeAddAsk('${x.T.id}', this)" aria-label="Add a fish to ${dayName(x.T)}"><i aria-hidden="true">+</i>${list.length ? 'Add' : 'Add a fish'}</button>`;
+  return list.length ? `<div class="dyfl" role="group" aria-label="Fish in ${dayName(x.T)}">${list.map(row).join('')}${add}</div>` : `<div class="dyfl none"><p>Nobody lives in ${dayName(x.T)} yet.</p>${add}</div>`;
 }
-const dayAll = () => { const f = dayMates(homeList[homeIndex()]).find(m => m.f); if (f) openFish(f.f.id); else showTab('fish'); };
 // Water changes: the three weeks around today. The past shows what you logged, the rest when the next ones are due.
+// The row of fish fades out where there are more of them.
+function dayMore() { const row = $('dayWho') && $('dayWho').firstElementChild; if (!row) return; const end = row.scrollWidth - row.clientWidth; row.classList.toggle('fr', row.scrollLeft < end - 2); row.classList.toggle('fl', row.scrollLeft > 2); }
+addEventListener('resize', dayMore);
+// On a computer that row goes sideways: with the mouse wheel, or by dragging it.
+{
+  const v = $('dayView'); let drag = null, held = false;
+  v.addEventListener('scroll', e => { if (e.target.parentElement && e.target.parentElement.id === 'dayWho') dayMore(); }, true);
+  v.addEventListener('wheel', e => {
+    const row = e.target.closest('.dyfl'); if (!row || e.ctrlKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
+    const was = row.scrollLeft, end = row.scrollWidth - row.clientWidth; if (e.deltaY > 0 ? was >= end - 1 : was < 1) return;   // at its end the page scrolls on
+    e.preventDefault(); row.scrollLeft = was + e.deltaY * (e.deltaMode ? 34 : 1);
+  }, {passive: false});
+  v.addEventListener('pointerdown', e => { held = false; const row = e.target.closest('.dyfl'); drag = row && e.pointerType === 'mouse' && !e.button && row.scrollWidth > row.clientWidth + 1 ? {row, x: e.clientX, left: row.scrollLeft} : null; });
+  addEventListener('pointermove', e => {
+    if (!drag) return; if (!(e.buttons & 1)) { drag.row.classList.remove('held'); drag = null; return; } const dx = e.clientX - drag.x; if (!held && Math.abs(dx) < 6) return;
+    if (!held) { held = true; drag.row.classList.add('held'); } drag.row.scrollLeft = drag.left - dx;
+  });
+  addEventListener('pointerup', () => { if (drag) drag.row.classList.remove('held'); drag = null; if (held) setTimeout(() => { held = false; }); });
+  v.addEventListener('click', e => { if (held) { e.preventDefault(); e.stopPropagation(); held = false; } }, true);   // letting go is not a click
+  v.addEventListener('dragstart', e => { if (e.target.closest('.dyfl')) e.preventDefault(); });
+}
 const dayWet = () => homeList.filter(x => !x.T.loose).map(x => ({x, w: waterState(x.T)})).filter(q => q.w.last);
 const dayNames = n => (n.length > 2 ? [n[0], `+${n.length - 1} more`] : n.length > 1 || n[0].length < 8 ? n : [n[0].split(' ')[0], n[0].split(' ').slice(1).join(' ')]).filter(Boolean).map(w => `<s>${w}</s>`).join('');   // the tanks on one day, in two short lines
 function dayWaterBox() {
@@ -105,24 +125,24 @@ function renderDay() {
   const v = $('dayView'); if (!v || v.classList.contains('hidden')) return;
   settle(v); feedStop(); const y = window.scrollY, row = v.querySelector('.dyrow'), left = row ? row.scrollLeft : 0, stack = v.querySelector('.dystack'), down = stack ? stack.scrollTop : 0;
   homeFill(); homeStay = true; const i = homeIndex(), x = homeList[i], pc = sideMQ.matches, sample = isSample(homeList[0].T), n = homeList.length, rest = homeList.map((q, k) => [q, k]).filter(([q]) => q !== x);
-  const head = `<header class="dyhead"><div><h1>Home</h1><p>${dateTxt(new Date(), {weekday: 'long', month: 'long', day: 'numeric'})}</p></div>${pc ? '<div class="htabrow"><div class="htabs" id="dayTabs" role="group" aria-label="Choose a tank"></div><button type="button" class="tadd dyplus" onclick="dayAddTank()" aria-label="Add a tank">+</button></div>' : ''}</header>`;
   const note = sample ? `<p class="samplenote">These are sample tanks so you can look around.</p>` : '', moved = sample ? `<div class="dymoved"><p class="samplenote moved">Used this app on another phone or at its old address? Tap Export data there, then Import data here.</p><div class="row fishfoot">${dataButtons()}</div></div>` : '';
   const plus = `<button type="button" class="dynew dyplus" onclick="dayAddTank()"><i aria-hidden="true">+</i><span>Add a tank</span></button>`;
   const tanks = !pc ? `${dayTank(x, i)}${rest.length ? `<div class="dyrow${rest.length === 1 ? ' two' : ''}" role="group" aria-label="Your other tanks">${rest.map(([q, k]) => dayTank(q, k, true)).join('')}${plus}</div>` : `<div class="dyone">${plus}</div>`}`
     : n === 1 ? `<div class="dypair one">${dayTank(x, i)}</div>` : n === 2 ? `<div class="dypair l${i + 1}">${homeList.map((q, k) => dayTank(q, k)).join('')}</div>` : `<div class="dypair l1">${dayTank(x, i)}<div class="dystack${n > 3 ? ' far' : ''}" role="group" aria-label="Your other tanks">${rest.map(([q, k]) => dayTank(q, k, true)).join('')}</div></div>`;
-  v.innerHTML = `<div class="dypage${pc ? ' pc' : ''}">${head}${note}${pc ? '<div id="dayJobs" aria-live="polite"></div>' : '<div id="dayWho"></div>'}<div class="dytanks">${tanks}</div>${pc ? '' : '<div id="dayJobs" aria-live="polite"></div>'}<div id="dayBoxes"></div>${moved}</div>`;
+  v.innerHTML = `<div class="dypage${pc ? ' pc' : ''}"><h1 class="vh">Home</h1>${pc ? note : ''}<div id="dayWho"></div><div class="dytanks">${tanks}</div>${pc ? '' : note + '<div id="dayJobs" aria-live="polite"></div>'}<div id="dayBoxes"></div>${moved}</div>`;
   dayRest(); lkPaint(v); v.querySelectorAll('.dytank').forEach(el => dayFish(el, homeList.find(q => q.T.id === el.dataset.id)));
   if (!pc && n > 1) daySwipe(dayLit());
   const r2 = v.querySelector('.dyrow'), s2 = v.querySelector('.dystack'); if (r2) r2.scrollLeft = left; if (s2) s2.scrollTop = down;
   if (window.scrollY !== y) window.scrollTo(0, y);
 }
 function dayRest() {   // everything around the tanks; they stay as they are, so the fish can go on eating
-  const x = homeList[homeIndex()], pc = sideMQ.matches, wide = pc || homeWide.matches, jobs = dayJobs(pc), box = $('dayTabs'), v = $('dayView'), who = $('dayWho'), left = who && who.firstElementChild ? who.firstElementChild.scrollLeft : 0;
-  if (box) { const at = [...box.children].indexOf(document.activeElement); box.innerHTML = homeList.map((q, k) => { const n = toDoN(q), on = q === x; return `<button type="button" class="${on ? 'on' : ''}" aria-pressed="${on}" onclick="dayLight('${q.T.id}')"><span>${dayName(q.T)}</span>${n ? `<b class="vh">, ${toDoSay(n)}</b>` : ''}${toDoDot(n)}</button>`; }).join(''); if (at >= 0 && box.children[at]) box.children[at].focus({preventScroll: true}); }
+  const x = homeList[homeIndex()], pc = sideMQ.matches, wide = pc || homeWide.matches, jobs = dayJobs(), v = $('dayView'), who = $('dayWho'), old = who.firstElementChild, left = old ? old.scrollLeft : 0, seen = pc && $('dayJobs') ? $('dayJobs').lastElementChild.scrollTop : 0;
   v.querySelectorAll('.dytank.small').forEach(el => { const n = toDoN(homeList.find(q => q.T.id === el.dataset.id)), c = el.querySelector('.cnt'); if (c) c.remove(); if (n) el.insertAdjacentHTML('beforeend', toDoDot(n)); });
-  $('dayJobs').className = 'dybox' + (pc ? ' dyjobs' : ' dylist'); $('dayJobs').innerHTML = pc ? jobs.length ? `<div style="--n:${Math.min(4, jobs.length)}">${jobs.map(dayCard).join('')}</div>` : `<p class="dyfree">${dayDone()}</p>` : `<h2>To do${homeList.length > 1 ? ', all tanks' : ''}</h2>${homeLine(jobs.map(a => ({...a, id: ''}))) || `<p class="hnone">${dayDone()}</p>`}`;
-  if (who) { who.className = 'dybox'; who.innerHTML = `<div class="dyff">${dayMates(x).map(({g, f, name, pic}) => `<button type="button"${f ? ` onclick="openFish('${f.id}')"` : ''}><span class="hsq">${smallFish(pic, 48)}</span><b>${name}${g.n > 1 ? ` &times;${g.n}` : ''}</b></button>`).join('')}<button type="button" class="ad" onclick="homeAddAsk('${x.T.id}', this)" aria-label="Add a fish to ${dayName(x.T)}"><span class="hsq" aria-hidden="true">+</span><b>Add</b></button></div>`; who.firstElementChild.scrollLeft = left; }
-  $('dayBoxes').className = wide ? 'dy3' : ''; $('dayBoxes').innerHTML = pc ? dayFishBox(x) + dayUpBox() + dayWaterBox() : wide ? dayUpBox() + dayWaterBox() : dayTiles();
+  const todo = `<h2>To do${homeList.length > 1 ? ', all tanks' : ''}</h2><div class="dyjl">${homeLine(jobs.map(a => ({...a, id: ''}))) || `<p class="hnone">${dayDone()}</p>`}</div>`;
+  if (!pc) { $('dayJobs').className = 'dybox dylist'; $('dayJobs').innerHTML = todo; }
+  who.className = pc ? 'dybox' : ''; who.innerHTML = pc ? dayFishRow(x) : `<div class="dyff">${dayMates(x).map(({g, f, name, pic}) => `<button type="button"${f ? ` onclick="openFish('${f.id}')"` : ''}><span class="hsq">${smallFish(pic, 62)}</span><b>${name}${g.n > 1 ? ` &times;${g.n}` : ''}</b></button>`).join('')}<button type="button" class="ad" onclick="homeAddAsk('${x.T.id}', this)" aria-label="Add a fish to ${dayName(x.T)}"><span class="hsq" aria-hidden="true">+</span><b>Add</b></button></div>`; who.firstElementChild.scrollLeft = left; dayMore();
+  $('dayBoxes').className = wide ? 'dy3' : ''; $('dayBoxes').innerHTML = pc ? `<section id="dayJobs" class="dybox dylist" aria-live="polite">${todo}</section>` + dayUpBox() + dayWaterBox() : wide ? dayUpBox() + dayWaterBox() : dayTiles();
+  if (pc) $('dayJobs').lastElementChild.scrollTop = seen;
   paintChipFish(v); navSoon();
 }
 // Adding a tank from here brings you back here, with its lamp on.

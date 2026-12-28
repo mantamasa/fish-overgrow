@@ -187,6 +187,7 @@ function setOpen(from) {
       <div class="langs" id="langList" hidden>${LANGS.map(([cc, code, name], i) => `<button type="button" class="${i ? '' : 'on'}" ${i ? 'disabled' : 'aria-pressed="true"'} aria-label="${name}${i ? ', coming soon' : ''}" title="${name}">${flag(cc)}${code}</button>`).join('')}<small>More languages are coming soon</small></div></div>
     <div class="setrow data"><span>Your data<small>Saved only in this browser</small></span><div class="row">${dataButtons()}</div></div>
     <div class="setrow"><span>New here?<small>See what each page is for</small></span><button type="button" class="btn small" id="setTour">Show the tour</button></div>
+    <div class="setrow"><span>Breeding fish?<small>Follow a mom and her babies</small></span><button type="button" class="btn small" id="setBTour">Breeding tour</button></div>
     <div class="setrow"><span>Setup guide<small>Add a tank, fish or breeding group</small></span><button type="button" class="btn small" id="setSetup">Open it</button></div></div>`;
   document.body.appendChild(box);
   const row = $('unitRow'), wasHidden = row.classList.contains('hidden'), mark = () => box.querySelectorAll('#setTheme button').forEach(b => { const on = (b.dataset.m === 'dark') === dark(); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
@@ -201,6 +202,7 @@ function setOpen(from) {
   $('setLang').addEventListener('click', () => { langs($('langList').hidden); if (!$('langList').hidden) $('langList').scrollIntoView({block: 'nearest'}); });
   $('langList').addEventListener('click', e => { if (e.target.closest('button:not(:disabled)')) { langs(false); $('setLang').focus({preventScroll: true}); } });
   $('setTour').addEventListener('click', () => { from = null; close(); tourOpen(); });
+  $('setBTour').addEventListener('click', () => { from = null; close(); tourOpen(-1, TOUR_BREED); });
   $('setSetup').addEventListener('click', () => { from = null; close(); setupOpen(true); });
   $('setTheme').addEventListener('click', e => { const m = e.target.dataset.m; if (m && (m === 'dark') !== dark()) { toggleTheme(); mark(); } });
   document.addEventListener('keydown', key); popOpened(shut); box.firstChild.focus({preventScroll: true});
