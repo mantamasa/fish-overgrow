@@ -2308,7 +2308,7 @@ function buyStep(id, d) {
 }
 const shortTn = t => tn(t).replace(/ (\(|custom).*$/, '');   // "454 L", without the note behind it
 const yearsTxt = m => m < 1 ? 'Now' : m < 24 ? `${Math.round(m)} month${Math.round(m) === 1 ? '' : 's'}` : `${(m / 12).toFixed(1).replace(/\.0$/, '')} years`;
-let BUY = null, upCtx = null;   // BUY: what the page is showing. upCtx: what the cards of "Your tanks, in order" draw
+let BUY = null, upCtx = null;   // BUY: what the page is showing. upCtx: what the cards of "Upgrade path" draw
 let BT = null, buyGrown = '';   // the tank picked for this fish: {id} one of yours, {c} a size typed in, or null for the one the app suggests. buyGrown: the fish and tank that have grown by themselves already
 function buyTank() {
   if (!BT) return null; if (BT.c) return {tank: customTank(BT.c)};
@@ -2426,7 +2426,7 @@ function render() {
   const fact = (k, val) => `<div><dt>${k}</dt><dd>${val}</dd></div>`;
   out.innerHTML = `
     ${beyond ? megaCard(n, O && O.mates, {gal: needGal, cost: upgradeCost ? usd(upgradeCost) + '+' : 'Custom built', weight: vunit === 'L' ? `${(Math.round(needGal * L_PER_GAL / 100) * 100).toLocaleString('en-US')} kg` : `${(Math.round(needGal * 8.34 / 100) * 100).toLocaleString('en-US')} lb`}) : `<div class="lkgo bynote ${say[2] || ''}"><span><b>${say[0]}</b><small>${say[1]}</small></span></div>`}
-    <div class="bytanks"><h2>Your tanks, in order</h2>${tankSteps(upCtx)}
+    <div class="bytanks"><h2>Upgrade path</h2>${tankSteps(upCtx)}
       <p class="hint">${O ? O.mates ? 'The bigger tanks have room for the fish you have too. ' : '' : P.steps.length > 1 ? 'The first tank is a suggested starter. You can skip it and buy the last one straight away. ' : ''}${P.steps.length > 1 ? 'The date on each arrow is when to move up. ' : ''}Fish are drawn at the size they will be when you outgrow that tank.</p></div>
     <div class="card bychart"><h2>How fast it grows</h2>${chart(P, sp, T, 'Buy', !sideMQ.matches ? 0 : ownTanks().some(t => t.fish.length) ? 1 : 2)}<p class="hint">The pale band shows slower to faster growth.</p></div>
     <div class="card notes byabout"><h2>About this species</h2><p class="sci">${esc(sciShort(sp))}</p>
@@ -2482,8 +2482,8 @@ function groupPic(M, m, w, h, px) {
 }
 function planCards(T, M, P = groupPlan(T, M)) {   // the plan of a tank on My tanks; nothing to show if it is big enough for life
   if (!M.gs.length || M.outgrown === null) return '';
-  return `<div class="bytanks" id="homePlan"><h2>Your tanks, in order</h2>${tankSteps({P, G: M, mega: P.mega, mine: true})}
-    <p class="hint">${M.gs.length === 1 && M.gs[0].n === 1 ? 'It is' : 'They are'} drawn at the size ${M.gs.length === 1 && M.gs[0].n === 1 ? 'it' : 'they'} will be when that tank is outgrown.</p></div>`;
+  return `<div class="bytanks" id="homePlan"><h2>Upgrade path</h2>${tankSteps({P, G: M, mega: P.mega, mine: true})}
+    <p class="hint">${M.gs.length === 1 && M.gs[0].n === 1 ? 'It is' : 'They are'} drawn at the size ${M.gs.length === 1 && M.gs[0].n === 1 ? 'it' : 'they'} will be when that tank is outgrown.${M.need(0).vol <= M.tank.gal ? ' ' + fitNote(M) : ''}</p></div>`;
 }
 // The tanks one after another, joined by a line. All of them are drawn to one scale.
 function tankSteps(c) {   // side by side on one floor when there is room, else one under the other. A line leads from each tank to the next, with the date to move on it
@@ -3159,15 +3159,10 @@ function addTankPage() {   // the whole page while a tank is being added
       ${customDimsHTML('nt', null, '')}
       <div class="row" style="grid-column: 1 / -1"><button class="btn primary" onclick="addTank()">Save tank</button><button class="btn" onclick="toggleAddTank()">Cancel</button></div></div><div class="hint" id="nt_msg"></div></div>`;
 }
-function tankSays(T, M) {   // how full a tank is: what they need grown up, who wants company, who else is in there
-  const {gs, tank} = M; if (!gs.length) return '';
-  const one = gs.length === 1 && gs[0].n === 1, needs = one ? 'it needs' : 'they need', now = M.need(0).vol / tank.gal, full = fullTank(M.peak);
-  const out = [M.outgrown === null ? `All grown up, ${needs} about ${volTxt(Math.min(full.gal, tank.gal))} of the ${volTxt(tank.gal)} in here.` : ''];   // the cards of the plan say the rest
-  out.push(...gs.filter(g => g.n < g.sp.min_group_size).map(g => `&#9888; ${esc(g.sp.name)} does best in groups of ${g.sp.min_group_size}+ (you have ${g.n}).`));
+const fitNote = M => `Fitting is only the minimum. More room is always better for ${M.gs.length === 1 && M.gs[0].n === 1 ? 'it' : 'them'}.`;
+function tankBreed(T) {   // who lives here according to Breeding, but is not on My fish
   const breed = BDB.females.filter(x => !isSample(x) && !x.fishId && x.tankId === T.id && LB.species.some(s => s.id === x.speciesId));
-  if (breed.length) out.push(`On Breeding in this tank: ${breed.map(x => `<button type="button" class="linkbtn" onclick="homeBreed('${x.id}')">${esc(x.name)}</button>`).join(', ')}. They are not counted in the space here.${breed.some(x => x.ask) ? clk(' Tap the name to say if she is already on My fish.') : ''}`);
-  if (now <= 1) out.push(`Fitting is only the minimum. More room is always better for ${one ? 'it' : 'them'}.`);
-  return `<div class="card hroom"><h2>Room to grow</h2><span class="hbar${now > 1 ? ' o' : ''}" aria-hidden="true"><i style="width:${Math.min(100, Math.max(2, now * 100)).toFixed(0)}%"></i></span><p class="hnow">${now > 1 ? '<b>Too full</b> already' : `<b>${Math.round(now * 100)}%</b> used right now`}</p>${out.filter(Boolean).map(n => `<p class="hint">${n}</p>`).join('')}</div>`;
+  return breed.length ? `<p class="hint hsays">On Breeding in this tank: ${breed.map(x => `<button type="button" class="linkbtn" onclick="homeBreed('${x.id}')">${esc(x.name)}</button>`).join(', ')}. They are not counted in the space here.${breed.some(x => x.ask) ? clk(' Tap the name to say if she is already on My fish.') : ''}</p>` : '';
 }
 function tankRows(T, M) {
   const gs = M.gs, rate = g => Math.max(0, g.linked ? fishFacts(g.linked).rate : g.at(1) - g.at(0));

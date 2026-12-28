@@ -62,7 +62,7 @@
     .menubar { position: absolute; z-index: 20; top: 0; left: 0; right: 0; height: 0; }
     .top { display: block; } .top > .row, .menubar .themebtn, .brand small, .bname { display: none; }
     .brand { position: absolute; left: 16px; top: 24px; margin: 0; } .brand .logo { width: 30px; height: 24px; background: none; border: 0; box-shadow: none; } .brand .logo svg { width: 30px; height: 24px; }
-    html:not([data-tab="tanks"]) .brand { display: none; } html[data-tab="info"] .brand { display: flex; }
+    html:not([data-tab="info"]) .brand { display: none; }
     .setbtn { position: absolute; right: 12px; top: 15px; }
     #plusBtn { display: none; }
     #infoView, .plainpage { padding-top: 74px; }
@@ -222,17 +222,16 @@
   .gt.one span:first-child { flex: 0 1 auto; display: flex; gap: .3em; min-width: 0; } .gt.one b { overflow: hidden; text-overflow: ellipsis; }
   html input.namein.namein { position: absolute; z-index: 5; box-sizing: border-box; height: 32px; min-height: 0; margin: 0; padding: 0 7px; border: 2px solid var(--acc); border-radius: 9px; background: var(--bg); color: var(--ink); font: 800 1rem var(--font); -moz-appearance: textfield; appearance: textfield; outline: none; pointer-events: auto; } .namein.namein.namein::-webkit-inner-spin-button { display: none; }
   @media (hover: hover) and (pointer: fine) { #tanksView .hslide:not(.need) .hwhen > :is(b, small) { width: fit-content; pointer-events: auto; border-radius: 6px; } #tanksView .hslide:not(.need) .hwhen > :is(b, small):hover { background: #0a244070; box-shadow: 0 0 0 5px #0a244070; cursor: text; } }
-  .hslide .lkart { bottom: 62px; } .timed .sharebtn, .ahead > :is(.tplay, .tpnote) { display: none; }
+  .hslide .lkart { bottom: 62px; } :is(.timed, .ahead) :is(.sharebtn, .tplay, .tpnote) { display: none; }
   .tmbox { position: absolute; z-index: 3; left: 0; right: 0; top: 0; bottom: var(--up); isolation: isolate; } .tmdim, .tmown, .tmneed, .tmtag { opacity: var(--in, 0); } .tmbox .tmdim { z-index: 0; opacity: calc(.4 * var(--in, 0)); }
   .tsz[hidden] { display: none; } .timerow { min-height: 34px; background: var(--frameh); }
   .tmrule { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; height: 62px; background: var(--frameh); }
-  .tplay { position: absolute; z-index: 4; right: 12px; top: 37px; display: flex; gap: 8px; } .tplay button { position: relative; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid #ffffff73; border-radius: 50%; background: #061c3480; cursor: pointer; transition: scale .12s; } .tplay button[hidden] { display: none; } .tplay button:hover { background: #061c34bf; } .tplay button:active { scale: .9; } .tplay svg { display: block; width: 25px; height: 25px; }
+  .tplay { position: absolute; z-index: 4; right: 12px; top: 37px; display: flex; gap: 8px; } .tplay button { position: relative; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid #ffffff73; border-radius: 50%; background: #061c3480; cursor: pointer; transition: scale .12s; } .tplay button[hidden] { display: none; } .tplay button:hover { background: #061c34bf; } .tplay button:active { scale: .9; } .tplay button { color: #fff; } .tplay .ic, .onfish .ic { display: block; width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .tpclean { animation: tppop .35s ease-out; } @keyframes tppop { from { scale: 0; } 70% { scale: 1.15; } }
   .tpnote { position: absolute; z-index: 4; right: 12px; top: 88px; max-width: 214px; margin: 0; padding: 6px 12px; border-radius: 13px; background: #061c3499; color: #fff; font: 700 .86rem/1.35 var(--font); opacity: 0; transition: opacity .3s; pointer-events: none; } .tpnote.on { opacity: 1; }
   .lk > .tplay { right: 100px; top: 104px; } .lk > .tpnote { right: 100px; top: 160px; }
   /* phones: feed and clean where the thumb is, sharing up in the corner */
   @media (max-width: 640px), (max-height: 520px) {
-    #tanksView .hslide .ltank .sharebtn { top: 37px; bottom: auto; right: 12px; }
     #fishView .lk > .tplay { top: auto; bottom: 66px; right: 14px; } #fishView .lk > .tpnote { top: auto; bottom: 66px; right: 118px; max-width: 196px; } #fishView .lk > .sharebtn { top: 34px; bottom: auto; right: 14px; } #fishView .lk:has(> .sharebtn) > .lkpills { right: 62px; }
   }
   .hslide .hwhen { position: absolute; z-index: 2101; left: 18px; right: 64px; top: 42px; transition: opacity .2s; text-shadow: 0 1px 5px #04203c; pointer-events: none; } .hslide .hwhen b { display: block; font-size: 1.06rem; } .hslide .hwhen small { display: block; font-size: .88rem; font-weight: 600; opacity: .9; } .need .hwhen { opacity: 0; }
@@ -289,14 +288,13 @@
   @media (min-width: 641px) {
     .hslide .lktitle { min-height: 124px; } :is(#tanksView, #buyTop) .lklamp { --ch: 96px; } :is(#tanksView, #buyTop) { --th: clamp(420px, calc(100vh - 394px), 580px); } .hslide .ltank { height: var(--th); margin: 0 max(4px, calc((100% - 1560px) / 2)); } .tmsl { left: max(20px, calc((100% - 1560px) / 2 + 16px)); right: max(20px, calc((100% - 1560px) / 2 + 16px)); }
     .gt { gap: 24px; margin-top: 7px; font-size: 1.05rem; } .lktitle .gt b { font-size: 1.05rem; }
-    .hslide .hwhen { left: 34px; right: 150px; top: 50px; } .tplay button { width: 48px; height: 48px; } .tplay svg { width: 28px; height: 28px; } .tpnote { max-width: 260px; font-size: .94rem; } .hslide .hwhen b { font-size: 1.35rem; } .hslide .hwhen small { font-size: 1rem; }
+    .hslide .hwhen { left: 34px; right: 150px; top: 50px; } .tplay button { width: 48px; height: 48px; } .tplay .ic { width: 25px; height: 25px; } .tpnote { max-width: 260px; font-size: .94rem; } .hslide .hwhen b { font-size: 1.35rem; } .hslide .hwhen small { font-size: 1rem; }
     .hslide .ltank .sharebtn { right: 26px; }
     .hpanel { padding: 14px max(24px, calc((100% - 1240px) / 2)) 10px; } .htabrow { justify-content: center; margin: -4px 0 0; } .htabrow .tadd { order: -1; margin: 9px 8px 0 0; } .htabs { -webkit-mask-image: none; mask-image: none; } .htabs { flex: 0 1 auto; flex-wrap: wrap; padding: 9px 6px 10px 0; } .htabs button:first-child { margin-left: 0; } .htabs button:last-child { margin-right: 0; } .htabrow button { max-width: 260px; }
     .hfish { flex-wrap: wrap; gap: 12px 9px; margin: 0; padding: 0; overflow: visible; } .hfish > *, .hfish .addt { flex: 0 0 80px; width: 80px; } .hsq { height: 80px; } .hfish .addt { position: static; padding: 0; background: none; }
     .hbox .do:hover { border-color: var(--acc); }
   }
-  @media (min-width: 900px) { .hgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 0 34px; align-items: start; } #homeMore .sechead:first-child { margin-top: 6px; } .hgrid .folds { display: block; } .hgrid .folds .foldh:not(:first-child) { border-top: 1px solid var(--hair) !important; } #homeMix { margin-top: 0; } .hgrid.nomix { grid-template-columns: minmax(0, 1fr); } .hgrid.nomix > div:first-child { display: grid; grid-template-columns: 1fr 1fr; gap: 0 34px; } .hpanel .spw, .hpanel .spt { width: auto; } .hpanel .spt { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 34px; margin-top: 16px; align-items: start; } .hpanel #homeRows { margin-top: 0; } }
-  .hroom { margin: 16px 0 0 !important; } .hroom h2 { margin: 0 0 10px; } .hbar { display: block; height: 14px; overflow: hidden; border-radius: 99px; background: var(--track); } .hbar i { display: block; height: 100%; border-radius: 99px; background: var(--acc); } .hbar.o i { background: var(--or); } .hroom p { margin: 8px 0 0; } .hroom .hint { margin-top: 3px; color: var(--soft); font-size: .92rem; }
+  @media (min-width: 900px) { .hgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 0 34px; align-items: start; } #homeMore .sechead:first-child { margin-top: 6px; } .hgrid .folds { display: block; } .hgrid .folds .foldh:not(:first-child) { border-top: 1px solid var(--hair) !important; } #homeMix { margin-top: 0; } .hgrid.nomix { grid-template-columns: minmax(0, 1fr); } .hpanel .spw, .hpanel .spt { width: auto; } .hpanel .spt { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 34px; margin-top: 16px; align-items: start; } .hpanel #homeRows { margin-top: 0; } }
   :root[data-theme="light"] .hpanel { box-shadow: 0 -14px 22px -12px #0b3a6a59; }
   .lktitle { padding: 42px 8px 0; } .lktitle b.w2 { white-space: nowrap; }
   @media (min-width: 641px) { .lktitle { padding: 44px 20px 0; } .lktitle b.w2 { margin-left: .12em; } }
@@ -480,7 +478,7 @@
     .spb, .spt { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 14px; align-items: start; } .spb.one { display: block; } .spb .card, .spb .upcard, .spb .lkgo { margin: 0 0 14px !important; }
 
     /* My tanks */
-    .spr .htabrow { display: none; } :is(#tanksView, #buyTop) { --th: clamp(420px, calc(100vh - 326px), 660px); } .spr #homeMain { margin: 0; } .spr .hroom { margin: 14px 0 0 !important; } .spr #homeMix { margin-top: 14px; }
+    .spr .htabrow { display: none; } :is(#tanksView, #buyTop) { --th: clamp(420px, calc(100vh - 326px), 660px); } .spr #homeMain { margin: 0; } .spr #homeMix { margin-top: 14px; }
     #homeSteps:empty { display: none; } #homeSteps .bytanks { margin: 0; }
     .spt { gap: 0 22px; } .spt.one { display: block; } .spr #homeRows { margin-top: 14px; } .spt #homeRows { margin-top: 0; } :is(.spt, .spr) .folds { display: block; margin: 0; } :is(.spt, .spr) .folds .foldh:not(:first-child) { border-top: 1px solid var(--hair) !important; } .spt .card { margin: 0; } .spt .sechead { margin-top: 4px; }
 
@@ -553,7 +551,7 @@
 
   /* ----- My tanks: the next tank ----- */
   .nxt { display: flex; align-items: center; gap: 15px; box-sizing: border-box; width: 100%; margin: 4px 0 0; padding: 14px 17px; border: 0; border-radius: 20px; background: var(--org); color: var(--orink); font-family: var(--font); text-align: left; } button.nxt { cursor: pointer; } .nxt svg { flex: none; width: 54px; height: 54px; } .nxt span { min-width: 0; } .nxt small { display: block; font-size: .94rem; font-weight: 700; line-height: 1.35; } .nxt b { display: block; font-size: 1.42rem; font-weight: 800; line-height: 1.25; }
-  .nxt.ok { border: 1.5px solid var(--cabl); background: var(--door); color: var(--ink); } .nxt.ok small { color: var(--soft); } #homeRoom .hroom { margin: 14px 0 0; } #tanksView .samplenote { margin: 0 4px 12px; }
+  .nxt.ok { border: 1.5px solid var(--cabl); background: var(--door); color: var(--ink); } .nxt.ok small { color: var(--soft); } #tanksView .samplenote { margin: 0 4px 12px; }
 
   /* ----- Home (day.js) ----- */
   .dypage { padding-top: 20px; } .dypage > * { margin: 0 0 14px; } .dyhead { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 0 4px; } .dyhead h1 { margin: 0; color: var(--ink); font-size: 1.55rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; } .dyhead p { margin: 2px 0 0; color: var(--soft); font-size: 1rem; font-weight: 700; } #dayView .samplenote { margin: 0 4px 14px; color: var(--soft); font-size: .95rem; } #dayView .samplenote.moved { margin: 0 auto 12px; } .dymoved .fishfoot { justify-content: center; }
@@ -660,18 +658,17 @@
   @media (max-height: 520px) { .su-top { display: none; } .su-body { flex: 1; } .su-row { min-height: 60px; } }
 
   /* + Fish and the three dots, on the tank */
-  .onfish { position: absolute; z-index: 4; left: 14px; bottom: 12px; display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 16px 0 13px; border: 0; border-radius: 99px; background: var(--org); color: var(--orink); font: 800 1rem var(--font); box-shadow: 0 3px 12px #04152a80; cursor: pointer; transition: opacity .2s, scale .12s; } .onfish i { font-size: 1.4rem; font-style: normal; line-height: 1; } .onfish:active { scale: .95; }
+  .onfish { position: absolute; z-index: 4; left: 12px; bottom: 12px; display: grid; place-items: center; width: 50px; height: 44px; padding: 0; border: 0; border-radius: 99px; background: var(--org); color: var(--orink); box-shadow: 0 3px 12px #04152a80; cursor: pointer; transition: opacity .2s, scale .12s; } .onfish .ic { width: 34px; height: 26px; } .onfish:active { scale: .92; }
   .hslide .onfish { bottom: calc(var(--up) + 10px); } .timed .onfish { opacity: 0; pointer-events: none; visibility: hidden; }
-  .dotsbtn .ic { stroke-width: 4; } #tanksView .hslide .ltank .dotsbtn { top: 37px; bottom: auto; right: 64px; } .hslide .hwhen { right: 118px; } .dytank > .dotsbtn { right: 64px; top: 18px; } .dytank.on:has(> .dotsbtn) > .dylab { max-width: calc(100% - 138px); }
+  .dotsbtn .ic { stroke-width: 4; } .hslide .hwhen { right: 118px; } .dytank > .dotsbtn { right: 64px; top: 18px; } .dytank.on:has(> .dotsbtn) > .dylab { max-width: calc(100% - 138px); }
   #fishView .lk > .dotsbtn { top: 86px; right: 14px; bottom: auto; } #fishView .lk.scale > .dotsbtn { top: 74px; } .ahead .dotsbtn, .timed .dotsbtn { display: none; }
-  @media (min-width: 641px) and (min-height: 521px) { #tanksView .hslide .ltank .dotsbtn { top: 50px; right: 26px; } #fishView .lk > .dotsbtn { right: 100px; top: 164px; } #fishView .lk.scale > .dotsbtn { top: 104px; } }
-  @media (min-width: 1100px) and (min-height: 521px) { .dotsbtn { display: none !important; } .hslide .hwhen { right: 150px; } .onfish { left: 18px; bottom: 16px; height: 44px; padding: 0 19px 0 15px; } .hslide .onfish { left: 26px; bottom: calc(var(--up) + 12px); } .dytank.on > .dylab { max-width: calc(100% - 86px) !important; } }
+  @media (min-width: 641px) and (min-height: 521px) { #fishView .lk > .dotsbtn { right: 100px; top: 164px; } #fishView .lk.scale > .dotsbtn { top: 104px; } }
+  @media (min-width: 1100px) and (min-height: 521px) { .dotsbtn { display: none !important; } .hslide .hwhen { right: 150px; } .onfish { left: 16px; bottom: 16px; width: 56px; height: 48px; } .onfish .ic { width: 37px; height: 28px; } .hslide .onfish { left: 26px; bottom: calc(var(--up) + 12px); } .dytank.on > .dylab { max-width: calc(100% - 86px) !important; } }
   .plusov.clear { background: #04101e66; } .dotpop { position: fixed; display: grid; min-width: 236px; padding: 7px; border: 1px solid var(--line-hi); border-radius: 20px; background: var(--card); box-shadow: 0 16px 44px #000a; outline: none; }
   .dotpop button { display: flex; align-items: center; gap: 13px; min-height: 50px; padding: 0 16px 0 12px; border: 0; border-radius: 14px; background: none; color: var(--ink); font: 700 1.02rem var(--font); text-align: left; cursor: pointer; } .dotpop button:hover, .dotpop button:focus-visible { background: color-mix(in srgb, var(--ink) 9%, transparent); outline: none; } .dotpop .ic { flex: none; width: 23px; height: 23px; fill: none; stroke: var(--soft); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   /* deleting */
   @media (min-width: 641px) { .lklidrow .bin ~ .lkic { margin-left: 0; } }
-  .htabrow .tbin { display: grid; place-items: center; margin: 9px 14px 0 0; padding: 3px 10px; border-color: transparent; background: color-mix(in srgb, var(--ink) 10%, transparent); color: var(--ink); } .htabrow .tbin .ic { width: 19px; height: 1.38rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; } .htabrow:has(.tbin) .tadd { margin-right: 8px; }
-  @media (min-width: 641px) { .htabrow .tbin { order: -1; margin: 9px 10px 0 0; } .htabrow:has(.tbin) .tadd { margin-right: 6px; } } @media (min-width: 1100px) and (min-height: 521px) { #fishView .bin { display: none; } } @media (max-width: 1099px), (max-height: 520px) { .lkic.pconly { display: none; } }
+  @media (min-width: 1100px) and (min-height: 521px) { #fishView .bin { display: none; } } @media (max-width: 1099px), (max-height: 520px) { .lkic.pconly { display: none; } }
   .suredlg { text-align: center; } .suredlg h2 { margin: 6px 0 4px; } .suredlg p { margin: 0 8px 4px; color: var(--soft); font-size: 1.02rem; font-weight: 600; line-height: 1.45; } .surepic { display: grid; place-items: center; min-height: 64px; margin-top: 8px; } .surepic > .ic { width: 42px; height: 42px; fill: none; stroke: var(--delc); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; } .surepic > svg:not(.ic) { width: 60px; height: auto; } .surepic canvas { image-rendering: pixelated; }
   .suredlg .plusgo { grid-template-columns: 1fr 1fr; }
   :root { --delc: #ff9d90; } :root[data-theme="light"] { --delc: #b3261a; } #delBtn { display: none; }
@@ -688,3 +685,24 @@
   /* the three dots: clear of the fish on Growth, and of the arrow on a phone held sideways */
   #fishView .lk.grow > .dotsbtn { top: 34px; } @media (min-width: 641px) and (min-height: 521px) { #fishView .lk.grow > .dotsbtn { top: 50px; } }
   @media (min-width: 641px) and (max-height: 520px) { #fishView .lk > .dotsbtn { top: 34px; right: 14px; } #fishView .lk > .sharebtn ~ .dotsbtn { right: 64px; } #fishView .lk:has(> .dotsbtn) > .lkpills { top: 39px; right: 68px; } #fishView .lk:has(> .sharebtn):has(> .dotsbtn) > .lkpills { right: 118px; } }
+
+  /* ----- My tanks: a plain title, the tank with its lamp on from side to side, and the others small and dark under it ----- */
+  #tanksView { --up: 98px; } .tkhead.dyhead { position: relative; z-index: 8; padding: 14px 16px 0; } .tkbtns { position: absolute; right: 62px; top: 15px; display: flex; gap: 8px; } .tkbtns .tkadd { background: var(--add); color: var(--addink); font: 800 1.65rem/1 var(--font); }
+  #tanksView .hslide { outline: none; } #tanksView .hslide .lktitle { min-height: 0; padding: 2px 16px 13px; text-align: left; white-space: nowrap; } #tanksView .lktitle b, #tanksView .lktitle b.w2 { display: inline; margin: 0; color: var(--soft); font-size: 1.02rem; font-weight: 700; line-height: 1.35; letter-spacing: 0; } #tanksView .lktitle b.w2 { color: var(--title2); }
+  #tanksView .htanks { padding: 2px 0 3px; } #tanksView .hslide .ltank { margin: 0; height: 410px; border: 0; border-radius: 0 0 20px 20px; box-shadow: 0 0 0 2px #ffe2ad; } #tanksView .ltank::after { content: ''; position: absolute; z-index: 5; left: 14%; right: 14%; top: 0; height: 7px; border-radius: 0 0 7px 7px; background: #fff6df; box-shadow: 0 3px 20px 5px #ffeec1aa; pointer-events: none; }
+  #tanksView .tmrule { height: 44px; } #tanksView .hslide .lkart { bottom: 44px; } #tanksView .tmsl { left: 14px; right: 14px; bottom: 53px; } #tanksView .hslide .hwhen { top: 34px; }
+  #tanksView .hslide .ltank .sharebtn { top: 30px; bottom: auto; right: 12px; } #tanksView .hslide .ltank .dotsbtn { right: 64px; } .ltank > .tplay { top: auto; right: 12px; bottom: calc(var(--up) + 10px); } .ltank > .tpnote { top: auto; right: 12px; bottom: calc(var(--up) + 62px); } .hslide .onfish { left: 12px; }
+  #tanksView .hpanel { margin-top: 0; padding-top: 10px; border-radius: 0; background: none; box-shadow: none; } #homeRow { margin-top: 0; margin-bottom: 14px; } #homeRow:empty { display: none; }
+  .dytank.small .dyfs { top: 22px; bottom: -8px; } .hfish [data-f] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; transition: scale .15s; } .hfish [data-f]:active { scale: .95; }
+  @media (max-width: 430px) { #tanksView .hslide .lktitle { padding-top: 9px; } }
+  @media (min-width: 641px) {
+    #tanksView { --th: clamp(380px, calc(100vh - 446px), 580px); } #tanksView .hslide .ltank { height: var(--th); } .tkhead.dyhead { padding: 18px 26px 0; } .tkbtns { right: 26px; top: 18px; } #tanksView .hslide .lktitle { padding: 2px 26px 14px; } #tanksView .tmsl { left: 20px; right: 20px; }
+    #tanksView .hslide .hwhen { left: 26px; top: 38px; } #tanksView .hslide .ltank .sharebtn { top: 34px; right: 20px; } #tanksView .hslide .ltank .dotsbtn { right: 74px; } .ltank > .tplay { right: 20px; } .ltank > .tpnote { right: 20px; } .hslide .onfish { left: 20px; } #homeRow { margin: 0 0 16px; padding: 0; scroll-padding: 0; } #homeRow > * { flex: 1 0 200px; height: 124px; }
+  }
+  @media (min-width: 641px) and (max-height: 520px) { #tanksView { --th: 296px; } }
+  @media (min-width: 900px) { .hpanel .spt .folds { display: block; } .hpanel .spt .folds .foldh:not(:first-child) { border-top: 1px solid var(--hair) !important; } }
+  @media (min-width: 1100px) and (min-height: 521px) {
+    #tanksView { --th: clamp(380px, calc(100vh - 340px), 660px); } .tkhead.dyhead { padding: 20px 24px 0; } .tkhead h1 { font-size: 1.7rem; } .tkbtns { right: 22px; top: 21px; } #tanksView .hslide .lktitle { padding: 2px 24px 15px; } #tanksView .lktitle b, #tanksView .lktitle b.w2 { font-size: 1.08rem; }
+    #tanksView .hslide .ltank .sharebtn { width: 48px; height: 48px; } #tanksView .hslide .ltank .sharebtn .ic { width: 23px; height: 23px; } #tanksView .hslide .hwhen { right: 90px; } #tanksView .hslide .tkunits { right: 80px; bottom: calc(var(--up) + 12px); } #tanksView .hslide .timed .tkunits { right: 20px; } .ltank > .tplay { flex-direction: column; } .ltank > .tpnote { right: 80px; }
+    #homeRow { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; width: calc(100% - 44px); margin: 12px auto 0; overflow: visible; } #homeRow > * { height: 116px; }
+  }

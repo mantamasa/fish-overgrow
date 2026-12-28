@@ -84,6 +84,11 @@ const ICONS = {
   bowl: '<path d="M3 11h18c0 5-4 8-9 8s-9-3-9-8z"/><path d="M9 7h.01M13 4.500h.01M16 8h.01"/>',
   room: '<path d="M4 4v16M20 4v16M8 12h8M8 12l3-3M8 12l3 3M16 12l-3-3M16 12l-3 3"/>'
 };
+Object.assign(ICONS, {   // on the tank
+  feed: '<path d="M4.500 3v5.200a3.200 3.200 0 0 0 6.400 0V3M7.700 3v18"/><path d="M17 3c-1.900 0-3.200 2.100-3.200 4.700S15.100 12.400 17 12.400s3.200-2.100 3.200-4.700S18.900 3 17 3zM17 12.400V21"/>',
+  clean: '<path d="M12 2.800c4.200 5.100 6.500 8 6.500 11.600a6.500 6.500 0 0 1-13 0c0-3.600 2.300-6.500 6.500-11.600z"/><path d="M8.900 14.700a3.200 3.200 0 0 0 2.900 3.100"/>'
+});
+const ADD_FISH = '<svg class="ic" viewBox="0 0 32 24" aria-hidden="true"><path d="M30 12c-2.500-4.900-6.900-7.900-12-7.900-4.200 0-7.700 1.900-10.100 4.900L2.300 5c1 4.600 1 9.400 0 14l5.600-4c2.400 3 5.900 4.900 10.100 4.900 5.100 0 9.500-3 12-7.900z"/><path d="M18 8.300v7.400M14.300 12h7.400"/></svg>';   // a fish with a + in it
 const icon = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
 
 // Everything the views need, worked out from the fitted growth curve.
@@ -507,7 +512,7 @@ function tankView(f, F) {
     : next && !next.beyond ? lkCard(`Move up to ${volTxt(next.tank.gal).replace(' ', '&nbsp;')}`, `${fp(next.tank.l, next.tank.w)}, ${by}`, go, needCls(q.p50)) : lkCard('Plan a custom tank or pond', `At least ${megaShape(all || P, mega) ? fp(mega.l, mega.w) : volTxt(mega.gal)} for life, needed ${by}`, go, needCls(q.p50));
   const top = `<div class="tktop"><p class="scnote" id="fk_up" aria-live="polite" hidden></p>${move}<p class="hint scsay">${F.link ? esc(F.link.T.name) + ', ' : ''}${esc(tn(A.tank))}, ${esc(tkDims(A.tank))}. The fish is drawn to scale. Drag the slider to see the tank it will need.</p></div>`;
 
-  const tanks = F.home ? '' : `<div class="bytanks" id="fishtanks"><h2>Your tanks, in order</h2>${fishTimelineRows(f, plan)}
+  const tanks = F.home ? '' : `<div class="bytanks" id="fishtanks"><h2>Upgrade path</h2>${fishTimelineRows(f, plan)}
       <p class="hint">Each fish is drawn at the size it will be when that tank is outgrown.${F.G ? ' The bigger tanks have room for everyone it lives with.' : ''}${f.speciesId === 'red-tail-catfish' ? ` For one adult, Seriously Fish says about ${volTxt(10368 / L_PER_GAL)}.` : ''}</p></div>`;
 
   const lk = F.link;

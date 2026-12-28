@@ -1140,7 +1140,7 @@
     .menubar { position: absolute; z-index: 20; top: 0; left: 0; right: 0; height: 0; }
     .top { display: block; } .top > .row, .menubar .themebtn, .brand small, .bname { display: none; }
     .brand { position: absolute; left: 16px; top: 24px; margin: 0; } .brand .logo { width: 30px; height: 24px; background: none; border: 0; box-shadow: none; } .brand .logo svg { width: 30px; height: 24px; }
-    html:not([data-tab="tanks"]) .brand { display: none; } html[data-tab="info"] .brand { display: flex; }
+    html:not([data-tab="info"]) .brand { display: none; }
     .setbtn { position: absolute; right: 12px; top: 15px; }
     #plusBtn { display: none; }
     #infoView, .plainpage { padding-top: 74px; }
@@ -1300,17 +1300,16 @@
   .gt.one span:first-child { flex: 0 1 auto; display: flex; gap: .3em; min-width: 0; } .gt.one b { overflow: hidden; text-overflow: ellipsis; }
   html input.namein.namein { position: absolute; z-index: 5; box-sizing: border-box; height: 32px; min-height: 0; margin: 0; padding: 0 7px; border: 2px solid var(--acc); border-radius: 9px; background: var(--bg); color: var(--ink); font: 800 1rem var(--font); -moz-appearance: textfield; appearance: textfield; outline: none; pointer-events: auto; } .namein.namein.namein::-webkit-inner-spin-button { display: none; }
   @media (hover: hover) and (pointer: fine) { #tanksView .hslide:not(.need) .hwhen > :is(b, small) { width: fit-content; pointer-events: auto; border-radius: 6px; } #tanksView .hslide:not(.need) .hwhen > :is(b, small):hover { background: #0a244070; box-shadow: 0 0 0 5px #0a244070; cursor: text; } }
-  .hslide .lkart { bottom: 62px; } .timed .sharebtn, .ahead > :is(.tplay, .tpnote) { display: none; }
+  .hslide .lkart { bottom: 62px; } :is(.timed, .ahead) :is(.sharebtn, .tplay, .tpnote) { display: none; }
   .tmbox { position: absolute; z-index: 3; left: 0; right: 0; top: 0; bottom: var(--up); isolation: isolate; } .tmdim, .tmown, .tmneed, .tmtag { opacity: var(--in, 0); } .tmbox .tmdim { z-index: 0; opacity: calc(.4 * var(--in, 0)); }
   .tsz[hidden] { display: none; } .timerow { min-height: 34px; background: var(--frameh); }
   .tmrule { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; height: 62px; background: var(--frameh); }
-  .tplay { position: absolute; z-index: 4; right: 12px; top: 37px; display: flex; gap: 8px; } .tplay button { position: relative; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid #ffffff73; border-radius: 50%; background: #061c3480; cursor: pointer; transition: scale .12s; } .tplay button[hidden] { display: none; } .tplay button:hover { background: #061c34bf; } .tplay button:active { scale: .9; } .tplay svg { display: block; width: 25px; height: 25px; }
+  .tplay { position: absolute; z-index: 4; right: 12px; top: 37px; display: flex; gap: 8px; } .tplay button { position: relative; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid #ffffff73; border-radius: 50%; background: #061c3480; cursor: pointer; transition: scale .12s; } .tplay button[hidden] { display: none; } .tplay button:hover { background: #061c34bf; } .tplay button:active { scale: .9; } .tplay button { color: #fff; } .tplay .ic, .onfish .ic { display: block; width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .tpclean { animation: tppop .35s ease-out; } @keyframes tppop { from { scale: 0; } 70% { scale: 1.15; } }
   .tpnote { position: absolute; z-index: 4; right: 12px; top: 88px; max-width: 214px; margin: 0; padding: 6px 12px; border-radius: 13px; background: #061c3499; color: #fff; font: 700 .86rem/1.35 var(--font); opacity: 0; transition: opacity .3s; pointer-events: none; } .tpnote.on { opacity: 1; }
   .lk > .tplay { right: 100px; top: 104px; } .lk > .tpnote { right: 100px; top: 160px; }
   /* phones: feed and clean where the thumb is, sharing up in the corner */
   @media (max-width: 640px), (max-height: 520px) {
-    #tanksView .hslide .ltank .sharebtn { top: 37px; bottom: auto; right: 12px; }
     #fishView .lk > .tplay { top: auto; bottom: 66px; right: 14px; } #fishView .lk > .tpnote { top: auto; bottom: 66px; right: 118px; max-width: 196px; } #fishView .lk > .sharebtn { top: 34px; bottom: auto; right: 14px; } #fishView .lk:has(> .sharebtn) > .lkpills { right: 62px; }
   }
   .hslide .hwhen { position: absolute; z-index: 2101; left: 18px; right: 64px; top: 42px; transition: opacity .2s; text-shadow: 0 1px 5px #04203c; pointer-events: none; } .hslide .hwhen b { display: block; font-size: 1.06rem; } .hslide .hwhen small { display: block; font-size: .88rem; font-weight: 600; opacity: .9; } .need .hwhen { opacity: 0; }
@@ -1367,14 +1366,13 @@
   @media (min-width: 641px) {
     .hslide .lktitle { min-height: 124px; } :is(#tanksView, #buyTop) .lklamp { --ch: 96px; } :is(#tanksView, #buyTop) { --th: clamp(420px, calc(100vh - 394px), 580px); } .hslide .ltank { height: var(--th); margin: 0 max(4px, calc((100% - 1560px) / 2)); } .tmsl { left: max(20px, calc((100% - 1560px) / 2 + 16px)); right: max(20px, calc((100% - 1560px) / 2 + 16px)); }
     .gt { gap: 24px; margin-top: 7px; font-size: 1.05rem; } .lktitle .gt b { font-size: 1.05rem; }
-    .hslide .hwhen { left: 34px; right: 150px; top: 50px; } .tplay button { width: 48px; height: 48px; } .tplay svg { width: 28px; height: 28px; } .tpnote { max-width: 260px; font-size: .94rem; } .hslide .hwhen b { font-size: 1.35rem; } .hslide .hwhen small { font-size: 1rem; }
+    .hslide .hwhen { left: 34px; right: 150px; top: 50px; } .tplay button { width: 48px; height: 48px; } .tplay .ic { width: 25px; height: 25px; } .tpnote { max-width: 260px; font-size: .94rem; } .hslide .hwhen b { font-size: 1.35rem; } .hslide .hwhen small { font-size: 1rem; }
     .hslide .ltank .sharebtn { right: 26px; }
     .hpanel { padding: 14px max(24px, calc((100% - 1240px) / 2)) 10px; } .htabrow { justify-content: center; margin: -4px 0 0; } .htabrow .tadd { order: -1; margin: 9px 8px 0 0; } .htabs { -webkit-mask-image: none; mask-image: none; } .htabs { flex: 0 1 auto; flex-wrap: wrap; padding: 9px 6px 10px 0; } .htabs button:first-child { margin-left: 0; } .htabs button:last-child { margin-right: 0; } .htabrow button { max-width: 260px; }
     .hfish { flex-wrap: wrap; gap: 12px 9px; margin: 0; padding: 0; overflow: visible; } .hfish > *, .hfish .addt { flex: 0 0 80px; width: 80px; } .hsq { height: 80px; } .hfish .addt { position: static; padding: 0; background: none; }
     .hbox .do:hover { border-color: var(--acc); }
   }
-  @media (min-width: 900px) { .hgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 0 34px; align-items: start; } #homeMore .sechead:first-child { margin-top: 6px; } .hgrid .folds { display: block; } .hgrid .folds .foldh:not(:first-child) { border-top: 1px solid var(--hair) !important; } #homeMix { margin-top: 0; } .hgrid.nomix { grid-template-columns: minmax(0, 1fr); } .hgrid.nomix > div:first-child { display: grid; grid-template-columns: 1fr 1fr; gap: 0 34px; } .hpanel .spw, .hpanel .spt { width: auto; } .hpanel .spt { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 34px; margin-top: 16px; align-items: start; } .hpanel #homeRows { margin-top: 0; } }
-  .hroom { margin: 16px 0 0 !important; } .hroom h2 { margin: 0 0 10px; } .hbar { display: block; height: 14px; overflow: hidden; border-radius: 99px; background: var(--track); } .hbar i { display: block; height: 100%; border-radius: 99px; background: var(--acc); } .hbar.o i { background: var(--or); } .hroom p { margin: 8px 0 0; } .hroom .hint { margin-top: 3px; color: var(--soft); font-size: .92rem; }
+  @media (min-width: 900px) { .hgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 0 34px; align-items: start; } #homeMore .sechead:first-child { margin-top: 6px; } .hgrid .folds { display: block; } .hgrid .folds .foldh:not(:first-child) { border-top: 1px solid var(--hair) !important; } #homeMix { margin-top: 0; } .hgrid.nomix { grid-template-columns: minmax(0, 1fr); } .hpanel .spw, .hpanel .spt { width: auto; } .hpanel .spt { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 34px; margin-top: 16px; align-items: start; } .hpanel #homeRows { margin-top: 0; } }
   :root[data-theme="light"] .hpanel { box-shadow: 0 -14px 22px -12px #0b3a6a59; }
   .lktitle { padding: 42px 8px 0; } .lktitle b.w2 { white-space: nowrap; }
   @media (min-width: 641px) { .lktitle { padding: 44px 20px 0; } .lktitle b.w2 { margin-left: .12em; } }
@@ -1558,7 +1556,7 @@
     .spb, .spt { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 14px; align-items: start; } .spb.one { display: block; } .spb .card, .spb .upcard, .spb .lkgo { margin: 0 0 14px !important; }
 
     /* My tanks */
-    .spr .htabrow { display: none; } :is(#tanksView, #buyTop) { --th: clamp(420px, calc(100vh - 326px), 660px); } .spr #homeMain { margin: 0; } .spr .hroom { margin: 14px 0 0 !important; } .spr #homeMix { margin-top: 14px; }
+    .spr .htabrow { display: none; } :is(#tanksView, #buyTop) { --th: clamp(420px, calc(100vh - 326px), 660px); } .spr #homeMain { margin: 0; } .spr #homeMix { margin-top: 14px; }
     #homeSteps:empty { display: none; } #homeSteps .bytanks { margin: 0; }
     .spt { gap: 0 22px; } .spt.one { display: block; } .spr #homeRows { margin-top: 14px; } .spt #homeRows { margin-top: 0; } :is(.spt, .spr) .folds { display: block; margin: 0; } :is(.spt, .spr) .folds .foldh:not(:first-child) { border-top: 1px solid var(--hair) !important; } .spt .card { margin: 0; } .spt .sechead { margin-top: 4px; }
 
@@ -1631,7 +1629,7 @@
 
   /* ----- My tanks: the next tank ----- */
   .nxt { display: flex; align-items: center; gap: 15px; box-sizing: border-box; width: 100%; margin: 4px 0 0; padding: 14px 17px; border: 0; border-radius: 20px; background: var(--org); color: var(--orink); font-family: var(--font); text-align: left; } button.nxt { cursor: pointer; } .nxt svg { flex: none; width: 54px; height: 54px; } .nxt span { min-width: 0; } .nxt small { display: block; font-size: .94rem; font-weight: 700; line-height: 1.35; } .nxt b { display: block; font-size: 1.42rem; font-weight: 800; line-height: 1.25; }
-  .nxt.ok { border: 1.5px solid var(--cabl); background: var(--door); color: var(--ink); } .nxt.ok small { color: var(--soft); } #homeRoom .hroom { margin: 14px 0 0; } #tanksView .samplenote { margin: 0 4px 12px; }
+  .nxt.ok { border: 1.5px solid var(--cabl); background: var(--door); color: var(--ink); } .nxt.ok small { color: var(--soft); } #tanksView .samplenote { margin: 0 4px 12px; }
 
   /* ----- Home (day.js) ----- */
   .dypage { padding-top: 20px; } .dypage > * { margin: 0 0 14px; } .dyhead { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 0 4px; } .dyhead h1 { margin: 0; color: var(--ink); font-size: 1.55rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; } .dyhead p { margin: 2px 0 0; color: var(--soft); font-size: 1rem; font-weight: 700; } #dayView .samplenote { margin: 0 4px 14px; color: var(--soft); font-size: .95rem; } #dayView .samplenote.moved { margin: 0 auto 12px; } .dymoved .fishfoot { justify-content: center; }
@@ -1738,18 +1736,17 @@
   @media (max-height: 520px) { .su-top { display: none; } .su-body { flex: 1; } .su-row { min-height: 60px; } }
 
   /* + Fish and the three dots, on the tank */
-  .onfish { position: absolute; z-index: 4; left: 14px; bottom: 12px; display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 16px 0 13px; border: 0; border-radius: 99px; background: var(--org); color: var(--orink); font: 800 1rem var(--font); box-shadow: 0 3px 12px #04152a80; cursor: pointer; transition: opacity .2s, scale .12s; } .onfish i { font-size: 1.4rem; font-style: normal; line-height: 1; } .onfish:active { scale: .95; }
+  .onfish { position: absolute; z-index: 4; left: 12px; bottom: 12px; display: grid; place-items: center; width: 50px; height: 44px; padding: 0; border: 0; border-radius: 99px; background: var(--org); color: var(--orink); box-shadow: 0 3px 12px #04152a80; cursor: pointer; transition: opacity .2s, scale .12s; } .onfish .ic { width: 34px; height: 26px; } .onfish:active { scale: .92; }
   .hslide .onfish { bottom: calc(var(--up) + 10px); } .timed .onfish { opacity: 0; pointer-events: none; visibility: hidden; }
-  .dotsbtn .ic { stroke-width: 4; } #tanksView .hslide .ltank .dotsbtn { top: 37px; bottom: auto; right: 64px; } .hslide .hwhen { right: 118px; } .dytank > .dotsbtn { right: 64px; top: 18px; } .dytank.on:has(> .dotsbtn) > .dylab { max-width: calc(100% - 138px); }
+  .dotsbtn .ic { stroke-width: 4; } .hslide .hwhen { right: 118px; } .dytank > .dotsbtn { right: 64px; top: 18px; } .dytank.on:has(> .dotsbtn) > .dylab { max-width: calc(100% - 138px); }
   #fishView .lk > .dotsbtn { top: 86px; right: 14px; bottom: auto; } #fishView .lk.scale > .dotsbtn { top: 74px; } .ahead .dotsbtn, .timed .dotsbtn { display: none; }
-  @media (min-width: 641px) and (min-height: 521px) { #tanksView .hslide .ltank .dotsbtn { top: 50px; right: 26px; } #fishView .lk > .dotsbtn { right: 100px; top: 164px; } #fishView .lk.scale > .dotsbtn { top: 104px; } }
-  @media (min-width: 1100px) and (min-height: 521px) { .dotsbtn { display: none !important; } .hslide .hwhen { right: 150px; } .onfish { left: 18px; bottom: 16px; height: 44px; padding: 0 19px 0 15px; } .hslide .onfish { left: 26px; bottom: calc(var(--up) + 12px); } .dytank.on > .dylab { max-width: calc(100% - 86px) !important; } }
+  @media (min-width: 641px) and (min-height: 521px) { #fishView .lk > .dotsbtn { right: 100px; top: 164px; } #fishView .lk.scale > .dotsbtn { top: 104px; } }
+  @media (min-width: 1100px) and (min-height: 521px) { .dotsbtn { display: none !important; } .hslide .hwhen { right: 150px; } .onfish { left: 16px; bottom: 16px; width: 56px; height: 48px; } .onfish .ic { width: 37px; height: 28px; } .hslide .onfish { left: 26px; bottom: calc(var(--up) + 12px); } .dytank.on > .dylab { max-width: calc(100% - 86px) !important; } }
   .plusov.clear { background: #04101e66; } .dotpop { position: fixed; display: grid; min-width: 236px; padding: 7px; border: 1px solid var(--line-hi); border-radius: 20px; background: var(--card); box-shadow: 0 16px 44px #000a; outline: none; }
   .dotpop button { display: flex; align-items: center; gap: 13px; min-height: 50px; padding: 0 16px 0 12px; border: 0; border-radius: 14px; background: none; color: var(--ink); font: 700 1.02rem var(--font); text-align: left; cursor: pointer; } .dotpop button:hover, .dotpop button:focus-visible { background: color-mix(in srgb, var(--ink) 9%, transparent); outline: none; } .dotpop .ic { flex: none; width: 23px; height: 23px; fill: none; stroke: var(--soft); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   /* deleting */
   @media (min-width: 641px) { .lklidrow .bin ~ .lkic { margin-left: 0; } }
-  .htabrow .tbin { display: grid; place-items: center; margin: 9px 14px 0 0; padding: 3px 10px; border-color: transparent; background: color-mix(in srgb, var(--ink) 10%, transparent); color: var(--ink); } .htabrow .tbin .ic { width: 19px; height: 1.38rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; } .htabrow:has(.tbin) .tadd { margin-right: 8px; }
-  @media (min-width: 641px) { .htabrow .tbin { order: -1; margin: 9px 10px 0 0; } .htabrow:has(.tbin) .tadd { margin-right: 6px; } } @media (min-width: 1100px) and (min-height: 521px) { #fishView .bin { display: none; } } @media (max-width: 1099px), (max-height: 520px) { .lkic.pconly { display: none; } }
+  @media (min-width: 1100px) and (min-height: 521px) { #fishView .bin { display: none; } } @media (max-width: 1099px), (max-height: 520px) { .lkic.pconly { display: none; } }
   .suredlg { text-align: center; } .suredlg h2 { margin: 6px 0 4px; } .suredlg p { margin: 0 8px 4px; color: var(--soft); font-size: 1.02rem; font-weight: 600; line-height: 1.45; } .surepic { display: grid; place-items: center; min-height: 64px; margin-top: 8px; } .surepic > .ic { width: 42px; height: 42px; fill: none; stroke: var(--delc); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; } .surepic > svg:not(.ic) { width: 60px; height: auto; } .surepic canvas { image-rendering: pixelated; }
   .suredlg .plusgo { grid-template-columns: 1fr 1fr; }
   :root { --delc: #ff9d90; } :root[data-theme="light"] { --delc: #b3261a; } #delBtn { display: none; }
@@ -1766,6 +1763,27 @@
   /* the three dots: clear of the fish on Growth, and of the arrow on a phone held sideways */
   #fishView .lk.grow > .dotsbtn { top: 34px; } @media (min-width: 641px) and (min-height: 521px) { #fishView .lk.grow > .dotsbtn { top: 50px; } }
   @media (min-width: 641px) and (max-height: 520px) { #fishView .lk > .dotsbtn { top: 34px; right: 14px; } #fishView .lk > .sharebtn ~ .dotsbtn { right: 64px; } #fishView .lk:has(> .dotsbtn) > .lkpills { top: 39px; right: 68px; } #fishView .lk:has(> .sharebtn):has(> .dotsbtn) > .lkpills { right: 118px; } }
+
+  /* ----- My tanks: a plain title, the tank with its lamp on from side to side, and the others small and dark under it ----- */
+  #tanksView { --up: 98px; } .tkhead.dyhead { position: relative; z-index: 8; padding: 14px 16px 0; } .tkbtns { position: absolute; right: 62px; top: 15px; display: flex; gap: 8px; } .tkbtns .tkadd { background: var(--add); color: var(--addink); font: 800 1.65rem/1 var(--font); }
+  #tanksView .hslide { outline: none; } #tanksView .hslide .lktitle { min-height: 0; padding: 2px 16px 13px; text-align: left; white-space: nowrap; } #tanksView .lktitle b, #tanksView .lktitle b.w2 { display: inline; margin: 0; color: var(--soft); font-size: 1.02rem; font-weight: 700; line-height: 1.35; letter-spacing: 0; } #tanksView .lktitle b.w2 { color: var(--title2); }
+  #tanksView .htanks { padding: 2px 0 3px; } #tanksView .hslide .ltank { margin: 0; height: 410px; border: 0; border-radius: 0 0 20px 20px; box-shadow: 0 0 0 2px #ffe2ad; } #tanksView .ltank::after { content: ''; position: absolute; z-index: 5; left: 14%; right: 14%; top: 0; height: 7px; border-radius: 0 0 7px 7px; background: #fff6df; box-shadow: 0 3px 20px 5px #ffeec1aa; pointer-events: none; }
+  #tanksView .tmrule { height: 44px; } #tanksView .hslide .lkart { bottom: 44px; } #tanksView .tmsl { left: 14px; right: 14px; bottom: 53px; } #tanksView .hslide .hwhen { top: 34px; }
+  #tanksView .hslide .ltank .sharebtn { top: 30px; bottom: auto; right: 12px; } #tanksView .hslide .ltank .dotsbtn { right: 64px; } .ltank > .tplay { top: auto; right: 12px; bottom: calc(var(--up) + 10px); } .ltank > .tpnote { top: auto; right: 12px; bottom: calc(var(--up) + 62px); } .hslide .onfish { left: 12px; }
+  #tanksView .hpanel { margin-top: 0; padding-top: 10px; border-radius: 0; background: none; box-shadow: none; } #homeRow { margin-top: 0; margin-bottom: 14px; } #homeRow:empty { display: none; }
+  .dytank.small .dyfs { top: 22px; bottom: -8px; } .hfish [data-f] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; transition: scale .15s; } .hfish [data-f]:active { scale: .95; }
+  @media (max-width: 430px) { #tanksView .hslide .lktitle { padding-top: 9px; } }
+  @media (min-width: 641px) {
+    #tanksView { --th: clamp(380px, calc(100vh - 446px), 580px); } #tanksView .hslide .ltank { height: var(--th); } .tkhead.dyhead { padding: 18px 26px 0; } .tkbtns { right: 26px; top: 18px; } #tanksView .hslide .lktitle { padding: 2px 26px 14px; } #tanksView .tmsl { left: 20px; right: 20px; }
+    #tanksView .hslide .hwhen { left: 26px; top: 38px; } #tanksView .hslide .ltank .sharebtn { top: 34px; right: 20px; } #tanksView .hslide .ltank .dotsbtn { right: 74px; } .ltank > .tplay { right: 20px; } .ltank > .tpnote { right: 20px; } .hslide .onfish { left: 20px; } #homeRow { margin: 0 0 16px; padding: 0; scroll-padding: 0; } #homeRow > * { flex: 1 0 200px; height: 124px; }
+  }
+  @media (min-width: 641px) and (max-height: 520px) { #tanksView { --th: 296px; } }
+  @media (min-width: 900px) { .hpanel .spt .folds { display: block; } .hpanel .spt .folds .foldh:not(:first-child) { border-top: 1px solid var(--hair) !important; } }
+  @media (min-width: 1100px) and (min-height: 521px) {
+    #tanksView { --th: clamp(380px, calc(100vh - 340px), 660px); } .tkhead.dyhead { padding: 20px 24px 0; } .tkhead h1 { font-size: 1.7rem; } .tkbtns { right: 22px; top: 21px; } #tanksView .hslide .lktitle { padding: 2px 24px 15px; } #tanksView .lktitle b, #tanksView .lktitle b.w2 { font-size: 1.08rem; }
+    #tanksView .hslide .ltank .sharebtn { width: 48px; height: 48px; } #tanksView .hslide .ltank .sharebtn .ic { width: 23px; height: 23px; } #tanksView .hslide .hwhen { right: 90px; } #tanksView .hslide .tkunits { right: 80px; bottom: calc(var(--up) + 12px); } #tanksView .hslide .timed .tkunits { right: 20px; } .ltank > .tplay { flex-direction: column; } .ltank > .tpnote { right: 80px; }
+    #homeRow { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; width: calc(100% - 44px); margin: 12px auto 0; overflow: visible; } #homeRow > * { height: 116px; }
+  }
 </style>
 </head>
 <body>
@@ -3676,7 +3694,7 @@ function buyStep(id, d) {
 }
 const shortTn = t => tn(t).replace(/ (\(|custom).*$/, '');   // "454 L", without the note behind it
 const yearsTxt = m => m < 1 ? 'Now' : m < 24 ? `${Math.round(m)} month${Math.round(m) === 1 ? '' : 's'}` : `${(m / 12).toFixed(1).replace(/\.0$/, '')} years`;
-let BUY = null, upCtx = null;   // BUY: what the page is showing. upCtx: what the cards of "Your tanks, in order" draw
+let BUY = null, upCtx = null;   // BUY: what the page is showing. upCtx: what the cards of "Upgrade path" draw
 let BT = null, buyGrown = '';   // the tank picked for this fish: {id} one of yours, {c} a size typed in, or null for the one the app suggests. buyGrown: the fish and tank that have grown by themselves already
 function buyTank() {
   if (!BT) return null; if (BT.c) return {tank: customTank(BT.c)};
@@ -3794,7 +3812,7 @@ function render() {
   const fact = (k, val) => `<div><dt>${k}</dt><dd>${val}</dd></div>`;
   out.innerHTML = `
     ${beyond ? megaCard(n, O && O.mates, {gal: needGal, cost: upgradeCost ? usd(upgradeCost) + '+' : 'Custom built', weight: vunit === 'L' ? `${(Math.round(needGal * L_PER_GAL / 100) * 100).toLocaleString('en-US')} kg` : `${(Math.round(needGal * 8.34 / 100) * 100).toLocaleString('en-US')} lb`}) : `<div class="lkgo bynote ${say[2] || ''}"><span><b>${say[0]}</b><small>${say[1]}</small></span></div>`}
-    <div class="bytanks"><h2>Your tanks, in order</h2>${tankSteps(upCtx)}
+    <div class="bytanks"><h2>Upgrade path</h2>${tankSteps(upCtx)}
       <p class="hint">${O ? O.mates ? 'The bigger tanks have room for the fish you have too. ' : '' : P.steps.length > 1 ? 'The first tank is a suggested starter. You can skip it and buy the last one straight away. ' : ''}${P.steps.length > 1 ? 'The date on each arrow is when to move up. ' : ''}Fish are drawn at the size they will be when you outgrow that tank.</p></div>
     <div class="card bychart"><h2>How fast it grows</h2>${chart(P, sp, T, 'Buy', !sideMQ.matches ? 0 : ownTanks().some(t => t.fish.length) ? 1 : 2)}<p class="hint">The pale band shows slower to faster growth.</p></div>
     <div class="card notes byabout"><h2>About this species</h2><p class="sci">${esc(sciShort(sp))}</p>
@@ -3850,8 +3868,8 @@ function groupPic(M, m, w, h, px) {
 }
 function planCards(T, M, P = groupPlan(T, M)) {   // the plan of a tank on My tanks; nothing to show if it is big enough for life
   if (!M.gs.length || M.outgrown === null) return '';
-  return `<div class="bytanks" id="homePlan"><h2>Your tanks, in order</h2>${tankSteps({P, G: M, mega: P.mega, mine: true})}
-    <p class="hint">${M.gs.length === 1 && M.gs[0].n === 1 ? 'It is' : 'They are'} drawn at the size ${M.gs.length === 1 && M.gs[0].n === 1 ? 'it' : 'they'} will be when that tank is outgrown.</p></div>`;
+  return `<div class="bytanks" id="homePlan"><h2>Upgrade path</h2>${tankSteps({P, G: M, mega: P.mega, mine: true})}
+    <p class="hint">${M.gs.length === 1 && M.gs[0].n === 1 ? 'It is' : 'They are'} drawn at the size ${M.gs.length === 1 && M.gs[0].n === 1 ? 'it' : 'they'} will be when that tank is outgrown.${M.need(0).vol <= M.tank.gal ? ' ' + fitNote(M) : ''}</p></div>`;
 }
 // The tanks one after another, joined by a line. All of them are drawn to one scale.
 function tankSteps(c) {   // side by side on one floor when there is room, else one under the other. A line leads from each tank to the next, with the date to move on it
@@ -4127,6 +4145,11 @@ const ICONS = {
   bowl: '<path d="M3 11h18c0 5-4 8-9 8s-9-3-9-8z"/><path d="M9 7h.01M13 4.500h.01M16 8h.01"/>',
   room: '<path d="M4 4v16M20 4v16M8 12h8M8 12l3-3M8 12l3 3M16 12l-3-3M16 12l-3 3"/>'
 };
+Object.assign(ICONS, {   // on the tank
+  feed: '<path d="M4.500 3v5.200a3.200 3.200 0 0 0 6.400 0V3M7.700 3v18"/><path d="M17 3c-1.900 0-3.200 2.100-3.200 4.700S15.100 12.400 17 12.400s3.200-2.100 3.200-4.700S18.900 3 17 3zM17 12.400V21"/>',
+  clean: '<path d="M12 2.800c4.200 5.100 6.500 8 6.500 11.600a6.500 6.500 0 0 1-13 0c0-3.600 2.300-6.500 6.500-11.600z"/><path d="M8.900 14.700a3.200 3.200 0 0 0 2.900 3.100"/>'
+});
+const ADD_FISH = '<svg class="ic" viewBox="0 0 32 24" aria-hidden="true"><path d="M30 12c-2.500-4.900-6.900-7.900-12-7.900-4.200 0-7.700 1.900-10.100 4.900L2.300 5c1 4.600 1 9.400 0 14l5.600-4c2.400 3 5.900 4.900 10.100 4.900 5.100 0 9.500-3 12-7.900z"/><path d="M18 8.300v7.400M14.300 12h7.400"/></svg>';   // a fish with a + in it
 const icon = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
 
 // Everything the views need, worked out from the fitted growth curve.
@@ -4550,7 +4573,7 @@ function tankView(f, F) {
     : next && !next.beyond ? lkCard(`Move up to ${volTxt(next.tank.gal).replace(' ', '&nbsp;')}`, `${fp(next.tank.l, next.tank.w)}, ${by}`, go, needCls(q.p50)) : lkCard('Plan a custom tank or pond', `At least ${megaShape(all || P, mega) ? fp(mega.l, mega.w) : volTxt(mega.gal)} for life, needed ${by}`, go, needCls(q.p50));
   const top = `<div class="tktop"><p class="scnote" id="fk_up" aria-live="polite" hidden></p>${move}<p class="hint scsay">${F.link ? esc(F.link.T.name) + ', ' : ''}${esc(tn(A.tank))}, ${esc(tkDims(A.tank))}. The fish is drawn to scale. Drag the slider to see the tank it will need.</p></div>`;
 
-  const tanks = F.home ? '' : `<div class="bytanks" id="fishtanks"><h2>Your tanks, in order</h2>${fishTimelineRows(f, plan)}
+  const tanks = F.home ? '' : `<div class="bytanks" id="fishtanks"><h2>Upgrade path</h2>${fishTimelineRows(f, plan)}
       <p class="hint">Each fish is drawn at the size it will be when that tank is outgrown.${F.G ? ' The bigger tanks have room for everyone it lives with.' : ''}${f.speciesId === 'red-tail-catfish' ? ` For one adult, Seriously Fish says about ${volTxt(10368 / L_PER_GAL)}.` : ''}</p></div>`;
 
   const lk = F.link;
@@ -4855,10 +4878,11 @@ const mixRow = x => `<div class="mx ${x.lvl}"><span class="mxp">${mixPic(x.a)}${
 function paintMix(root) {
   root.querySelectorAll('canvas.mixfish').forEach(c => { const b = fishBitmap(c.dataset.sp, 50); c.width = b.width; c.height = b.height; c.getContext('2d').drawImage(b, 0, 0); });
 }
-function mixCard(M) {   // on My tanks; nothing to say about one kind of fish on its own, except bettas
-  const gs = mixGroups(M), r = mixCheck(gs); if (!gs.length || (r.kinds < 2 && !r.list.length)) return '';
-  const fine = `<div class="mx ok"><span class="mxp">${mixPic(gs[0])}${mixPic(gs.find(g => g.sp.id !== gs[0].sp.id) || gs[0])}</span><span class="mxt"><em>${LEVELS.ok}</em><b>No known problems between these</b><small>Still watch them for a few days whenever you add someone new.</small></span></div>`;
-  return `<div class="card mix" id="mixcard"><h2>Can they live together?</h2>${r.list.map(mixRow).join('') || fine}
+function mixCard(M) {   // on My tanks: who gets along, and who wants more of its own kind. Nothing to say about one kind of fish that is fine as it is
+  const gs = mixGroups(M), r = mixCheck(gs), count = id => gs.reduce((a, g) => a + (g.sp.id === id ? g.n : 0), 0), few = gs.filter((g, i) => gs.findIndex(x => x.sp.id === g.sp.id) === i && count(g.sp.id) < g.sp.min_group_size); if (!gs.length || (r.kinds < 2 && !r.list.length && !few.length)) return '';
+  const fine = r.kinds < 2 ? '' : `<div class="mx ok"><span class="mxp">${mixPic(gs[0])}${mixPic(gs.find(g => g.sp.id !== gs[0].sp.id) || gs[0])}</span><span class="mxt"><em>${LEVELS.ok}</em><b>No known problems between these</b><small>Still watch them for a few days whenever you add someone new.</small></span></div>`;
+  const alone = few.map(g => `<div class="mx note"><span class="mxp">${mixPic(g)}</span><span class="mxt"><em>Good to know</em><b>${esc(g.sp.name)} does best in a group</b><small>Keep ${g.sp.min_group_size} or more. You have ${count(g.sp.id)}.</small></span></div>`).join('');
+  return `<div class="card mix" id="mixcard"><h2>${r.kinds < 2 && !r.list.length ? 'Good company' : 'Can they live together?'}</h2>${r.list.map(mixRow).join('') || fine}${alone}
     <p class="hint">${r.water} A rough guide from the care pages, by size and species. Every fish has its own temper.</p></div>`;
 }
 // While adding a fish: how it would get on with the ones already in the chosen tank.
@@ -4977,8 +5001,8 @@ function plusHere() {
 const lastLength = f => f.measurements.slice().sort((a, b) => a.date < b.date ? 1 : -1)[0] || {date: f.acquired, cm: f.startCm};
 const guessed = f => !!(mumOf(f.id) && mumOf(f.id).guess);   // added from Breeding, no real length yet
 const plusSp = id => { const f = DB.fish.find(x => x.id === id); return f && SP.find(s => s.id === f.speciesId); };
-function plusAsk(job) {
-  const here = plusHere(), fish = ownFish(), tanks = ownTanks();
+function plusAsk(job, fid) {   // fid: the fish it is about, when that is known
+  const here = {...plusHere(), ...(fid && {f: fid})}, fish = ownFish(), tanks = ownTanks();
   if (job === 'add') {
     const same = curTab === 'fish', was = adding; plusShut();
     if (!same || !was) homeAdd(here.T); if (same && !was) formStep();
@@ -5040,7 +5064,7 @@ function homeAddAsk(tid, btn) {
 }
 // ----- On the tank itself: a button to add a fish, and three dots with the other things you can do -----
 const dotsBtn = (go, name) => `<button type="button" class="sharebtn dotsbtn" onclick="${go}" aria-haspopup="menu" aria-label="More for ${esc(name)}" title="More">${icon('dots')}</button>`;
-const tankExtras = T => `${isSample(T) ? '' : dotsBtn(`tankDots('${T.id}', this)`, T.name)}<button type="button" class="onfish" onclick="homeAddAsk('${T.id}', this)" aria-label="Add a fish to ${esc(T.name)}"><i aria-hidden="true">+</i>Fish</button>`;
+const tankExtras = T => `${isSample(T) ? '' : dotsBtn(`tankDots('${T.id}', this)`, T.name)}<button type="button" class="onfish" onclick="homeAddAsk('${T.id}', this)" aria-label="Add a fish to ${esc(T.name)}" title="Add a fish">${ADD_FISH}</button>`;
 function dotsMenu(btn, items) {   // items: [icon, words, what it does]
   if ($('plusov')) return; const r = btn.getBoundingClientRect(); plusMenu(); plusFrom = btn;
   $('plusov').innerHTML = `<div class="dotpop" role="menu" tabindex="-1">${items.map(([pic, t], i) => `<button type="button" role="menuitem" data-i="${i}">${icon(pic)}${t}</button>`).join('')}</div>`; $('plusov').classList.add('clear');
@@ -5056,6 +5080,19 @@ function tankDots(id, btn) {
   const T = TDB.tanks.find(t => t.id === id), row = k => () => { if (curTab !== 'tanks' || homeSel !== id) openTank(id); if (foldOpen !== k) tankFold(k); $('fold_' + k).scrollIntoView({block: 'start'}); window.scrollBy(0, -84); $('fold_' + k).focus({preventScroll: true}); }; if (!T) return;
   dotsMenu(btn, [['pen', 'Rename', () => nameAsk(T)], ['glass', 'Change the size', row('set')], ['drop', 'Water changes', row('water')]]);
 }
+// ----- Holding a fish under "In this tank", or a right click on it, shows what you can do with it -----
+const HOLD = '#homeMore .hfish [data-f]'; let holdT = 0, holdAt = null, holdDone = false;   // holdDone: the finger that is still down has already done its job, so letting go must not open the fish
+const holdOff = () => { clearTimeout(holdT); holdT = 0; };
+function holdOpen(b) {
+  holdOff(); if ($('plusov') || !b.isConnected) return; const id = b.dataset.f, f = DB.fish.find(x => x.id === id); if (!f) return; holdDone = true; if (navigator.vibrate && holdAt) navigator.vibrate(12);
+  dotsMenu(b, [['pen', 'Rename', () => nameAsk(f)], ['ruler', 'Log a length', () => { plusMenu(); plusAsk('length', id); }], ['trash', 'Delete', () => delFish(false, id, b)]]);
+  const e = document.querySelector('.dotpop'), r = b.getBoundingClientRect(); if (e) e.style.left = `${Math.max(10, Math.min(innerWidth - e.offsetWidth - 10, r.left))}px`;
+}
+document.addEventListener('pointerdown', e => { holdDone = false; holdOff(); const b = e.button === 0 && e.isPrimary && e.target.closest(HOLD); holdAt = b ? {x: e.clientX, y: e.clientY} : null; if (b) holdT = setTimeout(holdOpen, 480, b); });
+document.addEventListener('pointermove', e => { if (holdT && Math.hypot(e.clientX - holdAt.x, e.clientY - holdAt.y) > 10) holdOff(); });
+['pointerup', 'pointercancel'].forEach(k => document.addEventListener(k, holdOff)); document.addEventListener('scroll', holdOff, true);
+document.addEventListener('contextmenu', e => { const b = e.target.closest(HOLD); if (b) { e.preventDefault(); holdOpen(b); } });
+document.addEventListener('click', e => { if (holdDone && e.detail) { e.preventDefault(); e.stopPropagation(); } holdDone = false; }, true);   // it lands on whatever is under the finger by now
 function nameAsk(o) {   // o: a fish or a tank
   if ($('plusov')) return; plusMenu(); plusFrom = document.querySelector('.dotsbtn');
   $('plusov').innerHTML = `<form class="sharedlg plusdlg" role="dialog" aria-modal="true" aria-labelledby="pl_h" tabindex="-1" novalidate><h2 id="pl_h">Rename ${esc(o.name)}</h2><input type="text" id="pl_name" maxlength="60" value="${esc(o.name)}" aria-label="New name">
@@ -5133,7 +5170,7 @@ function plusSave(e) {
   }
   plusShut(); toast(said);
   if (curTab !== 'buy') drawTab();
-  if (job === 'fed') { if (curTab === 'day') { if (homeFish(homeList[homeIndex()].M).some(f => ids.includes(f.id))) { feedTank(); playFed(); } } else if (curTab === 'fish' && ids.includes(DB.sel) && !adding) { feedHero(); playFed(); } }   // and they eat it
+  if (job === 'fed') { if (curTab === 'day' || curTab === 'tanks' && !tmM && !addingTank) { if (homeFish(homeList[homeIndex()].M).some(f => ids.includes(f.id))) { feedTank(); playFed(); } } else if (curTab === 'fish' && ids.includes(DB.sel) && !adding) { feedHero(); playFed(); } }   // and they eat it
 }
 
 // ----- Share cards: a picture of a fish, a tank or a brood to send to friends -----
@@ -5706,7 +5743,7 @@ function setOpen(from) {
 }
 
 // ---------- going from one kind of tank to another: a fifth of a second of zoom, and the lamp turns into the lid or back ----------
-const TANK_KIND = {day: 'look', buy: 'lamp', tanks: 'lamp', fish: 'look', breed: 'look'};
+const TANK_KIND = {day: 'look', buy: 'lamp', tanks: 'look', fish: 'look', breed: 'look'};
 let moveEnd = 0;
 function tankMove(from, to) {
   const a = TANK_KIND[from], b = TANK_KIND[to], all = ['tz-in', 'tz-out', 'tz-lid', 'tz-lamp']; if (!a || a === b || calmMQ.matches) return;
@@ -6475,15 +6512,10 @@ function addTankPage() {   // the whole page while a tank is being added
       ${customDimsHTML('nt', null, '')}
       <div class="row" style="grid-column: 1 / -1"><button class="btn primary" onclick="addTank()">Save tank</button><button class="btn" onclick="toggleAddTank()">Cancel</button></div></div><div class="hint" id="nt_msg"></div></div>`;
 }
-function tankSays(T, M) {   // how full a tank is: what they need grown up, who wants company, who else is in there
-  const {gs, tank} = M; if (!gs.length) return '';
-  const one = gs.length === 1 && gs[0].n === 1, needs = one ? 'it needs' : 'they need', now = M.need(0).vol / tank.gal, full = fullTank(M.peak);
-  const out = [M.outgrown === null ? `All grown up, ${needs} about ${volTxt(Math.min(full.gal, tank.gal))} of the ${volTxt(tank.gal)} in here.` : ''];   // the cards of the plan say the rest
-  out.push(...gs.filter(g => g.n < g.sp.min_group_size).map(g => `&#9888; ${esc(g.sp.name)} does best in groups of ${g.sp.min_group_size}+ (you have ${g.n}).`));
+const fitNote = M => `Fitting is only the minimum. More room is always better for ${M.gs.length === 1 && M.gs[0].n === 1 ? 'it' : 'them'}.`;
+function tankBreed(T) {   // who lives here according to Breeding, but is not on My fish
   const breed = BDB.females.filter(x => !isSample(x) && !x.fishId && x.tankId === T.id && LB.species.some(s => s.id === x.speciesId));
-  if (breed.length) out.push(`On Breeding in this tank: ${breed.map(x => `<button type="button" class="linkbtn" onclick="homeBreed('${x.id}')">${esc(x.name)}</button>`).join(', ')}. They are not counted in the space here.${breed.some(x => x.ask) ? clk(' Tap the name to say if she is already on My fish.') : ''}`);
-  if (now <= 1) out.push(`Fitting is only the minimum. More room is always better for ${one ? 'it' : 'them'}.`);
-  return `<div class="card hroom"><h2>Room to grow</h2><span class="hbar${now > 1 ? ' o' : ''}" aria-hidden="true"><i style="width:${Math.min(100, Math.max(2, now * 100)).toFixed(0)}%"></i></span><p class="hnow">${now > 1 ? '<b>Too full</b> already' : `<b>${Math.round(now * 100)}%</b> used right now`}</p>${out.filter(Boolean).map(n => `<p class="hint">${n}</p>`).join('')}</div>`;
+  return breed.length ? `<p class="hint hsays">On Breeding in this tank: ${breed.map(x => `<button type="button" class="linkbtn" onclick="homeBreed('${x.id}')">${esc(x.name)}</button>`).join(', ')}. They are not counted in the space here.${breed.some(x => x.ask) ? clk(' Tap the name to say if she is already on My fish.') : ''}</p>` : '';
 }
 function tankRows(T, M) {
   const gs = M.gs, rate = g => Math.max(0, g.linked ? fishFacts(g.linked).rate : g.at(1) - g.at(0));
@@ -7329,13 +7361,13 @@ function dayTank(x, k, small) {   // small: a low tank, with only its size under
   const {T, M} = x, on = T.id === homeSel, n = toDoN(x), name = dayName(T), say = daySay(x);
   return `<section class="dytank ${on ? 'on' : 'off'}${small ? ' small' : ''}" data-id="${T.id}" style="view-transition-name:dyt${k}"${on ? ' tabindex="-1"' : ''} role="group" aria-label="${name}, ${on ? 'the lamp is on' : 'the lamp is off'}">
     <div class="dyin">${lkArt('look', `data-z="${small ? .62 : 1}"${on ? '' : ' data-off="1"'}`)}<div class="dyfs"><div class="tmover" aria-hidden="true"></div></div>${murkLayer(T)}</div><i class="dylamp" aria-hidden="true"></i>
-    <div class="dylab"><b>${name}${isSample(T) && !small ? SAMPLE_TAG : ''}</b><small>${small ? volTxt(M.tank.gal) : say}</small></div>${on ? shareBtn('tank', 'Share this tank', T.id) + tankExtras(T) + playHTML(T, homeCount(M)) : `<button type="button" class="dyon" onclick="dayLight('${T.id}')" aria-label="Turn on the lamp of ${name}${n ? `, ${toDoSay(n)}` : ''}"><i>${DAY_BULB}</i></button>${small ? toDoDot(n) : ''}`}</section>`;
+    <div class="dylab"><b>${name}${isSample(T) && !small ? SAMPLE_TAG : ''}</b><small>${small ? volTxt(M.tank.gal) : say}</small></div>${on ? shareBtn('tank', 'Share this tank', T.id) + tankExtras(T) + playHTML(T, homeCount(M)) : `<button type="button" class="dyon" onclick="lampOn('${T.id}')" aria-label="Turn on the lamp of ${name}${n ? `, ${toDoSay(n)}` : ''}"><i>${DAY_BULB}</i></button>${small ? toDoDot(n) : ''}`}</section>`;
 }
 // The fish of a tank, in its picture. True to the tank, but never so small that you can't see who it is.
 function dayFish(el, x) {
   const box = el.querySelector('.dyfs'), W = box.clientWidth, H = box.clientHeight, M = x.M; if (!W || !M.gs.length) return;
-  const cms = M.gs.map(g => drawnCm(lookOf(g.sp, g.at(0), g.sex), g.at(0))), px = W / (M.tank.l * 2.54), low = Math.min(...cms) * px, top = Math.max(...cms) * px, k = Math.max(1, Math.min((W > 700 ? 62 : W > 300 ? 38 : 26) / low, W * (W > 700 ? .2 : .3) / top)), lab = el.querySelector('.dylab'), btn = el.querySelector(':scope > .sharebtn');
-  tankToScale(box, {...M.tank, l: M.tank.l / k}, M.gs.map(g => ({sp: g.sp, Lcm: g.at(0), n: g.n, sex: g.sex})), null, {name: [lab.offsetLeft + lab.offsetWidth + 10, lab.offsetTop + lab.offsetHeight + 2, ...(btn ? [btn.offsetLeft - 8, btn.offsetTop + btn.offsetHeight + 4] : [])], head: false}, null);
+  const cms = M.gs.map(g => drawnCm(lookOf(g.sp, g.at(0), g.sex), g.at(0))), px = W / (M.tank.l * 2.54), low = Math.min(...cms) * px, top = Math.max(...cms) * px, k = Math.max(1, Math.min((W > 700 ? 62 : W > 300 ? 38 : 26) / low, W * (W > 700 ? .2 : .3) / top)), lab = el.querySelector('.dylab'), btn = el.querySelector(':scope > .sharebtn'), small = el.classList.contains('small');   // a small one has its fish under the words
+  tankToScale(box, {...M.tank, l: M.tank.l / k}, M.gs.map(g => ({sp: g.sp, Lcm: g.at(0), n: g.n, sex: g.sex})), null, {name: small ? [10, 2] : [lab.offsetLeft + lab.offsetWidth + 10, lab.offsetTop + lab.offsetHeight + 2, ...(btn ? [btn.offsetLeft - 8, btn.offsetTop + btn.offsetHeight + 4] : [])], head: false}, null);
   if (el.classList.contains('on')) tmCrack(box, M, 0, null);
 }
 const dayLit = () => document.querySelector('#dayView .dytank.on');
@@ -7500,7 +7532,7 @@ function homeDay(x) {
 const homeLine = jobs => jobs.map((x, i) => { const d = homeDay(x); return `${i && homeDay(jobs[i - 1]) === d ? '' : `<h3 class="hday${d === 'Today' ? ' now' : ''}">${d}</h3>`}<div class="hjob${x.big ? ' big' : x.word ? ' hot' : ''}" data-j="${x.pic}"><span class="hpic2">${x.big ? WARN_PIC : pixelPic(HABIT_ART[x.pic])}</span><div class="hbox"><span class="tx"><b>${x.title}</b><small${x.id ? ` id="${x.id}"` : ''}>${x.sub}</small></span>${x.act ? `<button type="button" class="do" onclick="${x.go}" aria-label="${x.act}: ${x.title}">${x.act}</button>` : ''}</div></div>`; }).join('');
 
 // ----- The tank itself, one slide each -----
-function homeTitle({T, M}, m = 0) {   // the words under the lamp; m: months ahead on the slider
+function homeTitle({T, M}, m = 0) {   // the words above the tank; m: months ahead on the slider
   const n = homeCount(M), lasts = homeLasts({T, M});
   if (m && lasts !== null && lasts <= 0 || m && !M.fits(m)) return [lasts !== null && lasts <= 0 ? 'Too small already,' : 'Too small,', 'time for a bigger tank'];
   if (m) return [n === 1 ? 'Your fish still fits' : 'Everyone still fits', m >= M.horizon ? 'when full grown' : tmSay(M, m).replace('I', 'i')];
@@ -7509,24 +7541,21 @@ function homeTitle({T, M}, m = 0) {   // the words under the lamp; m: months ahe
 const homeCount = M => M.gs.reduce((a, g) => a + g.n, 0);
 function homeSlide(x, i) {
   const {T, M} = x, [a, b] = homeTitle(x);
-  return `<div class="hslide" role="group" aria-label="${esc(T.name)}, tank ${i + 1} of ${homeList.length}"><div class="lktitle"><b>${a}</b> <b class="w2">${b}</b><p class="gt" aria-hidden="true"></p></div>
-    <div class="ltank">${lkArt('lamp', 'data-deep="54"')}<div class="tmbox" data-u="${i}" role="img"><i></i><div class="tmover" aria-hidden="true"></div><div class="hwhen"${isSample(T) || !sideMQ.matches ? '' : ' title="Double-click to change"'}><b>${esc(T.name.replace(' (sample data)', ''))}${isSample(T) ? SAMPLE_TAG : ''}</b><small>${volTxt(M.tank.gal)}${T.id === homeFirst && homeList.length > 1 && M.outgrown > 0 ? ', first to outgrow' : ''}</small></div></div>${shareBtn('tank', 'Share this tank', T.id)}${tankExtras(T)}${tankUnits()}<div class="tmrule"></div></div></div>`;
+  return `<div class="hslide" role="group" tabindex="-1" aria-label="${esc(T.name)}, tank ${i + 1} of ${homeList.length}"><div class="lktitle"><b>${a}</b> <b class="w2">${b}</b></div>
+    <div class="ltank">${lkArt('lamp', 'data-deep="54"')}<div class="tmbox" data-u="${i}" role="img"><i></i><div class="tmover" aria-hidden="true"></div><div class="hwhen"${isSample(T) || !sideMQ.matches ? '' : ' title="Double-click to change"'}><b>${esc(T.name.replace(' (sample data)', ''))}${isSample(T) ? SAMPLE_TAG : ''}</b><small>${volTxt(M.tank.gal)}${T.id === homeFirst && homeList.length > 1 && M.outgrown > 0 ? ', first to outgrow' : ''}</small></div></div>${murkLayer(T)}${shareBtn('tank', 'Share this tank', T.id)}${tankExtras(T)}${playHTML(T, homeCount(M))}${tankUnits()}<div class="tmrule"></div></div></div>`;
 }
 // ----- Everything under the tank, for the one in view -----
 // The names of your tanks, thin enough for a few side by side, and a + for another one.
 // The orange circle on the corner of a name, on Home and in the menu: how many things there are to do there today.
 const toDoN = x => homeAgenda(x).filter(a => a.word && !a.anyTank).length, toDoSay = n => `${n} thing${n === 1 ? '' : 's'} to do`;
 const toDoDot = (n, go) => n ? `<i class="cnt" aria-hidden="true" data-tip="${toDoSay(n)}"${go ? ` onclick="${go}"` : ''}>${n > 9 ? '9+' : n}</i>` : '';
-function homeTabs() {
-  const box = $('homeTabs'), at = [...box.children].indexOf(document.activeElement), i = homeIndex();
-  box.innerHTML = homeList.map((x, k) => `<button type="button" class="${k === i ? 'on' : ''}" aria-pressed="${k === i}" onclick="homeGo(${k})"><span>${esc(x.T.name)}</span></button>`).join('');
-  if (at >= 0 && box.children[at]) box.children[at].focus({preventScroll: true});   // these are rebuilt, so keep keyboard focus in place
+function homeRow() {   // the other tanks, small and with their lamp off, under the one in view
+  const box = $('homeRow'), left = box.scrollLeft, here = box.contains(document.activeElement), i = homeIndex(), rest = homeList.map((x, k) => [x, k]).filter(([, k]) => k !== i);
+  box.classList.toggle('two', rest.length < 3); box.innerHTML = rest.map(([x, k]) => dayTank(x, 't' + k, true)).join(''); lkPaint(box);
+  box.querySelectorAll('.dytank').forEach(el => dayFish(el, homeList.find(x => x.T.id === el.dataset.id))); box.scrollLeft = left;
+  if (here) $('homeTanks').children[i].focus({preventScroll: true});
 }
-function homeTabOn(i, still) {   // light up one name, and bring it into view
-  const box = $('homeTabs'), b = box.children[i]; if (!b || !homeList[i]) return;
-  [...box.children].slice(0, homeList.length).forEach((x, k) => { x.classList.toggle('on', k === i); x.setAttribute('aria-pressed', k === i); });
-  box.scrollTo({left: b.offsetLeft - (box.clientWidth - b.offsetWidth) / 2, behavior: still || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
-}
+function lampOn(id) { if (curTab !== 'tanks') { dayLight(id); return; } const i = homeList.findIndex(x => x.T.id === id); if (i >= 0) homeGo(i); }   // the light bulb on a dark tank
 const homeWide = window.matchMedia('(min-width: 900px)');   // two columns
 let homeShown = null;   // the tank the panel was last drawn for
 // The orange box: which tank comes next, and when.
@@ -7540,20 +7569,19 @@ function nextTank(x, P) {
 function homeDetails() {
   const i = homeIndex(), x = homeList[i], {T, M} = x, mine = homeFish(M), row = document.querySelector('#homeMore .hfish'), left = row && homeShown === T.id ? row.scrollLeft : 0;
   if (homeShown !== T.id) {   // another tank: back to today
-    tmReset(); TMW = x.G; const sl = $('tm_sl'); sl.min = 0; sl.max = M.horizon; sl.step = 1; sl.value = 0; tmWords(); sl.parentElement.hidden = !M.gs.length;
+    feedStop(); tmReset(); TMW = x.G; const sl = $('tm_sl'); sl.min = 0; sl.max = M.horizon; sl.step = 1; sl.value = 0; tmWords(); sl.parentElement.hidden = !M.gs.length;
     if (!T.loose && TDB.sel !== T.id) { TDB.sel = T.id; saveT(); }
     if (row) foldOpen = null;
   }
   const P = M.gs.length && M.outgrown !== null ? groupPlan(T, M) : null, cards = M.gs.map(g => {
     const f = fishOf(g, T), now = g.at(0), name = esc(g.linked ? f.name : g.sp.name), inner = `<span class="hsq">${smallFish(iconOf(g.sp, now, g.sex), 62)}${g.n > 1 ? `<i>&times;${g.n}</i>` : ''}</span><b>${name}</b><small>${fl(now)}</small>`;
-    return f ? `<button type="button" onclick="openFish('${f.id}')">${inner}</button>` : `<div>${inner}</div>`;
+    return f ? `<button type="button"${isSample(f) ? '' : ` data-f="${f.id}"`} onclick="openFish('${f.id}')">${inner}</button>` : `<div>${inner}</div>`;
   }).join('');
-  homeTabs(); homeTabOn(i, homeShown !== T.id && !row); navSoon();
-  $('homeMain').innerHTML = nextTank(x, P);
-  $('homeRoom').innerHTML = tankSays(T, M);
+  homeRow(); navSoon();
+  $('homeMain').innerHTML = nextTank(x, P) + (M.gs.length && M.outgrown === null ? `<p class="hint hsays">${fitNote(M)}</p>` : '');
   $('homeSteps').innerHTML = T.loose ? '' : planCards(T, M, P);
-  $('homeMore').innerHTML = `<div class="sechead"><h2>In this tank</h2>${M.gs.length ? `<span>${clk('Tap a fish to open it')}</span>` : ''}</div><div class="hfish">${cards}<button type="button" class="addt" onclick="homeAddAsk('${T.id}', this)" aria-label="Add a fish to ${esc(T.name)}"><span class="hsq" aria-hidden="true">+</span><b>Add</b><small>&nbsp;</small></button></div>${
-    T.loose ? `<p class="hint hsays">${esc(mine[0].name)} is not in one of your tanks yet. <button type="button" class="linkbtn" onclick="moveAsk('${mine[0].id}', this)">Choose one</button></p>` : ''}`;
+  $('homeMore').innerHTML = `<div class="sechead"><h2>In this tank</h2>${M.gs.length ? `<span>${isSample(T) ? clk('Tap a fish to open it') : matchMedia('(pointer: fine)').matches ? 'Click to open, right-click for more' : 'Tap to open, hold for more'}</span>` : ''}</div><div class="hfish">${cards}<button type="button" class="addt" onclick="homeAddAsk('${T.id}', this)" aria-label="Add a fish to ${esc(T.name)}"><span class="hsq" aria-hidden="true">+</span><b>Add</b><small>&nbsp;</small></button></div>${
+    T.loose ? `<p class="hint hsays">${esc(mine[0].name)} is not in one of your tanks yet. <button type="button" class="linkbtn" onclick="moveAsk('${mine[0].id}', this)">Choose one</button></p>` : tankBreed(T)}`;
   $('homeMix').innerHTML = mixCard(M); const none = !$('homeMix').childElementCount, grid = document.querySelector('.hgrid'); if (grid) grid.classList.toggle('nomix', none);
   if (sideMQ.matches) { const two = document.querySelector('.spt'); two.classList.toggle('one', none); (none ? document.querySelector('#tanksView .spr') : two).append($('homeRows')); }   // nothing to say about who gets along: the rows take that place
   $('homeRows').innerHTML = T.loose ? '' : tankRows(T, M); lkFishes($('homeSteps'));
@@ -7582,21 +7610,21 @@ function renderTanks() {
     v.innerHTML = addTankPage(); placeUnits('tanks'); typed.forEach(([id, x]) => { if ($(id)) $(id).value = x; }); tankPick('nt'); return;
   }
   const sel = homeSel, m = tmM; tmReset(); homeSel = sel; homeFill();
-  const sample = isSample(homeList[0].T), at = '<div id="homeMain" aria-live="polite"></div><div id="homeRoom"></div>', steps = '<div id="homeSteps" class="spw"></div>', two = '<div class="spt"><div id="homeMore"></div><div id="homeRows"></div></div>';
-  const tank = `${lkLamp()}<div class="tmwrap bleed"><div class="htanks" id="homeTanks" role="region" aria-label="Your tanks">${homeList.map(homeSlide).join('')}</div>${tmSlider('tm_sl', TM_REST)}</div>`,
-    tabs = `<div class="htabrow"><div class="htabs" id="homeTabs" role="group" aria-label="Choose a tank"></div><button type="button" class="tadd" onclick="toggleAddTank()" aria-label="Add a tank">+</button>${sample ? '' : `<button type="button" class="tbin" onclick="delHere(this)" aria-label="Delete this tank" title="Delete">${icon('trash')}</button>`}</div>`,
+  const sample = isSample(homeList[0].T), at = '<div id="homeMain" aria-live="polite"></div>', steps = '<div id="homeSteps" class="spw"></div>', two = '<div class="spt"><div id="homeMore"></div><div id="homeRows"></div></div>';
+  const head = `<header class="dyhead tkhead bleed"><h1>My tanks</h1><div class="tkbtns"><button type="button" class="lkic tkadd" onclick="toggleAddTank()" aria-label="Add a tank" title="Add a tank">+</button>${sample ? '' : `<button type="button" class="lkic tkbin" onclick="delHere(this)" aria-label="Delete this tank" title="Delete this tank">${icon('trash')}</button>`}</div></header>`,
+    tank = `${head}<div class="tmwrap bleed"><div class="htanks" id="homeTanks" role="region" aria-label="Your tanks">${homeList.map(homeSlide).join('')}</div>${tmSlider('tm_sl', TM_REST)}</div>`, row = '<div class="dyrow" id="homeRow" role="group" aria-label="Your other tanks"></div>',
     note = sample ? `<p class="samplenote">These are sample tanks so you can look around.</p>` : '';
   if (sideMQ.matches) {
-    v.innerHTML = `<h1 class="vh">My tanks</h1><div class="sp bleed"><div class="spl">${tank}${steps}${two}</div><div class="spr">${tabs}${note}${at}<div id="homeMix"></div></div></div>`;
+    v.innerHTML = `<div class="sp bleed"><div class="spl">${tank}${row}${steps}${two}</div><div class="spr">${note}${at}<div id="homeMix"></div></div></div>`;
     sideStick(v.querySelector('.sp'));
-  } else v.innerHTML = `<h1 class="vh">My tanks</h1>${tank}<div class="hpanel bleed">${tabs}${note}${homeWide.matches ? `<div class="hgrid"><div>${at}</div><div id="homeMix"></div></div>${steps}${two}` : `${at}${steps}<div id="homeMore"></div><div id="homeMix"></div><div id="homeRows"></div>`}</div>`;
+  } else v.innerHTML = `${tank}<div class="hpanel bleed">${row}${note}${homeWide.matches ? `<div class="hgrid"><div>${at}</div><div id="homeMix"></div></div>${steps}${two}` : `${at}${steps}<div id="homeMore"></div><div id="homeMix"></div><div id="homeRows"></div>`}</div>`;
   lkPaint(v); homeList.forEach(({G}, i) => tmFirst($('homeTanks').children[i], G));
   homeShown = null; homeDetails();
   homeWire(); tmWire(); homeStay = true;
   if (m && sel === homeSel && TMW.gs.length) { $('tm_sl').value = Math.min(m, TMW.horizon); tmRefresh(true); }   // something was changed while looking ahead: stay there
   if (window.scrollY !== y) window.scrollTo(0, y);
 }
-function leaveTanks() { tmReset(); homeStay = false; }   // the next visit starts at today, with the first to outgrow in front
+function leaveTanks() { feedStop(); tmReset(); homeStay = false; }   // the next visit starts at today, with the first to outgrow in front
 
 // ----- Looking ahead: the slider in the sand -----
 // Before you buy has the same tank and slider for the fish in the shop: tmBar and tmSlide are the ones of the page that is open.
@@ -7653,7 +7681,7 @@ const tmNeeds = (M, m) => { const need = M.need(m).vol, own = M.tank, up = tankN
 function tmWords() {   // everything on the page that says how it will be by then
   const x = {T: homeList.find(x => x.G === TMW).T, M: TMW}, M = TMW, sl = $('tm_sl'), slide = tmSlide(), m = tmM, up = m ? tankNeeded(M, m) : null, [a, b] = homeTitle(x, m);
   const t = slide.querySelectorAll('.lktitle > b'); t[0].textContent = a; t[1].textContent = b;
-  slide.classList.toggle('timed', m > 0); tmSizes(slide, M, m);
+  slide.classList.toggle('timed', m > 0); if (m) feedStop(); slide.querySelector('.tmurk').style.opacity = m ? 0 : murkOf(x.T).toFixed(2);   // feeding and cloudy water are about today only
   tmPill(sl, m, !m ? TM_REST + TM_GO : m >= M.horizon ? 'Full grown' : `${tmSay(M, m)}<span>, ${dateAt(M.to(m))}</span>`);
   sl.setAttribute('aria-valuetext', `${m ? tmSay(M, m) : 'Today'}: ${a} ${b}${up ? `. ${tmNeeds(M, m)}` : ''}`);
   document.querySelectorAll('#homeMore .hfish > :not(.addt) small').forEach((e, i) => { if (M.gs[i]) e.textContent = fl(M.gs[i].at(m)); });
@@ -7662,17 +7690,12 @@ function tmPill(sl, m, words) {   // the words are in the longer part of the bar
   const pill = sl.parentElement, p = m / (sl.max || 1), say = $(sl.id + '_t'); pill.style.setProperty('--p', p.toFixed(4)); pill.classList.toggle('go', m > 0); pill.classList.toggle('far', p > .5);
   if (say._is !== words) say.innerHTML = say._is = words; pill.classList.toggle('tight', false); if (m) pill.classList.toggle('tight', say.offsetWidth > Math.max(p, 1 - p) * (pill.clientWidth - 52) - 18);
 }
-function tmSizes(slide, M, m) {   // the line under the title: how long everybody is
-  const fit = slide._fit; slide.querySelector('.gt').innerHTML = M.gs.slice(0, fit).map(g => `<span><b>${g.n > 1 ? g.n + ' &times; ' : ''}${esc(g.linked ? g.linked.name : g.sp.name)}</b> <em>${fl(g.at(m))}${wideWord(g.sp)}</em></span>`).join('') + (fit < M.gs.length ? `<span>+${M.gs.length - fit} more</span>` : '');
-}
 function tmCorner(slide) {   // where the tank's name is, so the fish keep off it
   const when = slide.querySelector('.hwhen'), w = Math.max(...[...when.children].map(e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().width; }));
   slide._at = new Map(); slide._name = [when.offsetLeft + Math.min(w, when.clientWidth) + 12, when.offsetTop + when.offsetHeight + 2];
 }
 function tmFirst(slide, M) {   // a tank as it is today
-  const gt = slide.querySelector('.gt'); tmCorner(slide); slide._fit = M.gs.length;
-  tmSizes(slide, M, M.horizon); while (slide._fit > 1 && gt.scrollWidth > gt.clientWidth) { slide._fit--; tmSizes(slide, M, M.horizon); } gt.classList.toggle('one', slide._fit === 1);   // as many as fit on the line, also once the numbers are at their longest
-  tmSizes(slide, M, 0); tmDraw(slide, M, 0, 0, palmFor(M, 0));
+  tmCorner(slide); tmDraw(slide, M, 0, 0, palmFor(M, 0));
 }
 function tmReset() {   // back to today
   if (curTab === 'buy') { tmStop(); if (TMW) tmRefresh(true); return; }   // there it only comes to rest
@@ -7720,7 +7743,7 @@ function homeWire() {
   homeAim = homeIndex(); box.scrollLeft = homeAim * homeStep();
   box.addEventListener('scroll', () => {   // the tank nearest the middle is the one in view
     if (!box.offsetParent) return;   // left the page mid-swipe: nothing to measure
-    const i = homeSeen(), on = homeList[i] && $('homeTabs').children[i]; if (!homeGoing && on && !on.classList.contains('on')) homeTabOn(i);
+    const i = homeSeen();
     // the rest waits until the tank has come to rest: rebuilding the page mid-swipe makes the browser snap back
     clearTimeout(wait); wait = setTimeout(() => { if (drag || !box.offsetParent) return; homeGoing = false; homeAim = i; if (homeList[i].T.id !== homeSel) { homeSel = homeList[i].T.id; homeDetails(); } }, 110);
   }, {passive: true});
@@ -7810,8 +7833,9 @@ const feedMenu = {}, feedFoods = id => feedMenu[id] || (feedMenu[id] = CARE[id].
 const mixed = list => { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const feedBag = new Map(), nextFood = foods => { let b = feedBag.get(foods); if (!b || !b.length) feedBag.set(foods, b = mixed(foods)); return b.pop(); };   // at random, but everything on its list once before anything comes again
 const feedFew = () => { const n = playOf(playNow().T).n; return n < 2 ? 0 : n < 4 ? 2 : 1; };   // two proper meals, then 2 pieces, and from the fifth tap 1, so the tank doesn't fill up
-function feedTank() {   // on Home: food for everyone in the tank with its lamp on
-  const slide = dayLit(), x = homeList[homeIndex()]; if (calmMQ.matches || !slide) return; const box = slide.querySelector('.dyfs'), W = box.clientWidth, H = box.clientHeight, r = box.getBoundingClientRect(), eaters = [];
+const inTanks = () => curTab === 'day' || curTab === 'tanks';
+function feedTank() {   // on Home and My tanks: food for everyone in the tank with its lamp on
+  const slide = curTab === 'tanks' ? tmSlide() : dayLit(), x = homeList[homeIndex()]; if (calmMQ.matches || !slide) return; const box = slide.querySelector('.dyfs, .tmbox'), W = box.clientWidth, H = box.clientHeight, r = box.getBoundingClientRect(), eaters = [];
   box.querySelectorAll('canvas.tsf').forEach(el => { const g = !el.hidden && x.M.gs[+el.dataset.k.split('-')[0]]; if (g) eaters.push({el, id: el.dataset.look, foods: feedFoods(g.sp.id), disc: isDisc(g.sp)}); });
   const up = r.top < -r.height * .3; if (up) toTop(); feedTime(box, eaters, {top: W > 700 ? 34 : 26, floor: H - (W > 700 ? 30 : 24), wait: up ? 350 : 60, few: feedFew()});
 }
@@ -7823,12 +7847,12 @@ function feedHero(loop) {   // on My fish: the fish in the big tank. loop: on Ca
 // Feed as often as you like. It only fills in the log when a fish is due today, and Clean only when a water change is due; the rest is play, and forgotten when the page is closed.
 const PLAY = {}, playOf = T => PLAY[T.id] || (PLAY[T.id] = {n: 0, t: 0});   // n: feeds since the water was last cleaned
 const playDirt = T => { const n = playOf(T).n; return n < 3 ? 0 : Math.min(.9, .22 + .13 * (n - 3)); };   // two feeds do no harm, then the water gets a bit dirtier with each one
-const waterDue = T => { const w = (curTab === 'day' || !isSample(T)) && !T.loose && waterState(T); return !!(w && w.last && w.left <= 0); };
-const playHTML = (T, n) => { const who = n === 1 ? 'your fish' : 'them'; return `<div class="tplay"><button type="button" class="tpclean" onclick="playClean()" aria-label="Clean the water" title="Clean the water"${playDirt(T) || waterDue(T) ? '' : ' hidden'}>${pixelPic(HABIT_ART.water)}</button>${n ? `<button type="button" class="tpfeed" onclick="playFeed()" aria-label="Feed ${who}" title="Feed ${who}">${pixelPic(HABIT_ART.feed)}</button>` : ''}</div><p class="tpnote" role="status"></p>`; };
+const waterDue = T => { const w = (inTanks() || !isSample(T)) && !T.loose && waterState(T); return !!(w && w.last && w.left <= 0); };
+const playHTML = (T, n) => { const who = n === 1 ? 'your fish' : 'them'; return `<div class="tplay"><button type="button" class="tpclean" onclick="playClean()" aria-label="Clean the water" title="Clean the water"${playDirt(T) || waterDue(T) ? '' : ' hidden'}>${icon('clean')}</button>${n ? `<button type="button" class="tpfeed" onclick="playFeed()" aria-label="Feed ${who}" title="Feed ${who}">${icon('feed')}</button>` : ''}</div><p class="tpnote" role="status"></p>`; };
 const fishTankOf = f => { const x = fishLink(f); return x ? x.T : {id: 'f:' + f.id, loose: true}; };
-function playNow() {   // the tank you are looking at, on Home or My fish. el: its picture, fish: who eats, draw: the page around it again
+function playNow() {   // the tank you are looking at, on Home, My tanks or My fish. el: its picture, fish: who eats, draw: the page around it again
   if (curTab === 'fish') { const f = curFish(); return {T: fishTankOf(f), el: $('hero'), fish: [f], draw: renderFish, feed: feedHero}; }
-  const x = homeList[homeIndex()]; return {T: x.T, el: dayLit(), fish: homeWho(x), draw: dayRest, feed: feedTank};
+  const x = homeList[homeIndex()], big = curTab === 'tanks'; return {T: x.T, el: big ? tmSlide() && tmSlide().querySelector('.ltank') : dayLit(), fish: homeWho(x), draw: big ? homeDetails : dayRest, feed: feedTank};
 }
 function playShow(from) {   // the water and the clean button as they should be now. from: how dirty it looked a moment ago, for a picture that was just drawn again
   const {T, el} = playNow(), b = el && el.querySelector('.tpclean'), m = el && el.querySelector('.tmurk'); if (!b) return; const was = document.activeElement === b;
@@ -7841,7 +7865,7 @@ function playSay(text, ms = 6000) {
 function playFed() { playOf(playNow().T).n++; playShow(); }
 const undoable = (words, back) => toast(words, 'Undo', () => { back(); save(); saveT(); drawTab(); });
 function playFeed() {
-  const x = playNow(), due = x.fish.filter(f => (curTab === 'day' || !isSample(f)) && feeding(f).next === 'Today'), was = due.map(f => [f, f.lastFed]);
+  const x = playNow(), due = x.fish.filter(f => (inTanks() || !isSample(f)) && feeding(f).next === 'Today'), was = due.map(f => [f, f.lastFed]);
   if (due.length) {
     due.forEach(f => { f.lastFed = todayISO(); }); save(); x.draw();
     undoable(`${due.length > 2 ? `${due.length} fish` : due.map(f => f.name).join(' and ')} logged as fed today`, () => was.forEach(([f, d]) => { if (d) f.lastFed = d; else delete f.lastFed; }));
@@ -7985,7 +8009,7 @@ const TOUR = [
   {tab: 'day', spot: '.dyplus', live: true, pre: () => { const r = document.querySelector('#dayView .dyrow'); if (r) r.scrollLeft = 1e4; }, title: 'Let\'s set up your tank!', text: () => `This is Home: all your tanks, and what to do today. ${ownTanks().length || ownFish().length ? '' : 'The tank here is just an example. '}${clk('Tap')} here to add yours. A name and a size is all it needs.${homeList.length > 1 ? ' ' + clk('Tap') + ' a dark tank to turn on its lamp.' : ''}`},
   {tab: 'day', spot: '.dyff .ad', menu: '#navAddFish', live: '.dyff .ad', title: 'Now let\'s add fish!', text: () => (sideMQ.matches ? 'Click here to add your fish. All your tanks and fish stay in this menu, so you can jump to any of them.' + (matchMedia('(hover: hover)').matches ? ' Drag a fish to move it to another tank.' : '') : clk('Tap') + ' + to add your fish.') + ' We\'ll tell you how big it is now, and when it needs a bigger tank.'},
   {tab: 'day', deep: true, get spot() { return tourMurky() ? '#dayJobs [data-j="water"]' : '#dayJobs :is(.hjob, .dyjob, .hnone, .dyfree)'; }, live: true, keep: '.dytank.on .tpfeed', title: 'What to do today', murky: true, text: () => tourMurky() ? 'Uh oh, the water is getting dirty! Change it for real, then ' + clk('tap') + ' the button and watch it clear up. Feeding time shows up here too.' : 'Feeding time, water changes, measuring: it\'s all here, for all your tanks, the most urgent on top. All done? Just ' + clk('tap') + ' the button. The little food button on the tank feeds them too.'},
-  {tab: 'tanks', spot: '.lktitle', title: 'My tanks', text: () => 'This page looks ahead, one tank at a time. These words tell you how long your fish will still fit.'},
+  {tab: 'tanks', spot: '.lktitle', title: 'My tanks', text: () => 'This page looks ahead, one tank at a time. These words tell you how long your fish will still fit.' + (homeList.length > 1 ? ' ' + clk('Tap') + ' a dark tank to switch.' : '')},
   {tab: 'tanks', demo: 'tm_sl', spot: '.tmsl', live: true, title: 'Watch them grow', text: () => 'Drag this to jump ahead in time. Go on, try it! When your tank gets too small, you\'ll see how big the next one should be. The person (or hand) behind the glass shows the real size, next to your fish.'},
   {tab: 'buy', spot: '#pickName', live: true, keep: '.lktitle', tip: .9, title: 'Before you buy', text: () => `Spotted a cute fish at the shop? ${matchMedia('(pointer: fine)').matches ? 'Click' : 'Tap'} here to pick it.`},
   {tab: 'buy', demo: 'br_sl', spot: '.tmsl', live: true, title: 'See it all grown up', text: () => 'Your turn: drag this and watch it grow! You\'ll see how big it really gets, and the tank it will need.'},

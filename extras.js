@@ -100,10 +100,11 @@ const mixRow = x => `<div class="mx ${x.lvl}"><span class="mxp">${mixPic(x.a)}${
 function paintMix(root) {
   root.querySelectorAll('canvas.mixfish').forEach(c => { const b = fishBitmap(c.dataset.sp, 50); c.width = b.width; c.height = b.height; c.getContext('2d').drawImage(b, 0, 0); });
 }
-function mixCard(M) {   // on My tanks; nothing to say about one kind of fish on its own, except bettas
-  const gs = mixGroups(M), r = mixCheck(gs); if (!gs.length || (r.kinds < 2 && !r.list.length)) return '';
-  const fine = `<div class="mx ok"><span class="mxp">${mixPic(gs[0])}${mixPic(gs.find(g => g.sp.id !== gs[0].sp.id) || gs[0])}</span><span class="mxt"><em>${LEVELS.ok}</em><b>No known problems between these</b><small>Still watch them for a few days whenever you add someone new.</small></span></div>`;
-  return `<div class="card mix" id="mixcard"><h2>Can they live together?</h2>${r.list.map(mixRow).join('') || fine}
+function mixCard(M) {   // on My tanks: who gets along, and who wants more of its own kind. Nothing to say about one kind of fish that is fine as it is
+  const gs = mixGroups(M), r = mixCheck(gs), count = id => gs.reduce((a, g) => a + (g.sp.id === id ? g.n : 0), 0), few = gs.filter((g, i) => gs.findIndex(x => x.sp.id === g.sp.id) === i && count(g.sp.id) < g.sp.min_group_size); if (!gs.length || (r.kinds < 2 && !r.list.length && !few.length)) return '';
+  const fine = r.kinds < 2 ? '' : `<div class="mx ok"><span class="mxp">${mixPic(gs[0])}${mixPic(gs.find(g => g.sp.id !== gs[0].sp.id) || gs[0])}</span><span class="mxt"><em>${LEVELS.ok}</em><b>No known problems between these</b><small>Still watch them for a few days whenever you add someone new.</small></span></div>`;
+  const alone = few.map(g => `<div class="mx note"><span class="mxp">${mixPic(g)}</span><span class="mxt"><em>Good to know</em><b>${esc(g.sp.name)} does best in a group</b><small>Keep ${g.sp.min_group_size} or more. You have ${count(g.sp.id)}.</small></span></div>`).join('');
+  return `<div class="card mix" id="mixcard"><h2>${r.kinds < 2 && !r.list.length ? 'Good company' : 'Can they live together?'}</h2>${r.list.map(mixRow).join('') || fine}${alone}
     <p class="hint">${r.water} A rough guide from the care pages, by size and species. Every fish has its own temper.</p></div>`;
 }
 // While adding a fish: how it would get on with the ones already in the chosen tank.
@@ -222,8 +223,8 @@ function plusHere() {
 const lastLength = f => f.measurements.slice().sort((a, b) => a.date < b.date ? 1 : -1)[0] || {date: f.acquired, cm: f.startCm};
 const guessed = f => !!(mumOf(f.id) && mumOf(f.id).guess);   // added from Breeding, no real length yet
 const plusSp = id => { const f = DB.fish.find(x => x.id === id); return f && SP.find(s => s.id === f.speciesId); };
-function plusAsk(job) {
-  const here = plusHere(), fish = ownFish(), tanks = ownTanks();
+function plusAsk(job, fid) {   // fid: the fish it is about, when that is known
+  const here = {...plusHere(), ...(fid && {f: fid})}, fish = ownFish(), tanks = ownTanks();
   if (job === 'add') {
     const same = curTab === 'fish', was = adding; plusShut();
     if (!same || !was) homeAdd(here.T); if (same && !was) formStep();
@@ -285,7 +286,7 @@ function homeAddAsk(tid, btn) {
 }
 // ----- On the tank itself: a button to add a fish, and three dots with the other things you can do -----
 const dotsBtn = (go, name) => `<button type="button" class="sharebtn dotsbtn" onclick="${go}" aria-haspopup="menu" aria-label="More for ${esc(name)}" title="More">${icon('dots')}</button>`;
-const tankExtras = T => `${isSample(T) ? '' : dotsBtn(`tankDots('${T.id}', this)`, T.name)}<button type="button" class="onfish" onclick="homeAddAsk('${T.id}', this)" aria-label="Add a fish to ${esc(T.name)}"><i aria-hidden="true">+</i>Fish</button>`;
+const tankExtras = T => `${isSample(T) ? '' : dotsBtn(`tankDots('${T.id}', this)`, T.name)}<button type="button" class="onfish" onclick="homeAddAsk('${T.id}', this)" aria-label="Add a fish to ${esc(T.name)}" title="Add a fish">${ADD_FISH}</button>`;
 function dotsMenu(btn, items) {   // items: [icon, words, what it does]
   if ($('plusov')) return; const r = btn.getBoundingClientRect(); plusMenu(); plusFrom = btn;
   $('plusov').innerHTML = `<div class="dotpop" role="menu" tabindex="-1">${items.map(([pic, t], i) => `<button type="button" role="menuitem" data-i="${i}">${icon(pic)}${t}</button>`).join('')}</div>`; $('plusov').classList.add('clear');
@@ -301,6 +302,19 @@ function tankDots(id, btn) {
   const T = TDB.tanks.find(t => t.id === id), row = k => () => { if (curTab !== 'tanks' || homeSel !== id) openTank(id); if (foldOpen !== k) tankFold(k); $('fold_' + k).scrollIntoView({block: 'start'}); window.scrollBy(0, -84); $('fold_' + k).focus({preventScroll: true}); }; if (!T) return;
   dotsMenu(btn, [['pen', 'Rename', () => nameAsk(T)], ['glass', 'Change the size', row('set')], ['drop', 'Water changes', row('water')]]);
 }
+// ----- Holding a fish under "In this tank", or a right click on it, shows what you can do with it -----
+const HOLD = '#homeMore .hfish [data-f]'; let holdT = 0, holdAt = null, holdDone = false;   // holdDone: the finger that is still down has already done its job, so letting go must not open the fish
+const holdOff = () => { clearTimeout(holdT); holdT = 0; };
+function holdOpen(b) {
+  holdOff(); if ($('plusov') || !b.isConnected) return; const id = b.dataset.f, f = DB.fish.find(x => x.id === id); if (!f) return; holdDone = true; if (navigator.vibrate && holdAt) navigator.vibrate(12);
+  dotsMenu(b, [['pen', 'Rename', () => nameAsk(f)], ['ruler', 'Log a length', () => { plusMenu(); plusAsk('length', id); }], ['trash', 'Delete', () => delFish(false, id, b)]]);
+  const e = document.querySelector('.dotpop'), r = b.getBoundingClientRect(); if (e) e.style.left = `${Math.max(10, Math.min(innerWidth - e.offsetWidth - 10, r.left))}px`;
+}
+document.addEventListener('pointerdown', e => { holdDone = false; holdOff(); const b = e.button === 0 && e.isPrimary && e.target.closest(HOLD); holdAt = b ? {x: e.clientX, y: e.clientY} : null; if (b) holdT = setTimeout(holdOpen, 480, b); });
+document.addEventListener('pointermove', e => { if (holdT && Math.hypot(e.clientX - holdAt.x, e.clientY - holdAt.y) > 10) holdOff(); });
+['pointerup', 'pointercancel'].forEach(k => document.addEventListener(k, holdOff)); document.addEventListener('scroll', holdOff, true);
+document.addEventListener('contextmenu', e => { const b = e.target.closest(HOLD); if (b) { e.preventDefault(); holdOpen(b); } });
+document.addEventListener('click', e => { if (holdDone && e.detail) { e.preventDefault(); e.stopPropagation(); } holdDone = false; }, true);   // it lands on whatever is under the finger by now
 function nameAsk(o) {   // o: a fish or a tank
   if ($('plusov')) return; plusMenu(); plusFrom = document.querySelector('.dotsbtn');
   $('plusov').innerHTML = `<form class="sharedlg plusdlg" role="dialog" aria-modal="true" aria-labelledby="pl_h" tabindex="-1" novalidate><h2 id="pl_h">Rename ${esc(o.name)}</h2><input type="text" id="pl_name" maxlength="60" value="${esc(o.name)}" aria-label="New name">
@@ -378,7 +392,7 @@ function plusSave(e) {
   }
   plusShut(); toast(said);
   if (curTab !== 'buy') drawTab();
-  if (job === 'fed') { if (curTab === 'day') { if (homeFish(homeList[homeIndex()].M).some(f => ids.includes(f.id))) { feedTank(); playFed(); } } else if (curTab === 'fish' && ids.includes(DB.sel) && !adding) { feedHero(); playFed(); } }   // and they eat it
+  if (job === 'fed') { if (curTab === 'day' || curTab === 'tanks' && !tmM && !addingTank) { if (homeFish(homeList[homeIndex()].M).some(f => ids.includes(f.id))) { feedTank(); playFed(); } } else if (curTab === 'fish' && ids.includes(DB.sel) && !adding) { feedHero(); playFed(); } }   // and they eat it
 }
 
 // ----- Share cards: a picture of a fish, a tank or a brood to send to friends -----

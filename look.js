@@ -207,7 +207,7 @@ function setOpen(from) {
 }
 
 // ---------- going from one kind of tank to another: a fifth of a second of zoom, and the lamp turns into the lid or back ----------
-const TANK_KIND = {day: 'look', buy: 'lamp', tanks: 'lamp', fish: 'look', breed: 'look'};
+const TANK_KIND = {day: 'look', buy: 'lamp', tanks: 'look', fish: 'look', breed: 'look'};
 let moveEnd = 0;
 function tankMove(from, to) {
   const a = TANK_KIND[from], b = TANK_KIND[to], all = ['tz-in', 'tz-out', 'tz-lid', 'tz-lamp']; if (!a || a === b || calmMQ.matches) return;
