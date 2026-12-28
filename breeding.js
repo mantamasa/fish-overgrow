@@ -560,7 +560,7 @@ function renderBreeding(keepTyped = true) {
     h += stage;
     h += `<div class="subtabs two" role="group" aria-label="View">${[['preg', known && !f.fryOnly && layers(sp) ? 'Spawns' : 'Pregnancy'], ['fry', 'Fry']].map(([k, t]) => `<button type="button" class="${k === breedTab ? 'on' : ''}" aria-pressed="${k === breedTab}" onclick="setBreedTab('${k}')">${t}</button>`).join('')}</div>`;
     if (!noMum) h += `<div class="fsubrow"><p class="fsub"><b>${esc(fry ? groupName(f, brood) : f.name)}</b> &middot; ${about}</p></div>`;
-    if (only) h += `<p class="samplenote">This is a sample guppy so you can look around. Changes to her aren't saved. ${fry ? addHint('fry', 'toggleAddFry') : addHint('fish', 'toggleAddFemale')}</p>`;
+    if (only) h += `<p class="samplenote">This is a sample guppy so you can look around. Changes to her aren't saved.</p>`;
     if (!fry && !noMum && isMum(f) && f.fishId === undefined) h += mumAsk(f);
     h += rest;
   }

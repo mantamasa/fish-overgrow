@@ -129,13 +129,6 @@
   .lkgo i { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: #fff; color: var(--goarr); } .lkgo i svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
   .lkgo.calm { border: 1.5px solid var(--cabl); background: var(--door); color: var(--ink); } .lkgo.calm small { color: var(--soft); } .lkgo.calm i { background: var(--sqb); color: var(--acc); }
   div.lkgo { cursor: default; }
-  .lksl, .timebar.lksl { display: flex; align-items: center; gap: 13px; height: 64px; margin: 0 0 12px; padding: 0 8px; border: 1.5px solid var(--cabl); border-radius: 999px; background: var(--door); color: var(--ink); }
-  .lksl > button, .timebar.lksl > button { flex: none; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: var(--pill); color: var(--pillink); cursor: pointer; } .lksl > button:disabled { opacity: .4; }
-  .lksl svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
-  .lkslm { flex: 1; min-width: 0; text-align: center; } .lkslm b { display: block; overflow: hidden; font-size: .97rem; font-weight: 800; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
-  .lkslm input[type=range] { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 26px; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; cursor: pointer; touch-action: pan-y; }
-  .lkslm input::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--acc) var(--p, 0%), var(--track) var(--p, 0%)); } .lkslm input::-moz-range-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--acc) var(--p, 0%), var(--track) var(--p, 0%)); }
-  .lkslm input::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -8px; border: 4px solid var(--door); border-radius: 50%; background: var(--acc); } .lkslm input::-moz-range-thumb { box-sizing: border-box; width: 22px; height: 22px; border: 4px solid var(--door); border-radius: 50%; background: var(--acc); }
 
   /* ----- the hanging lamp ----- */
   .lklamp { position: relative; z-index: 6; height: 0; pointer-events: none; --lw: 226px; }
@@ -172,7 +165,6 @@
     .lkbox { padding: 15px 18px; } .lkbox small { font-size: .95rem; } .lkbox b { font-size: 1.65rem; } .lkbox.c b { font-size: 1.5rem; }
     .lklamp { --lw: 560px; --ch: 100px; } .lktitle { padding: 44px 20px 0; } .lktitle b { display: inline; font-size: 2.05rem; }
     .lkfigs { gap: 12px; padding: 18px 0; } .lkfig, div.lkfig { padding: 20px 10px; border: 1.5px solid var(--cabl); background: var(--door); } .lkfig b { font-size: 1.6rem; } .lkfig svg { width: 30px; height: 30px; } .lkfig small { font-size: 1rem; }
-    .lksl, .timebar.lksl { height: 88px; padding: 0 20px; gap: 22px; } .lksl > button, .timebar.lksl > button { width: 52px; height: 52px; } .lkslm b { font-size: 1.1rem; }
   }
   @media (min-width: 641px) and (max-width: 900px) { .lkmon { left: 84px; } .lkpills { right: 84px; } }
   @media (max-width: 350px) { .lktitle b { font-size: 1.4rem; } .lkfig b { font-size: 1.12rem; } .lkbox b { font-size: 1.2rem; } .lklamp { --lw: 180px; } }
@@ -213,8 +205,7 @@
     .crumb { width: 30px; }
   }
   @media (min-width: 641px) and (max-width: 1000px) { .ovpc .lkboxes { --n: 2; } .ovtri { grid-auto-flow: row; } .pc2 { display: block; } }
-  .lk.in.scale { height: 366px; } .lk.in.scale .tmsl { bottom: 11px; } @media (min-width: 641px) { .lk.in.scale { height: 484px; } }
-  .samplenote .addhint { padding: 4px 0; font-size: inherit; }
+  .lk.in.scale { height: 366px; } .lk.in:is(.scale, .slid) .tmsl { bottom: 11px; } #hero .tsz { opacity: 1; } @media (min-width: 641px) { .lk.in.scale { height: 484px; } }
 
   /* headings and plain boxes to match */
   main .card h2, h2.sect, main .sheet .shead, .sechead h2 { color: var(--ink); font-size: 1.12rem; font-weight: 800; letter-spacing: -.01em; text-transform: none; }
@@ -249,7 +240,7 @@
   .tmsl { --thumb: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='14' fill='none' stroke='%230a2440' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2L3 7l5 5M18 2l5 5-5 5'/%3E%3C/svg%3E"); --grv: #0b1a2bbf; --fil: #a8dcffd9; --cut: calc(26px + (100% - 26px) * var(--p, 0));
     position: absolute; z-index: 3; left: 16px; right: 16px; bottom: 68px; height: 42px; border-radius: 99px; background: var(--grv); box-shadow: inset 0 2px 6px #0006, 0 0 0 1.5px #ffffff1f; color: #f1f7fe; } .tmsl[hidden] { display: none; }
   .tmsl.go { background: linear-gradient(90deg, var(--fil) var(--cut), var(--grv) var(--cut)); }   /* the bar lets the sand through a little; the words and the handle do not. The two colours meet behind the handle */
-  .tmsl b { position: absolute; left: 66px; top: 0; font-size: 1rem; font-weight: 800; line-height: 42px; white-space: nowrap; pointer-events: none; } .tmsl.go:not(.held) b { left: auto; right: 18px; } .tmsl.go.far:not(.held) b { left: 18px; right: auto; color: #06213b; } .tmsl.tight b span { display: none; }
+  .tmsl b { position: absolute; left: 66px; top: 0; font-size: 1rem; font-weight: 800; line-height: 42px; white-space: nowrap; pointer-events: none; } .tmsl.go b { left: auto; right: 18px; } .tmsl.go.far b { left: 18px; right: auto; color: #06213b; } .tmsl.tight b span { display: none; }
   .tmsl b svg { display: inline-block; width: 9px; height: 14px; margin: 0 0 0 5px; vertical-align: -1.5px; fill: none; stroke: #7cc4fa; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; animation: tmgo 1.5s ease-in-out 5 both; } .tmsl b svg:nth-of-type(1) { margin-left: 12px; --o: 1; } .tmsl b svg:nth-of-type(2) { --o: .65; animation-delay: .18s; } .tmsl b svg:nth-of-type(3) { --o: .35; animation-delay: .36s; } .tmsl b svg { opacity: var(--o); }
   @keyframes tmgo { 0%, 100% { opacity: var(--o); transform: none; } 40% { opacity: 1; transform: translateX(3px); } }
   .tmsl input[type=range] { -webkit-appearance: none; appearance: none; position: absolute; left: 3px; top: -6px; width: calc(100% - 6px); height: 54px; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; outline: none; pointer-events: none; }
@@ -257,14 +248,12 @@
   .tmsl input::-webkit-slider-runnable-track { height: 54px; background: none; } .tmsl input::-moz-range-track { height: 54px; background: none; }
   .tmsl input::-webkit-slider-thumb { -webkit-appearance: none; box-sizing: border-box; width: 46px; height: 36px; margin-top: 9px; border: 0; border-radius: 99px; background: #fff var(--thumb) center no-repeat; box-shadow: 0 2px 7px #04152a99; } .tmsl input::-moz-range-thumb { box-sizing: border-box; width: 46px; height: 36px; border: 0; border-radius: 99px; background: #fff var(--thumb) center no-repeat; box-shadow: 0 2px 7px #04152a99; }
   /* while you hold it the time floats above the handle; let go and it lies down in the bar again */
-  .tmsl.held { z-index: 6; } .tmsl.held b { left: calc(var(--p) * 100%); right: auto; top: -51px; transform: translateX(calc(var(--p) * -100%)); padding: 0 15px; border-radius: 99px; background: #fff; box-shadow: 0 3px 12px #04152a80; font-size: 1rem; line-height: 36px; } .tmsl.held b, :root[data-theme="light"] .tmsl.held b { color: #0a2440; } .tmsl.held.tight b span { display: inline; }
-  .tmsl.held::after { content: ''; position: absolute; left: calc(26px + (100% - 52px) * var(--p, 0)); top: -16px; margin-left: -8px; border: solid transparent; border-width: 8px 8px 0; border-top-color: #fff; pointer-events: none; }
   /* how long every fish is by then */
   .tsz { position: absolute; z-index: 2099; translate: -50% 0; padding: 0 7px; border-radius: 99px; background: #061c34b8; color: #fff; font: 800 .8rem/19px var(--font); white-space: nowrap; pointer-events: none; opacity: var(--in, 0); }
   .tmsl:has(input:focus-visible) { outline: 3px solid var(--acc); outline-offset: 3px; }
-  :root[data-theme="light"] .tmsl { --grv: #f4faffbf; --fil: #075a9dbf; color: var(--ink); box-shadow: inset 0 2px 5px #1d5a8a40, 0 0 0 1.5px #1d5a8a26; } :root[data-theme="light"] .tmsl.go.far:not(.held) b { color: #fff; } :root[data-theme="light"] .tmsl b svg { stroke: var(--acc); }
-  .tmsl.go.rest:not(.held) b { left: calc(26px + (100% - 52px) * var(--p) + 40px); right: auto; color: inherit; }   /* today is not at the start of this bar */
-  @media (max-width: 440px) { .tmsl b { font-size: .92rem; } .tmsl.go:not(.held) b { right: 14px; } .tmsl.go.far:not(.held) b { left: 14px; } }
+  :root[data-theme="light"] .tmsl { --grv: #f4faffbf; --fil: #075a9dbf; color: var(--ink); box-shadow: inset 0 2px 5px #1d5a8a40, 0 0 0 1.5px #1d5a8a26; } :root[data-theme="light"] .tmsl.go.far b { color: #fff; } :root[data-theme="light"] .tmsl b svg { stroke: var(--acc); }
+  .tmsl.go.rest b { left: calc(26px + (100% - 52px) * var(--p) + 40px); right: auto; color: inherit; }   /* today is not at the start of this bar */
+  @media (max-width: 440px) { .tmsl b { font-size: .92rem; } .tmsl.go b { right: 14px; } .tmsl.go.far b { left: 14px; } }
   @media (prefers-reduced-motion: reduce) { .tmsl b svg { animation: none; } }
   .dytank .tmurk { position: absolute; inset: 0; z-index: 1; pointer-events: none; } .ltank .tmurk { position: absolute; inset: 25px 0 var(--up); z-index: 2; pointer-events: none; } .ltank .sharebtn { position: absolute; z-index: 4; right: 14px; bottom: 26px; } .hslide .ltank .sharebtn { bottom: calc(var(--up) + 8px); }
   /* the panel that slides up over the tank: tank names, jobs along a line, the fish, who gets along, details */
@@ -499,7 +488,7 @@
     /* My fish */
     section.lidr > .subtabs { left: auto !important; right: clamp(66px, calc(2.2vw + 54px), 96px); transform: none !important; } #breedView.lidr .lkchips { flex-basis: calc(100% - 440px); }
     .lklidrow .chips.names .chip span { display: inline; } .chips:not(.names) .chip:not(.on) span:not(.stag) { display: none; } #breedView .lkchips { flex-basis: calc((100vw - var(--mw)) / 2 - 240px); } .chips.names .chip { padding: 0 13px 0 9px; font-weight: 700; }
-    .tall .lk.in { height: clamp(430px, calc(100vh - 77px), 1100px); } .tall .fishmid { top: 90px; bottom: 110px; height: auto; }
+    .tall .lk.in { height: clamp(430px, calc(100vh - 98px), 1100px); } .tall .fishmid { top: 90px; bottom: 110px; height: auto; }
     .spr .ovpc .lkboxes { --n: 2 !important; } .spr .ovpc .lkbox:last-child:nth-child(odd) { grid-column: 1 / -1; } .spr .ovtri { grid-auto-flow: row; } .spr .lkbox { min-height: 104px; box-sizing: border-box; } .spr .tktop { display: block; } .spr .tktop .lkgo { margin: 0 0 12px; } .spr .tktop .scnote ~ .scsay { display: block; margin: 0 4px 14px; padding: 0; border: 0; } .spr .pc2 { display: block; } .spr .sheet { margin: 0 0 12px; }
 
     /* Breeding */
@@ -554,12 +543,11 @@
   @media (prefers-reduced-motion: reduce) { .tourring, .tourtap, .tourfish, .tourtank span { animation: none; } .tourtank .a { display: none; } }
 
   /* ---------- phones, where everything is drawn at 80% (see the top of template.html): what you can tap is bigger than what you see ---------- */
-  :where(html.small) :where(.iconbar button:not(.lognav), .subtabs button, .seg button, .chip, .setbtn, .lkic, .lksl > button, button.linkbtn, .btn.small, .askq, .pmrow button, .dkgo, .dock .plus.fed) { position: relative; }   /* :where, so a button with a place of its own keeps it */
-  html.small :where(.subtabs button, .seg button, .chip, .setbtn, .lkic, .lkarr, .sharebtn, .lksl > button, button.linkbtn, .btn.small, .askq, .pmrow button, .dock .plus.fed)::after { content: ''; position: absolute; inset: -5px; }
+  :where(html.small) :where(.iconbar button:not(.lognav), .subtabs button, .seg button, .chip, .setbtn, .lkic, button.linkbtn, .btn.small, .askq, .pmrow button, .dkgo, .dock .plus.fed) { position: relative; }   /* :where, so a button with a place of its own keeps it */
+  html.small :where(.subtabs button, .seg button, .chip, .setbtn, .lkic, .lkarr, .sharebtn, button.linkbtn, .btn.small, .askq, .pmrow button, .dock .plus.fed)::after { content: ''; position: absolute; inset: -5px; }
   html.small .iconbar button:not(.lognav)::after { content: ''; position: absolute; inset: -5px 0 -9px; }
   html.small :is(.subtabs, .seg) button::after { inset: -7px 0; } html.small .btn.small::after { inset: -9px -5px; } html.small button.linkbtn::after { inset: -12px -6px; }
   html.small .htabrow button::after { inset: -10px -4px; }
-  html.small .lkslm input[type=range] { position: relative; height: 46px; margin: -12px 0 -10px; }
   html.small .tkfd .ed { padding-top: 7px; padding-bottom: 7px; } html.small .bchecks label { min-height: 46px; } html.small .sitefoot a { min-height: 50px; }
   @media (max-width: 640px) { html.small .sharedlg { width: 100%; } }
 
@@ -567,7 +555,7 @@
   .nxt { display: flex; align-items: center; gap: 15px; box-sizing: border-box; width: 100%; margin: 4px 0 0; padding: 14px 17px; border: 0; border-radius: 20px; background: var(--org); color: var(--orink); font-family: var(--font); text-align: left; } button.nxt { cursor: pointer; } .nxt svg { flex: none; width: 54px; height: 54px; } .nxt span { min-width: 0; } .nxt small { display: block; font-size: .94rem; font-weight: 700; line-height: 1.35; } .nxt b { display: block; font-size: 1.42rem; font-weight: 800; line-height: 1.25; }
   .nxt.ok { border: 1.5px solid var(--cabl); background: var(--door); color: var(--ink); } .nxt.ok small { color: var(--soft); } #homeRoom .hroom { margin: 14px 0 0; } #tanksView .samplenote { margin: 0 4px 12px; }
 
-  /* ----- My home (day.js) ----- */
+  /* ----- Home (day.js) ----- */
   .dypage { padding-top: 20px; } .dypage > * { margin: 0 0 14px; } .dyhead { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 0 4px; } .dyhead h1 { margin: 0; color: var(--ink); font-size: 1.55rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; } .dyhead p { margin: 2px 0 0; color: var(--soft); font-size: 1rem; font-weight: 700; } #dayView .samplenote { margin: 0 4px 14px; color: var(--soft); font-size: .95rem; } #dayView .samplenote.moved { margin: 0 auto 12px; } .dymoved .fishfoot { justify-content: center; }
   .dybox { box-sizing: border-box; min-width: 0; padding: 15px 17px; border: 1.5px solid var(--cabl); border-radius: 22px; background: var(--door); color: var(--ink); font-family: var(--font); text-align: left; }
   .dybox h2 { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 10px; color: var(--ink); font-size: 1.14rem; font-weight: 800; letter-spacing: 0; line-height: 1.3; text-transform: none; } .dybox h2 span { min-width: 0; overflow-wrap: anywhere; } .dybox h2 button { position: relative; flex: none; padding: 0; border: 0; background: none; color: var(--acc); font: 800 .92rem var(--font); cursor: pointer; } .dybox h2 button::after { content: ''; position: absolute; inset: -12px -8px; } .dybox .hint { margin: 10px 2px 0; }
@@ -695,5 +683,8 @@
   }
   @media (min-width: 1100px) and (min-height: 521px) and (max-height: 720px) { .menubar #delBtn { height: 38px; gap: 1px; } }
   @media (min-width: 1600px) and (min-height: 521px) { .menubar #plusBtn { grid-column: auto; } .menubar.wide #delBtn:not([aria-pressed="true"]) { justify-content: center; } .menubar.wide #delBtn svg { margin: 0 7px 0 0; } }
-  /* My home: a dark tank lights up a little when you point at it */
+  /* Home: a dark tank lights up a little when you point at it */
   .off > .dyin { transition: filter .25s ease-out; } .off > .dylamp { transition: background .25s, box-shadow .25s; } @media (hover: hover) { .off:has(> .dyon:hover) { --dim: .74 !important; border-color: color-mix(in srgb, #ffe2ad 55%, #07111d); } .off:has(> .dyon:hover) > .dylamp { background: #b9a988; box-shadow: 0 2px 14px 2px #ffeec155; } .off:has(> .dyon:hover) > .dylab { color: #fff; } } .off:has(> .dyon:focus-visible) { --dim: .74 !important; }
+  /* the three dots: clear of the fish on Growth, and of the arrow on a phone held sideways */
+  #fishView .lk.grow > .dotsbtn { top: 34px; } @media (min-width: 641px) and (min-height: 521px) { #fishView .lk.grow > .dotsbtn { top: 50px; } }
+  @media (min-width: 641px) and (max-height: 520px) { #fishView .lk > .dotsbtn { top: 34px; right: 14px; } #fishView .lk > .sharebtn ~ .dotsbtn { right: 64px; } #fishView .lk:has(> .dotsbtn) > .lkpills { top: 39px; right: 68px; } #fishView .lk:has(> .sharebtn):has(> .dotsbtn) > .lkpills { right: 118px; } }

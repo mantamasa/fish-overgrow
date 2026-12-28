@@ -1,7 +1,7 @@
 
 // =====================================================================
 // MY TANKS: swipe through your tanks, each drawn to scale, and drag the slider in the sand to see one grow.
-// The panel beside or under the tank follows the one in view: the next tank it needs, its fish, who gets along, its details and settings. What there is to do today is on My home (day.js).
+// The panel beside or under the tank follows the one in view: the next tank it needs, its fish, who gets along, its details and settings. What there is to do today is on Home (day.js).
 // Uses helpers from the main script (tankModel, tankRows), My fish (feeding) and Breeding (predictDrop).
 // =====================================================================
 let homeSel = null, homeList = [], homeAim = 0, homeGoing = false;   // id of the tank in view; the tanks as {T, M}; the one being scrolled to, and whether it was picked by name
@@ -24,7 +24,7 @@ const homeUntil = m => { const d = new Date(); d.setDate(d.getDate() + m * 30.44
 const homeLasts = ({M}) => { const f = homeFish(M); if (f.length !== 1 || M.gs.length !== 1) return M.outgrown; const F = fishFacts(f[0]); return F.need ? F.q.p50 : null; };
 const homeNames = list => { const n = list.map(x => esc(x.name)); return n.length < 3 ? n.join(' and ') : `${n[0]}, ${n[1]} and ${n.length - 2} more`; };
 
-// ----- What needs doing in this tank, soonest first (shown on My home, which knows what the Fed, Done and Plan buttons do) -----
+// ----- What needs doing in this tank, soonest first (shown on Home, which knows what the Fed, Done and Plan buttons do) -----
 // pic: a drawing from HABIT_ART. p: what comes first on the same day.
 function homeAgenda(x0) {
   const {T, M} = x0, today = isoDate(todayISO()), list = [], fish = homeWho(x0).map(f => isSample(f) ? {...f, name: SP.find(s => s.id === f.speciesId).name} : f), add = x => list.push(x);
@@ -88,7 +88,7 @@ function homeSlide(x, i) {
 }
 // ----- Everything under the tank, for the one in view -----
 // The names of your tanks, thin enough for a few side by side, and a + for another one.
-// The orange circle on the corner of a name, on My home and in the menu: how many things there are to do there today.
+// The orange circle on the corner of a name, on Home and in the menu: how many things there are to do there today.
 const toDoN = x => homeAgenda(x).filter(a => a.word && !a.anyTank).length, toDoSay = n => `${n} thing${n === 1 ? '' : 's'} to do`;
 const toDoDot = (n, go) => n ? `<i class="cnt" aria-hidden="true" data-tip="${toDoSay(n)}"${go ? ` onclick="${go}"` : ''}>${n > 9 ? '9+' : n}</i>` : '';
 function homeTabs() {
@@ -138,7 +138,7 @@ function homeDetails() {
   if (tmM) tmWords();
 }
 
-// The list of tanks, for My home and My tanks, and which one is in view.
+// The list of tanks, for Home and My tanks, and which one is in view.
 function homeFill() {
   const was = homeList.map(x => x.T.id), at = x => (was.indexOf(x.T.id) + 1) || 999;
   homeList = homeTanks(); homeFirst = homeList.reduce((a, b) => homeRank(b.M) < homeRank(a.M) ? b : a).T.id;
@@ -159,7 +159,7 @@ function renderTanks() {
   const sample = isSample(homeList[0].T), at = '<div id="homeMain" aria-live="polite"></div><div id="homeRoom"></div>', steps = '<div id="homeSteps" class="spw"></div>', two = '<div class="spt"><div id="homeMore"></div><div id="homeRows"></div></div>';
   const tank = `${lkLamp()}<div class="tmwrap bleed"><div class="htanks" id="homeTanks" role="region" aria-label="Your tanks">${homeList.map(homeSlide).join('')}</div>${tmSlider('tm_sl', TM_REST)}</div>`,
     tabs = `<div class="htabrow"><div class="htabs" id="homeTabs" role="group" aria-label="Choose a tank"></div><button type="button" class="tadd" onclick="toggleAddTank()" aria-label="Add a tank">+</button>${sample ? '' : `<button type="button" class="tbin" onclick="delHere(this)" aria-label="Delete this tank" title="Delete">${icon('trash')}</button>`}</div>`,
-    note = sample ? `<p class="samplenote">These are sample tanks so you can look around. ${addHint('fish', 'homeAddFirst')}</p>` : '';
+    note = sample ? `<p class="samplenote">These are sample tanks so you can look around.</p>` : '';
   if (sideMQ.matches) {
     v.innerHTML = `<h1 class="vh">My tanks</h1><div class="sp bleed"><div class="spl">${tank}${steps}${two}</div><div class="spr">${tabs}${note}${at}<div id="homeMix"></div></div></div>`;
     sideStick(v.querySelector('.sp'));
@@ -196,15 +196,15 @@ function pillWire(sl, moved, touched = () => {}) {   // the long pill in the san
     if (e.button || hold && hold.id !== e.pointerId) return;
     const r = pill.getBoundingClientRect(), off = e.clientX - r.left - 26 - sl.value / (sl.max || 1) * (r.width - 52), on = Math.abs(off) < 32;   // on: the handle itself, which then keeps its place under the finger
     hold = {id: e.pointerId, x: e.clientX, off: on ? off : 0, drag: e.pointerType === 'mouse'}; touched(); sl.focus({preventScroll: true, focusVisible: false});
-    if (hold.drag) { e.preventDefault(); pill.setPointerCapture(e.pointerId); pill.classList.add('held'); put(e.clientX); moved(); }
+    if (hold.drag) { e.preventDefault(); pill.setPointerCapture(e.pointerId); pill.classList.add('held'); put(e.clientX); }
   });
   pill.addEventListener('pointermove', e => {
     if (!hold || hold.id !== e.pointerId) return;
-    if (!hold.drag && Math.abs(e.clientX - hold.x) > 3) { hold.drag = true; pill.setPointerCapture(e.pointerId); pill.classList.add('held'); moved(); }
+    if (!hold.drag && Math.abs(e.clientX - hold.x) > 3) { hold.drag = true; pill.setPointerCapture(e.pointerId); pill.classList.add('held'); }
     if (hold.drag) put(e.clientX);
   });
-  pill.addEventListener('pointerup', e => { if (hold && hold.id === e.pointerId) { if (!hold.drag) put(e.clientX); hold = null; pill.classList.remove('held'); moved(); } });
-  pill.addEventListener('pointercancel', () => { hold = null; if (pill.classList.contains('held')) { pill.classList.remove('held'); moved(); } });   // the page is being scrolled
+  pill.addEventListener('pointerup', e => { if (hold && hold.id === e.pointerId) { if (!hold.drag) put(e.clientX); hold = null; pill.classList.remove('held'); } });
+  pill.addEventListener('pointercancel', () => { hold = null; pill.classList.remove('held'); });   // the page is being scrolled
 }
 function tmStop() { if (tmAuto) tmTo = tmM; cancelAnimationFrame(tmAuto); tmAuto = 0; }
 function tmPlay(ms, wait = 0) {   // the slider moves by itself, from today to when they are grown
@@ -232,10 +232,9 @@ function tmWords() {   // everything on the page that says how it will be by the
   sl.setAttribute('aria-valuetext', `${m ? tmSay(M, m) : 'Today'}: ${a} ${b}${up ? `. ${tmNeeds(M, m)}` : ''}`);
   document.querySelectorAll('#homeMore .hfish > :not(.addt) small').forEach((e, i) => { if (M.gs[i]) e.textContent = fl(M.gs[i].at(m)); });
 }
-function tmPill(sl, m, words) {   // the words are in the longer part of the bar; the date goes when even that is too short. While you hold it they float above the handle
-  const pill = sl.parentElement, held = pill.classList.contains('held'); if (held && words.includes('<svg')) words = !m || words.startsWith('Today') ? 'Today' : 'Full grown';
-  const p = m / (sl.max || 1), say = $(sl.id + '_t'); pill.style.setProperty('--p', p.toFixed(4)); pill.classList.toggle('go', m > 0); pill.classList.toggle('far', p > .5);
-  if (say._is !== words) say.innerHTML = say._is = words; pill.classList.toggle('tight', false); if (m && !held) pill.classList.toggle('tight', say.offsetWidth > Math.max(p, 1 - p) * (pill.clientWidth - 52) - 18);
+function tmPill(sl, m, words) {   // the words are in the longer part of the bar; the date goes when even that is too short.
+  const pill = sl.parentElement, p = m / (sl.max || 1), say = $(sl.id + '_t'); pill.style.setProperty('--p', p.toFixed(4)); pill.classList.toggle('go', m > 0); pill.classList.toggle('far', p > .5);
+  if (say._is !== words) say.innerHTML = say._is = words; pill.classList.toggle('tight', false); if (m) pill.classList.toggle('tight', say.offsetWidth > Math.max(p, 1 - p) * (pill.clientWidth - 52) - 18);
 }
 function tmSizes(slide, M, m) {   // the line under the title: how long everybody is
   const fit = slide._fit; slide.querySelector('.gt').innerHTML = M.gs.slice(0, fit).map(g => `<span><b>${g.n > 1 ? g.n + ' &times; ' : ''}${esc(g.linked ? g.linked.name : g.sp.name)}</b> <em>${fl(g.at(m))}${wideWord(g.sp)}</em></span>`).join('') + (fit < M.gs.length ? `<span>+${M.gs.length - fit} more</span>` : '');
@@ -385,7 +384,7 @@ const feedMenu = {}, feedFoods = id => feedMenu[id] || (feedMenu[id] = CARE[id].
 const mixed = list => { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const feedBag = new Map(), nextFood = foods => { let b = feedBag.get(foods); if (!b || !b.length) feedBag.set(foods, b = mixed(foods)); return b.pop(); };   // at random, but everything on its list once before anything comes again
 const feedFew = () => { const n = playOf(playNow().T).n; return n < 2 ? 0 : n < 4 ? 2 : 1; };   // two proper meals, then 2 pieces, and from the fifth tap 1, so the tank doesn't fill up
-function feedTank() {   // on My home: food for everyone in the tank with its lamp on
+function feedTank() {   // on Home: food for everyone in the tank with its lamp on
   const slide = dayLit(), x = homeList[homeIndex()]; if (calmMQ.matches || !slide) return; const box = slide.querySelector('.dyfs'), W = box.clientWidth, H = box.clientHeight, r = box.getBoundingClientRect(), eaters = [];
   box.querySelectorAll('canvas.tsf').forEach(el => { const g = !el.hidden && x.M.gs[+el.dataset.k.split('-')[0]]; if (g) eaters.push({el, id: el.dataset.look, foods: feedFoods(g.sp.id), disc: isDisc(g.sp)}); });
   const up = r.top < -r.height * .3; if (up) toTop(); feedTime(box, eaters, {top: W > 700 ? 34 : 26, floor: H - (W > 700 ? 30 : 24), wait: up ? 350 : 60, few: feedFew()});
@@ -401,7 +400,7 @@ const playDirt = T => { const n = playOf(T).n; return n < 3 ? 0 : Math.min(.9, .
 const waterDue = T => { const w = (curTab === 'day' || !isSample(T)) && !T.loose && waterState(T); return !!(w && w.last && w.left <= 0); };
 const playHTML = (T, n) => { const who = n === 1 ? 'your fish' : 'them'; return `<div class="tplay"><button type="button" class="tpclean" onclick="playClean()" aria-label="Clean the water" title="Clean the water"${playDirt(T) || waterDue(T) ? '' : ' hidden'}>${pixelPic(HABIT_ART.water)}</button>${n ? `<button type="button" class="tpfeed" onclick="playFeed()" aria-label="Feed ${who}" title="Feed ${who}">${pixelPic(HABIT_ART.feed)}</button>` : ''}</div><p class="tpnote" role="status"></p>`; };
 const fishTankOf = f => { const x = fishLink(f); return x ? x.T : {id: 'f:' + f.id, loose: true}; };
-function playNow() {   // the tank you are looking at, on My home or My fish. el: its picture, fish: who eats, draw: the page around it again
+function playNow() {   // the tank you are looking at, on Home or My fish. el: its picture, fish: who eats, draw: the page around it again
   if (curTab === 'fish') { const f = curFish(); return {T: fishTankOf(f), el: $('hero'), fish: [f], draw: renderFish, feed: feedHero}; }
   const x = homeList[homeIndex()]; return {T: x.T, el: dayLit(), fish: homeWho(x), draw: dayRest, feed: feedTank};
 }
@@ -430,7 +429,6 @@ function playClean(yes) {   // yes: log it, also when it isn't due yet
   playShow(log ? seen : undefined); playSay('All clean again!', 2600);
 }
 // ----- Buttons -----
-const homeAddFirst = () => homeAdd(homeList[0].T.id);
 function homeLog(id) { openFish(id); toggleLog(); }
 function homeBreed(id) { const x = BDB.females.find(y => y.id === id); addingFemale = addingFry = false; BDB.sel = id; BDB.grp = null; breedTab = x && x.fryOnly ? 'fry' : 'preg'; saveB(); showTab('breed'); window.scrollTo(0, 0); }
 function homeAdd(tid) {   // My fish's form, with this tank already chosen

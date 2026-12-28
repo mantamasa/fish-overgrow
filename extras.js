@@ -231,7 +231,7 @@ function plusAsk(job) {
   }
   if (job === 'tank') {
     const same = curTab === 'tanks', from = curTab, was = addingTank; plusShut(); addingTank = true;
-    if (!same) showTab('tanks'); else if (!was) { formStep(); renderTanks(); } dayBack = from === 'day';   // then you come back to My home
+    if (!same) showTab('tanks'); else if (!was) { formStep(); renderTanks(); } dayBack = from === 'day';   // then you come back to Home
     window.scrollTo(0, 0); return;
   }
   let title, rows, extra = '', go;
@@ -273,7 +273,7 @@ function moveAsk(fid, btn) {
     <div class="plusgo"><button type="button" class="btn" onclick="plusShut()">Cancel</button><button type="submit" class="btn primary" id="pl_go">${from ? 'Move' : 'Save'}</button></div></form>`;
   plusPicked(); $('plusov').firstElementChild.focus({preventScroll: true});
 }
-// The Add square on My home and My tanks: a new fish, or some of the ones you have already?
+// The Add square on Home and My tanks: a new fish, or some of the ones you have already?
 function homeAddAsk(tid, btn) {
   const T = ownTanks().find(t => t.id === tid), others = T ? ownFish().filter(f => (fishLink(f) || {}).T !== T) : []; if (!others.length) { homeAdd(tid); return; }
   if ($('plusov')) return;

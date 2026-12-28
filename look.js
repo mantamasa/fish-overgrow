@@ -107,7 +107,7 @@ function lkTime(host, sl, {at, last, end, now = 0}) {
   const pill = sl.parentElement, wrap = pill.parentElement, W = host.clientWidth, r = pill.getBoundingClientRect(); if (!W || !r.width) return;
   const key = [W, r.width, last, end, now].join(); if (host._key === key) return; host._key = key;
   const a = r.left - wrap.getBoundingClientRect().left + 26 - (host.getBoundingClientRect().left - (host.closest('.hslide') || wrap).getBoundingClientRect().left), w = r.width - 52, X = m => a + w * at(m), wide = W >= 600, near = 7.6;   // near: about how wide a letter is
-  const gap = st => { let g = 1e9; for (let m = st; m <= last + .01; m += st) g = Math.min(g, X(m) - X(m - st)); return g; }, say = m => m % 12 ? `${m} ${wide ? m === 1 ? 'month' : 'months' : 'mo'}` : `${m / 12} ${wide ? m === 12 ? 'year' : 'years' : 'yr'}`;
+  const gap = st => { let g = 1e9; for (let m = st; m <= last + .01; m += st) g = Math.min(g, X(m) - X(m - st)); return g; }, say = m => m % 12 && m < 24 ? `${m} ${wide ? m === 1 ? 'month' : 'months' : 'mo'}` : `${m / 12} ${wide ? m === 12 ? 'year' : 'years' : 'yr'}`;
   const big = [1, 2, 3, 6, 12, 24, 36, 60, 120].find(st => gap(st) >= (wide ? 88 : 58)) || 120, small = [1, 2, 3, 6, 12, 24].find(st => big % st === 0 && gap(st) >= 7) || big, x0 = a + w * now, x1 = a + w, from = Math.max(6, x0 - 5 * near / 2), to = Math.min(W - 6, x1 + end.length * near / 2);
   let h = `<i class="mj" style="left:${x0.toFixed(1)}px"></i><i class="mj" style="left:${x1.toFixed(1)}px"></i><em class="e0" style="left:${from.toFixed(1)}px">Today</em><em class="e1" style="right:${(W - to).toFixed(1)}px">${end}</em>`;
   if (x0 > a + 8) h += `<i class="hf" style="left:${a.toFixed(1)}px"></i>`;   // the day you got it
@@ -119,11 +119,9 @@ function lkTime(host, sl, {at, last, end, now = 0}) {
 }
 
 // − [slider] +
-const lkSlider = (id, label, prev, next, cls = '') => `<div class="lksl timebar ${cls}"><button type="button" id="${prev}" aria-label="Back in time">${icon('minus')}</button><div class="lkslm"><b id="${id}_t">${label}</b><input type="range" id="${id}" aria-label="Drag through time"></div><button type="button" id="${next}" aria-label="Forward in time">${icon('plus')}</button></div>`;
 // the long pill that lies in the sand of a tank
 const TM_GO = '<svg viewBox="0 0 10 16" aria-hidden="true"><path d="M2 2l6 6-6 6"/></svg>'.repeat(3);
 const tmSlider = (id, words) => `<div class="tmsl"><b id="${id}_t">${words}${TM_GO}</b><input type="range" id="${id}" aria-label="${words}"></div>`;
-const lkFill = sl => sl.style.setProperty('--p', `${((sl.value - sl.min) / ((sl.max - sl.min) || 1) * 100).toFixed(2)}%`);
 // art: what is drawn behind the words, from lkWater or lkRise
 const lkBox = (label, val, sub = '', cls = '', go = '', art = '') => { const t = go ? 'button' : 'div'; return `<${t} class="lkbox ${cls}"${go ? ` type="button" onclick="${go}"` : ''}>${art}<small>${label}</small><b>${val}</b>${sub ? `<small class="lks">${sub}</small>` : ''}</${t}>`; };
 // The box fills with water: share 0 to 1. A little always shows, and the waves stay inside when it is full.
@@ -335,7 +333,7 @@ function navDrop(fid, to, before) {
   const mates = (link ? link.T.fish.map(e => e.fishId) : ownFish().filter(x => !fishLink(x)).map(x => x.id)), next = mates[mates.indexOf(fid) + 1] || null; if (from === to && next === before) return;
   const was = {order: DB.fish.map(x => x.id), tank: f.tank, custom: f.custom && {...f.custom}, home: homeSel, sel: TDB.sel};
   if (!navPut(fid, to, before)) return;
-  if (from !== to && to !== 'loose' && (curTab !== 'tanks' && curTab !== 'day' || homeSel === 'f:' + fid)) homeSel = TDB.sel = to;   // like the Move button: on My home and My tanks you stay on the tank you were looking at
+  if (from !== to && to !== 'loose' && (curTab !== 'tanks' && curTab !== 'day' || homeSel === 'f:' + fid)) homeSel = TDB.sel = to;   // like the Move button: on Home and My tanks you stay on the tank you were looking at
   navMoved(fid); if (from === to) return;
   const T = TDB.tanks.find(t => t.id === to), now = homeSel;
   toast(T ? `${f.name} ${link ? 'moved to' : 'is now in'} ${T.name}` : `${f.name} is not in a tank now`, 'Undo', () => {
@@ -384,14 +382,14 @@ $('navTanks').addEventListener('click', e => {
   if (e.detail === 1) { navHit = navWhat(e.target, e.clientX); return; }
   e.stopPropagation(); e.preventDefault(); if (e.detail === 2 && navHit) navEditAt(navHit);
 }, true);
-window.addEventListener('click', e => {   // while the lamps swap on My home, the browser gives the second click to the whole page
+window.addEventListener('click', e => {   // while the lamps swap on Home, the browser gives the second click to the whole page
   const b = $('navTanks').getBoundingClientRect(); if (e.detail === 2 && navHit && e.target === document.documentElement && e.pointerType === 'mouse' && !tour && e.clientX >= b.left && e.clientX <= b.right && e.clientY >= b.top && e.clientY <= b.bottom) navEditAt(navHit);
 }, true);
 $('navTanks').addEventListener('keydown', e => { const hit = e.key === 'F2' && navWhat(e.target, 0); if (hit) { e.preventDefault(); navEditAt(hit); } });
 $('tanksView').addEventListener('dblclick', e => {   // the name and the size in the corner of the big tank
   const el = e.target.closest('.hwhen b, .hwhen small'), i = el && [...$('homeTanks').children].indexOf(el.closest('.hslide')); if (el && !tour && homeList[i]) editOpen({tid: homeList[i].T.id, size: el.tagName === 'SMALL'}, el, el.parentElement);
 });
-$('dayView').addEventListener('dblclick', e => {   // and on the tank with its lamp on, on My home
+$('dayView').addEventListener('dblclick', e => {   // and on the tank with its lamp on, on Home
   const el = e.target.closest('.dytank.on .dylab :is(b, small)'); if (el && !tour) editOpen({tid: homeSel, size: el.tagName === 'SMALL'}, el, el.parentElement);
 });
 $('navTanks').addEventListener('pointerdown', e => {   // only on the fish's own row, or on the name of a tank
@@ -446,7 +444,7 @@ $('navTanks').addEventListener('pointerdown', e => {   // only on the fish's own
 function navFold(id, up) { navFolds[id] = up; navDraw(); }
 function navAdd(job) { navWide(false); plusAsk(job); }
 function navFish(id) { if (curTab === 'fish' && !infoOpen && !adding) selectFish(id); else tankLeave('fish', () => openFish(id)); }
-function navJobs(id) { if (curTab === 'day' && !infoOpen) { navTank(id); toTop(); } else tankLeave('day', () => { homeSel = id; showTab('day'); window.scrollTo(0, 0); }); }   // the orange circle: what there is to do is on My home
+function navJobs(id) { if (curTab === 'day' && !infoOpen) { navTank(id); toTop(); } else tankLeave('day', () => { homeSel = id; showTab('day'); window.scrollTo(0, 0); }); }   // the orange circle: what there is to do is on Home
 function navTank(id) {
   if (curTab === 'day' && !infoOpen) { dayLight(id); return; }   // there it turns on the lamp
   const i = curTab === 'tanks' && !infoOpen && !addingTank ? homeList.findIndex(x => x.T.id === id) : -1; if (i >= 0) { homeGo(i); return; }
