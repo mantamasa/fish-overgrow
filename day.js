@@ -20,8 +20,16 @@ function dayJobs() {
     return {...a, sub, go: a.pic === 'feed' ? `dayFed('${id}')` : a.pic === 'water' ? `dayWater('${id}')` : a.pic === 'tank' ? `dayPlan('${id}')` : a.go};
   });
 }
-function dayFed(id) { dayLight(id, playFeed); }   // the lamp goes on there, and they eat
-function dayWater(id) { dayLight(id, () => playClean(true)); }
+// A job you just did stays in its place with a tick until you leave the page. If the list moved up, the button of another tank would slide under your mouse, and a second click would turn on that lamp.
+let dayDid = [], dayShown = [], dayAt = 0;
+const daySame = (a, b) => a.go === b.go && homeDay(a) === homeDay(b);
+function dayTick(go) { dayAt = Date.now(); const i = dayShown.findIndex(a => !a.done && a.go === go); if (i >= 0 && dayShown[i].act) dayDid.push({...dayShown[i], big: false, done: true, i}); }
+function dayTicked(jobs) {
+  dayDid = dayDid.filter(d => homeList.some(q => q.T.id === d.x.T.id) && !jobs.some(a => daySame(a, d))).sort((a, b) => a.i - b.i);   // Undo brings the job itself back
+  dayShown = jobs.slice(); dayDid.forEach(d => dayShown.splice(d.i, 0, d)); return dayShown;
+}
+function dayFed(id) { dayLight(id, () => { dayTick(`dayFed('${id}')`); playFeed(); }); }   // the lamp goes on there, and they eat
+function dayWater(id) { dayLight(id, () => { dayTick(`dayWater('${id}')`); playClean(true); }); }
 function dayPlan(id) { if (id.startsWith('f:')) { openFish(id.slice(2)); setFishTab('tank'); showTanks(); } else openPlan(id); }
 function dayFold(id) {   // the water changes of a tank, on My tanks
   if (id.startsWith('f:')) { navTank(id); return; }
@@ -136,9 +144,9 @@ function renderDay() {
   if (window.scrollY !== y) window.scrollTo(0, y);
 }
 function dayRest() {   // everything around the tanks; they stay as they are, so the fish can go on eating
-  const x = homeList[homeIndex()], pc = sideMQ.matches, wide = pc || homeWide.matches, jobs = dayJobs(), v = $('dayView'), who = $('dayWho'), old = who.firstElementChild, left = old ? old.scrollLeft : 0, seen = pc && $('dayJobs') ? $('dayJobs').lastElementChild.scrollTop : 0;
+  const x = homeList[homeIndex()], pc = sideMQ.matches, wide = pc || homeWide.matches, jobs = dayTicked(dayJobs()), v = $('dayView'), who = $('dayWho'), old = who.firstElementChild, left = old ? old.scrollLeft : 0, seen = pc && $('dayJobs') ? $('dayJobs').lastElementChild.scrollTop : 0;
   v.querySelectorAll('.dytank.small').forEach(el => { const n = toDoN(homeList.find(q => q.T.id === el.dataset.id)), c = el.querySelector('.cnt'); if (c) c.remove(); if (n) el.insertAdjacentHTML('beforeend', toDoDot(n)); });
-  const todo = `<h2>To do${homeList.length > 1 ? ', all tanks' : ''}</h2><div class="dyjl">${homeLine(jobs.map(a => ({...a, id: ''}))) || `<p class="hnone">${dayDone()}</p>`}</div>`;
+  const todo = `<h2>To do${homeList.length > 1 ? ', all tanks' : ''}</h2><div class="dyjl">${homeLine(jobs.map(a => ({...a, id: ''})))}${jobs.some(a => !a.done) ? '' : `<p class="hnone">${dayDone()}</p>`}</div>`;
   if (!pc) { $('dayJobs').className = 'dybox dylist'; $('dayJobs').innerHTML = todo; }
   who.className = pc ? 'dybox' : ''; who.innerHTML = pc ? dayFishRow(x) : `<div class="dyff">${dayMates(x).map(({g, f, name, pic}) => `<button type="button"${f ? ` onclick="openFish('${f.id}')"` : ''}><span class="hsq">${smallFish(pic, 62)}</span><b>${name}${g.n > 1 ? ` &times;${g.n}` : ''}</b></button>`).join('')}<button type="button" class="ad" onclick="homeAddAsk('${x.T.id}', this)" aria-label="Add a fish to ${dayName(x.T)}"><span class="hsq" aria-hidden="true">+</span><b>Add</b></button></div>`; who.firstElementChild.scrollLeft = left; dayMore();
   $('dayBoxes').className = wide ? 'dy3' : ''; $('dayBoxes').innerHTML = pc ? `<section id="dayJobs" class="dybox dylist" aria-live="polite">${todo}</section>` + dayUpBox() + dayWaterBox() : wide ? dayUpBox() + dayWaterBox() : dayTiles();
@@ -149,5 +157,5 @@ function dayRest() {   // everything around the tanks; they stay as they are, so
 let dayBack = false;
 const dayAddTank = () => plusAsk('tank');
 function dayReturn() { dayBack = false; history.replaceState({tab: 'day'}, ''); showTab('day', true); window.scrollTo(0, 0); }
-function leaveDay() { feedStop(); homeStay = false; }
+function leaveDay() { feedStop(); homeStay = false; dayDid = []; }
 function goHomePage() { document.querySelector('#tabs [data-t="day"]').click(); window.scrollTo(0, 0); }   // the logo and the app's name

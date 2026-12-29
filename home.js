@@ -71,7 +71,7 @@ function homeDay(x) {
   return x.month ? dateTxt(x.t, {month: 'short', year: 'numeric'}) : n < 1 ? 'Today' : n === 1 ? 'Tomorrow' : n < 7 ? dateTxt(x.t, {weekday: 'long'}) : dateTxt(x.t, {month: 'short', day: 'numeric'});
 }
 // the jobs along a line, under the day they are for
-const homeLine = jobs => jobs.map((x, i) => { const d = homeDay(x); return `${i && homeDay(jobs[i - 1]) === d ? '' : `<h3 class="hday${d === 'Today' ? ' now' : ''}">${d}</h3>`}<div class="hjob${x.big ? ' big' : x.word ? ' hot' : ''}" data-j="${x.pic}"><span class="hpic2">${x.big ? WARN_PIC : pixelPic(HABIT_ART[x.pic])}</span><div class="hbox"><span class="tx"><b>${x.title}</b><small${x.id ? ` id="${x.id}"` : ''}>${x.sub}</small></span>${x.act ? `<button type="button" class="do" onclick="${x.go}" aria-label="${x.act}: ${x.title}">${x.act}</button>` : ''}</div></div>`; }).join('');
+const homeLine = jobs => jobs.map((x, i) => { const d = homeDay(x); return `${i && homeDay(jobs[i - 1]) === d ? '' : `<h3 class="hday${d === 'Today' ? ' now' : ''}">${d}</h3>`}<div class="hjob${x.done ? ' done' : x.big ? ' big' : x.word ? ' hot' : ''}" data-j="${x.pic}"><span class="hpic2">${x.big ? WARN_PIC : pixelPic(HABIT_ART[x.pic])}</span><div class="hbox"><span class="tx"><b>${x.title}</b><small${x.id ? ` id="${x.id}"` : ''}>${x.sub}</small></span>${x.act ? `<button type="button" class="do"${x.done ? ' disabled' : ''} onclick="${x.go}" aria-label="${x.done ? 'Done' : x.act}: ${x.title}">${x.done ? icon('check') : ''}${x.act}</button>` : ''}</div></div>`; }).join('');
 
 // ----- The tank itself, one slide each -----
 function homeTitle({T, M}, m = 0) {   // the words above the tank; m: months ahead on the slider
@@ -97,7 +97,7 @@ function homeRow() {   // the other tanks, small and with their lamp off, under 
   box.querySelectorAll('.dytank').forEach(el => dayFish(el, homeList.find(x => x.T.id === el.dataset.id))); box.scrollLeft = left;
   if (here) $('homeTanks').children[i].focus({preventScroll: true});
 }
-function lampOn(id) { if (curTab !== 'tanks') { dayLight(id); return; } const i = homeList.findIndex(x => x.T.id === id); if (i >= 0) homeGo(i); }   // the light bulb on a dark tank
+function lampOn(id) { if (curTab !== 'tanks') { if (Date.now() - dayAt > 900) dayLight(id); return; } const i = homeList.findIndex(x => x.T.id === id); if (i >= 0) homeGo(i); }   // the light bulb on a dark tank. Not right after a job: the page glides up to show them eat, and a double tap would land on a tank
 const homeWide = window.matchMedia('(min-width: 900px)');   // two columns
 let homeShown = null;   // the tank the panel was last drawn for
 // The orange box: which tank comes next, and when.
