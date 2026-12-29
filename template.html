@@ -3139,7 +3139,7 @@ function statCurvePic(text) {   // your fish's curve against the species curve, 
   return statSvg('spcurve', 100, 64, text, `<path class="sketch" d="M6 4v54h90"/><path class="sketch" d="M8 56C24 26 50 14 92 9"/><path class="sketch dash" d="M8 56C30 38 56 30 92 27"/><text class="num" x="56" y="53">${text}</text>`);
 }
 
-// Rows at the bottom of My tanks that open when tapped, one at a time. What is typed in a closed row stays there.
+// Rows on My tanks that open when tapped, one at a time: at the bottom on phones, beside the tank on computers. What is typed in a closed row stays there.
 let foldOpen = null;   // 'fish', 'water' or 'set'
 function foldRow(k, pic, title, sub, body, cls) {
   const on = foldOpen === k;
@@ -3147,7 +3147,7 @@ function foldRow(k, pic, title, sub, body, cls) {
 }
 function tankFold(k) {
   const row = $('fold_' + k), y = row.getBoundingClientRect().top; foldOpen = foldOpen === k ? null : k;
-  $('tanksView').querySelectorAll('.foldrow').forEach(b => { const on = b.id === 'fold_' + foldOpen; b.setAttribute('aria-expanded', on); $(b.getAttribute('aria-controls')).hidden = !on; });
+  $('tanksView').querySelectorAll('.foldrow[aria-controls]').forEach(b => { const on = b.id === 'fold_' + foldOpen; b.setAttribute('aria-expanded', on); $(b.getAttribute('aria-controls')).hidden = !on; });
   window.scrollBy(0, row.getBoundingClientRect().top - y);   // the row you tapped stays under your finger
 }
 function addTankPage() {   // the whole page while a tank is being added
@@ -3174,11 +3174,11 @@ function tankRows(T, M) {
   const set = `<div class="grid">
       <div class="wide-m"><label for="ts_name">Name</label><input type="text" id="ts_name" maxlength="60" value="${esc(T.name)}" onchange="updateTank('name', this.value)"></div>
       <div class="wide"><label for="ts_tank">Tank size</label><select id="ts_tank" onchange="settingsTank('tank', this.value)">${tankOptions(T.tank)}</select></div>
-      ${customDimsHTML('ts', T.tank === CUSTOM ? T.custom : null, "saveCustom('tank')")}</div>
-      <p class="hint">Data is saved only in this browser.</p>`;
-  return `<div class="card folds">${gs.length ? foldRow('fish', pixelPic(HABIT_ART.fish), 'Fish details', 'Change sizes, move or take out', fish, 'tkfish') : ''}${
+      ${customDimsHTML('ts', T.tank === CUSTOM ? T.custom : null, "saveCustom('tank')")}</div>`;
+  if (sideMQ.matches) $('homeSet').innerHTML = `<div class="card setcard"><h2>Tank settings</h2>${set}</div>`;   // computers: always open, right under the box about the next tank
+  return `<div class="card folds">${sideMQ.matches ? mixLine(M) : ''}${gs.length ? foldRow('fish', pixelPic(HABIT_ART.fish), 'Fish details', 'Change sizes, move or take out', fish, 'tkfish') : ''}${
     foldRow('water', pixelPic(HABIT_ART.water), 'Water changes', waterLine(T), waterBody(T), 'water')}${
-    foldRow('set', pixelPic(HABIT_ART.space), 'Tank settings', `Name and size, ${esc(tkDims(tankFor(T)))}`, set)}</div>`;
+    sideMQ.matches ? '' : foldRow('set', pixelPic(HABIT_ART.space), 'Tank settings', `Name and size, ${esc(tkDims(tankFor(T)))}`, `${set}<p class="hint">Data is saved only in this browser.</p>`)}</div>`;
 }
 // Tap or click a number in Fish details to edit it in place.
 function parseAge(t) {   // "7 months", "1.8 yr", "6 weeks", "10 days"; a bare number counts as months

@@ -107,6 +107,13 @@ function mixCard(M) {   // on My tanks: who gets along, and who wants more of it
   return `<div class="card mix" id="mixcard"><h2>${r.kinds < 2 && !r.list.length ? 'Good company' : 'Can they live together?'}</h2>${r.list.map(mixRow).join('') || fine}${alone}
     <p class="hint">${r.water} A rough guide from the care pages, by size and species. Every fish has its own temper.</p></div>`;
 }
+// Computers: one row beside the tank that sums that card up and goes to it, as it is further down the page.
+function mixLine(M) {
+  if (!mixCard(M)) return ''; const l = mixCheck(mixGroups(M)).list, w = l.length ? l[0].lvl : 'ok', more = l.length > 1 ? `, and ${l.length - 1} more` : '';
+  const say = w === 'ok' ? 'No known problems' : w === 'note' ? `${l.length} ${l.length === 1 ? 'thing' : 'things'} to keep an eye on` : `${LEVELS[w]}: ${l[0].title}${more}`;
+  return `<h2 class="foldh"><button type="button" class="foldrow mixline ${w}" onclick="mixJump()"><span class="qpic" aria-hidden="true">${w === 'bad' ? WARN_PIC : pixelPic(HABIT_ART.fish)}</span><span>Can they live together?<small>${say}</small></span><i aria-hidden="true"></i></button></h2>`;
+}
+const mixJump = () => window.scrollTo({top: $('homeMix').getBoundingClientRect().top + scrollY - 24, behavior: calmMQ.matches ? 'auto' : 'smooth'});
 // While adding a fish: how it would get on with the ones already in the chosen tank.
 function mixPreview(p) {   // p: 'nf' on My fish
   const box = $(p + '_mix'), pick = $(p + '_species'); if (!box || !pick) return;
@@ -299,7 +306,7 @@ function fishDots(id, btn) {
 }
 function tankDots(id, btn) {
   if (id.startsWith('f:')) { const f = DB.fish.find(x => x.id === id.slice(2)); if (f) dotsMenu(btn, [['pen', 'Rename the fish', () => nameAsk(f)], ['swap', 'Choose a tank', () => moveAsk(f.id, document.querySelector('.dotsbtn'))]]); return; }
-  const T = TDB.tanks.find(t => t.id === id), row = k => () => { if (curTab !== 'tanks' || homeSel !== id) openTank(id); if (foldOpen !== k) tankFold(k); $('fold_' + k).scrollIntoView({block: 'start'}); window.scrollBy(0, -84); $('fold_' + k).focus({preventScroll: true}); }; if (!T) return;
+  const T = TDB.tanks.find(t => t.id === id), row = k => () => { if (curTab !== 'tanks' || homeSel !== id) openTank(id); if (k === 'set' && $('homeSet')) { $('ts_tank').scrollIntoView({block: 'nearest'}); $('ts_tank').focus({preventScroll: true}); return; } if (foldOpen !== k) tankFold(k); $('fold_' + k).scrollIntoView({block: 'start'}); window.scrollBy(0, -84); $('fold_' + k).focus({preventScroll: true}); }; if (!T) return;
   dotsMenu(btn, [['pen', 'Rename', () => nameAsk(T)], ['glass', 'Change the size', row('set')], ['drop', 'Water changes', row('water')]]);
 }
 // ----- Holding a fish under "In this tank", or a right click on it, shows what you can do with it -----

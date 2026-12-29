@@ -1559,7 +1559,9 @@
     /* My tanks */
     .spr .htabrow { display: none; } :is(#tanksView, #buyTop) { --th: clamp(420px, calc(100vh - 326px), 660px); } .spr #homeMain { margin: 0; } .spr #homeMix { margin-top: 14px; }
     #homeSteps:empty { display: none; } #homeSteps .bytanks { margin: 0; }
-    .spt { gap: 0 22px; } .spt.one { display: block; } .spr #homeRows { margin-top: 14px; } .spt #homeRows { margin-top: 0; } :is(.spt, .spr) .folds { display: block; margin: 0; } :is(.spt, .spr) .folds .foldh:not(:first-child) { border-top: 1px solid var(--hair) !important; } .spt .card { margin: 0; } .spt .sechead { margin-top: 4px; }
+    .spr #homeSet:not(:empty) { margin-top: 14px; } .spr .setcard { margin: 0; } .spr .setcard .grid { margin: 0; } .setcard .custrow { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; } .setcard .custrow input { padding-left: 10px; padding-right: 6px; } .setcard .custvol { grid-column: 1 / -1; } .spr #homeRows { margin-top: 14px; } .spr .folds { display: block; margin: 0; } .spr .folds .foldh:not(:first-child) { border-top: 1px solid var(--hair) !important; }
+    .mixline.bad small { color: var(--bad-ink); font-weight: 800; } .mixline.bad .qpic { background: #c8341f; } .mixline > i { transform: translateX(-3px) rotate(-45deg); } #homeMore .sechead { margin-top: 4px; }
+    #homeMix .mix { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin: 0; padding: 16px 18px; } #homeMix .mix > :is(h2, .hint) { grid-column: 1 / -1; margin: 0; } #homeMix .mx { align-items: flex-start; padding: 12px; border: 0; border-radius: 16px; background: var(--sqb); }
 
 
     /* My fish */
@@ -4905,6 +4907,13 @@ function mixCard(M) {   // on My tanks: who gets along, and who wants more of it
   return `<div class="card mix" id="mixcard"><h2>${r.kinds < 2 && !r.list.length ? 'Good company' : 'Can they live together?'}</h2>${r.list.map(mixRow).join('') || fine}${alone}
     <p class="hint">${r.water} A rough guide from the care pages, by size and species. Every fish has its own temper.</p></div>`;
 }
+// Computers: one row beside the tank that sums that card up and goes to it, as it is further down the page.
+function mixLine(M) {
+  if (!mixCard(M)) return ''; const l = mixCheck(mixGroups(M)).list, w = l.length ? l[0].lvl : 'ok', more = l.length > 1 ? `, and ${l.length - 1} more` : '';
+  const say = w === 'ok' ? 'No known problems' : w === 'note' ? `${l.length} ${l.length === 1 ? 'thing' : 'things'} to keep an eye on` : `${LEVELS[w]}: ${l[0].title}${more}`;
+  return `<h2 class="foldh"><button type="button" class="foldrow mixline ${w}" onclick="mixJump()"><span class="qpic" aria-hidden="true">${w === 'bad' ? WARN_PIC : pixelPic(HABIT_ART.fish)}</span><span>Can they live together?<small>${say}</small></span><i aria-hidden="true"></i></button></h2>`;
+}
+const mixJump = () => window.scrollTo({top: $('homeMix').getBoundingClientRect().top + scrollY - 24, behavior: calmMQ.matches ? 'auto' : 'smooth'});
 // While adding a fish: how it would get on with the ones already in the chosen tank.
 function mixPreview(p) {   // p: 'nf' on My fish
   const box = $(p + '_mix'), pick = $(p + '_species'); if (!box || !pick) return;
@@ -5097,7 +5106,7 @@ function fishDots(id, btn) {
 }
 function tankDots(id, btn) {
   if (id.startsWith('f:')) { const f = DB.fish.find(x => x.id === id.slice(2)); if (f) dotsMenu(btn, [['pen', 'Rename the fish', () => nameAsk(f)], ['swap', 'Choose a tank', () => moveAsk(f.id, document.querySelector('.dotsbtn'))]]); return; }
-  const T = TDB.tanks.find(t => t.id === id), row = k => () => { if (curTab !== 'tanks' || homeSel !== id) openTank(id); if (foldOpen !== k) tankFold(k); $('fold_' + k).scrollIntoView({block: 'start'}); window.scrollBy(0, -84); $('fold_' + k).focus({preventScroll: true}); }; if (!T) return;
+  const T = TDB.tanks.find(t => t.id === id), row = k => () => { if (curTab !== 'tanks' || homeSel !== id) openTank(id); if (k === 'set' && $('homeSet')) { $('ts_tank').scrollIntoView({block: 'nearest'}); $('ts_tank').focus({preventScroll: true}); return; } if (foldOpen !== k) tankFold(k); $('fold_' + k).scrollIntoView({block: 'start'}); window.scrollBy(0, -84); $('fold_' + k).focus({preventScroll: true}); }; if (!T) return;
   dotsMenu(btn, [['pen', 'Rename', () => nameAsk(T)], ['glass', 'Change the size', row('set')], ['drop', 'Water changes', row('water')]]);
 }
 // ----- Holding a fish under "In this tank", or a right click on it, shows what you can do with it -----
@@ -6540,7 +6549,7 @@ function statCurvePic(text) {   // your fish's curve against the species curve, 
   return statSvg('spcurve', 100, 64, text, `<path class="sketch" d="M6 4v54h90"/><path class="sketch" d="M8 56C24 26 50 14 92 9"/><path class="sketch dash" d="M8 56C30 38 56 30 92 27"/><text class="num" x="56" y="53">${text}</text>`);
 }
 
-// Rows at the bottom of My tanks that open when tapped, one at a time. What is typed in a closed row stays there.
+// Rows on My tanks that open when tapped, one at a time: at the bottom on phones, beside the tank on computers. What is typed in a closed row stays there.
 let foldOpen = null;   // 'fish', 'water' or 'set'
 function foldRow(k, pic, title, sub, body, cls) {
   const on = foldOpen === k;
@@ -6548,7 +6557,7 @@ function foldRow(k, pic, title, sub, body, cls) {
 }
 function tankFold(k) {
   const row = $('fold_' + k), y = row.getBoundingClientRect().top; foldOpen = foldOpen === k ? null : k;
-  $('tanksView').querySelectorAll('.foldrow').forEach(b => { const on = b.id === 'fold_' + foldOpen; b.setAttribute('aria-expanded', on); $(b.getAttribute('aria-controls')).hidden = !on; });
+  $('tanksView').querySelectorAll('.foldrow[aria-controls]').forEach(b => { const on = b.id === 'fold_' + foldOpen; b.setAttribute('aria-expanded', on); $(b.getAttribute('aria-controls')).hidden = !on; });
   window.scrollBy(0, row.getBoundingClientRect().top - y);   // the row you tapped stays under your finger
 }
 function addTankPage() {   // the whole page while a tank is being added
@@ -6575,11 +6584,11 @@ function tankRows(T, M) {
   const set = `<div class="grid">
       <div class="wide-m"><label for="ts_name">Name</label><input type="text" id="ts_name" maxlength="60" value="${esc(T.name)}" onchange="updateTank('name', this.value)"></div>
       <div class="wide"><label for="ts_tank">Tank size</label><select id="ts_tank" onchange="settingsTank('tank', this.value)">${tankOptions(T.tank)}</select></div>
-      ${customDimsHTML('ts', T.tank === CUSTOM ? T.custom : null, "saveCustom('tank')")}</div>
-      <p class="hint">Data is saved only in this browser.</p>`;
-  return `<div class="card folds">${gs.length ? foldRow('fish', pixelPic(HABIT_ART.fish), 'Fish details', 'Change sizes, move or take out', fish, 'tkfish') : ''}${
+      ${customDimsHTML('ts', T.tank === CUSTOM ? T.custom : null, "saveCustom('tank')")}</div>`;
+  if (sideMQ.matches) $('homeSet').innerHTML = `<div class="card setcard"><h2>Tank settings</h2>${set}</div>`;   // computers: always open, right under the box about the next tank
+  return `<div class="card folds">${sideMQ.matches ? mixLine(M) : ''}${gs.length ? foldRow('fish', pixelPic(HABIT_ART.fish), 'Fish details', 'Change sizes, move or take out', fish, 'tkfish') : ''}${
     foldRow('water', pixelPic(HABIT_ART.water), 'Water changes', waterLine(T), waterBody(T), 'water')}${
-    foldRow('set', pixelPic(HABIT_ART.space), 'Tank settings', `Name and size, ${esc(tkDims(tankFor(T)))}`, set)}</div>`;
+    sideMQ.matches ? '' : foldRow('set', pixelPic(HABIT_ART.space), 'Tank settings', `Name and size, ${esc(tkDims(tankFor(T)))}`, `${set}<p class="hint">Data is saved only in this browser.</p>`)}</div>`;
 }
 // Tap or click a number in Fish details to edit it in place.
 function parseAge(t) {   // "7 months", "1.8 yr", "6 weeks", "10 days"; a bare number counts as months
@@ -7399,7 +7408,7 @@ function dayWater(id) { dayLight(id, () => playClean(true)); }
 function dayPlan(id) { if (id.startsWith('f:')) { openFish(id.slice(2)); setFishTab('tank'); showTanks(); } else openPlan(id); }
 function dayFold(id) {   // the water changes of a tank, on My tanks
   if (id.startsWith('f:')) { navTank(id); return; }
-  openTank(id); tankFold('water'); const e = $('fold_water'); if (e) window.scrollTo({top: e.getBoundingClientRect().top + scrollY - 90, behavior: calmMQ.matches ? 'auto' : 'smooth'});
+  openTank(id); tankFold('water'); const e = $('fold_water'); if (sideMQ.matches) { if (e) $('fb_water').scrollIntoView({block: 'nearest', behavior: calmMQ.matches ? 'auto' : 'smooth'}); } else if (e) window.scrollTo({top: e.getBoundingClientRect().top + scrollY - 90, behavior: calmMQ.matches ? 'auto' : 'smooth'});
 }
 const dayDone = () => homeList.some(x => x.M.gs.length) ? 'All done for now. Enjoy your fish!' : 'Nothing to do yet. Add a fish to get started.';
 
@@ -7652,7 +7661,7 @@ function homeDetails() {
   $('homeMore').innerHTML = `<div class="sechead"><h2>In this tank</h2>${M.gs.length ? `<span>${isSample(T) ? clk('Tap a fish to open it') : matchMedia('(pointer: fine)').matches ? 'Click to open, right-click for more' : 'Tap to open, hold for more'}</span>` : ''}</div><div class="hfish">${cards}<button type="button" class="addt" onclick="homeAddAsk('${T.id}', this)" aria-label="Add a fish to ${esc(T.name)}"><span class="hsq" aria-hidden="true">+</span><b>Add</b><small>&nbsp;</small></button></div>${
     T.loose ? `<p class="hint hsays">${esc(mine[0].name)} is not in one of your tanks yet. <button type="button" class="linkbtn" onclick="moveAsk('${mine[0].id}', this)">Choose one</button></p>` : tankBreed(T)}`;
   $('homeMix').innerHTML = mixCard(M); const none = !$('homeMix').childElementCount, grid = document.querySelector('.hgrid'); if (grid) grid.classList.toggle('nomix', none);
-  if (sideMQ.matches) { const two = document.querySelector('.spt'); two.classList.toggle('one', none); (none ? document.querySelector('#tanksView .spr') : two).append($('homeRows')); }   // nothing to say about who gets along: the rows take that place
+  if ($('homeSet')) $('homeSet').innerHTML = '';
   $('homeRows').innerHTML = T.loose ? '' : tankRows(T, M); lkFishes($('homeSteps'));
   document.querySelector('#homeMore .hfish').scrollLeft = left; homeShown = T.id;
   document.querySelectorAll('#homeTanks > .hslide').forEach((el, k) => { el.inert = k !== i; });
@@ -7684,7 +7693,7 @@ function renderTanks() {
     tank = `${head}<div class="tmwrap bleed"><div class="htanks" id="homeTanks" role="region" aria-label="Your tanks">${homeList.map(homeSlide).join('')}</div>${tmSlider('tm_sl', TM_REST)}</div>`, row = '<div class="dyrow" id="homeRow" role="group" aria-label="Your other tanks"></div>',
     note = sample ? `<p class="samplenote">These are sample tanks so you can look around.</p>` : '';
   if (sideMQ.matches) {
-    v.innerHTML = `<div class="sp bleed"><div class="spl">${tank}${row}${steps}${two}</div><div class="spr">${note}${at}<div id="homeMix"></div></div></div>`;
+    v.innerHTML = `<div class="sp bleed"><div class="spl">${tank}${row}${steps}<div id="homeMore" class="spw"></div><div id="homeMix" class="spw"></div></div><div class="spr">${note}${at}<div id="homeSet"></div><div id="homeRows"></div></div></div>`;
     sideStick(v.querySelector('.sp'));
   } else v.innerHTML = `${tank}<div class="hpanel bleed">${row}${note}${homeWide.matches ? `<div class="hgrid"><div>${at}</div><div id="homeMix"></div></div>${steps}${two}` : `${at}${steps}<div id="homeMore"></div><div id="homeMix"></div><div id="homeRows"></div>`}</div>`;
   lkPaint(v); homeList.forEach(({G}, i) => tmFirst($('homeTanks').children[i], G));

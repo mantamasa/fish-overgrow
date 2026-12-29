@@ -25,7 +25,7 @@ function dayWater(id) { dayLight(id, () => playClean(true)); }
 function dayPlan(id) { if (id.startsWith('f:')) { openFish(id.slice(2)); setFishTab('tank'); showTanks(); } else openPlan(id); }
 function dayFold(id) {   // the water changes of a tank, on My tanks
   if (id.startsWith('f:')) { navTank(id); return; }
-  openTank(id); tankFold('water'); const e = $('fold_water'); if (e) window.scrollTo({top: e.getBoundingClientRect().top + scrollY - 90, behavior: calmMQ.matches ? 'auto' : 'smooth'});
+  openTank(id); tankFold('water'); const e = $('fold_water'); if (sideMQ.matches) { if (e) $('fb_water').scrollIntoView({block: 'nearest', behavior: calmMQ.matches ? 'auto' : 'smooth'}); } else if (e) window.scrollTo({top: e.getBoundingClientRect().top + scrollY - 90, behavior: calmMQ.matches ? 'auto' : 'smooth'});
 }
 const dayDone = () => homeList.some(x => x.M.gs.length) ? 'All done for now. Enjoy your fish!' : 'Nothing to do yet. Add a fish to get started.';
 

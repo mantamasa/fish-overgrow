@@ -481,7 +481,9 @@
     /* My tanks */
     .spr .htabrow { display: none; } :is(#tanksView, #buyTop) { --th: clamp(420px, calc(100vh - 326px), 660px); } .spr #homeMain { margin: 0; } .spr #homeMix { margin-top: 14px; }
     #homeSteps:empty { display: none; } #homeSteps .bytanks { margin: 0; }
-    .spt { gap: 0 22px; } .spt.one { display: block; } .spr #homeRows { margin-top: 14px; } .spt #homeRows { margin-top: 0; } :is(.spt, .spr) .folds { display: block; margin: 0; } :is(.spt, .spr) .folds .foldh:not(:first-child) { border-top: 1px solid var(--hair) !important; } .spt .card { margin: 0; } .spt .sechead { margin-top: 4px; }
+    .spr #homeSet:not(:empty) { margin-top: 14px; } .spr .setcard { margin: 0; } .spr .setcard .grid { margin: 0; } .setcard .custrow { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; } .setcard .custrow input { padding-left: 10px; padding-right: 6px; } .setcard .custvol { grid-column: 1 / -1; } .spr #homeRows { margin-top: 14px; } .spr .folds { display: block; margin: 0; } .spr .folds .foldh:not(:first-child) { border-top: 1px solid var(--hair) !important; }
+    .mixline.bad small { color: var(--bad-ink); font-weight: 800; } .mixline.bad .qpic { background: #c8341f; } .mixline > i { transform: translateX(-3px) rotate(-45deg); } #homeMore .sechead { margin-top: 4px; }
+    #homeMix .mix { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin: 0; padding: 16px 18px; } #homeMix .mix > :is(h2, .hint) { grid-column: 1 / -1; margin: 0; } #homeMix .mx { align-items: flex-start; padding: 12px; border: 0; border-radius: 16px; background: var(--sqb); }
 
 
     /* My fish */
