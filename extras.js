@@ -315,10 +315,11 @@ function tankDots(id, btn) {
   dotsMenu(btn, [['pen', 'Rename', () => nameAsk(T)], ['glass', 'Change the size', row('set')], ['drop', 'Water changes', row('water')]]);
 }
 // ----- Holding a fish under "In this tank", or a right click on it, shows what you can do with it -----
-const HOLD = '#homeMore .hfish [data-f]'; let holdT = 0, holdAt = null, holdDone = false;   // holdDone: the finger that is still down has already done its job, so letting go must not open the fish
+const HOLD = '#homeMore .hfish [data-f], #homeIn [data-f]'; let holdT = 0, holdAt = null, holdDone = false;   // holdDone: the finger that is still down has already done its job, so letting go must not open the fish
 const holdOff = () => { clearTimeout(holdT); holdT = 0; };
 function holdOpen(b) {
   holdOff(); if ($('plusov') || !b.isConnected) return; const id = b.dataset.f, f = DB.fish.find(x => x.id === id); if (!f) return; holdDone = true; if (navigator.vibrate && holdAt) navigator.vibrate(12);
+  if (b.closest('#homeIn')) { b.nextElementSibling.click(); const e = document.querySelector('.dotpop'); if (e) e.style.left = `${Math.max(10, Math.min(innerWidth - e.offsetWidth - 10, b.getBoundingClientRect().left))}px`; return; }
   dotsMenu(b, [['pen', 'Rename', () => nameAsk(f)], ['ruler', 'Log a length', () => { plusMenu(); plusAsk('length', id); }], ['trash', 'Delete', () => delFish(false, id, b)], ...(ownFish().length > 1 ? [['check', 'Select more', () => delPick(id, b)]] : [])]);
   const e = document.querySelector('.dotpop'), r = b.getBoundingClientRect(); if (e) e.style.left = `${Math.max(10, Math.min(innerWidth - e.offsetWidth - 10, r.left))}px`;
 }
@@ -334,9 +335,9 @@ function nameAsk(o) {   // o: a fish or a tank
   $('plusov').firstElementChild.onsubmit = e => { e.preventDefault(); const v = $('pl_name').value; plusShut(); editName(o, v); }; $('pl_name').focus({preventScroll: true}); $('pl_name').select();
 }
 // ----- Deleting always asks first -----
-function askSure(title, text, go, {btn = null, pic = ''} = {}) {
+function askSure(title, text, go, {btn = null, pic = '', more = ''} = {}) {   // more: something to choose, above the buttons
   if ($('plusov')) return; const from = btn || document.activeElement; plusMenu(); plusFrom = from;
-  $('plusov').innerHTML = `<div class="sharedlg plusdlg suredlg" role="alertdialog" aria-modal="true" aria-labelledby="pl_h" aria-describedby="pl_msg" tabindex="-1"><span class="surepic" aria-hidden="true">${pic || icon('trash')}</span><h2 id="pl_h">${title}</h2><p id="pl_msg">Are you sure?${text ? ' ' + text : ''}</p>
+  $('plusov').innerHTML = `<div class="sharedlg plusdlg suredlg" role="alertdialog" aria-modal="true" aria-labelledby="pl_h" aria-describedby="pl_msg" tabindex="-1"><span class="surepic" aria-hidden="true">${pic || icon('trash')}</span><h2 id="pl_h">${title}</h2><p id="pl_msg">Are you sure?${text ? ' ' + text : ''}</p>${more}
     <div class="plusgo"><button type="button" class="btn" onclick="plusShut()">Cancel</button><button type="button" class="btn primary wipe" id="pl_go">Delete</button></div></div>`;
   const dlg = $('plusov').firstElementChild; paintChipFish(dlg); $('pl_go').onclick = () => { plusShut(); go(); }; dlg.focus({preventScroll: true});
 }
@@ -380,15 +381,23 @@ function delPick(id, btn) {   // id: the fish it was opened from, already ticked
   dlg.onsubmit = e => { e.preventDefault(); const ids = picks(); if (!ids.length) return; plusShut(); delMany(ids, btn); };
   show(); paintChipFish(dlg); dlg.focus({preventScroll: true});
 }
-function delTank(id = TDB.sel, btn) {
-  const T = TDB.tanks.find(t => t.id === id); if (!T || isSample(T)) return; const n = T.fish.length;
-  askSure(`Delete ${esc(T.name)}?`, n ? `The fish in it stay on My fish.` : '', () => {
+function delTank(id = TDB.sel, btn) {   // its fish stay, unless you tick that they go too. One Undo brings everything back
+  const T = TDB.tanks.find(t => t.id === id); if (!T || isSample(T)) return;
+  const fs = T.fish.map(e => DB.fish.find(f => f.id === e.fishId)).filter(Boolean), n = fishSum(fs), show = fs.length > 8 ? 7 : 8, one = n === 1, stay = one ? 'The fish stays on My fish, without a tank.' : 'The fish stay on My fish, without a tank.';
+  let too = false;
+  askSure(`Delete ${esc(T.name)}?`, '', () => {
     const i = TDB.tanks.indexOf(T), fish = T.fish.slice(), sel = homeSel, spot = homeList.findIndex(x => x.T === T), was = homeList[spot]; if (i < 0) return;
-    TDB.tanks = TDB.tanks.filter(x => x !== T); if (TDB.sel === id) TDB.sel = TDB.tanks.length ? TDB.tanks[0].id : null; if (homeSel === id) homeSel = null; foldOpen = null; goneDraw(curTab === 'tanks' && sel === id);
-    toast(`${T.name} is deleted`, 'Undo', () => {
-      if (!hasOwn(TDB.tanks)) TDB.tanks = []; T.fish = fish.filter(e => DB.fish.some(f => f.id === e.fishId) && !fishLink({id: e.fishId})); TDB.tanks.splice(i, 0, T); if (was) homeList.splice(spot, 0, was); if (sel === id) homeSel = TDB.sel = id; goneDraw(); toast(`${T.name} is back`);
+    const gone = too ? fs.map(f => ({f, i: DB.fish.indexOf(f)})).filter(x => x.i >= 0).sort((a, b) => a.i - b.i) : [], fsel = DB.sel, lost = gone.some(x => x.f.id === fsel);
+    TDB.tanks = TDB.tanks.filter(x => x !== T); if (TDB.sel === id) TDB.sel = TDB.tanks.length ? TDB.tanks[0].id : null; if (homeSel === id) homeSel = null; foldOpen = null;
+    if (gone.length) { const next = DB.fish.slice(DB.fish.findIndex(f => f.id === fsel) + 1).concat(DB.fish.slice().reverse()).find(f => !gone.some(x => x.f === f)); DB.fish = DB.fish.filter(f => !gone.some(x => x.f === f)); if (lost) DB.sel = next ? next.id : null; }
+    goneDraw(curTab === 'tanks' && sel === id || curTab === 'fish' && lost); const who = `${T.name}${gone.length ? ` and ${n} fish` : ''}`, many = gone.length ? 'are' : 'is';
+    toast(`${who} ${many} deleted`, 'Undo', () => {
+      if (gone.length) { if (!hasOwn(DB.fish)) DB.fish = []; gone.forEach(x => DB.fish.splice(x.i, 0, x.f)); if (lost) DB.sel = fsel; }
+      if (!hasOwn(TDB.tanks)) TDB.tanks = []; T.fish = fish.filter(e => !e.fishId || DB.fish.some(f => f.id === e.fishId) && !fishLink({id: e.fishId})); TDB.tanks.splice(i, 0, T); if (was) homeList.splice(spot, 0, was); if (sel === id) homeSel = TDB.sel = id; goneDraw(); toast(`${who} ${many} back`);
     });
-  }, {btn, pic: pixIcon(TAB_ICONS.tanks)});
+  }, {btn, pic: pixIcon(TAB_ICONS.tanks), more: !fs.length ? '' : `<label class="alsofish"><input type="checkbox" id="dt_too"><i aria-hidden="true"></i><span><b>Also delete the ${one ? '' : n + ' '}fish in it</b><small id="dt_say">${stay}</small></span><span class="surerow">${fs.slice(0, show).map(f => `<span class="hsq">${smallFish(lookNow(f), 40)}${f.count > 1 ? `<em>&times;${f.count}</em>` : ''}</span>`).join('')}${fs.length > show ? `<span class="hsq more">+${fs.length - show}</span>` : ''}</span></label>`});
+  const box = $('dt_too'), go = $('pl_go'); if (!go) return; go.textContent = 'Delete tank';
+  if (box) box.onchange = () => { too = box.checked; $('dt_say').textContent = too ? `All ${one ? 'its' : 'their'} measurements go too.${fs.some(f => mumOf(f.id)) ? ' Pages on Breeding stay.' : ''}` : stay; go.textContent = too ? `Delete tank and ${n} fish` : 'Delete tank'; };
 }
 function delHere(btn) { const T = homeList[homeIndex()].T; if (T.loose) delFish(false, T.id.slice(2), btn); else delTank(T.id, btn); }   // the trash can on My tanks
 function moveSave(fid, tid) {

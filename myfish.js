@@ -210,15 +210,14 @@ const LIKE = [[2, 'a fingernail'], [3.5, 'a coin'], [6, 'a paperclip'], [9, 'a l
 const LIKE_DISC = [[10, 'a coaster'], [16, 'a CD'], [23, 'a side plate'], [29, 'a dinner plate'], [34, 'a vinyl record'], [40, 'a steering wheel'], [47, 'an extra-large pizza'], [57, 'a trash can lid'], [75, 'a bike wheel']];   // across a ray's disc
 const sizeLike = (cm, sp) => 'Size of ' + ((isDisc(sp) ? LIKE_DISC : LIKE).find(x => cm < x[0]) || [0, isDisc(sp) ? 'a round table' : 'a grown-up'])[1];
 
+const fishWho = (f, sp) => { const k = kindOf(sp, f.sex); return k === f.name ? k : `${f.name}, ${k}`; };
 function heroState(F, T) {
   const m = heroM, end = m >= T.H - .01, start = m < 0 && m <= -T.got + .05;
   const cm = end ? Math.max(F.now, F.A.map.Linf) : start ? F.A.L0 : m === 0 ? F.now : m < 0 ? F.at(m) : Math.max(F.now, F.at(m));
   const label = end ? (T.toGrown < 1 ? 'Full-grown' : `${T.toGrown < 60 ? monthWords(T.toGrown) : `${Math.round(T.toGrown / 12)} years`} (full-grown)`) : start ? 'The day you got it' : m === 0 ? 'Today' : m < 0 ? `${spanWords(-m)} ago` : `In ${spanWords(m)}`;
-  const months = Math.max(0, (F.age + m / 12) * 12);
-  const [unitWord, ageNum] = end ? ['Age', 'Adult'] : months < 1 ? ['Week', Math.max(1, Math.round(months * 4.345))] : months < 36 ? ['Month', Math.round(months)] : ['Year', (months / 12).toFixed(1).replace(/\.0$/, '')];
   const gain = Math.max(0, F.at(m + 1) - F.at(m)) / cm, share = cm / F.A.map.Linf;
   const pace = end ? 'Fully grown' : share > .93 ? 'Nearly full size' : gain > .07 ? 'Growing fast' : gain > .02 ? 'Growing steadily' : 'Growing slowly';
-  return {m, cm, label, unitWord, ageNum, pace, exact: m === 0 && F.last && cm === F.last.L || start};
+  return {m, cm, label, grown: end, age: Math.max(0, F.age + m / 12), pace, exact: m === 0 && F.last && cm === F.last.L || start};
 }
 function moveHero(d) {
   const f = curFish(), T = travel(fishFacts(f)), far = d > 0 ? heroM : heroM - .5;
@@ -234,7 +233,7 @@ function slideHero(u) {
 function drawHero() {
   const f = curFish(); if (!$('hero') || !f || !$('h_sl')) return;
   const F = fishFacts(f), T = travel(F), s = heroState(F, T), {A, sp} = F, Linf = Math.max(F.now, A.map.Linf);
-  const len = `${s.exact ? '' : '\u2248 '}${fl(s.cm)}`, words = {h_unit: fishTab === 'tank' ? s.label : s.unitWord, h_age: fishTab === 'tank' ? fl(s.cm) : s.ageNum, h_like: sizeLike(s.cm, sp), h_pace: s.pace, h_len: len, h_full: `${Math.round(100 * Math.min(1, s.cm / Linf))}% of ${fl(Linf)} adult size`};
+  const len = `${s.exact ? '' : '\u2248 '}${fl(s.cm)}`, words = {h_unit: fishTab === 'tank' ? s.label : fishWho(f, sp), h_age: fishTab === 'tank' ? fl(s.cm) : len, h_like: sizeLike(s.cm, sp), h_pace: s.pace, h_full: `${Math.round(100 * Math.min(1, s.cm / Linf))}% there${s.grown ? '' : ` at ${fmtAge(s.age).replace('about ', '')} old`}`};
   Object.keys(words).forEach(k => { if ($(k)) $(k).textContent = words[k]; });
   const fill = document.querySelector('#fishView .lenbox .boxart g'); if (fill) fill.style.transform = `translateX(${lkAcross(s.cm / Linf).toFixed(1)}px)`;
   if (fishTab === 'tank') drawScale(f, F, s, Linf);
@@ -265,7 +264,7 @@ function drawPortrait(f, F, s, Linf) {
   const px = Math.max(36 / cm, Math.min(wide / (cm + room), 1.4 * Math.min(foot - 30, 380) / 17.5, 760 / cm, stage * own.w / own.h / cm)), w = Math.round(px * cm), all = px * (cm + room), left = (W - all) / 2;
   const cv = $('h_fish'), bmp = fishBitmap(look, w < own.w ? w : own.w);
   cv.width = bmp.width; cv.height = bmp.height; cv.getContext('2d').drawImage(bmp, 0, 0); cv.style.cssText = `width:${w}px;position:relative;left:${(left + w / 2 - W / 2).toFixed(1)}px`;
-  const hs = own.h * w / own.w, sy = $('h_stage').offsetTop + stage / 2; sizeTag(hero, s, left + w / 2, sy - hs / 2, sy + hs / 2, foot);
+  
   heroWho(hero, (W, H, t, f) => {
     const u = px * .92, end = left + all, mid = $('h_stage').offsetTop + stage / 2, [vx, vy, vw, vh] = SCALE_REF.hand.vb, h = u * 19, k = h / vh, top = h > f - y0 ? Math.max(t + 14, f - h) : Math.max(y0, Math.min(f - h - 4, mid - h * .5)), head = Math.max(f - 100 * u, y0 + 12.5 * u);
     return (palm ? `<path opacity="${palm.toFixed(2)}" transform="translate(${(end - vw * k).toFixed(1)} ${top.toFixed(1)}) scale(${k.toFixed(4)}) translate(${-vx} ${-vy})" d="${HAND_PATH}"/>` : '') + (palm < 1 ? `<path opacity="${(1 - palm).toFixed(2)}" transform="translate(${(end - 31 * u).toFixed(1)} ${(head + 157 * u).toFixed(1)}) scale(${u.toFixed(3)})" d="${PERSON_PATH}"/>` : '');
@@ -438,7 +437,7 @@ function fishStage(f, F) {
     return `<div class="lk in feedtank" id="hero" role="group" aria-label="${esc(f.name)} at feeding time">${lkArt('look')}${!calmMQ.matches ? '' : [...foods, ...foods, ...foods].slice(0, 7).map((x, i) => `<i class="crumb" style="--x:${[52, 64, 45, 73, 58, 39, 68][i]}%;--y:${[17, 26, 33, 38, 47, 50, 11][i]}%;animation-delay:${-i * .7}s">${pixelPic(FOOD_ART[foodPic(x)])}</i>`).join('')}
       <div class="fishmid low">${lkFish(id, w, 'bobs')}</div>${murk}<div class="lkmon sm"><small>${d.auto ? 'Fed for you' : 'Next feed'}</small><b>${d.next}</b></div><div class="lkpills"><span class="lkpill">${d.rule[0].toUpperCase() + d.rule.slice(1)}</span>${f.lastFed && !d.auto ? `<span class="lkpill b">${d.since === 0 ? 'Fed today' : `Last fed ${d.since === 1 ? 'yesterday' : daysTxt(d.since) + ' ago'}`}</span>` : ''}</div>${end}`; }
   return `<div class="lk in slid" id="hero" role="group">${lkArt('look')}<svg class="tmwho" aria-hidden="true"></svg><div class="fishmid" id="h_stage"><canvas id="h_fish" class="bobs" aria-hidden="true"></canvas></div>${murk}
-      <div class="lkmon"><small id="h_unit"></small><b id="h_age"></b></div><div class="lkpills"><span class="lkpill" id="h_like"></span><span class="lkpill b" id="h_pace"></span></div>${playHTML(fishTankOf(f), 1)}${shareBtn('fish', 'Share a growth card')}<span class="tsz bobs" aria-hidden="true" hidden></span>${tmSlider('h_sl', 'Drag to see it grow')}${end}<div class="timerow"></div>`;
+      <div class="lkmon sm who"><small id="h_unit"></small><b id="h_age"></b></div><div class="lkpills"><span class="lkpill" id="h_like"></span><span class="lkpill b" id="h_pace"></span></div>${playHTML(fishTankOf(f), 1)}${shareBtn('fish', 'Share a growth card')}${tmSlider('h_sl', 'Drag to see it grow')}${end}<div class="timerow"></div>`;
 }
 // Growth: the water line stands for the longest the fish can be in its tank, so you see it come out of the water.
 function growStage(f, F, end) {
@@ -458,7 +457,7 @@ function homeView(f, F) {
   const {A, now, q, need} = F, others = F.link ? F.link.T.fish.map(e => DB.fish.find(x => x.id === e.fishId)).filter(x => x && x.id !== f.id) : [];
   const used = F.fitsNow ? F.space / A.tank.gal : null;
   const plan = F.home ? `openPlan('${F.home.id}')` : "setFishTab('tank')", up = !need ? lkBox('Bigger tank', 'Not needed', q.p10 < 1e8 ? 'but borderline' : 'big enough for life', '', "setFishTab('tank')") : q.p50 <= 0 ? lkBox('Bigger tank', 'Now', 'already too small', 'o alert', plan) : lkBox('Bigger tank in', countdown(q.p50), `around ${dateAt(q.p50)}`, 'o ' + needCls(q.p50), plan);
-  const len = lkBox(lenWord(F.sp), '<span id="h_len"></span>', '<span id="h_full"></span>', 'lenbox', "setFishTab('growth')", lkSide(now / Math.max(now, A.map.Linf))), rate = lkBox('Growth rate', '+' + fl(F.rate), 'a month', '', "setFishTab('growth')", growArt(F));
+  const len = lkBox(isDisc(F.sp) ? 'Adult width' : 'Adult size', fl(Math.max(now, A.map.Linf)), '<span id="h_full"></span>', 'lenbox', "setFishTab('growth')", lkSide(now / Math.max(now, A.map.Linf))), rate = lkBox('Growth rate', '+' + fl(F.rate), 'a month', '', "setFishTab('growth')", growArt(F));
   const room = used === null ? '' : lkBox('Tank room used', Math.round(used * 100) + '%', `${volTxt(roundVol(F.space))} of ${volTxt(A.tank.gal)}`, '', 'fishEdit()', lkWater(used));
   // on a computer: everything once, in one row of numbers and one of things to do. The slider is in the tank
   if (!phoneMQ.matches) return `<div class="ovpc"><div class="lkboxes"${room ? '' : ' style="--n:3"'}>${len}${rate}${room}${up}</div>
@@ -696,7 +695,7 @@ function renderFish() {
   const kind = `${kindOf(F.sp, f.sex) === f.name ? '' : esc(kindOf(F.sp, f.sex)) + ' &middot; '}about ${fmtAge(F.age).replace('about ', '')} old${mumOf(f.id) ? ` &middot; <button type="button" class="linkbtn" onclick="homeBreed('${mumOf(f.id).id}')">Breeding</button>` : ''}`;
   let h = `<h1 class="vh">My fish: ${esc(f.name)}</h1>` + lkLid(sideMQ.matches ? '' : chips(), '', `${sideMQ.matches ? '' : '<button type="button" class="chip add" onclick="toggleAdd()" aria-label="Add a fish">+</button>' + (isSample(f) ? '' : `<button type="button" class="lkic bin" onclick="delPick(DB.sel, this)" aria-label="Delete fish" title="Delete">${icon('trash')}</button>`)}<button type="button" class="lkic${isSample(f) ? '' : ' pconly'}" onclick="fishEdit()" aria-label="Edit ${esc(f.name)}" title="Edit">${icon('pen')}</button>`) + `<div class="fstage bleed" id="fstage">${fishStage(f, F)}${fishTab === 'tank' || fishTab === 'home' ? '' : '<i class="lkledge"></i>'}</div>`;
   h += `<div class="subtabs" role="group" aria-label="View">${FISH_TABS.map(([k, t]) => `<button type="button" class="${k === fishTab ? 'on' : ''}" aria-pressed="${k === fishTab}" onclick="setFishTab('${k}')">${t}</button>`).join('')}</div>`;
-  let notes = `<p class="fsub"><b>${esc(f.name)}</b> &middot; ${kind}</p>`;
+  let notes = fishTab === 'home' ? mumOf(f.id) ? `<p class="fsub"><button type="button" class="linkbtn" onclick="homeBreed('${mumOf(f.id).id}')">See her page on Breeding</button></p>` : '' : `<p class="fsub"><b>${esc(f.name)}</b> &middot; ${kind}</p>`;
   if (only) notes += `<p class="samplenote">This is a sample fish so you can look around. Changes to it aren't saved.</p>`;
   if (guessed(f)) notes += `<p class="samplenote">Added from Breeding, so ${esc(f.name)}'s ${f.anchor ? 'length is a guess' : 'length and age are guesses'}. <button type="button" class="linkbtn" onclick="homeLog('${f.id}')">Log a real length</button></p>`;
   h += `<div class="fpane">${notes}${fishTab === 'tank' ? tankView(f, F) : fishTab === 'growth' ? growthView(f, F) : fishTab === 'care' ? careView(f, F) : homeView(f, F)}</div>`;

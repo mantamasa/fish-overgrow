@@ -15,9 +15,10 @@ function dayJobs() {
   const all = homeList.flatMap(x => homeAgenda(x).map(a => ({...a, x}))).filter((a, i, l) => !a.anyTank || l.findIndex(b => b.go === a.go && b.title === a.title) === i)
     .filter(a => a.pic !== 'tank' || a.big).sort((a, b) => a.t - b.t || !!b.word - !!a.word || a.p - b.p);   // a bigger tank for later has its own box
   const today = isoDate(todayISO()), now = all.filter(a => a.word || a.day), days = a => (a.t - today) / DAY, later = all.filter(a => !now.includes(a) && days(a) < (a.pic === 'fry' ? 31 : 8));
-  return [...now, ...later.slice(0, Math.max(1, 4 - now.length))].map(a => {
+  const max = Math.max(1, 4 - new Set(now.map(dayKey)).size), next = [...new Set(later.map(dayKey))].slice(0, max);   // rows, not jobs
+  return [...now, ...later.filter(a => next.includes(dayKey(a)))].map(a => {
     const id = a.x.T.id, one = homeList.length === 1, sub = one || a.pic === 'fry' ? a.sub : dayName(a.x.T);
-    return {...a, sub, go: a.pic === 'feed' ? `dayFed('${id}')` : a.pic === 'water' ? `dayWater('${id}')` : a.pic === 'tank' ? `dayPlan('${id}')` : a.go};
+    return {...a, sub, sub0: a.sub[0].toUpperCase() + a.sub.slice(1), go: a.pic === 'feed' ? `dayFed('${id}')` : a.pic === 'water' ? `dayWater('${id}')` : a.pic === 'tank' ? `dayPlan('${id}')` : a.go};
   });
 }
 // A job you just did stays in its place with a tick until you leave the page. If the list moved up, the button of another tank would slide under your mouse, and a second click would turn on that lamp.
@@ -27,6 +28,33 @@ function dayTick(go) { dayAt = Date.now(); const i = dayShown.findIndex(a => !a.
 function dayTicked(jobs) {
   dayDid = dayDid.filter(d => homeList.some(q => q.T.id === d.x.T.id) && !jobs.some(a => daySame(a, d))).sort((a, b) => a.i - b.i);   // Undo brings the job itself back
   dayShown = jobs.slice(); dayDid.forEach(d => dayShown.splice(d.i, 0, d)); return dayShown;
+}
+// Feeding on the same day is one row for all tanks, and so are water changes. The row opens to do one tank at a time.
+let dayOpen = null;   // the row that is open
+const dayKey = a => homeList.length > 1 && (a.pic === 'feed' || a.pic === 'water') ? `${a.pic} ${homeDay(a)}` : a;
+const dayTodo = k => k.kids.filter(a => a.act && !a.done);
+function dayRows(jobs) {
+  const rows = []; jobs.forEach(a => { const key = dayKey(a), g = key !== a && rows.find(r => r.key === key); if (g) g.kids.push(a); else rows.push({key, kids: [a]}); });
+  return rows.map(({key, kids}) => { if (kids.length < 2) return kids[0]; const acts = kids.filter(a => a.act); return {...kids[0], key, kids, act: acts.length ? acts[0].act : '', word: kids.map(a => a.word).find(Boolean) || '', done: acts.length > 0 && acts.every(a => a.done)}; });
+}
+const dayList = n => n.length < 4 ? n.join(', ').replace(/, ([^,]*)$/, ' and $1') : `${n.slice(0, 2).join(', ')} and ${n.length - 2} more`;
+function dayGroup(g) {   // the row for a few tanks. When they are due, everything can be done at once. Otherwise you pick
+  const feed = g.pic === 'feed', on = dayOpen === g.key, left = dayTodo(g).length, some = g.kids.some(a => a.done), all = feed ? 'All fed' : 'All done', title = feed ? `Feed ${fishSum(g.kids.flatMap(a => a.who))} fish` : 'Change the water', id = 'dyo_' + g.pic, due = !!g.word;
+  const names = a => dayList(a.who.map(f => esc(f.name) + (f.count > 1 ? ` &times;${f.count}` : ''))), tog = `aria-expanded="${on}" aria-controls="${id}" onclick="dayPick('${g.key}')"`, go = c => `<button type="button" class="${c}" onclick="dayAll('${g.key}')" aria-label="${all}: ${title}">${all}</button>`;
+  const btn = !g.act ? '' : g.done ? `<button type="button" class="do" disabled aria-label="Done: ${title}">${icon('check')}${g.act}</button>` : due ? go('do') : `<button type="button" class="do" data-k="${g.key}" ${tog} aria-label="${on ? 'Close' : 'Pick a tank'}: ${title}">${on ? 'Close' : 'Pick'}</button>`;
+  const arrow = g.act && (due || g.done) ? `<button type="button" class="dyar" data-k="${g.key}" ${tog} aria-label="${title}: one tank at a time"><i aria-hidden="true"></i></button>` : '';
+  const row = a => `<div class="${a.done ? 'done' : ''}"><span class="tx"><b>${dayName(a.x.T)}</b><small>${feed ? a.x.T.loose ? 'in no tank yet' : names(a) : a.done ? 'Done today' : a.sub0}</small></span>${a.act ? `<button type="button" class="do"${a.done ? ' disabled' : ''} onclick="${a.go}" aria-label="${a.done ? 'Done' : a.act}: ${dayName(a.x.T)}">${a.done ? icon('check') : ''}${a.act}</button>` : ''}</div>`;
+  return `<div class="hjob grp${g.done ? ' done' : due ? ' hot' : ''}" data-j="${g.pic}"><span class="hpic2">${pixelPic(HABIT_ART[g.pic])}</span><div class="hbox"><div class="dygh"><span class="tx"><b>${title}</b><small>${some && left ? `${left} of ${g.kids.length} tanks left` : on ? `${g.kids.length} tanks` : dayList(g.kids.map(a => dayName(a.x.T)))}</small></span>${btn}${arrow}</div><div class="dygl" id="${id}"${on ? '' : ' hidden'}>${on ? g.kids.map(row).join('') + (left > 1 && !due ? go('do all') : '') : ''}</div></div></div>`;
+}
+function dayPick(key) {
+  dayOpen = dayOpen === key ? null : key; dayRest(); const b = document.querySelector(`#dayJobs [data-k="${key}"]`); if (!b) return; b.focus({preventScroll: true});
+  const box = b.closest('.dyjl'), row = b.closest('.hjob'); if (!dayOpen || box.scrollHeight <= box.clientHeight + 1) return;   // on computers the list scrolls in its own box
+  const r = row.getBoundingClientRect(), v = box.getBoundingClientRect(); if (r.bottom > v.bottom) box.scrollBy({top: Math.min(r.bottom - v.bottom + 4, r.top - v.top), behavior: calmMQ.matches ? 'auto' : 'smooth'});
+}
+function dayAll(key) {   // every tank in that row. The lamp stays where it is when that tank is one of them
+  const g = dayRows(dayShown).find(r => r.key === key); if (!g) return; const L = dayTodo(g), a = L.find(q => q.x.T.id === homeSel) || L[0]; if (!a) return;
+  const rest = L.filter(q => q !== a).map(q => homeList.find(x => x.T.id === q.x.T.id)).filter(Boolean);
+  dayLight(a.x.T.id, () => { L.forEach(q => dayTick(q.go)); if (g.pic === 'feed') playFeed(rest.flatMap(x => homeWho(x).filter(f => feeding(f).next === 'Today'))); else playClean(true, rest.map(x => x.T)); });
 }
 function dayFed(id) { dayLight(id, () => { dayTick(`dayFed('${id}')`); playFeed(); }); }   // the lamp goes on there, and they eat
 function dayWater(id) { dayLight(id, () => { dayTick(`dayWater('${id}')`); playClean(true); }); }
@@ -144,7 +172,7 @@ function renderDay() {
   if (window.scrollY !== y) window.scrollTo(0, y);
 }
 function dayRest() {   // everything around the tanks; they stay as they are, so the fish can go on eating
-  const x = homeList[homeIndex()], pc = sideMQ.matches, wide = pc || homeWide.matches, jobs = dayTicked(dayJobs()), v = $('dayView'), who = $('dayWho'), old = who.firstElementChild, left = old ? old.scrollLeft : 0, seen = pc && $('dayJobs') ? $('dayJobs').lastElementChild.scrollTop : 0;
+  const x = homeList[homeIndex()], pc = sideMQ.matches, wide = pc || homeWide.matches, jobs = dayRows(dayTicked(dayJobs())), v = $('dayView'), who = $('dayWho'), old = who.firstElementChild, left = old ? old.scrollLeft : 0, seen = pc && $('dayJobs') ? $('dayJobs').lastElementChild.scrollTop : 0;
   v.querySelectorAll('.dytank.small').forEach(el => { const n = toDoN(homeList.find(q => q.T.id === el.dataset.id)), c = el.querySelector('.cnt'); if (c) c.remove(); if (n) el.insertAdjacentHTML('beforeend', toDoDot(n)); });
   const todo = `<h2>To do${homeList.length > 1 ? ', all tanks' : ''}</h2><div class="dyjl">${homeLine(jobs.map(a => ({...a, id: ''})))}${jobs.some(a => !a.done) ? '' : `<p class="hnone">${dayDone()}</p>`}</div>`;
   if (!pc) { $('dayJobs').className = 'dybox dylist'; $('dayJobs').innerHTML = todo; }
@@ -157,5 +185,5 @@ function dayRest() {   // everything around the tanks; they stay as they are, so
 let dayBack = false;
 const dayAddTank = () => plusAsk('tank');
 function dayReturn() { dayBack = false; history.replaceState({tab: 'day'}, ''); showTab('day', true); window.scrollTo(0, 0); }
-function leaveDay() { feedStop(); homeStay = false; dayDid = []; }
+function leaveDay() { feedStop(); homeStay = false; dayDid = []; dayOpen = null; }
 function goHomePage() { document.querySelector('#tabs [data-t="day"]').click(); window.scrollTo(0, 0); }   // the logo and the app's name
