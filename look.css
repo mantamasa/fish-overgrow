@@ -211,6 +211,7 @@
   /* headings and plain boxes to match */
   main .card h2, h2.sect, main .sheet .shead, .sechead h2 { color: var(--ink); font-size: 1.12rem; font-weight: 800; letter-spacing: -.01em; text-transform: none; }
   main .card label, main .card .fdh, main table th { letter-spacing: 0; text-transform: none; font-size: .9rem; }
+  .dock .plus { background: var(--pill); color: var(--pillink); } :root[data-theme="light"] .dock > .n { background: #cfe4f7; } :root[data-theme="light"] .srow em { background: var(--chip); }
   .sheet, .dock { border: 1.5px solid var(--cabl) !important; background: var(--door) !important; color: var(--ink) !important; box-shadow: none !important; } .dock { border-radius: 20px; } .sheet small, .dock small { color: var(--soft) !important; }
   .lklidrow { z-index: 4; } .lklight { z-index: 5; }
 
@@ -501,8 +502,8 @@
     .spr .pmrow { padding: 0; } .spr .pmnum { margin: 0 6px; font-size: 1.3rem; } .spr .pmrow button { width: 38px; height: 38px; }
     .spb:not(.one) .bychart .gchart { margin: 0; }
   }
-  @media (min-width: 641px) { details.foot > summary { width: fit-content; margin: 0 auto; padding: 6px 0; cursor: pointer; } details.foot[open] > summary { margin-bottom: 6px; } details.foot > summary i { margin-left: 8px; color: var(--acc); font-style: normal; font-weight: 700; } details.foot[open] > summary i { display: none; } }
-  @media (max-width: 640px) { details.foot > summary { display: inline; list-style: none; pointer-events: none; } details.foot > summary::-webkit-details-marker { display: none; } details.foot > summary i { display: none; } }
+  details.foot > summary { width: fit-content; margin: 0 auto; padding: 6px 0; cursor: pointer; } details.foot[open] > summary { margin-bottom: 6px; } details.foot > summary i { margin-left: 8px; color: var(--acc); font-style: normal; font-weight: 700; } details.foot[open] > summary i { display: none; }
+  @media (max-width: 640px) { details.foot > summary { padding: 13px 0; } }
 
   /* ----- a phone held sideways: lower tanks, so all of one fits on the screen ----- */
   @media (min-width: 641px) and (max-height: 520px) {

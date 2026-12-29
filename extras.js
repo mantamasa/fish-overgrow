@@ -32,19 +32,24 @@ const LEVELS = {bad: 'Not safe', warn: 'Watch out', note: 'Caution', ok: 'Looks 
 const joinNames = list => list.length < 2 ? list[0] || '' : `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}`;
 // gs: [{sp, n, sex, name, at(months from now)}]. Returns what to know about the group, worst first.
 // me: only what matters for this one, the fish being added.
+const plainSp = s => s.replace(/^the (new )?/i, '').toLowerCase();
 function mixCheck(gs, me) {
   const cap = s => s.replace(/^the /, 'The '), out = [], add = (lvl, a, b, title, text) => out.push({lvl, a, b, title: cap(title), text: cap(text)}), kinds = [...new Set(gs.map(g => g.sp.id))];
   gs.forEach(p => {
     const share = HUNTS[p.sp.id]; if (!share) return;
     const now = [], later = [], fine = [];
     gs.forEach(q => {
-      if (q.sp.id === p.sp.id || (me && p !== me && q !== me)) return;
+      if (q === p || (me && p !== me && q !== me)) return;
+      if (q.sp.id === p.sp.id) { if (q.at(0) < p.at(0) * share) now.push(q); return; }   // its own kind: only if it is that much smaller today, as it catches up later
       if (q.at(0) < p.at(0) * share) { now.push(q); return; }
       let m = 1; while (m <= 120 && !(q.at(m) < p.at(m) * share)) m++;
       if (m <= 120) later.push({q, m}); else if (q.at(0) < p.at(0) || q.at(120) < p.at(120)) fine.push(q);
     });
     const P = esc(p.name), eats = p.sp.id === 'american-paddlefish' ? 'It mostly filters plankton, but it may take small fish.' : 'It eats anything that fits in its mouth.';
-    if (now.length) add('bad', p, now[0], `${P} could eat ${joinNames(now.map(q => esc(q.name)))}`, `${P} is about ${fl(p.at(0))} and ${esc(now[0].name)} about ${fl(now[0].at(0))}. ${eats}`);
+    if (now.length) {
+      const q = now[0], twin = plainSp(q.name) === plainSp(p.name);   // two fish without a name of their own
+      add('bad', p, q, twin ? 'The bigger one could eat the smaller one' : `${P} could eat ${joinNames(now.map(q => esc(q.name)))}`, `${twin ? `One ${P} is about ${fl(p.at(0))} and the other` : `${P} is about ${fl(p.at(0))} and ${esc(q.name)}`} about ${fl(q.at(0))}. ${eats}${now.some(q => q.sp.id === p.sp.id) ? ' That goes for its own kind too.' : ''}`);
+    }
     if (later.length) {
       later.sort((x, y) => x.m - y.m); const first = later[0];
       add('warn', p, first.q, `${P} could eat ${joinNames(later.map(x => esc(x.q.name)))} later`, `Maybe from around ${dateAt(first.m)}, when ${P} is about ${fl(p.at(first.m))}. ${eats}`);

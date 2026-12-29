@@ -217,8 +217,8 @@ function groupSettings(f, b) {
     <div class="wide-m"><label for="bs_count">How many</label><input type="number" id="bs_count" min="1" step="1" value="${b.count == null ? '' : b.count}" placeholder="optional" onchange="updateGroup('count', this.value)"></div>
     <div class="wide-m"><label for="bs_born">${!layers(lbSpecies(f.speciesId)) ? 'Born on' : f.fryOnly ? 'Hatched on' : 'Date of the eggs'}</label><input type="date" id="bs_born" max="${todayISO()}" value="${b.date}" onchange="updateGroup('date', this.value)"></div>
     ${f.fryOnly ? `<div class="wide"><label for="bs_tank">Tank</label><select id="bs_tank" onchange="updateFemale('tankId', this.value)">${bTankOptions(f.tankId)}</select></div>` : ''}
-    <div class="row wide" style="align-items:end;flex-wrap:wrap;white-space:nowrap">${dataButtons()}</div></div>
-    ${f.fryOnly ? '' : `<p class="hint">Their mother is ${esc(plainName(f))}, so they are in her tank.</p>`}<p class="hint">Data is saved only in this browser.</p></div>`;
+    </div>
+    ${f.fryOnly ? '' : `<p class="hint">Their mother is ${esc(plainName(f))}, so they are in her tank.</p>`}</div>`;
 }
 function updateGroup(key, value) {
   const f = curFemale(), b = curBrood(f), n = parseInt(value, 10); if (key === 'name' && f.fryOnly) { updateFemale('name', value); return; }
@@ -453,8 +453,8 @@ function femaleSettings(f) {
   return `<div class="card" id="bset"><h2>Settings</h2><div class="grid">
     <div class="wide-m"><label for="bs_name">Nickname</label><input type="text" id="bs_name" maxlength="60" value="${esc(f.name)}" onchange="updateFemale('name', this.value)"></div>
     <div class="wide"><label for="bs_tank">Tank</label><select id="bs_tank" onchange="updateFemale('tankId', this.value)">${bTankOptions(f.tankId)}</select></div>
-    <div class="row wide" style="align-items:end;flex-wrap:wrap;white-space:nowrap">${dataButtons()}</div></div>
-    ${mumLine(f)}<p class="hint">Data is saved only in this browser.</p></div>`;
+    </div>
+    ${mumLine(f)}</div>`;
 }
 
 function addFryLength(bid) {

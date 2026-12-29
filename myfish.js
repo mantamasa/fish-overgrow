@@ -493,7 +493,7 @@ function fishPlan(f, F) {
   const mates = F.G ? tankModel({...F.home, fish: F.home.fish.filter(e => F.link ? e.fishId !== f.id : e.speciesId !== f.speciesId)}).need : null, P = planSteps(curves, f.count, sp, own, mates);   // a tank for everyone who lives with it
   // full grown, for when no tank on the list is big enough
   const L = Math.max(now, A.map.Linf) / 2.54, mega = fullTank(F.G ? F.G.peak : {vol: volNeeded(L, f.count), l: sp.length_multiplier * L, w: sp.width_multiplier * L});
-  return {sp, P, mega};
+  return {sp, P: trimPlan(P, mega), mega};
 }
 function fishEdit() { setFishTab('tank'); const c = $('fishset'); c.scrollIntoView({block: 'start'}); window.scrollBy(0, -90); const i = c.querySelector('input, select'); if (i) i.focus({preventScroll: true}); }
 function showTanks() { $('fishtanks').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); }
@@ -701,7 +701,6 @@ function renderFish() {
   if (guessed(f)) notes += `<p class="samplenote">Added from Breeding, so ${esc(f.name)}'s ${f.anchor ? 'length is a guess' : 'length and age are guesses'}. <button type="button" class="linkbtn" onclick="homeLog('${f.id}')">Log a real length</button></p>`;
   h += `<div class="fpane">${notes}${fishTab === 'tank' ? tankView(f, F) : fishTab === 'growth' ? growthView(f, F) : fishTab === 'care' ? careView(f, F) : homeView(f, F)}</div>`;
   if (isSample(f) && !only) h += `<div class="samplebar"><span>This is sample data.</span><button class="btn small" onclick="delFish(true)">Remove sample</button></div>`;
-  h += `<div class="row fishfoot">${dataButtons()}</div>`;
   v.innerHTML = h; v.classList.remove('plainpage');
   if (sideMQ.matches) {
     const q = s => [...v.querySelectorAll(s)], pane = v.querySelector('.fpane'), g = sideOpen(v, q('.lklight, #fstage'), [pane, ...q('.samplebar, .fishfoot')]); g.classList.add('low'); if (fishTab === 'home') g.classList.add('tall');
