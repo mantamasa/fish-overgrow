@@ -4380,11 +4380,12 @@ function sizeTag(box, s, x, y0, y1, floor) {
   e.style.left = x.toFixed(1) + 'px'; e.style.top = (y1 + 26 < floor ? y1 + 4 : y0 > 130 ? y0 - 23 : floor - 24).toFixed(1) + 'px';
 }
 // The Overview: the fish beside a hand, or a person once it is big. Both are to the same scale, and the picture zooms out as the fish grows.
+// A young fish is drawn small, and fills the tank only once it is full grown, so you see it grow when you drag the slider.
 function drawPortrait(f, F, s, Linf) {
   const {sp} = F, look = lookOf(sp, s.cm, f.sex), own = spriteBox(look), cm = drawnCm(look, s.cm), hero = $('hero'), W = hero.clientWidth || 360, H = hero.clientHeight || 372, big = W > 700, foot = H - (big ? 64 : 54), y0 = big ? 100 : 114;
   const wide = Math.min(W - 24, big ? W * .8 : W, 900), A = Math.min(foot - y0, 380) / 42, part = px => Math.max(0, Math.min(1, (px / A - 1) / .25)), beside = Math.min(10, 3 + cm * .7);   // beside: how far the hand sticks out past the fish, in cm
   const palm = part(wide / (cm + beside)), room = beside + 12 * (1 - palm), stage = $('h_stage').clientHeight || 190;
-  const px = Math.max(36 / cm, Math.min(wide / (cm + room), 1.4 * Math.min(foot - 30, 380) / 17.5, 760 / cm, stage * own.w / own.h / cm)), w = Math.round(px * cm), all = px * (cm + room), left = (W - all) / 2;
+  const most = Math.min(wide / (cm + room), 1.4 * Math.min(foot - 30, 380) / 17.5, 760 / cm, stage * own.w / own.h / cm), px = Math.max(36 / cm, Math.min(most, 60 / cm), most * (.36 + .64 * Math.min(1, s.cm / Linf))), w = Math.round(px * cm), all = px * (cm + room), left = (W - all) / 2;
   const cv = $('h_fish'), bmp = fishBitmap(look, w < own.w ? w : own.w);
   cv.width = bmp.width; cv.height = bmp.height; cv.getContext('2d').drawImage(bmp, 0, 0); cv.style.cssText = `width:${w}px;position:relative;left:${(left + w / 2 - W / 2).toFixed(1)}px`;
   
