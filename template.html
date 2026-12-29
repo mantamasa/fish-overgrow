@@ -1708,29 +1708,31 @@ const FISH_SPRITES = {
       sprLine(set, [[58,16],[57,17],[56,17],[55,17],[54,17]], '#5c2a18');
     }
   },
-  'alligator-gar': {   // after photos: a long slim armoured body, brown nearly to the belly, a flat broad snout, small eye, and orange fins with dark rays set far back
-    x0: 9, x1: 58, cy: 15,
-    prof: [[9,2.2,2.4],[13,3,3.2],[18,4,4],[25,4.9,4.8],[34,5,5],[40,4.6,4.7],[45,3.9,4],[48,3.1,3.4],[50,2.7,2.8],[52,1.9,2.2],[55,1.4,1.9],[57,1.5,1.7],[58,.9,1.2]],
-    cols: ['#4f4431', '#75634a', '#bfae86'], cut: [.44, .78],
+  'alligator-gar': {   // after the owner's pictures: a long even armoured body, a head a good quarter of its length that slopes down into a flat straight snout, and small spotted fins far back
+    x0: 7, x1: 58, cy: 14,
+    prof: [[7,1.8,2],[10,2.1,2.4],[13,2.9,3.1],[17,3.8,3.8],[21,4.6,4.3],[30,4.7,4.6],[38,4.6,4.6],[42,3.8,4.4],[45,3,4],[48,2.2,3.4],[50,1.4,2.8],[52,1,2.4],[56,.9,2.2],[57,.9,1.6],[58,.4,1.3]],
+    cols: ['#4d4a35', '#847c5a', '#d3cba8'], cut: [.36, .74],
     pat: (x, y, t) => {
-      if (x >= 51) return y <= 14 ? '#5b4e38' : y === 15 ? '#8a7857' : '#cdbd95';     // flat snout, pale lower jaw
-      if (x >= 45) return t < .5 ? '#5b4e38' : t < .74 ? '#8a7857' : null;            // head
-      return (x + 2 * y) % 4 === 0 ? (t < .44 ? '#3a3123' : t < .78 ? '#5b4d38' : '#a08d66') : (x + 2 * y) % 4 === 1 && t < .78 ? (t < .44 ? '#5f5340' : '#897656') : null;   // rows of hard scales
+      if (x >= 50) return y <= 13 ? '#5a563d' : y === 14 ? '#7d7554' : '#d3cba8';                              // flat snout, pale lower jaw
+      if (x >= 43) return t < .34 ? '#5a563d' : t < .72 ? '#9a9170' : '#cfc6a2';         // bony head
+      const row = (x + 2 * y) % 4; if (row === 0) return t < .36 ? '#373525' : t < .74 ? '#625c42' : '#b5ac86';   // rows of hard scales
+      return row === 1 && t < .74 ? (t < .36 ? '#615d44' : '#98906c') : null;
     },
     back: (() => {
-      const fin = (p, rays) => { const s = new Set(rays.flatMap(r => r.map(q => q.join()))); return {p, c: '#bd7c42', e: '#7d4a26', pat: (x, y) => s.has(x + ',' + y) ? '#3b2616' : null}; };
+      const fin = (p, spots) => ({p, c: '#b9aa78', e: '#5f5638', pat: (x, y) => spots.some(([a, b]) => (x === a || x === a + 1) && y === b) ? '#2b281c' : null});
       return [
-        fin([[11,12],[8,10],[5,8],[3,9],[1,12],[1,19],[3,22],[5,23],[8,21],[11,19]], [[[10,13],[9,12],[8,12],[7,11],[6,11],[5,10],[4,10]], [[10,14],[9,14],[8,14],[7,13],[6,13],[5,13],[4,12],[3,12],[2,12]], [[8,15],[7,15],[6,15],[5,15],[4,15],[3,15],[2,15]], [[10,16],[9,16],[8,17],[7,17],[6,17],[5,18],[4,18],[3,18],[2,18]], [[10,18],[9,18],[8,19],[7,19],[6,20],[5,20],[4,21]]]),   // fan tail
-        fin([[21,11],[18,7],[14,5],[10,5],[10,7],[14,13]], [[[18,10],[17,9],[16,8],[15,7],[14,6]], [[16,11],[15,10],[14,9],[13,8],[12,7],[11,6]]]),      // back fin, far back
-        fin([[24,18],[22,22],[18,25],[14,26],[14,23],[17,17]], [[[21,20],[20,21],[19,22],[18,23],[17,24]], [[18,20],[18,21],[17,22],[16,23],[15,24]]]),   // the one below it, a little ahead
-        fin([[37,18],[35,22],[31,25],[28,25],[29,22],[31,18]], [[[34,21],[33,22],[32,23],[31,24]], [[31,21],[31,22],[30,23]]])];
+        fin([[9,12],[7,10],[4,8],[2,8],[1,11],[1,17],[2,20],[4,20],[7,18],[9,16]], [[5,10],[2,11],[4,13],[7,12],[2,15],[6,15],[4,17],[2,18]]),   // fan tail
+        fin([[17,11],[15,8],[12,5],[9,5],[8,7],[10,10],[12,12]], [[13,8],[10,7],[12,10]]),       // back fin, far back
+        fin([[17,17],[16,20],[12,23],[9,23],[9,21],[12,16]], [[13,19],[11,21]]),                 // the one right below it
+        fin([[30,18],[28,21],[24,23],[21,23],[22,21],[26,18]], [[26,20],[23,22]])];
     })(),
-    front: [{p: [[45,17],[43,20],[39,22],[37,21],[38,19],[41,17]], c: '#d9a06a', e: '#8f5227', pat: (x, y) => [[42,18],[41,19],[40,20]].some(q => q[0] === x && q[1] === y) ? '#8f5227' : null}],
+    front: [{p: [[42,18],[40,20],[36,23],[33,23],[34,21],[38,18]], c: '#b9aa78', e: '#5f5638'}],
     detail: ({set}) => {
-      sprGill(set, 46, 12, 18, '#2f281c', 1);
-      sprLine(set, [[48,13],[48,14],[49,15],[50,15]], '#d9a84a'); sprEye(set, 49, 13, 2, null);
-      sprLine(set, [[50,16],[51,16],[52,16],[53,16],[54,16],[55,16],[56,16],[57,16]], '#2b2218');   // long flat mouth
-      set(57, 14, '#2b2218');
+      sprGill(set, 42, 11, 18, '#2f2d1f', 1);
+      sprEye(set, 47, 13, 2, null); sprLine(set, [[46,13],[46,14],[47,15],[48,15]], '#d9b04a');
+      sprLine(set, [[49,16],[50,15],[51,15],[52,15],[53,15],[54,15],[55,15],[56,15],[57,15]], '#26241a');   // long flat mouth
+      sprLine(set, [[52,16],[54,16],[56,16]], '#ffffff');   // teeth
+      set(57, 14, '#26241a');
     }
   },
   'alligator-gar-young': {   // after the owner's photos: slim, needle snout, gold back, one row of black spots, silvery blue belly, pale fins with black spots
@@ -1846,17 +1848,17 @@ const FISH_SPRITES = {
       {p: [[54,12],[57,11],[59,12],[59,14],[57,15],[59,16],[59,18],[56,19],[54,18]], c: '#f7a586', e: '#d9785c'}],   // the kissing lips
     detail: ({set}) => { sprGill(set, 43, 10, 21, '#d08a90', 2); sprLine(set, [[59,15],[58,15],[57,15],[56,15]], '#a84f3c'); sprEye(set, 48, 12, 2, '#f8dc92'); }
   },
-  'angelfish': {   // after photos: a silver disc taller than it is long, with black bars, swept fins and two trailing feelers
-    x0: 25, x1: 45, cy: 14,
-    prof: [[25,2,2],[28,4.6,4.8],[32,7.2,7.6],[36,7.4,8],[40,5.4,6.2],[43,2.8,3.4],[45,.8,1.4]],
+  'angelfish': {   // after photos: a silver diamond with a straight forehead that runs down to a pointed snout, black bars, swept fins and two trailing feelers
+    x0: 24, x1: 47, cy: 15,
+    prof: [[24,1.6,1.6],[27,3.4,3.6],[31,6.6,6.6],[34,8,7.8],[36,7.6,7.8],[39,5.6,6.4],[42,3.4,4.6],[44,2,3.2],[46,.8,1.7],[47,.1,.9]],
     cols: ['#c2cfd6', '#e8eef0', '#ffffff'], cut: [.22, .72],
-    pat: (x, y, t) => x >= 32 && x <= 34 || x <= 26 ? '#1f242b' : x >= 40 && x <= 41 && t > .06 ? '#1f242b' : x > 34 && t < .3 ? '#dcc98a' : (x + y) % 4 === 0 && t > .2 ? '#cfdae0' : null,
-    back: (() => { const bar = lean => (x, y) => { const u = x + (y < 14 ? 14 - y : y - 14) * lean; return u > 32 && u < 35.5 ? '#1f242b' : u > 25 && u < 28 ? '#1f242b' : (x + y) % 3 === 0 ? '#eef3f5' : null; };
-      return [{p: [[27,11],[22,9],[17,7],[15,8],[18,14],[15,20],[17,21],[22,19],[27,17]], c: '#c3d0d7', e: '#6f7f89', pat: (x, y) => x % 3 === 0 ? '#eef3f5' : null},
-        {p: [[38,8],[34,5],[29,2],[23,1],[17,1],[20,4],[24,8],[27,11],[33,10]], c: '#c3d0d7', e: '#6f7f89', pat: bar(.42)}, {p: [[38,21],[34,24],[29,27],[23,29],[18,29],[21,25],[24,20],[27,17],[33,18]], c: '#c3d0d7', e: '#6f7f89', pat: bar(.42)}]; })(),
-    detail: ({set}) => { sprEye(set, 40, 11, 2, '#e8633a'); sprLine(set, [[45,14],[44,15],[43,15]], '#5d6a72'); },
-    post: ({set}) => { [[37,20,22],[38,23,25],[37,26,27],[36,28,29]].forEach(([x,a,b]) => { for (let y = a; y <= b; y++) set(x, y, '#eef3f5'); });   // two long feelers
-      [[40,19,20],[41,21,23],[42,24,26],[41,27,28]].forEach(([x,a,b]) => { for (let y = a; y <= b; y++) set(x, y, '#c3d0d7'); }); }
+    pat: (x, y, t) => x >= 30 && x <= 32 || x <= 25 ? '#1f242b' : x >= 37 && x <= 38 ? '#1f242b' : x > 32 && t < .24 ? '#dcc98a' : (x + y) % 4 === 0 && t > .2 ? '#cfdae0' : null,
+    back: (() => { const bar = lean => (x, y) => { const u = x + (y < 15 ? 15 - y : y - 15) * lean; return u > 31 && u < 34.5 ? '#1f242b' : u > 24.5 && u < 27 ? '#1f242b' : (x + y) % 3 === 0 ? '#eef3f5' : null; };
+      return [{p: [[26,12],[21,10],[16,8],[14,9],[17,15],[14,21],[16,22],[21,20],[26,18]], c: '#c3d0d7', e: '#6f7f89', pat: (x, y) => x % 3 === 0 ? '#eef3f5' : null},
+        {p: [[36,8],[32,5],[27,2],[21,1],[15,1],[18,4],[22,8],[26,12],[32,10]], c: '#c3d0d7', e: '#6f7f89', pat: bar(.42)}, {p: [[36,22],[32,25],[27,28],[21,29],[16,29],[19,25],[22,21],[26,18],[32,19]], c: '#c3d0d7', e: '#6f7f89', pat: bar(.42)}]; })(),
+    detail: ({set}) => { sprLine(set, [[41,11],[42,11],[41,16],[42,16],[41,17],[42,17],[41,18],[41,19]], '#4a545e'); sprLine(set, [[41,12],[42,12],[40,13],[40,14],[43,13],[43,14],[41,15],[42,15]], '#e8633a'); sprEye(set, 41, 13, 2, null); sprLine(set, [[47,15],[46,16],[45,16]], '#5d6a72'); },   // the first bar runs through the red eye
+    post: ({set}) => { [[38,23,24],[39,25,26],[38,27,28],[37,29,29]].forEach(([x,a,b]) => { for (let y = a; y <= b; y++) set(x, y, '#eef3f5'); });   // two long feelers
+      [[40,21,23],[41,24,26],[42,27,28]].forEach(([x,a,b]) => { for (let y = a; y <= b; y++) set(x, y, '#c3d0d7'); }); }
   },
   'silver-arowana': {   // after photos: dead-straight back, upturned mouth with chin barbels, very long rear fins, big scales
     x0: 8, x1: 57, cy: 13,
