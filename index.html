@@ -6305,8 +6305,10 @@ async function importData(input) {
     + (kept ? '' : ' Your browser did not let the app save this, so it will be gone when you close the page.'));
 }
 // The samples: the fish of the three sample tanks, each with its own page on My fish. The arowana grows a little faster than average, so the fit has something to show.
+// The monsters have outgrown their tank already, the koi need a bigger one in some months, and the small ones are fine for life.
+const SAMPLE_SMALL = '120 gal (4 ft, 2 ft wide)';
 function sampleFish() {
-  const ago = days => localISO(addDays(new Date(), -days)), made = (id, name, speciesId, startCm, log, tank = '180 gal', count = 1) => ({id, name, sample: true, speciesId, acquired: ago(88), startCm, tank, count, measurements: log.map(([d, cm]) => ({id: uid(), date: ago(d), cm}))});
+  const ago = days => localISO(addDays(new Date(), -days)), made = (id, name, speciesId, startCm, log, tank = SAMPLE_SMALL, count = 1) => ({id, name, sample: true, speciesId, acquired: ago(88), startCm, tank, count, measurements: log.map(([d, cm]) => ({id: uid(), date: ago(d), cm}))});
   const usual = (id, name, speciesId, cm, tank, count, sex) => { const sp = SP.find(x => x.id === speciesId), c = makeCurve(sp, cm, {k: 1, L: 1}), was = d => Math.round(c.at(-d / 30.44) * 10) / 10; return {...made(id, name, speciesId, was(88), [[60, was(60)], [30, was(30)], [0, cm]], tank, count), ...(sex ? {sex} : {})}; };
   const pair = (speciesId, cm, him, her, more) => [{...usual(`sample-${speciesId}`, him, speciesId, cm, '55 gal', 1, 'm'), ...more}, {...usual(`sample-${speciesId}-f`, her, speciesId, cm, '55 gal', 2, 'f'), ...more}];   // one male and two females
   return [{...made('sample-fish', 'Phoenix', 'asian-arowana', 22.8, [[60, 25.4], [30, 27.8], [0, 30]]), feedEvery: 2, lastFed: ago(2)}, usual('sample-datnoid', 'Datz', 'datnoid', 20), {...usual('sample-feifeng', 'Fei', 'fei-feng', 20), feedEvery: 2, lastFed: ago(1)},
@@ -6748,7 +6750,7 @@ function updateTank(key, val) { const T = TDB.tanks.find(x => x.id === TDB.sel);
 function sampleTanks() {   // three, so Home shows one tank with its lamp on and two in the dark
   const ago = days => localISO(addDays(new Date(), -days)), all = sampleFish(), made = (id, name, tank, water) => ({id, name, sample: true, tank, waterEvery: 7, water: [{id: id + '-water', date: ago(water), pct: 30}],
     fish: all.filter(f => f.tank === tank).map(f => ({id: uid(), own: f.id, name: f.name, sex: f.sex, speciesId: f.speciesId, count: f.count, startCm: f.measurements[2].cm, added: ago(0)}))});   // the same fish as on My fish (own). Added today, so these are the sizes on screen
-  return [made('sample-tank', 'Monster tank', '180 gal', 4), made('sample-living', 'Living room', '125 gal', 5), made('sample-bedroom', 'Bedroom', '55 gal', 1)];
+  return [made('sample-tank', 'Monster tank', SAMPLE_SMALL, 4), made('sample-living', 'Living room', '125 gal', 5), made('sample-bedroom', 'Bedroom', '55 gal', 1)];
 }
 
 phoneMQ.addEventListener('change', () => { render(); renderFish(); });   // redraw charts and tables when crossing the phone breakpoint
