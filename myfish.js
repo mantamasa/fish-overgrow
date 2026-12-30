@@ -356,6 +356,23 @@ function wireHero() {
   hero.addEventListener('pointermove', e => { if (from && Math.abs(e.clientX - from.x) > 4) slideHero(from.u + (e.clientX - from.x) * 1000 / hero.clientWidth); });
   ['pointerup', 'pointercancel'].forEach(k => hero.addEventListener(k, () => { from = null; }));
 }
+// ----- An easter egg: 7 quick taps on a red tail catfish on My fish bring back its first drawing on every page, and 7 more the new one -----
+let rtcTaps = 0, rtcLast = 0, rtcFrom = null;
+$('fishView').addEventListener('pointerdown', e => { rtcFrom = {x: e.clientX, y: e.clientY}; }, true);
+$('fishView').addEventListener('click', e => {
+  const hero = e.target.closest('#hero'), f = curFish(), {clientX: x, clientY: y} = e; if (!hero || !f || f.speciesId !== RTC || e.target.closest('button, .tmsl')) return;
+  const on = !(rtcFrom && Math.hypot(x - rtcFrom.x, y - rtcFrom.y) > 8) && [...hero.querySelectorAll('canvas')].some(c => { const r = c.getBoundingClientRect(); return r.width && x > r.left - 12 && x < r.right + 12 && y > r.top - 12 && y < r.bottom + 12; });   // on the fish itself, and not the end of a drag
+  if (!on) { rtcTaps = 0; return; }
+  rtcTaps = e.timeStamp - rtcLast < 900 ? rtcTaps + 1 : 1; rtcLast = e.timeStamp; if (rtcTaps >= 7) { rtcTaps = 0; rtcSwap(x, y); }
+});
+function rtcSwap(x, y) {
+  ogRtc = !ogRtc; try { if (ogRtc) localStorage.setItem('fishgrow.rtc', 'og'); else localStorage.removeItem('fishgrow.rtc'); } catch (e) {}
+  [spriteCache, spriteBoxes, fishLines, mouths].forEach(c => { delete c[RTC]; }); Object.keys(bitmaps).forEach(k => { if (k.startsWith(RTC + '|')) delete bitmaps[k]; });   // everything drawn from the other one
+  feedStop(); navHTML = ''; render(); renderTanks(); renderDay(); alsoUnits(); renderFish(); navSoon();
+  const hero = $('hero'), r = hero.getBoundingClientRect(), p = document.createElement('div'), px = Math.max(100, Math.min(r.width - 100, x - r.left)), py = y - r.top, tops = [...hero.querySelectorAll('canvas')].map(c => c.getBoundingClientRect()).filter(b => b.width && x > b.left - 12 && x < b.right + 12 && y > b.top - 12 && y < b.bottom + 12).map(b => b.top - r.top); p.className = 'rtcpop'; p.style.cssText = `left:${px}px;top:${py}px;--up:${Math.round(Math.max(120, Math.min(py, ...tops) - 26) - py)}px`;   // --up: the words go just above the fish
+  p.innerHTML = `${Array.from({length: 18}, (_, i) => { const a = i / 18 * 6.283, d = 58 + i * 37 % 46; return `<i style="--x:${Math.round(Math.cos(a) * d * 1.25)}px;--y:${Math.round(Math.sin(a) * d)}px;--s:${[6, 9, 5][i % 3]}px"></i>`; }).join('')}<b>${ogRtc ? 'og' : 'new'} rtc art!</b>`;
+  p.setAttribute('role', 'status'); hero.append(p); setTimeout(() => p.remove(), 2600);
+}
 const noLength = () => !($('lg_size') && $('lg_size').value);
 wireSwipe('fishView', {   // in the tank: the next fish, and round again at both ends. The tank stays, the fish and the words about it move
   ready: (v, at) => DB.fish.length > 1 && at.closest('#hero') && noLength(),
