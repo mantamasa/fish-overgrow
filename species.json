@@ -14,6 +14,7 @@
     "species":  [
                     {
                         "id":  "red-tail-catfish",
+                        "young_until_cm":  30,
                         "name":  "Red tail catfish",
                         "scientific_name":  "Phractocephalus hemioliopterus",
                         "scientific_aliases":  ["Phractocephalus hemioliferus"],

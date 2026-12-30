@@ -1457,6 +1457,43 @@ const FISH_SPRITES = {
       }
     };
   })(),
+  // The baby, up to 30 cm, after the owner's photos: black and white, leopard spots on the head, two white dots by the back fin, a tail that is a softer red than the adult's (redder than on a real baby, so it is easy to recognize).
+  // span: the long whisker sticks out in front, so the whole drawing is a bit longer than the fish. nose: where its mouth is.
+  'red-tail-catfish-young': (() => {
+    const C = {back: '#2f2c33', light: '#45414a', head: '#5a555e', spot: '#1d1a20', cream: '#fbf3e6', shade: '#dccfc2', blush: '#efc9ba', fin: '#2a262c', tail: '#ea836b', ray: '#cd5341', stem: '#f0b09c', fin2: '#4b3d42', fin3: '#7d6462', mid: '#7a605f', pale: '#c3a196', edge: '#f3e4dc', white: '#ffffff', lip: '#f3d3c8', mouth: '#8d6a66'};
+    const along = (p, x) => { if (x <= p[0][0]) return p[0][1]; for (let i = 1; i < p.length; i++) if (x <= p[i][0]) { const [a, b] = p[i - 1], [c, d] = p[i]; return b + (d - b) * (x - a) / (c - a); } return p[p.length - 1][1]; };
+    const line = (set, pts, c) => pts.forEach(([x, y], i) => { const [a, b] = pts[i ? i - 1 : 0], n = Math.max(Math.abs(x - a), Math.abs(y - b), 1); for (let k = 0; k <= n; k++) set(Math.round(a + (x - a) * k / n), Math.round(b + (y - b) * k / n), c); });
+    const spots = new Set('40,10 43,10 45,11 41,12 43,13 39,14 47,11 50,12 41,15 43,15 49,14 38,12 45,9 50,14'.split(' '));   // leopard spots, only on the head
+    const soft = new Set('36,11 35,13 36,14 34,12 37,10 36,16 37,15 34,15'.split(' '));                                              // which fade out toward the back
+    return {
+      span: 58 / 54, nose: [54.5, 16.5], x0: 11, x1: 54, cy: 15, prof: [[11,1.6,2],[15,2.2,2.2],[20,3.4,3.2],[26,4.8,4.8],[32,5.6,5.6],[38,6,5.8],[44,5.6,5.4],[49,4,4.6],[52,2.2,3.6],[54,.4,2.4]], cols: [C.back, C.back, C.cream],
+      pat: (x, y) => {
+        const up = along([[11,14.4],[18,14.4],[25,15.4],[32,16.6],[36,17.2],[41,17.4],[46,17],[50,15.8],[54,14.6]], x), low = along([[11,99],[17,17.6],[21,17.4],[27,18.6],[33,19.8],[36.9,20.4],[37,99]], x);   // the white stripe, with a black belly under it
+        if (y >= up && y < low) return x < 13 ? C.stem : x < 15 ? C.blush : x > 35 && y >= 19.5 ? C.shade : C.cream;
+        if (y >= low) return C.back;
+        if (spots.has(x + ',' + y)) return C.spot;
+        if (x >= 37 + Math.abs(y - 13) * .8 || soft.has(x + ',' + y)) return C.head;
+        return y <= Math.round(15 - along([[11,1.6],[15,2.2],[20,3.4],[26,4.8],[32,5.6],[38,6]], x)) + 1 ? C.light : C.back;
+      },
+      back: [
+        {p: [[13,14],[9,11],[5,8],[2,7],[1,8],[1,12],[2,15],[2,18],[1,21],[1,25],[3,26],[8,22],[13,17]], c: C.tail, pat: (x, y) => { return x <= 1 || x <= 2 && y % 2 ? C.edge : x >= 11 && Math.abs(y - 16) < 3 ? C.stem : Math.floor((Math.atan2(y - 16.5, 17 - x) + 4) * 9) % 2 ? C.ray : null; }},
+        {p: [[34,10],[34,6],[32,3],[28,1],[24,2],[21,5],[21,8],[24,11]], c: C.fin2, pat: (x, y) => { const d = Math.hypot(x - 30, (y - 11) * 1.05); return y >= 8 && x > 23 || d < 5.4 ? C.fin : d > 9.4 ? C.edge : Math.round(x + (10 - y) * .5) % 3 === 0 ? C.fin3 : null; }},
+        {p: [[20,12],[18,8],[14,8],[13,10],[15,13]], c: C.fin, e: C.fin},
+        {p: [[21,18],[20,22],[17,24],[14,22],[15,17]], c: C.fin, pat: (x, y) => y >= 22 ? C.mid : null},
+        {p: [[30,20],[29,24],[26,26],[23,24],[24,19]], c: C.fin}],
+      front: [{p: [[42,19],[39,22],[35,25],[32,25],[33,22],[37,19]], c: C.fin, pat: (x, y) => y >= 24 ? C.edge : null}],
+      detail: ({set}) => {
+        [[34,10],[35,10],[34,11],[35,11],[24,12],[25,12],[24,11],[25,11]].forEach(([x, y]) => set(x, y, C.white));   // the two white dots by the back fin
+        sprEye(set, 46, 14, 2, null); [[45,14],[45,15],[46,13],[47,13],[48,14],[48,15],[46,16],[47,16]].forEach(([x, y]) => set(x, y, C.edge));
+        set(48, 9, C.white); set(49, 9, C.white); set(48, 10, C.white); set(49, 10, C.edge);   // the far eye peeks over the head
+        line(set, [[54,16],[51,16]], C.lip); line(set, [[54,17],[51,17]], C.mouth);
+      },
+      post: ({set}) => {
+        line(set, [[54,14],[55,13],[56,11],[57,9],[58,7],[58,4],[57,2]], C.white);
+        line(set, [[53,19],[55,21],[56,24],[56,26]], C.white); line(set, [[50,20],[51,22],[52,25],[51,28]], C.white); line(set, [[47,21],[47,23],[46,26]], C.shade);
+      }
+    };
+  })(),
   'red-tail-catfish-og': {   // its first drawing, kept for the 7 taps on My fish. After photos: huge flat head, dorsal fin set well back, only the tail is red, cream flank, pale barbels
     x0: 13, x1: 57, cy: 16,
     prof: [[13,2.3,2.3],[16,2.8,2.5],[20,3.8,3.2],[24,5.5,4.5],[28,7.5,6],[32,9,7.5],[36,9.5,8],[40,9,8],[44,8.5,7.5],[48,7,6.5],[52,5,5],[55,3,3],[57,1.5,2]],
@@ -2120,7 +2157,8 @@ const FISH_FALLBACK = {
 };
 const spriteCache = {}, RTC = 'red-tail-catfish';
 let ogRtc = false; try { ogRtc = localStorage.getItem('fishgrow.rtc') === 'og'; } catch (e) {}   // the red tail catfish in its first drawing, on every page (see rtcSwap)
-function spriteGrid(id) { return spriteCache[id] || (spriteCache[id] = buildSprite(FISH_SPRITES[ogRtc && id === RTC ? RTC + '-og' : id] || FISH_FALLBACK)); }
+const artOf = id => FISH_SPRITES[ogRtc && id.startsWith(RTC) ? RTC + '-og' : id] || FISH_FALLBACK;   // the first drawing has no baby, so then it is used at every size
+function spriteGrid(id) { return spriteCache[id] || (spriteCache[id] = buildSprite(artOf(id))); }
 function paintFish(canvas, id) {
   const g = spriteGrid(id);
   canvas.width = SPR_W; canvas.height = SPR_H;
@@ -2149,7 +2187,7 @@ function boxOf(id) {   // bounding box of the painted pixels in the 60x30 sprite
 // sex: 'f' draws the female where there is a drawing of her.
 const lookOf = (sp, cm, sex = sp.sex) => cm < sp.young_until_cm ? sp.id + '-young' : !(cm < sp.fry_until_cm) ? (sex === 'f' && FISH_SPRITES[sp.id + '-f'] ? sp.id + '-f' : sp.id) : cm < sp.newborn_cm ? 'fry-new' : 'fry';
 // Rays are measured across the disc, and their tail comes on top of that: drawnCm is how long the whole drawing is.
-const spanOf = id => (FISH_SPRITES[id] || {}).span || 1, drawnCm = (id, cm) => cm * spanOf(id);
+const spanOf = id => artOf(id).span || 1, drawnCm = (id, cm) => cm * spanOf(id);
 const isDisc = sp => !!sp && sp.measure === 'disc', lenWord = sp => isDisc(sp) ? 'Disc width' : 'Length', wideWord = sp => isDisc(sp) ? ' wide' : '';
 // Small pictures: menus, lists and cards. A fish with "young_icon" keeps its young look there at any size; the big tank views use lookOf.
 const iconOf = (sp, cm, sex = sp.sex) => sp.young_icon ? sp.id + '-young' : lookOf(sp, cm, sex);

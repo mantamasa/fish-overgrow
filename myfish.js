@@ -367,7 +367,7 @@ $('fishView').addEventListener('click', e => {
 });
 function rtcSwap(x, y) {
   ogRtc = !ogRtc; try { if (ogRtc) localStorage.setItem('fishgrow.rtc', 'og'); else localStorage.removeItem('fishgrow.rtc'); } catch (e) {}
-  [spriteCache, spriteBoxes, fishLines, mouths].forEach(c => { delete c[RTC]; }); Object.keys(bitmaps).forEach(k => { if (k.startsWith(RTC + '|')) delete bitmaps[k]; });   // everything drawn from the other one
+  [spriteCache, spriteBoxes, fishLines, mouths, bitmaps].forEach(c => Object.keys(c).forEach(k => { if (k.startsWith(RTC)) delete c[k]; }));   // everything drawn from the other one
   feedStop(); navHTML = ''; render(); renderTanks(); renderDay(); alsoUnits(); renderFish(); navSoon();
   const hero = $('hero'), r = hero.getBoundingClientRect(), p = document.createElement('div'), px = Math.max(100, Math.min(r.width - 100, x - r.left)), py = y - r.top, tops = [...hero.querySelectorAll('canvas')].map(c => c.getBoundingClientRect()).filter(b => b.width && x > b.left - 12 && x < b.right + 12 && y > b.top - 12 && y < b.bottom + 12).map(b => b.top - r.top); p.className = 'rtcpop'; p.style.cssText = `left:${px}px;top:${py}px;--up:${Math.round(Math.max(120, Math.min(py, ...tops) - 26) - py)}px`;   // --up: the words go just above the fish
   p.innerHTML = `${Array.from({length: 18}, (_, i) => { const a = i / 18 * 6.283, d = 58 + i * 37 % 46; return `<i style="--x:${Math.round(Math.cos(a) * d * 1.25)}px;--y:${Math.round(Math.sin(a) * d)}px;--s:${[6, 9, 5][i % 3]}px"></i>`; }).join('')}<b>${ogRtc ? 'og' : 'new'} rtc art!</b>`;

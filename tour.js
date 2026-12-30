@@ -209,7 +209,7 @@ function tourShut() {
 // The first and last card have a tank with a fish that grows from shop size to full size, which is what the app is about.
 function tourTank() {
   const sp = SP.find(s => s.id === 'red-tail-catfish'), n = cm => unit === 'cm' ? `${Math.round(cm)} cm` : `${Math.round(cm / 2.54)} in`;
-  return `<div class="tourtank" aria-hidden="true">${lkArt('look')}<div class="tourfish">${lkFish(sp.id, 210)}</div><span class="a">${n(7)} in the shop</span><span class="b">${n(sp.L_inf_cm)} grown up</span></div>`;
+  return `<div class="tourtank" aria-hidden="true">${lkArt('look')}<div class="tourfish">${lkFish(sp.id + '-young', 210 * spanOf(sp.id + '-young'), 'baby')}${lkFish(sp.id, 210)}</div><span class="a">${n(7)} in the shop</span><span class="b">${n(sp.L_inf_cm)} grown up</span></div>`;
 }
 const tourFamily = () => `<div class="tourtank" aria-hidden="true">${lkArt('look')}<div class="tourfam">${lkFish(herPic({speciesId: 'guppy'}), 150)}<span>${[0, 1, 2, 3, 4].map(() => lkFish('fry', 27)).join('')}</span></div></div>`;
 function tourStep(n, did = false) {   // did: the same step, now that it was tried

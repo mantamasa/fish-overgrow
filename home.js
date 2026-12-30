@@ -330,9 +330,9 @@ function feedStop() {
 }
 const mouths = {};
 function mouthOf(id, disc) {   // where the mouth is, as shares of the picture's width and height. Every picture looks to the right, only the shared fry one looks to the left
-  if (mouths[id]) return mouths[id]; const b = spriteBox(id), g = spriteGrid(id), left = id === 'fry' || id === 'fry-new', n = Math.max(1, Math.round(b.w * .06)), ys = [];
+  if (mouths[id]) return mouths[id]; const b = spriteBox(id), g = spriteGrid(id), at = artOf(id).nose, left = id === 'fry' || id === 'fry-new', n = Math.max(1, Math.round(b.w * .06)), ys = [];
   for (let i = 0; i < n; i++) for (let y = 0; y < b.h; y++) if (g[b.y + y][left ? b.x + i : b.x + b.w - 1 - i]) ys.push(y);
-  return mouths[id] = disc ? {x: .74, y: .6, base: 1} : {x: .97, y: (ys.reduce((a, y) => a + y, 0) / ys.length + .5) / b.h, base: left ? -1 : 1};
+  return mouths[id] = at ? {x: (at[0] - b.x) / b.w, y: (at[1] - b.y) / b.h, base: 1} : disc ? {x: .74, y: .6, base: 1} : {x: .97, y: (ys.reduce((a, y) => a + y, 0) / ys.length + .5) / b.h, base: left ? -1 : 1};
 }
 // eaters: [{el, id, foods, disc}]. top, floor: where the water starts and the sand is. loop: food keeps coming. still(): false once something else moves the fish. wait: ms before the first piece. few: this many pieces for the whole tank, 0 for a proper meal
 function feedTime(box, eaters, {top, floor, loop, still = () => true, wait = 0, few = 0}) {

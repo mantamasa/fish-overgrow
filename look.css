@@ -552,11 +552,12 @@
   .tourtank .lkart { position: absolute; inset: 0; } .tour.mid h2, .tour.mid p { text-wrap: balance; }
   .tourfish { position: absolute; left: 0; right: 0; top: 62px; height: 110px; display: grid; place-items: center; animation: tourgrow 4.5s steps(18) .5s both; }
   .tourtank span { position: absolute; left: 0; right: 0; bottom: 12px; color: #fff; font-weight: 800; font-size: 1rem; text-shadow: 0 1px 5px #04203c, 0 0 2px #04203c; } .tourtank .a { animation: tourword 1s 2s both reverse; } .tourtank .b { animation: tourword .5s 4.6s both; }
-  @keyframes tourgrow { from { transform: scale(.14); } } @keyframes tourword { from { opacity: 0; } }
+  .tourfish .lkf { grid-area: 1 / 1; animation: tourswap .01s 1.25s both; } .tourfish .baby { animation-direction: reverse; }   /* the baby until it is about 30 cm */
+  @keyframes tourswap { from { opacity: 0; } to { opacity: 1; } } @keyframes tourgrow { from { transform: scale(.14); } } @keyframes tourword { from { opacity: 0; } }
   @media (max-width: 400px) { .tourgo { gap: 8px; } .tourgo .btn { min-width: 80px; } }
   @media (max-width: 350px) { .tourgo { gap: 6px; } .tourgo .btn { min-width: 76px; padding: 9px 10px; } .tourdots { gap: 4px; } .tourdots i { width: 6px; height: 6px; } .tourdots i.on { width: 14px; } }
   @media (max-height: 520px) { .tour.mid .tourtank { display: none; } .tourbox { width: min(360px, calc(100% - 20px)); padding: 12px 16px 14px; } .tourbox p { font-size: .95rem; margin-bottom: 10px; } .tourgo .btn { min-height: 44px; } }
-  @media (prefers-reduced-motion: reduce) { .tourring, .tourtap, .tourfish, .tourtank span { animation: none; } .tourtank .a { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .tourring, .tourtap, .tourfish, .tourfish .lkf, .tourtank span { animation: none; } .tourfish .baby { display: none; } .tourtank .a { display: none; } }
 
   /* ---------- phones, where everything is drawn at 80% (see the top of template.html): what you can tap is bigger than what you see ---------- */
   :where(html.small) :where(.iconbar button:not(.lognav), .subtabs button, .seg button, .chip, .setbtn, .lkic, button.linkbtn, .btn.small, .askq, .pmrow button, .dkgo, .dock .plus.fed) { position: relative; }   /* :where, so a button with a place of its own keeps it */
