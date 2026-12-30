@@ -217,16 +217,19 @@ function pillWire(sl, moved, touched = () => {}) {   // the long pill in the san
   pill.addEventListener('pointerup', e => { if (hold && hold.id === e.pointerId) { if (!hold.drag) put(e.clientX); hold = null; pill.classList.remove('held'); } });
   pill.addEventListener('pointercancel', () => { hold = null; pill.classList.remove('held'); });   // the page is being scrolled
 }
+let tmShow = false; document.addEventListener('pointerdown', () => { if (tmAuto && tmShow) tmStop(); }, true);   // a touch anywhere stops the show from Home
 function tmStop() { if (tmAuto) tmTo = tmM; cancelAnimationFrame(tmAuto); tmAuto = 0; }
-function tmPlay(ms, wait = 0) {   // the slider moves by itself, from today to when they are grown
+function tmPlay(ms, wait = 0, back = false) {   // the slider moves by itself, from today to when they are grown. back: it rests there for a moment and returns to today
   tmStop(); const sl = tmBar(); if (!sl || !TMW.gs.length) return;
   if (calmMQ.matches) { sl.value = sl.max; tmRefresh(); return; }
-  sl.value = 0; tmRefresh(); const t0 = performance.now() + wait;
-  const step = () => { if (!sl.isConnected) return; const p = Math.min(1, Math.max(0, performance.now() - t0) / ms), v = String(Math.round(p * sl.max)); if (sl.value !== v) { sl.value = v; tmRefresh(); } tmTo = p * sl.max; if (!tmRaf && tmTo !== tmAt) tmGlide(); tmAuto = p < 1 ? requestAnimationFrame(step) : 0; };
+  sl.value = 0; tmRefresh(); tmShow = back; const t0 = performance.now() + wait, rest = 1100, home = 800;
+  const step = () => { if (!sl.isConnected) return; const t = Math.max(0, performance.now() - t0), q = Math.min(1, Math.max(0, t - ms - rest) / home), p = back && t > ms ? 1 - q * q * (3 - 2 * q) : Math.min(1, t / ms), v = String(Math.round(p * sl.max)); if (sl.value !== v) { sl.value = v; tmRefresh(); } tmTo = p * sl.max; if (!tmRaf && tmTo !== tmAt) tmGlide(); tmAuto = (back ? q < 1 : p < 1) ? requestAnimationFrame(step) : 0; };
   tmAuto = requestAnimationFrame(step);
 }
 const showPlan = () => { const e = $('homePlan'); if (e) window.scrollTo({top: e.getBoundingClientRect().top + window.scrollY - (sideMQ.matches ? 24 : 70), behavior: calmMQ.matches ? 'auto' : 'smooth'}); };
 function tmPlan() { if ($('homePlan')) { showPlan(); return; } const T = homeList[homeIndex()].T; if (T.loose) { openFish(T.id.slice(2)); setFishTab('tank'); showTanks(); return; } const far = window.scrollY > 60; toTop(); tmPlay(3200, far ? 450 : 0); }   // the Plan button: show the tank they will need
+const seeGrow = () => tankLeave('tanks', () => { showTab('tanks'); window.scrollTo(0, 0); tmPlay(3200, 500, true); });   // the button on Home: the same tank on My tanks, and what the slider there does
+const stillGrows = x => x.G.gs.some(g => g.at(x.G.horizon) > g.at(0) * 1.1);   // with less than a tenth to go there is nothing to see
 function tmRefresh(still) {
   const sl = tmBar(); if (!TMW || !sl) return;
   tmM = tmTo = parseFloat(sl.value); (curTab === 'buy' ? buyWords : tmWords)();
