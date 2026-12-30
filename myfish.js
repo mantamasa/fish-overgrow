@@ -359,7 +359,7 @@ function wireHero() {
 const noLength = () => !($('lg_size') && $('lg_size').value);
 wireSwipe('fishView', {   // in the tank: the next fish, and round again at both ends. The tank stays, the fish and the words about it move
   ready: (v, at) => DB.fish.length > 1 && at.closest('#hero') && noLength(),
-  panes: v => v.querySelectorAll('#hero > :not(.lkart, .tmwho, .scover, .lkarr, .dotsbtn, .tmsl, .sharebtn, .tkunits, .tplay, .tpnote, .tmurk)'),
+  panes: v => v.querySelectorAll('#hero > :not(.lkart, .tmwho, .scover, .lkarr, .dotsbtn, .tmsl, .sharebtn, .tkunits, .tplay, .tpnote, .tmurk, .twipe)'),
   step: go => { const n = DB.fish.length; selectFish(DB.fish[(DB.fish.findIndex(x => x.id === DB.sel) + go + n) % n].id); }
 }, {   // anywhere else: the next tab
   ready: v => v.querySelector('.fpane') && noLength(),

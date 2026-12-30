@@ -401,20 +401,20 @@ function feedHero(loop) {   // on My fish: the fish in the big tank. loop: on Ca
   feedTime(box, [{el, id: lookOf(sp, fishNow(a), f.sex), foods: feedFoods(sp.id), disc: isDisc(sp)}], {top: big ? 34 : 26, floor: H - (big ? 60 : 48), loop: loop === true, still: () => heroM === m0, wait: 60, few: loop === true ? 0 : feedFew()});
 }
 // ----- The feed and clean buttons on the tank -----
-// Feed as often as you like. It only fills in the log when a fish is due today, and Clean only when a water change is due; the rest is play, and forgotten when the page is closed.
-const PLAY = {}, playOf = T => PLAY[T.id] || (PLAY[T.id] = {n: 0, t: 0});   // n: feeds since the water was last cleaned
+// Feed as often as you like. It only fills in the log when a fish is due today. Clean is just for looks and never logs a water change: that is what the to-do list and Log are for. Play is forgotten when the page is closed.
+const PLAY = {}, playOf = T => PLAY[T.id] || (PLAY[T.id] = {n: 0, t: 0});   // n: feeds since the water was last cleaned. wiped: the day the clean button was used
 const playDirt = T => { const n = playOf(T).n; return n < 3 ? 0 : Math.min(.9, .22 + .13 * (n - 3)); };   // two feeds do no harm, then the water gets a bit dirtier with each one
 const waterDue = T => { const w = (inTanks() || !isSample(T)) && !T.loose && waterState(T); return !!(w && w.last && w.left <= 0); };
-const playHTML = (T, n) => { const who = n === 1 ? 'your fish' : 'them'; return `<div class="tplay"><button type="button" class="tpclean" onclick="playClean()" aria-label="Clean the water" title="Clean the water"${playDirt(T) || waterDue(T) ? '' : ' hidden'}>${icon('clean')}</button>${n ? `<button type="button" class="tpfeed" onclick="playFeed()" aria-label="Feed ${who}" title="Feed ${who}">${icon('feed')}</button>` : ''}</div><p class="tpnote" role="status"></p>`; };
+const playHTML = (T, n) => { const who = n === 1 ? 'your fish' : 'them'; return `<div class="tplay"><button type="button" class="tpclean" onclick="playClean()" aria-label="Clean the tank, just for looks" title="Clean the tank (just for looks)">${icon('clean')}</button>${n ? `<button type="button" class="tpfeed" onclick="playFeed()" aria-label="Feed ${who}" title="Feed ${who}">${icon('feed')}</button>` : ''}</div><p class="tpnote" role="status"></p>`; };
 const fishTankOf = f => { const x = fishLink(f); return x ? x.T : {id: 'f:' + f.id, loose: true}; };
 function playNow() {   // the tank you are looking at, on Home, My tanks or My fish. el: its picture, fish: who eats, draw: the page around it again
   if (curTab === 'fish') { const f = curFish(); return {T: fishTankOf(f), el: $('hero'), fish: [f], draw: renderFish, feed: feedHero}; }
   const x = homeList[homeIndex()], big = curTab === 'tanks'; return {T: x.T, el: big ? tmSlide() && tmSlide().querySelector('.ltank') : dayLit(), fish: homeWho(x), draw: big ? homeDetails : dayRest, feed: feedTank};
 }
-function playShow(from) {   // the water and the clean button as they should be now. from: how dirty it looked a moment ago, for a picture that was just drawn again
-  const {T, el} = playNow(), b = el && el.querySelector('.tpclean'), m = el && el.querySelector('.tmurk'); if (!b) return; const was = document.activeElement === b;
+function playShow(from) {   // the water as it should look now. from: how dirty it looked a moment ago, for a picture that was just drawn again
+  const {T, el} = playNow(), m = el && el.querySelector('.tmurk'); if (!m) return;
   if (from !== undefined) { m.style.transition = 'none'; m.style.opacity = from; m.offsetWidth; m.style.transition = ''; }
-  m.style.opacity = murkOf(T).toFixed(2); b.hidden = !playDirt(T) && !waterDue(T); if (was && b.hidden && b.nextElementSibling) b.nextElementSibling.focus({preventScroll: true});
+  m.style.opacity = murkOf(T).toFixed(2);
 }
 function playSay(text, ms = 6000) {
   const {T, el: box} = playNow(), p = playOf(T), el = box.querySelector('.tpnote'); clearTimeout(p.t); if (el._is !== text) el.textContent = el._is = text; el.classList.add('on'); p.t = setTimeout(() => el.classList.remove('on'), ms);
@@ -430,11 +430,15 @@ function playFeed(more = []) {   // more: fish in other tanks that were fed too
   x.feed(); playFed();
   if (!due.length) playSay(playDirt(x.T) ? 'Water\'s getting dirty!' : 'Careful, don\'t overfeed!');
 }
-function playClean(yes, more = []) {   // yes: log it, also when it isn't due yet. more: other tanks that got new water too
-  const x = playNow(), {T} = x, log = yes === true || waterDue(T), all = [T, ...more], was = all.map(t => t.water), seen = x.el.querySelector('.tmurk').style.opacity; all.forEach(t => { playOf(t).n = 0; });
-  if (log) { all.forEach(t => logWater(t, todayISO(), waterPct(t))); x.draw(); undoable(more.length ? `Water changes logged for ${all.length} tanks` : 'Water change logged', () => all.forEach((t, i) => { t.water = was[i]; })); }
+function playWipe() {   // a streak of light over the glass
+  const {el} = playNow(), m = el && el.querySelector('.tmurk'); if (!m || calmMQ.matches) return; el.querySelectorAll('.twipe').forEach(q => q.remove());
+  const w = document.createElement('i'); w.className = 'twipe'; w.setAttribute('aria-hidden', 'true'); w.addEventListener('animationend', () => w.remove()); m.after(w);
+}
+function playClean(yes, more = []) {   // yes: a real water change from the to-do list, so log it. Without it the tank only looks clean. more: other tanks that got new water too
+  const x = playNow(), {T} = x, log = yes === true, all = [T, ...more], was = all.map(t => t.water), seen = x.el.querySelector('.tmurk').style.opacity, due = !log && waterDue(T); all.forEach(t => { playOf(t).n = 0; });
+  if (log) { all.forEach(t => logWater(t, todayISO(), waterPct(t))); x.draw(); undoable(more.length ? `Water changes logged for ${all.length} tanks` : 'Water change logged', () => all.forEach((t, i) => { t.water = was[i]; })); } else playOf(T).wiped = todayISO();
   more.forEach(t => { const m = document.querySelector(`#dayView .dytank[data-id="${t.id}"] .tmurk`); if (m) m.style.opacity = murkOf(t).toFixed(2); });
-  playShow(log ? seen : undefined); playSay('All clean again!', 2600);
+  playShow(log ? seen : undefined); playWipe(); if (due) playSay('Looks clean! The real water change is still due.', 4500); else playSay('All clean!', 2600);
 }
 // ----- Buttons -----
 function homeLog(id) { openFish(id); toggleLog(); }

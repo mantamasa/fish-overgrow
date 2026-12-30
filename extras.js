@@ -160,7 +160,7 @@ function waterState(T) {
   const since = Math.max(0, Math.round((isoDate(todayISO()) - isoDate(last.date)) / DAY)), due = isoDate(last.date); due.setDate(due.getDate() + every);
   return {log, last, every, since, due, left: every - since, murk: Math.max(0, Math.min(1, (since / every - .3) / 1.5))};   // clear at first, noticeably cloudy when due, thick at about twice that
 }
-const murkOf = T => Math.min(.95, waterState(T).murk + (T ? playDirt(T) : 0));   // how dirty it looks: days without a water change, and playing with the food
+const murkOf = T => Math.min(.95, (T && playOf(T).wiped === todayISO() ? 0 : waterState(T).murk) + (T ? playDirt(T) : 0));   // how dirty it looks: days without a water change (unless wiped clean today with the button on the tank), and playing with the food
 const murkLayer = T => `<i class="tmurk" style="opacity:${murkOf(T).toFixed(2)}" aria-hidden="true"></i>`;
 const daysTxt = n => `${n} day${n === 1 ? '' : 's'}`;
 const waterTips = T => T.fish.map(e => { const f = e.fishId && DB.fish.find(x => x.id === e.fishId); return f ? f.speciesId : e.speciesId; }).filter((id, i, all) => id && all.indexOf(id) === i)
