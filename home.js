@@ -27,7 +27,7 @@ const homeNames = list => { const n = list.map(x => esc(x.name)); return n.lengt
 // ----- What needs doing in this tank, soonest first (shown on Home, which knows what the Fed, Done and Plan buttons do) -----
 // pic: a drawing from HABIT_ART. p: what comes first on the same day.
 function homeAgenda(x0) {
-  const {T, M} = x0, today = isoDate(todayISO()), list = [], fish = homeWho(x0).map(f => isSample(f) ? {...f, name: SP.find(s => s.id === f.speciesId).name} : f), add = x => list.push(x);
+  const {T, M} = x0, today = isoDate(todayISO()), list = [], fish = homeWho(x0), add = x => list.push(x);
   const feedSay = l => l.length < 3 ? `Feed ${homeNames(l)}` : 'Feed your fish';
   const hungry = fish.filter(f => feeding(f).next === 'Today');
   if (hungry.length) add({t: today, word: 'Today', pic: 'feed', p: 1, who: hungry, title: feedSay(hungry), sub: hungry.length === 1 ? feeding(hungry[0]).rule : hungry.length < 3 || hungry.length === fish.length ? `${hungry.length} fish are hungry` : homeNames(hungry), act: 'Fed'});
@@ -111,7 +111,7 @@ function nextTank(x, P) {
 // One fish in the list beside the tank: click to open it, three dots (or a right click) for the rest. Its numbers open under it.
 let inOpen = null;   // the fish whose numbers are open
 function inRow(g, T) {
-  const f = fishOf(g, T), now = g.at(0), name = esc(g.linked ? f.name : g.sp.name), mine = !isSample(T), id = g.e ? g.e.id : '', on = mine && !T.loose && inOpen === id;
+  const f = fishOf(g, T), now = g.at(0), name = esc(g.name), mine = !isSample(T), id = g.e ? g.e.id : '', on = mine && !T.loose && inOpen === id;
   const inner = `<span class="hsq">${smallFish(iconOf(g.sp, now, g.sex), 48)}</span><b>${name}</b>${g.n > 1 ? `<i>&times;${g.n}</i>` : ''}<small class="insz">${fl(now)}</small>`;
   return `<div class="inrow">${f ? `<button type="button" class="inmain"${mine ? ` data-f="${f.id}"` : ''} onclick="openFish('${f.id}')" title="Open on My fish">${inner}</button>` : `<div class="inmain">${inner}</div>`}${mine ? `<button type="button" class="indots" onclick="inMenu('${f ? f.id : ''}', '${id}', this)" aria-haspopup="menu" aria-label="More for ${name}" title="More">${icon('dots')}</button>` : ''}</div>${on ? `<div class="innum"><p>${tankWho(g)}<button type="button" class="linkbtn" onclick="inShow('${id}')">Close</button></p>${tankNums(g)}<p class="hint">Click any number to change it.${g.linked ? ' My fish changes too.' : ''}</p></div>` : ''}`;
 }
@@ -130,7 +130,7 @@ function homeDetails() {
     if (row) foldOpen = inOpen = null;
   }
   const P = M.gs.length && M.outgrown !== null ? groupPlan(T, M) : null, cards = M.gs.map(g => {
-    const f = fishOf(g, T), now = g.at(0), name = esc(g.linked ? f.name : g.sp.name), inner = `<span class="hsq">${smallFish(iconOf(g.sp, now, g.sex), 62)}${g.n > 1 ? `<i>&times;${g.n}</i>` : ''}</span><b>${name}</b><small>${fl(now)}</small>`;
+    const f = fishOf(g, T), now = g.at(0), name = esc(g.name), inner = `<span class="hsq">${smallFish(iconOf(g.sp, now, g.sex), 62)}${g.n > 1 ? `<i>&times;${g.n}</i>` : ''}</span><b>${name}</b><small>${fl(now)}</small>`;
     return f ? `<button type="button"${isSample(f) ? '' : ` data-f="${f.id}"`} onclick="openFish('${f.id}')">${inner}</button>` : `<div>${inner}</div>`;
   }).join('');
   homeRow(); navSoon();

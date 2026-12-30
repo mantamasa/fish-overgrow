@@ -3767,7 +3767,7 @@ function buyTop(sp, L0, P, O, n, mega, T) {
   let M = tankModel({...(O ? O.T || {tank: CUSTOM, custom: BT.c} : f.beyond ? big : {tank: f.tank.label}), fish: [me, ...(O && O.T ? O.T.fish : [])]}), mates = O && O.M ? O.M.gs : [], vol = volTxt(!O && f.beyond ? mega.gal : M.tank.gal);
   M = growOn(M, T); M.buy = {tag: `${O ? O.T ? esc(O.name) : 'Your tank' : 'First tank'}, ${vol}`, at: O && O.T ? esc(O.name) : vol, mates: mates.length};
   $('buyTop').innerHTML = `${lkLamp()}<div class="tmwrap"><div class="hslide" id="buySlide"><div class="lktitle"><button type="button" class="pickname${sp.name.length > 17 ? ' long' : ''}" id="pickName" aria-haspopup="dialog" onclick="openPicker($('species'), $('species_q'), this)"><b>${esc(sp.name)}${icon('down')}</b><small>${matchMedia('(pointer: fine)').matches ? 'Click' : 'Tap'} to pick another fish</small></button></div>
-    <div class="ltank">${lkArt('lamp', 'data-deep="54"')}<div class="tmbox" data-u="b" role="img" onclick="$('pickName').click()"><i></i><div class="tmover" aria-hidden="true"></div><div class="hwhen"><b>${O && O.T ? esc(O.name) : vol}</b><small>${O ? O.T ? vol + (mates.length ? `, with ${homeNames(mates.map(g => ({name: g.linked ? g.linked.name : g.sp.name})))}` : '') : 'your tank' : f.beyond ? 'the tank it needs' : 'your first tank'}</small></div><span class="shopfish" aria-hidden="true" hidden></span></div>
+    <div class="ltank">${lkArt('lamp', 'data-deep="54"')}<div class="tmbox" data-u="b" role="img" onclick="$('pickName').click()"><i></i><div class="tmover" aria-hidden="true"></div><div class="hwhen"><b>${O && O.T ? esc(O.name) : vol}</b><small>${O ? O.T ? vol + (mates.length ? `, with ${homeNames(mates.map(g => ({name: g.name})))}` : '') : 'your tank' : f.beyond ? 'the tank it needs' : 'your first tank'}</small></div><span class="shopfish" aria-hidden="true" hidden></span></div>
       <button type="button" class="sharebtn sizebtn${O ? ' set' : ''}" id="buySize" aria-haspopup="dialog" aria-label="${O ? `Your tank: ${O.T ? esc(O.name) : vol}. Change it` : 'Set your tank size'}" title="Your tank size" onclick="buyAsk(this)">${TANK_SIZE}</button>${tankUnits()}<div class="tmrule"></div></div></div>${tmSlider('br_sl', n > 1 ? 'Drag to see them grow' : 'Drag to see it grow')}</div>
     <div class="lkcab"><div class="lkfigs">${fig('', 'rule', fl(P.mid.Linf).replace(/\.0 /, ' '), `${isDisc(sp) ? 'Adult width' : 'Adult'}, ${[P.slow, P.fast].map(p => fl(p.Linf).replace(/ (cm|in)$/, '').replace(/\.0$/, '')).join(' to ')}`)}${fig('gr', 'clock', full < 1 ? 'Already' : yearsTxt(full), 'To nearly full size')}${fig('or', 'glass', beyond ? more ? `${more} or more` : 'Custom' : more || 'None', `${O ? 'More tank' : 'Tank'}${more === 1 && !beyond ? '' : 's'} to buy`)}</div></div>`;
   $('buyTop').classList.remove('nosize'); lkPaint($('buyTop')); tmCorner($('buySlide'));
@@ -4603,11 +4603,11 @@ function matesCard(f, F, others, short) {   // short: a narrow card, so a full t
   return `<div class="card mates">${others.length ? `<span class="mpics" aria-hidden="true">${others.slice(0, short ? 2 : 3).map(x => smallFish(lookNow(x), 42)).join('')}</span>` : ''}<div><b>${!F.link ? 'Not in a tank yet' : others.length ? `Lives with ${names}` : 'Lives on its own'}</b><small>${F.link ? `In <button type="button" class="linkbtn" onclick="openTank('${F.link.T.id}')">${esc(F.link.T.name)}</button>, ${vol}` : `A ${vol} tank is assumed`}</small></div><button type="button" class="btn small" onclick="moveAsk('${f.id}', this)">${F.link ? 'Move' : 'Choose a tank'}</button></div>`;
 }
 function sampleHome(f) {   // a sample fish belongs in its sample tank, so both pages give the same dates
-  const x = isSample(f) && homeTanks().find(({T}) => isSample(T) && T.tank === f.tank && T.fish.some(e => e.speciesId === f.speciesId)); return x ? x.T : null;
+  const x = isSample(f) && homeTanks().find(({T}) => isSample(T) && T.fish.some(e => e.own === f.id)); return x ? x.T : null;
 }
 function sampleMates(f) {
-  const T = sampleHome(f); if (!T) return ''; const M = tankModel(T), rest = M.gs.filter(g => g.sp.id !== f.speciesId);
-  return `<div class="card mates"><span class="mpics" aria-hidden="true">${rest.slice(0, 2).map(g => smallFish(iconOf(g.sp, g.at(0), g.sex), 42)).join('')}</span><div><b>Lives with ${rest.map(g => esc(g.sp.name) + (g.n > 1 ? ` &times; ${g.n}` : '')).join(' and ')}</b><small>In ${esc(T.name.replace(' (sample data)', ''))}, ${volTxt(M.tank.gal)}</small></div><button type="button" class="btn small" onclick="openTank('${T.id}')">See tank</button></div>`;
+  const T = sampleHome(f); if (!T) return ''; const M = tankModel(T), rest = M.gs.filter(g => g.e.own !== f.id), all = rest.map(g => esc(g.name) + (g.n > 1 ? ` &times; ${g.n}` : ''));
+  return `<div class="card mates"><span class="mpics" aria-hidden="true">${rest.slice(0, 2).map(g => smallFish(iconOf(g.sp, g.at(0), g.sex), 42)).join('')}</span><div><b>Lives with ${all.length > 3 ? `${all.slice(0, 2).join(', ')} and ${all.length - 2} more` : all.join(' and ')}</b><small>In ${esc(T.name.replace(' (sample data)', ''))}, ${volTxt(M.tank.gal)}</small></div><button type="button" class="btn small" onclick="openTank('${T.id}')">See tank</button></div>`;
 }
 
 // The plan for a fish you already have: it starts in its current tank and follows the fitted growth.
@@ -4942,7 +4942,7 @@ function mixCheck(gs, me) {
   return {list: out, water, worst: out.length ? out[0].lvl : 'ok', kinds: kinds.length};
 }
 const mixAbout = (x, me) => x.a === me || x.b === me || x.title.toLowerCase().includes(esc(me.name).toLowerCase()) || (me.sp.keep_alone && x.a.sp.id === me.sp.id);   // is this warning about the fish being added?
-const mixGroups = M => M.gs.map(g => ({sp: g.sp, n: g.n, sex: g.sex, name: g.linked ? g.linked.name : g.sp.name, at: g.at}));
+const mixGroups = M => M.gs.map(g => ({sp: g.sp, n: g.n, sex: g.sex, name: g.name, at: g.at}));
 const mixPic = (g, m) => `<canvas class="mixfish" data-sp="${iconOf(g.sp, g.at(m || 0), g.sex)}" aria-hidden="true"></canvas>`;
 const mixRow = x => `<div class="mx ${x.lvl}"><span class="mxp">${mixPic(x.a)}${x.b && x.b !== x.a ? mixPic(x.b) : ''}</span><span class="mxt"><em>${LEVELS[x.lvl]}</em><b>${x.title}</b><small>${x.text}</small></span></div>`;
 function paintMix(root) {
@@ -5473,7 +5473,7 @@ function tankScene(M) {
 function tankCard(T, M, size) {
   const all = []; M.gs.forEach(g => { for (let k = 0; k < g.n && k < 30; k++) { const id = iconOf(g.sp, g.at(0), g.sex === 'mix' ? (k % 2 ? 'm' : 'f') : g.sex), b = spriteBox(id); all.push({id, k, cm: drawnCm(id, g.at(0)), r: b.h / b.w}); } });
   const show = all.sort((a, b) => a.k - b.k || b.cm - a.cm).slice(0, 14).sort((a, b) => b.cm - a.cm), n = M.gs.reduce((a, g) => a + g.n, 0), used = Math.round(100 * M.need(0).vol / M.tank.gal), kinds = new Set(M.gs.map(g => g.sp.id)).size;
-  const called = g => g.linked ? g.linked.name.replace(/ \(sample\)$/, '') : g.sp.name, names = M.gs.map(g => `${called(g)}${g.n > 1 ? `\u00a0\u00d7\u00a0${g.n}` : ''}`), big = M.gs.slice().sort((a, b) => b.at(0) - a.at(0))[0], [num, u] = volTxt(M.tank.gal).split(' '), w = waterState(T), o = M.outgrown;
+  const called = g => g.name.replace(/ \(sample\)$/, ''), names = M.gs.map(g => `${called(g)}${g.n > 1 ? `\u00a0\u00d7\u00a0${g.n}` : ''}`), big = M.gs.slice().sort((a, b) => b.at(0) - a.at(0))[0], [num, u] = volTxt(M.tank.gal).split(' '), w = waterState(T), o = M.outgrown;
   // the water that suits all of them, if there is any
   const lo = Math.max(...M.gs.map(g => CARE[g.sp.id].temp[0])), hi = Math.min(...M.gs.map(g => CARE[g.sp.id].temp[1]));
   const water = w.last ? {pic: 'water', title: 'Water change', val: w.last.pct + '%', text: `Last done ${w.since ? daysTxt(w.since) + ' ago' : 'today'}. Repeats every ${w.every === 1 ? 'day' : daysTxt(w.every)}.`}
@@ -5925,8 +5925,8 @@ function navDraw() {
   const page = infoOpen ? '' : curTab, mine = page === 'fish' && !adding ? DB.sel : null, link = mine && fishLink(DB.fish.find(f => f.id === mine) || {}), both = page === 'day' || page === 'tanks' && !addingTank, here = both ? homeSel : link ? link.T.id : null;
   const many = list.reduce((n, x) => n + x.M.gs.length, list.length) > 10;   // then only the tank you are in shows its fish
   const row = (g, T) => {
-    const f = fishOf(g, T), name = esc(g.linked ? g.linked.name : g.sp.name), on = f && f.id === mine;
-    return `<button type="button" class="nvs${on ? ' on' : ''}"${on ? ' aria-current="true"' : ''} ${navDel && g.linked && !isSample(f) ? ` aria-pressed="${navPick.has(f.id)}"` : ''} aria-label="${name}${g.n > 1 ? `, ${g.n}` : ''}" title="${name}${g.linked && !isSample(f) ? '&#10;Drag to move it, double-click to rename it' : ''}"${g.linked && !isSample(f) ? ` data-f="${f.id}"` : ''} data-k="${f ? f.id : T.id + g.sp.id}" onclick="${f ? `navFish('${f.id}')` : `navTank('${T.id}')`}">${smallFish(iconOf(g.sp, g.at(0), g.sex), 38)}<span>${name}</span>${g.n > 1 ? `<small>&times;${g.n}</small>` : ''}${isSample(T) ? SAMPLE_TAG : ''}${navDel && g.linked && !isSample(f) ? `<i class="nvck${navPick.has(f.id) ? ' on' : ''}" aria-hidden="true"></i>` : ''}</button>`; };
+    const f = fishOf(g, T), name = esc(g.name), on = f && f.id === mine;
+    return `<button type="button" class="nvs${on ? ' on' : ''}"${on ? ' aria-current="true"' : ''} ${navDel && g.linked && !isSample(f) ? ` aria-pressed="${navPick.has(f.id)}"` : ''} aria-label="${name}${g.n > 1 ? `, ${g.n}` : ''}" title="${name}${g.linked && !isSample(f) ? '&#10;Drag to move it, double-click to rename it' : ''}"${g.linked && !isSample(f) ? ` data-f="${f.id}"` : ''} data-k="${f ? f.id : T.id + g.e.id}" onclick="${f ? `navFish('${f.id}')` : `navTank('${T.id}')`}">${smallFish(iconOf(g.sp, g.at(0), g.sex), 38)}<span>${name}</span>${g.n > 1 ? `<small>&times;${g.n}</small>` : ''}${isSample(T) ? SAMPLE_TAG : ''}${navDel && g.linked && !isSample(f) ? `<i class="nvck${navPick.has(f.id) ? ' on' : ''}" aria-hidden="true"></i>` : ''}</button>`; };
   const group = (id, name, xs, go) => {
     const todo = xs.reduce((n, x) => n + toDoN(x), 0), on = xs.some(x => x.T.id === here), fish = xs.flatMap(x => x.M.gs.map(g => row(g, x.T))), up = !fish.length || navDel || (id in navFolds ? navFolds[id] : !many || on || xs.some(x => x.M.gs.some(g => g.linked && g.linked.id === mine)));
     const own = id !== 'loose' && !isSample(xs[0].T); return `<div class="nvg${own ? ' own' : ''}${own && tanks.length > 1 ? ' mv' : ''}${on && both ? ' on' : ''}" data-g="${id}"><div class="nvh">${fish.length ? `<button type="button" class="nvf" data-k="f${id}" aria-expanded="${up}" aria-label="${up ? 'Hide' : 'Show'} the fish in ${name}" onclick="navFold('${id}', ${!up})">${icon('down')}</button>` : ''}<button type="button" class="nvt" data-k="t${id}"${on && both ? ' aria-current="true"' : ''} title="${name}${own ? `&#10;${tanks.length > 1 ? 'Drag to change the order, double' : 'Double'}-click the name or the size to change it` : ''}" onclick="${go}"><b>${name}</b><em>${xs.length === 1 && !xs[0].T.loose ? volTxt(xs[0].M.tank.gal) : ''}</em>${todo ? `<i class="vh">, ${toDoSay(todo)}</i>` : ''}</button></div>${up ? fish.join('') : ''}${toDoDot(todo, `navJobs('${(xs.find(x => toDoN(x)) || xs[0]).T.id}')`)}</div>`; };
@@ -6300,13 +6300,14 @@ async function importData(input) {
 // The samples: the fish of the three sample tanks, each with its own page on My fish. The arowana grows a little faster than average, so the fit has something to show.
 function sampleFish() {
   const ago = days => localISO(addDays(new Date(), -days)), made = (id, name, speciesId, startCm, log, tank = '180 gal', count = 1) => ({id, name, sample: true, speciesId, acquired: ago(88), startCm, tank, count, measurements: log.map(([d, cm]) => ({id: uid(), date: ago(d), cm}))});
-  const usual = (id, speciesId, cm, tank, count) => { const sp = SP.find(x => x.id === speciesId), c = makeCurve(sp, cm, {k: 1, L: 1}), was = d => Math.round(c.at(-d / 30.44) * 10) / 10; return made(id, sp.name, speciesId, was(88), [[60, was(60)], [30, was(30)], [0, cm]], tank, count); };
-  return [{...made('sample-fish', 'Asian arowana', 'asian-arowana', 22.8, [[60, 25.4], [30, 27.8], [0, 30]]), feedEvery: 2, lastFed: ago(2)}, usual('sample-datnoid', 'datnoid', 20), {...usual('sample-feifeng', 'fei-feng', 20), feedEvery: 2, lastFed: ago(1)},
-    {...usual('sample-koi', 'koi', 14, '125 gal', 2), feedEvery: 1, lastFed: ago(1)}, {...usual('sample-comet', 'comet-goldfish', 10, '125 gal'), feedEvery: 1, lastFed: ago(0)},
-    {...usual('sample-guppy', 'guppy', 4, '55 gal', 3), feedEvery: 1, lastFed: ago(0)}, usual('sample-molly', 'molly', 6, '55 gal', 3), usual('sample-swordtail', 'swordtail', 8, '55 gal', 3)];
+  const usual = (id, name, speciesId, cm, tank, count, sex) => { const sp = SP.find(x => x.id === speciesId), c = makeCurve(sp, cm, {k: 1, L: 1}), was = d => Math.round(c.at(-d / 30.44) * 10) / 10; return {...made(id, name, speciesId, was(88), [[60, was(60)], [30, was(30)], [0, cm]], tank, count), ...(sex ? {sex} : {})}; };
+  const pair = (speciesId, cm, him, her, more) => [{...usual(`sample-${speciesId}`, him, speciesId, cm, '55 gal', 1, 'm'), ...more}, {...usual(`sample-${speciesId}-f`, her, speciesId, cm, '55 gal', 2, 'f'), ...more}];   // one male and two females
+  return [{...made('sample-fish', 'Phoenix', 'asian-arowana', 22.8, [[60, 25.4], [30, 27.8], [0, 30]]), feedEvery: 2, lastFed: ago(2)}, usual('sample-datnoid', 'Datz', 'datnoid', 20), {...usual('sample-feifeng', 'Fei', 'fei-feng', 20), feedEvery: 2, lastFed: ago(1)},
+    {...usual('sample-koi', 'Koi', 'koi', 14, '125 gal', 2), feedEvery: 1, lastFed: ago(1)}, {...usual('sample-comet', 'Gold', 'comet-goldfish', 10, '125 gal'), feedEvery: 1, lastFed: ago(0)},
+    ...pair('guppy', 4, 'Gap', 'Gup', {feedEvery: 1, lastFed: ago(0)}), ...pair('molly', 6, 'Molla', 'Molly'), ...pair('swordtail', 8, 'Crimson', 'Flame')];
 }
 function fishOf(g, T) {   // the page on My fish that belongs to a fish in a tank, also in the sample tank
-  if (g.linked || !isSample(T)) return g.linked; if (!DB.fish.length) DB.fish = sampleFish(); return DB.fish.find(f => isSample(f) && f.speciesId === g.sp.id) || null;
+  if (g.linked || !isSample(T)) return g.linked; if (!DB.fish.length) DB.fish = sampleFish(); return DB.fish.find(f => f.id === g.e.own) || null;
 }
 
 // =====================================================================
@@ -6446,13 +6447,13 @@ function tankModel(T) {
     const f = e.fishId ? DB.fish.find(x => x.id === e.fishId) : null;
     if (f) {   // a fish of yours: the same curve, age and size today as on My fish
       const A = analyse(f), today = fishNow(A), cur = {k: A.map.k, a0: A.map.a0, Linf: A.map.Linf};
-      return {e, sp: A.sp, cur, m0: A.eNow * 12, n: f.count, sex: f.sex, linked: f, q: A.q, at: m => m <= 0 ? today : Math.max(today, A.mapAt(A.eNow + m / 12))};
+      return {e, sp: A.sp, cur, m0: A.eNow * 12, n: f.count, sex: f.sex, name: f.name, linked: f, q: A.q, at: m => m <= 0 ? today : Math.max(today, A.mapAt(A.eNow + m / 12))};
     }
     const sp = SP.find(s => s.id === e.speciesId); if (!sp) return null;   // the sample tank's fish
     // e.anchor (a size set later on) replaces the size when added; e.adultCm and e.k are a typed adult size and growth rate
     const a = e.anchor || {date: e.added, cm: e.startCm};
     const cur = makeCurve(sp, a.cm, {k: e.k ? e.k / sp.k : 1, L: e.adultCm ? e.adultCm / sp.L_inf_cm : 1}), m0 = Math.max(0, Math.floor((now - isoDate(a.date)) / 864e5) * 864e5 / (YR / 12));   // whole days, so a size typed today reads back as typed
-    return {e, sp, cur, m0, n: e.count, linked: null, at: m => cur.at(m0 + m)};
+    return {e, sp, cur, m0, n: e.count, sex: e.sex, name: e.name || sp.name, linked: null, at: m => cur.at(m0 + m)};
   }).filter(Boolean);
   const needs = new Map(), need = m => { let n = needs.get(m); if (!n) needs.set(m, n = needAt(m)); return n; };   // asked for the same months again and again
   const sum = len => {
@@ -6646,7 +6647,7 @@ const tankWho = g => `${g.linked ? `${SEXES[g.sex] ? tankEd(g, 'sex', esc(kindOf
 const tankNums = g => `<div class="tkfd">${[['How many', 'count', g.n], [isDisc(g.sp) ? 'Width now' : 'Size now', 'size', fl(g.at(0))], [isDisc(g.sp) ? 'Adult width' : 'Adult size', 'adult', fl(g.cur.Linf)], ['Age', 'age', fmtAge(g.cur.a0 + g.sp.t0 + g.m0 / 12).replace('about ', '')]].map(([l, k, x]) => `<div><small>${l}</small>${tankEd(g, k, x)}</div>`).join('')}</div>`;   // its numbers, to click on
 function tankRows(T, M) {
   const gs = M.gs;
-  const fish = gs.map(g => { const own = fishOf(g, T), go = own ? ` onclick="openFish('${own.id}')"` : '', name = esc(g.linked ? g.linked.name : g.sp.name); return `<div class="tkf"><div class="tkfh"><canvas class="rowfish" data-sp="${iconOf(g.sp, g.at(0), g.sex)}" aria-hidden="true"${go}></canvas><div class="spname">${own ? `<button type="button" class="tkfo"${go} title="Open on My fish">${name}${icon('next')}</button>` : `<b>${name}</b>`}<small>${tankWho(g)}</small></div>${g.linked ? `<button type="button" class="btn small" onclick="moveAsk('${g.linked.id}', this)" aria-label="Move ${esc(g.linked.name)} to another tank">Move</button>` : ''}</div>
+  const fish = gs.map(g => { const own = fishOf(g, T), go = own ? ` onclick="openFish('${own.id}')"` : '', name = esc(g.name); return `<div class="tkf"><div class="tkfh"><canvas class="rowfish" data-sp="${iconOf(g.sp, g.at(0), g.sex)}" aria-hidden="true"${go}></canvas><div class="spname">${own ? `<button type="button" class="tkfo"${go} title="Open on My fish">${name}${icon('next')}</button>` : `<b>${name}</b>`}<small>${tankWho(g)}</small></div>${g.linked ? `<button type="button" class="btn small" onclick="moveAsk('${g.linked.id}', this)" aria-label="Move ${esc(g.linked.name)} to another tank">Move</button>` : ''}</div>
       ${tankNums(g)}
       <div class="tkfb">${g.linked && mumOf(g.linked.id) ? `<button type="button" class="linkbtn" onclick="homeBreed('${mumOf(g.linked.id).id}')">Breeding</button>` : ''}<button type="button" class="linkbtn out" onclick="delTankFish('${g.e.id}')">${g.linked ? 'Take out' : 'Remove'}</button></div></div>`; }).join('')
     + `<p class="hint">${clk('Tap any number to change it.')}${gs.some(g => g.linked) ? ' These are the same fish as on My fish, so a change shows in both. A fish you take out stays on My fish.' : ''}</p>`;
@@ -6738,11 +6739,9 @@ function addTank() {
 function delTankFish(id) { const T = TDB.tanks.find(x => x.id === TDB.sel); T.fish = T.fish.filter(f => f.id !== id); saveT(); renderTanks(); }
 function updateTank(key, val) { const T = TDB.tanks.find(x => x.id === TDB.sel); T[key] = key === 'name' ? (val.trim() || 'My tank') : val; saveT(); renderTanks(); }
 function sampleTanks() {   // three, so Home shows one tank with its lamp on and two in the dark
-  const ago = days => localISO(addDays(new Date(), -days)), made = (id, name, tank, water, fish) => ({id, name, sample: true, tank, waterEvery: 7, water: [{id: id + '-water', date: ago(water), pct: 30}],
-    fish: fish.map(([speciesId, startCm, count = 1]) => ({id: uid(), speciesId, count, startCm, added: ago(0)}))});   // added today, so these are the sizes on screen
-  return [made('sample-tank', 'Monster tank', '180 gal', 4, [['asian-arowana', 30], ['datnoid', 20], ['fei-feng', 20]]),
-    made('sample-living', 'Living room', '125 gal', 5, [['koi', 14, 2], ['comet-goldfish', 10]]),
-    made('sample-bedroom', 'Bedroom', '55 gal', 1, [['guppy', 4, 3], ['molly', 6, 3], ['swordtail', 8, 3]])];
+  const ago = days => localISO(addDays(new Date(), -days)), all = sampleFish(), made = (id, name, tank, water) => ({id, name, sample: true, tank, waterEvery: 7, water: [{id: id + '-water', date: ago(water), pct: 30}],
+    fish: all.filter(f => f.tank === tank).map(f => ({id: uid(), own: f.id, name: f.name, sex: f.sex, speciesId: f.speciesId, count: f.count, startCm: f.measurements[2].cm, added: ago(0)}))});   // the same fish as on My fish (own). Added today, so these are the sizes on screen
+  return [made('sample-tank', 'Monster tank', '180 gal', 4), made('sample-living', 'Living room', '125 gal', 5), made('sample-bedroom', 'Bedroom', '55 gal', 1)];
 }
 
 phoneMQ.addEventListener('change', () => { render(); renderFish(); });   // redraw charts and tables when crossing the phone breakpoint
@@ -7557,7 +7556,7 @@ function daySwipe(el) {   // on a phone: a swipe over the big tank goes to the n
 }
 
 // ----- The boxes -----
-const dayMates = ({T, M}) => M.gs.map(g => ({g, f: fishOf(g, T), name: esc(g.linked ? g.linked.name : g.sp.name), pic: iconOf(g.sp, g.at(0), g.sex)}));
+const dayMates = ({T, M}) => M.gs.map(g => ({g, f: fishOf(g, T), name: esc(g.name), pic: iconOf(g.sp, g.at(0), g.sex)}));
 function dayFishRow(x) {   // computers, above the tanks: who lives in the tank with the lamp on: how far they have grown, and when they eat
   const list = dayMates(x);
   const row = ({g, f, name, pic}) => {
@@ -7677,7 +7676,7 @@ const homeNames = list => { const n = list.map(x => esc(x.name)); return n.lengt
 // ----- What needs doing in this tank, soonest first (shown on Home, which knows what the Fed, Done and Plan buttons do) -----
 // pic: a drawing from HABIT_ART. p: what comes first on the same day.
 function homeAgenda(x0) {
-  const {T, M} = x0, today = isoDate(todayISO()), list = [], fish = homeWho(x0).map(f => isSample(f) ? {...f, name: SP.find(s => s.id === f.speciesId).name} : f), add = x => list.push(x);
+  const {T, M} = x0, today = isoDate(todayISO()), list = [], fish = homeWho(x0), add = x => list.push(x);
   const feedSay = l => l.length < 3 ? `Feed ${homeNames(l)}` : 'Feed your fish';
   const hungry = fish.filter(f => feeding(f).next === 'Today');
   if (hungry.length) add({t: today, word: 'Today', pic: 'feed', p: 1, who: hungry, title: feedSay(hungry), sub: hungry.length === 1 ? feeding(hungry[0]).rule : hungry.length < 3 || hungry.length === fish.length ? `${hungry.length} fish are hungry` : homeNames(hungry), act: 'Fed'});
@@ -7761,7 +7760,7 @@ function nextTank(x, P) {
 // One fish in the list beside the tank: click to open it, three dots (or a right click) for the rest. Its numbers open under it.
 let inOpen = null;   // the fish whose numbers are open
 function inRow(g, T) {
-  const f = fishOf(g, T), now = g.at(0), name = esc(g.linked ? f.name : g.sp.name), mine = !isSample(T), id = g.e ? g.e.id : '', on = mine && !T.loose && inOpen === id;
+  const f = fishOf(g, T), now = g.at(0), name = esc(g.name), mine = !isSample(T), id = g.e ? g.e.id : '', on = mine && !T.loose && inOpen === id;
   const inner = `<span class="hsq">${smallFish(iconOf(g.sp, now, g.sex), 48)}</span><b>${name}</b>${g.n > 1 ? `<i>&times;${g.n}</i>` : ''}<small class="insz">${fl(now)}</small>`;
   return `<div class="inrow">${f ? `<button type="button" class="inmain"${mine ? ` data-f="${f.id}"` : ''} onclick="openFish('${f.id}')" title="Open on My fish">${inner}</button>` : `<div class="inmain">${inner}</div>`}${mine ? `<button type="button" class="indots" onclick="inMenu('${f ? f.id : ''}', '${id}', this)" aria-haspopup="menu" aria-label="More for ${name}" title="More">${icon('dots')}</button>` : ''}</div>${on ? `<div class="innum"><p>${tankWho(g)}<button type="button" class="linkbtn" onclick="inShow('${id}')">Close</button></p>${tankNums(g)}<p class="hint">Click any number to change it.${g.linked ? ' My fish changes too.' : ''}</p></div>` : ''}`;
 }
@@ -7780,7 +7779,7 @@ function homeDetails() {
     if (row) foldOpen = inOpen = null;
   }
   const P = M.gs.length && M.outgrown !== null ? groupPlan(T, M) : null, cards = M.gs.map(g => {
-    const f = fishOf(g, T), now = g.at(0), name = esc(g.linked ? f.name : g.sp.name), inner = `<span class="hsq">${smallFish(iconOf(g.sp, now, g.sex), 62)}${g.n > 1 ? `<i>&times;${g.n}</i>` : ''}</span><b>${name}</b><small>${fl(now)}</small>`;
+    const f = fishOf(g, T), now = g.at(0), name = esc(g.name), inner = `<span class="hsq">${smallFish(iconOf(g.sp, now, g.sex), 62)}${g.n > 1 ? `<i>&times;${g.n}</i>` : ''}</span><b>${name}</b><small>${fl(now)}</small>`;
     return f ? `<button type="button"${isSample(f) ? '' : ` data-f="${f.id}"`} onclick="openFish('${f.id}')">${inner}</button>` : `<div>${inner}</div>`;
   }).join('');
   homeRow(); navSoon();

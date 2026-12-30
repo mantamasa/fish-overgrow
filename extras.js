@@ -99,7 +99,7 @@ function mixCheck(gs, me) {
   return {list: out, water, worst: out.length ? out[0].lvl : 'ok', kinds: kinds.length};
 }
 const mixAbout = (x, me) => x.a === me || x.b === me || x.title.toLowerCase().includes(esc(me.name).toLowerCase()) || (me.sp.keep_alone && x.a.sp.id === me.sp.id);   // is this warning about the fish being added?
-const mixGroups = M => M.gs.map(g => ({sp: g.sp, n: g.n, sex: g.sex, name: g.linked ? g.linked.name : g.sp.name, at: g.at}));
+const mixGroups = M => M.gs.map(g => ({sp: g.sp, n: g.n, sex: g.sex, name: g.name, at: g.at}));
 const mixPic = (g, m) => `<canvas class="mixfish" data-sp="${iconOf(g.sp, g.at(m || 0), g.sex)}" aria-hidden="true"></canvas>`;
 const mixRow = x => `<div class="mx ${x.lvl}"><span class="mxp">${mixPic(x.a)}${x.b && x.b !== x.a ? mixPic(x.b) : ''}</span><span class="mxt"><em>${LEVELS[x.lvl]}</em><b>${x.title}</b><small>${x.text}</small></span></div>`;
 function paintMix(root) {
@@ -630,7 +630,7 @@ function tankScene(M) {
 function tankCard(T, M, size) {
   const all = []; M.gs.forEach(g => { for (let k = 0; k < g.n && k < 30; k++) { const id = iconOf(g.sp, g.at(0), g.sex === 'mix' ? (k % 2 ? 'm' : 'f') : g.sex), b = spriteBox(id); all.push({id, k, cm: drawnCm(id, g.at(0)), r: b.h / b.w}); } });
   const show = all.sort((a, b) => a.k - b.k || b.cm - a.cm).slice(0, 14).sort((a, b) => b.cm - a.cm), n = M.gs.reduce((a, g) => a + g.n, 0), used = Math.round(100 * M.need(0).vol / M.tank.gal), kinds = new Set(M.gs.map(g => g.sp.id)).size;
-  const called = g => g.linked ? g.linked.name.replace(/ \(sample\)$/, '') : g.sp.name, names = M.gs.map(g => `${called(g)}${g.n > 1 ? `\u00a0\u00d7\u00a0${g.n}` : ''}`), big = M.gs.slice().sort((a, b) => b.at(0) - a.at(0))[0], [num, u] = volTxt(M.tank.gal).split(' '), w = waterState(T), o = M.outgrown;
+  const called = g => g.name.replace(/ \(sample\)$/, ''), names = M.gs.map(g => `${called(g)}${g.n > 1 ? `\u00a0\u00d7\u00a0${g.n}` : ''}`), big = M.gs.slice().sort((a, b) => b.at(0) - a.at(0))[0], [num, u] = volTxt(M.tank.gal).split(' '), w = waterState(T), o = M.outgrown;
   // the water that suits all of them, if there is any
   const lo = Math.max(...M.gs.map(g => CARE[g.sp.id].temp[0])), hi = Math.min(...M.gs.map(g => CARE[g.sp.id].temp[1]));
   const water = w.last ? {pic: 'water', title: 'Water change', val: w.last.pct + '%', text: `Last done ${w.since ? daysTxt(w.since) + ' ago' : 'today'}. Repeats every ${w.every === 1 ? 'day' : daysTxt(w.every)}.`}

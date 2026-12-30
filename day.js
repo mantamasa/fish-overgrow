@@ -96,7 +96,7 @@ function daySwipe(el) {   // on a phone: a swipe over the big tank goes to the n
 }
 
 // ----- The boxes -----
-const dayMates = ({T, M}) => M.gs.map(g => ({g, f: fishOf(g, T), name: esc(g.linked ? g.linked.name : g.sp.name), pic: iconOf(g.sp, g.at(0), g.sex)}));
+const dayMates = ({T, M}) => M.gs.map(g => ({g, f: fishOf(g, T), name: esc(g.name), pic: iconOf(g.sp, g.at(0), g.sex)}));
 function dayFishRow(x) {   // computers, above the tanks: who lives in the tank with the lamp on: how far they have grown, and when they eat
   const list = dayMates(x);
   const row = ({g, f, name, pic}) => {

@@ -477,11 +477,11 @@ function matesCard(f, F, others, short) {   // short: a narrow card, so a full t
   return `<div class="card mates">${others.length ? `<span class="mpics" aria-hidden="true">${others.slice(0, short ? 2 : 3).map(x => smallFish(lookNow(x), 42)).join('')}</span>` : ''}<div><b>${!F.link ? 'Not in a tank yet' : others.length ? `Lives with ${names}` : 'Lives on its own'}</b><small>${F.link ? `In <button type="button" class="linkbtn" onclick="openTank('${F.link.T.id}')">${esc(F.link.T.name)}</button>, ${vol}` : `A ${vol} tank is assumed`}</small></div><button type="button" class="btn small" onclick="moveAsk('${f.id}', this)">${F.link ? 'Move' : 'Choose a tank'}</button></div>`;
 }
 function sampleHome(f) {   // a sample fish belongs in its sample tank, so both pages give the same dates
-  const x = isSample(f) && homeTanks().find(({T}) => isSample(T) && T.tank === f.tank && T.fish.some(e => e.speciesId === f.speciesId)); return x ? x.T : null;
+  const x = isSample(f) && homeTanks().find(({T}) => isSample(T) && T.fish.some(e => e.own === f.id)); return x ? x.T : null;
 }
 function sampleMates(f) {
-  const T = sampleHome(f); if (!T) return ''; const M = tankModel(T), rest = M.gs.filter(g => g.sp.id !== f.speciesId);
-  return `<div class="card mates"><span class="mpics" aria-hidden="true">${rest.slice(0, 2).map(g => smallFish(iconOf(g.sp, g.at(0), g.sex), 42)).join('')}</span><div><b>Lives with ${rest.map(g => esc(g.sp.name) + (g.n > 1 ? ` &times; ${g.n}` : '')).join(' and ')}</b><small>In ${esc(T.name.replace(' (sample data)', ''))}, ${volTxt(M.tank.gal)}</small></div><button type="button" class="btn small" onclick="openTank('${T.id}')">See tank</button></div>`;
+  const T = sampleHome(f); if (!T) return ''; const M = tankModel(T), rest = M.gs.filter(g => g.e.own !== f.id), all = rest.map(g => esc(g.name) + (g.n > 1 ? ` &times; ${g.n}` : ''));
+  return `<div class="card mates"><span class="mpics" aria-hidden="true">${rest.slice(0, 2).map(g => smallFish(iconOf(g.sp, g.at(0), g.sex), 42)).join('')}</span><div><b>Lives with ${all.length > 3 ? `${all.slice(0, 2).join(', ')} and ${all.length - 2} more` : all.join(' and ')}</b><small>In ${esc(T.name.replace(' (sample data)', ''))}, ${volTxt(M.tank.gal)}</small></div><button type="button" class="btn small" onclick="openTank('${T.id}')">See tank</button></div>`;
 }
 
 // The plan for a fish you already have: it starts in its current tank and follows the fitted growth.
