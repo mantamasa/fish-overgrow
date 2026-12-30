@@ -4578,13 +4578,14 @@ function wireHero() {
   ['pointerup', 'pointercancel'].forEach(k => hero.addEventListener(k, () => { from = null; }));
 }
 // ----- An easter egg: 7 quick taps on a red tail catfish on My fish bring back its first drawing on every page, and 7 more the new one -----
-let rtcTaps = 0, rtcLast = 0, rtcFrom = null;
+let rtcTaps = 0, rtcLast = 0, rtcFrom = null, rtcAt = null;   // rtcAt: where the last tap that counted was
 $('fishView').addEventListener('pointerdown', e => { rtcFrom = {x: e.clientX, y: e.clientY}; }, true);
 $('fishView').addEventListener('click', e => {
   const hero = e.target.closest('#hero'), f = curFish(), {clientX: x, clientY: y} = e; if (!hero || !f || f.speciesId !== RTC || e.target.closest('button, .tmsl')) return;
-  const on = !(rtcFrom && Math.hypot(x - rtcFrom.x, y - rtcFrom.y) > 8) && [...hero.querySelectorAll('canvas')].some(c => { const r = c.getBoundingClientRect(); return r.width && x > r.left - 12 && x < r.right + 12 && y > r.top - 12 && y < r.bottom + 12; });   // on the fish itself, and not the end of a drag
+  const quick = rtcTaps > 0 && e.timeStamp - rtcLast < 900, same = quick && Math.hypot(x - rtcAt.x, y - rtcAt.y) < 30;   // same: it swam off to eat between two taps, and the finger is still where it was
+  const on = !(rtcFrom && Math.hypot(x - rtcFrom.x, y - rtcFrom.y) > 8) && (same || [...hero.querySelectorAll('canvas')].some(c => { const r = c.getBoundingClientRect(); return r.width && x > r.left - 12 && x < r.right + 12 && y > r.top - 12 && y < r.bottom + 12; }));   // on the fish itself, and not the end of a drag
   if (!on) { rtcTaps = 0; return; }
-  rtcTaps = e.timeStamp - rtcLast < 900 ? rtcTaps + 1 : 1; rtcLast = e.timeStamp; if (rtcTaps >= 7) { rtcTaps = 0; rtcSwap(x, y); }
+  rtcTaps = quick ? rtcTaps + 1 : 1; rtcLast = e.timeStamp; rtcAt = {x, y}; if (rtcTaps >= 7) { rtcTaps = 0; rtcSwap(x, y); }
 });
 function rtcSwap(x, y) {
   ogRtc = !ogRtc; try { if (ogRtc) localStorage.setItem('fishgrow.rtc', 'og'); else localStorage.removeItem('fishgrow.rtc'); } catch (e) {}
