@@ -485,7 +485,7 @@ function cardArt(c, k, x, y, W, H, o = {}) {
   };
   c.save(); c.translate(x, y); c.beginPath(); c.rect(0, 0, W, H); c.clip(); put(c, el.firstElementChild); c.restore(); el.remove();
 }
-// big draws the "expanded art" card, true to size over a ruler. {id, cm, full, adult}: a fish in front of the shadow of its full-grown self. {len, scene}: a tank that many cm long, drawn by scene.
+// big draws the "expanded art" card, true to size over a ruler. {id, cm, full, adult}: a fish in front of the shadow of its full-grown self. {scene}: a tank, drawn by scene and without a ruler, as its fish are not to scale.
 // pill: the words on the orange label. school: that many of them instead of one. eggs: that many eggs above it
 function shareCard({kind, stage, name, pre = '', num = '', unit: after = '', strip, sci = '', paint, moves, stats, no, rank, big}) {
   const cv = document.createElement('canvas'); cv.width = CARD.w; cv.height = CARD.h;
@@ -531,13 +531,13 @@ function shareCard({kind, stage, name, pre = '', num = '', unit: after = '', str
   box(0, 0, W, H, 22); c.fillStyle = light ? '#dce7f0' : '#8fa9c2'; c.fill(); box(.75, .75, W - 1.5, H - 1.5, 21.5); c.strokeStyle = light ? '#a3bdd2' : '#c3d6e8'; c.lineWidth = 1.5; c.stroke();
   text(SITE, W / 2, (Z + H) / 2 + 3.6, 10.5, light ? '#3d5970' : '#0f2740', {a: 'center', b: 700});
   c.save(); box(L, T, R - L, Z - T, 9); c.clip(); c.fillStyle = css('bg'); c.fillRect(L, T, W, H);
-  if (big) {   // ----- true to size: the tank fills the card down to the ruler -----
-    const w = R - L, top = T, end = T + 350, g = c.createRadialGradient(0, 0, 0, 0, 0, 1);
+  if (big) {   // ----- expanded art: the tank fills the card, down to the ruler when it is true to size (big.scene is not) -----
+    const w = R - L, top = T, end = T + (big.scene ? 382 : 350), g = c.createRadialGradient(0, 0, 0, 0, 0, 1);
     [...css('water').matchAll(/(#\w+) (\d+)/g)].forEach(m => g.addColorStop(m[2] / 100, m[1])); c.save(); c.beginPath(); c.rect(L, top, w, end - top); c.clip(); c.translate(L + w * .58, top + (end - top) * .38); c.scale(w * 1.2, (end - top) * .95); c.fillStyle = g; c.fillRect(-2, -2, 4, 4); c.restore();
     cardArt(c, 'lamp', L, top, w, end - top, {rays: {y: -24, x0: w * .1, x1: w * .9, to: end - top}});   // the lamp hangs just above the card
     { const g = c.createLinearGradient(0, top, 0, top + 46); g.addColorStop(0, '#fff3d6'); g.addColorStop(.16, '#fff3d699'); g.addColorStop(.5, '#e8f4ff33'); g.addColorStop(1, '#e8f4ff00'); c.save(); c.globalCompositeOperation = 'screen'; c.fillStyle = g; c.fillRect(L, top, w, 46); c.restore(); }
-    let k = w / big.len, label = big.pill;
-    if (big.scene) { c.save(); c.beginPath(); c.rect(L, top, w, end - top); c.clip(); c.translate(L, top); big.scene({c, fish, light, w, h: end - top}); c.restore(); }
+    let k, label = big.pill;
+    if (big.scene) { c.save(); c.beginPath(); c.rect(L, top, w, end - top); c.clip(); c.translate(L, top); big.scene({c, fish, w, h: end - top, text, set}); c.restore(); }
     else {
       const done = big.cm >= big.full * .85, me = spriteBox(big.id), him = spriteBox(big.adult), cm = drawnCm(big.id, big.cm), full = drawnCm(big.adult, big.full), mid = T + 206;
       k = done && !big.school ? Math.min(328 / cm, 195 * me.w / me.h / cm) : Math.min(346 / full, 205 * him.w / him.h / full); label = label || (done ? 'Full grown' : `Full grown, ${fl(big.full)}`);   // k: units for each cm
@@ -559,11 +559,12 @@ function shareCard({kind, stage, name, pre = '', num = '', unit: after = '', str
     const top3 = [pre, num, after].filter(Boolean).join(' '), pw = top3 ? pill(top3, R - 12, T + 38, 30, 17.5, '#ffffffeb', '#0f2740') : 0; type(R - 12 - TS, T + (top3 ? 75 : 40));
     c.save(); c.shadowColor = '#06305acc'; c.shadowBlur = 8 * U; c.shadowOffsetY = 2 * U; text(stage, L + 14, T + 48, 14, '#fff', {b: 700}); text(name, L + 14, T + 80, 33, '#fff', {w: w - 40 - Math.max(pw, TS)}); text(strip, L + 14, T + 100, 14, '#fff', {b: 700, w: w - 90}); c.restore();
     pill(label, R - 12, end - 35, 23, 13, css('or'), '#331500');
-    // the ruler: how much of the tank is one step
+    if (!big.scene) {   // the ruler: how much of the tank is one step
     slab('frameh', L, end, w, 32); const per = unit === 'cm' ? 1 : 2.54, len = w / k / per, [st, maj] = (unit === 'cm' ? [[4, .5, 1], [13, 1, 2], [26, 1, 5], [50, 2, 10], [95, 5, 20], [240, 5, 50], [1e9, 10, 100]] : [[4, .25, 1], [13, .5, 2], [26, 1, 5], [60, 2, 10], [1e9, 5, 20]]).find(q => len <= q[0]).slice(1);
     for (let i = 0; i * st <= len; i++) { const v = i * st, m = Math.abs(v / maj - Math.round(v / maj)) < .01, x = L + v * per * k; c.globalAlpha = m ? .9 : .5; c.fillStyle = ink; c.fillRect(x, end, m ? 2 : 1.5, m ? 14 : 7); c.globalAlpha = 1; if (m && x < R - 84) text(String(Math.round(v)), i ? x + 1 : L + 5, end + 27, 13, ink, {a: i ? 'center' : 'left'}); }
     text(`${len < 10 ? len.toFixed(1).replace('.0', '') : Math.round(len)} ${unit}`, R - 7, end + 27, 13, ink, {a: 'right'});
-    move(moves[0], end + 43); move(moves[1], end + 90);
+    }
+    move(moves[0], T + 393); move(moves[1], T + 440);
   } else {   // ----- looking in: the lid, the tank under its light, and the facts -----
     const t = T + 56, h = 245, e = t + h; slab('hood', L, T, R - L, 56); type(R - 13 - TS, T + (56 - TS) / 2);
     let right = R - 22 - TS; if (num !== '') { if (after) right -= text(after, right, T + 36.7, 14.5, ink, {a: 'right', b: 700, w: 60}) + 5; right -= text(num, right, T + 36.7, 26, ink, {a: 'right', w: 130}) + 5; if (pre) right -= text(pre, right, T + 36.7, 14.5, ink, {a: 'right', b: 700, w: 60}) + 5; }
@@ -613,18 +614,24 @@ function growthCard(f, size) {   // a fish: its size now, how much it has grown,
     no: cardNo(sp.id), rank: cardRank(sp.L_inf_cm)});
 }
 // Everyone in the tank, drawn to scale with each other in one to four rows, whichever shows them biggest.
-// size: the "expanded art" card, with the tank as long as its ruler, and a person or a hand behind it like on My tanks.
+// size: the "expanded art" card. Not to scale, or a small fish in a big tank could hardly be seen: a big fish is still drawn bigger, and its name and length are next to it.
 function tankScene(M) {
-  const t = M.tank;
-  return ({c, fish, light, w, h}) => {
-    const px = w / (t.l * 2.54), foot = h - 36, u = px * .92; c.save(); c.beginPath(); c.rect(0, 0, w, foot); c.clip(); c.fillStyle = light ? '#d9effd' : '#8fc6ee'; c.globalAlpha = light ? .62 : .5;
-    if (palmFor(M, 0)) { const [vx, vy, vw, vh] = SCALE_REF.hand.vb, k = Math.min(u * 19, 200) / vh; c.translate(w * .7 - vw * k / 2, foot - 12 - vh * k); c.scale(k, k); c.translate(-vx, -vy); c.fill(new Path2D(HAND_PATH)); }
-    else { const v = Math.min(u, (foot - 118) / 60), head = Math.max(foot - 100 * v, 118 + 12.5 * v); c.translate(w * .7, head + 157 * v); c.scale(v, v); c.fill(new Path2D(PERSON_PATH)); }
-    c.restore();
-    const total = M.gs.reduce((a, g) => a + g.n, 0), list = [];
+  return ({c, fish, w, h, text, set}) => {
+    const foot = h - 36, top = 106, total = M.gs.reduce((a, g) => a + g.n, 0), most = Math.max(...M.gs.map(g => g.at(0))), list = [], tag = 29;   // tag: the height of the two lines of words
     for (let k = 0; list.length < 12 && M.gs.some(g => g.n > k); k++) M.gs.forEach((g, i) => { const n = total > 12 ? Math.max(1, Math.floor(g.n * 12 / total)) : g.n; if (k < n && list.length < 12) list.push({g, k}); });
-    list.forEach((f, i) => { const g = f.g = {...f.g, Lcm: f.g.at(0)}; f.id = iconOf(g.sp, g.Lcm, g.sex === 'mix' ? (f.k % 2 ? 'm' : 'f') : g.sex); f.b = spriteBox(f.id); f.i = i; f.disc = isDisc(g.sp); const q = drawnCm(f.id, g.Lcm) * px, z = Math.min(1, w * .94 / q, (foot - 112) * .98 / (q * f.b.h / f.b.w)); f.w = q * z; f.h = f.w * f.b.h / f.b.w; });
-    tankSpots(list, w, foot + 34, 106, null, {}); list.sort((a, b) => b.w - a.w).forEach(f => fish(f.id, f.x, f.y, f.w));
+    list.forEach((f, i) => {
+      const g = f.g, cm = g.at(0); f.id = iconOf(g.sp, cm, g.sex === 'mix' ? (f.k % 2 ? 'm' : 'f') : g.sex); f.b = spriteBox(f.id); f.i = i; f.disc = isDisc(g.sp); f.len = fl(cm) + wideWord(g.sp); f.name = g.name.replace(/ \(sample\)$/, ''); f.part = Math.sqrt(cm / most);
+      set(13); const a = c.measureText(f.name).width + 4; set(11.5, {b: 700}); f.words = Math.max(Math.min(a, 100), c.measureText(f.len).width + 4);   // a longer name gets as much room as its fish
+    });
+    const clear = () => list.every((a, i) => a.x >= 6 && a.x + a.w <= w - 6 && a.y >= top && a.y + a.h <= foot + 4 && list.every((b, j) => j <= i || a.x + a.w + 3 < b.x || b.x + b.w + 3 < a.x || a.y + a.h < b.y || b.y + b.h < a.y));
+    for (let z = 1; z > .1; z -= .03) {   // as big as they can be without touching
+      list.forEach(f => { const r = f.b.h / f.b.w, long = (list.length < 2 ? 300 : 190) * z * f.part; f.fw = long / Math.sqrt(Math.max(1, r * 2)); f.w = Math.max(f.fw, f.words); f.h = f.fw * r + tag; });
+      tankSpots(list, w, foot + 34, top, null, {}); if (clear()) break;
+    }
+    list.forEach(f => {   // the words go under a fish, and above a ray, which lies on the sand
+      const x = f.x + f.w / 2, y = f.disc ? f.y + 11 : f.y + f.h - tag + 13; fish(f.id, x - f.fw / 2, f.disc ? f.y + tag : f.y, f.fw);
+      c.save(); c.shadowColor = '#04203cdd'; c.shadowBlur = 12; c.shadowOffsetY = 2; text(f.name, x, y, 13, '#fff', {a: 'center', w: f.w}); text(f.len, x, y + 12.5, 11.5, '#d5ebfc', {a: 'center', b: 700}); c.restore();
+    });
   };
 }
 function tankCard(T, M, size) {
@@ -636,7 +643,7 @@ function tankCard(T, M, size) {
   const water = w.last ? {pic: 'water', title: 'Water change', val: w.last.pct + '%', text: `Last done ${w.since ? daysTxt(w.since) + ' ago' : 'today'}. Repeats every ${w.every === 1 ? 'day' : daysTxt(w.every)}.`}
     : !n ? {pic: 'water', title: 'Fresh start', text: 'Clean water and all the room in the world.'}
     : o === null ? {pic: 'space', title: 'Room to grow', text: 'Should be big enough for years to come.'} : o <= 0 ? {pic: 'space', title: 'Tight fit', text: 'Time for a bigger tank.'} : {pic: 'space', title: 'Room to grow', val: monthWords(Math.max(1, o)), text: `Big enough until around ${dateAt(o)}.`};
-  return shareCard({kind: 'tank', big: size && {len: M.tank.l * 2.54, scene: tankScene(M), pill: !n ? 'Ready for fish' : o === null ? 'Room for life' : o <= 0 ? 'Too small already' : w.last ? `Big enough until ${dateAt(o)}` : `${used}% of the room used`}, stage: 'Tank', name: T.name.replace(/ \(sample data\)$/, ''), num, unit: u, strip: `${n ? `${n} fish  \u00b7  ${kinds > 1 ? `${kinds} species` : big.sp.name}` : 'No fish yet'}  \u00b7  ${tkDims(M.tank)}`,
+  return shareCard({kind: 'tank', big: size && {scene: tankScene(M), pill: !n ? 'Ready for fish' : o === null ? 'Room for life' : o <= 0 ? 'Too small already' : w.last ? `Big enough until ${dateAt(o)}` : `${used}% of the room used`}, stage: 'Tank', name: T.name.replace(/ \(sample data\)$/, ''), num, unit: u, strip: `${n ? `${n} fish  \u00b7  ${kinds > 1 ? `${kinds} species` : big.sp.name}` : 'No fish yet'}  \u00b7  ${tkDims(M.tank)}`,
     moves: [n === 1 ? {pic: 'fry', title: 'Home alone', text: `Just ${called(big)}${big.linked ? ', a fish with its own place' : ''}.`} : n ? {pic: 'fry', title: 'Residents', val: `\u00d7 ${n}`, text: joinNames(names.length > 4 ? [...names.slice(0, 3), `${names.length - 3} more`] : names) + '.'} : {pic: 'fry', title: 'Room for rent', text: 'Waiting for its first fish.'}, water],
     stats: [['Room used', !n ? '0%' : used > 100 ? 'over 100%' : used + '%'], ['Water', n && lo <= hi ? span(lo, hi, ' \u00b0C') : '\u2013'], ['Biggest', n ? fl(big.at(0)) : '\u2013']],
     no: 'My tank', rank: M.tank.gal >= 150 ? 2 : M.tank.gal >= 40 ? 1 : 0,
@@ -727,7 +734,7 @@ function flipUnit(k) {
   window.scrollTo(0, y); const b = [...document.querySelectorAll(`.tkunit[data-k="${k}"]`)].find(x => x.getClientRects().length && !x.closest('[inert]')); if (b) b.focus({preventScroll: true});
 }
 const shareBtn = (kind, what, id = '') => `<button type="button" class="sharebtn" onclick="shareIt(this, '${kind}', '${id}')" aria-label="${what}" title="${what}">${SHARE_ART}</button>`;
-let cardSize = localStorage.getItem('fishgrow.card') === 'size';   // every card comes in two kinds: the normal one, and the expanded art one that is true to size
+let cardSize = localStorage.getItem('fishgrow.card') === 'size';   // every card comes in two kinds: the normal one, and the expanded art one, true to size except for a tank
 function cardFor(kind, id) {
   if (kind === 'fish') { const f = curFish(); return {cv: growthCard(f, cardSize), name: f.name + ' growth'}; }
   if (kind === 'breed') { const f = curFemale(); return {cv: breedCard(f, cardSize), name: showsFry(f) ? groupName(f, cardBrood(f)) : f.name + ' breeding'}; }
