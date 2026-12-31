@@ -3067,6 +3067,7 @@ function loadSaved(key, field) {
   return {[field]: good, sel: d && typeof d.sel === 'string' ? d.sel : null, ...(d && d.byHand === true ? {byHand: true} : {})};   // byHand: the tanks are in an order you chose
 }
 DB = loadSaved(KEY, 'fish');
+DB.fish.forEach(f => { if (f.speciesId === 'niger-catfish') f.name = String(f.name).replace(/^Niger catfish(?=$| \d+$)/, 'Ripsaw catfish'); });   // renamed on 2026-12-31: only a name the app gave by itself, never one the person typed
 function addImported(d) {   // returns how many of each were new
   const n = {fish: 0, tanks: 0, females: 0}, fresh = new Set();
   const add = (db, key, x) => { if (db[key].some(y => y.id === x.id)) return false; if (!hasOwn(db[key])) db[key] = []; db[key].push(x); n[key]++; return true; };

@@ -1483,11 +1483,11 @@
 },
 {
   "id": "niger-catfish",
-  "name": "Niger catfish",
+  "name": "Ripsaw catfish",
   "scientific_name": "Oxydoras niger",
   "scientific_aliases": [
     "Pseudodoras niger",
-    "Ripsaw catfish",
+    "Niger catfish",
     "Ripsaw cat",
     "Niger cat",
     "Black doradid",
@@ -1507,7 +1507,7 @@
   "behavior_type": "bottom",
   "growth_speed": "very fast",
   "confidence": "low",
-  "notes": "Also called the ripsaw catfish, after the row of sharp hooks along each side. Often sold at about 10 cm. No growth study was found: the speed is set from keepers, who report about 2.5 cm a month, or 15 cm to 60 cm in about 2 years. One heavily fed fish went from 10 to 71 cm in under 18 months. Seriously Fish thinks it is best left to public aquariums.",
+  "notes": "Named after the row of sharp hooks along each side. Also sold as the niger catfish. Often sold at about 10 cm. No growth study was found: the speed is set from keepers, who report about 2.5 cm a month, or 15 cm to 60 cm in about 2 years. One heavily fed fish went from 10 to 71 cm in under 18 months. Seriously Fish thinks it is best left to public aquariums.",
   "fishbase": {
     "vb_growth": "none",
     "max_length_cm": 100,
