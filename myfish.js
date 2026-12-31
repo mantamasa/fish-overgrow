@@ -248,8 +248,8 @@ function drawHero() {
 }
 // Behind the glass, right to the scale of the fish: a hand (palm 1) or a person (palm 0), and a bit of both in between. x: the middle, px: pixels per cm, y0: the head stays below this.
 function heroWho(box, body) {
-  const W = box.clientWidth, H = box.clientHeight, big = W > 700, b = big ? 70 : 34, t = big ? 34 : 26, f = H - (big ? 64 : 54), svg = box.querySelector('.tmwho');
-  svg.setAttribute('width', W); svg.setAttribute('height', H); svg.innerHTML = `<clipPath id="herowall"><path d="M${b} ${t}H${W - b}V${f}H${b}Z"/></clipPath><g clip-path="url(#herowall)">${body(W, H, t, f)}</g>`;
+  const W = box.clientWidth, H = box.clientHeight, big = W > 700, b = big ? 70 : 34, t = big ? 34 : 26, f = H - (big ? 64 : 54);
+  lkWho(box.querySelector('.lkart'), body(W, H, t, f), [b, t, W - b, f]);
 }
 // The size, small, by the fish: only while you look at another day, like on My tanks. On today it is already on the page.
 function sizeTag(box, s, x, y0, y1, floor) {
@@ -260,7 +260,7 @@ function sizeTag(box, s, x, y0, y1, floor) {
 // A young fish is drawn small, and fills the tank only once it is full grown, so you see it grow when you drag the slider.
 function drawPortrait(f, F, s, Linf) {
   const {sp} = F, look = lookOf(sp, s.cm, f.sex), own = spriteBox(look), cm = drawnCm(look, s.cm), hero = $('hero'), W = hero.clientWidth || 360, H = hero.clientHeight || 372, big = W > 700, foot = H - (big ? 64 : 54), y0 = big ? 100 : 114;
-  const wide = Math.min(W - 24, big ? W * .8 : W, 900), A = Math.min(foot - y0, 380) / 42, part = px => Math.max(0, Math.min(1, (px / A - 1) / .25)), beside = Math.min(10, 3 + cm * .7);   // beside: how far the hand sticks out past the fish, in cm
+  const wide = Math.min(W - 24, big ? W * .8 : W, 900), A = Math.min(foot - y0, 380) / 48, part = px => Math.max(0, Math.min(1, (px / A - 1) / .15)), beside = Math.min(10, 3 + cm * .7);   // beside: how far the hand sticks out past the fish, in cm
   const palm = part(wide / (cm + beside)), room = beside + 12 * (1 - palm), stage = $('h_stage').clientHeight || 190;
   const most = Math.min(wide / (cm + room), 1.4 * Math.min(foot - 30, 380) / 17.5, 760 / cm, stage * own.w / own.h / cm), px = Math.max(36 / cm, Math.min(most, 60 / cm), most * (.36 + .64 * Math.min(1, s.cm / Linf))), w = Math.round(px * cm), all = px * (cm + room), left = (W - all) / 2;
   const cv = $('h_fish'), bmp = fishBitmap(look, w < own.w ? w : own.w);
@@ -290,7 +290,7 @@ let SC = null, scRaf = 0;   // SC: what is on screen (cm: the fish, l w h: the t
 function drawScale(f, F, s, Linf) {
   const {A, sp, G} = F, box = $('hero'); if (!box.clientWidth) return;
   const M = G || tankModel({tank: f.tank, custom: f.custom, fish: [{id: f.id, fishId: f.id}]}), m = s.cm >= Linf && s.m > 0 ? 1200 : Math.max(0, s.m), fits = M.fits(Math.min(m, HORIZON_MONTHS)), up = m && !fits ? tankNeeded(M, m) : null, seen = up || M.tank;   // 1200 months: everybody full grown
-  const fresh = !SC || SC.box !== box, to = {cm: s.cm, l: seen.l, w: seen.w, h: seen.h, in: up ? 1 : 0, palm: seen.l < 32 ? 1 : 0};
+  const fresh = !SC || SC.box !== box, to = {cm: s.cm, l: seen.l, w: seen.w, h: seen.h, in: up ? 1 : 0, palm: handAt(box.clientWidth, box.clientHeight - (box.clientWidth > 700 ? 64 : 54), seen)};
   if (fresh) SC = {box, ...to, x: null, y: null}; Object.assign(SC, {to, f, F, s, sp, Linf, T: M.tank});
   if (fresh || calmMQ.matches) { Object.assign(SC, to, {x: null}); cancelAnimationFrame(scRaf); scRaf = 0; scalePic(); }
   else if (!scRaf) { let last = performance.now(); const step = now => { if (!SC.box.isConnected || !SC.box.clientWidth) { scRaf = 0; SC = null; return; } const dt = Math.min(50, Math.max(0, now - last)); last = now; scRaf = scalePic(dt) ? requestAnimationFrame(step) : 0; }; scRaf = requestAnimationFrame(step); }
@@ -377,7 +377,7 @@ function rtcSwap(x, y) {
 const noLength = () => !($('lg_size') && $('lg_size').value);
 wireSwipe('fishView', {   // in the tank: the next fish, and round again at both ends. The tank stays, the fish and the words about it move
   ready: (v, at) => DB.fish.length > 1 && at.closest('#hero') && noLength(),
-  panes: v => v.querySelectorAll('#hero > :not(.lkart, .tmwho, .scover, .lkarr, .dotsbtn, .tmsl, .sharebtn, .tkunits, .tplay, .tpnote, .tmurk, .twipe)'),
+  panes: v => v.querySelectorAll('#hero > :not(.lkart, .scover, .lkarr, .dotsbtn, .tmsl, .sharebtn, .tkunits, .tplay, .tpnote, .tmurk, .twipe)'),
   step: go => { const n = DB.fish.length; selectFish(DB.fish[(DB.fish.findIndex(x => x.id === DB.sel) + go + n) % n].id); }
 }, {   // anywhere else: the next tab
   ready: v => v.querySelector('.fpane') && noLength(),
@@ -449,13 +449,13 @@ function stepFish(d) {   // the arrows on the tank: the next fish, and round aga
 const fishArrows = () => DB.fish.length < 2 ? '' : `<button type="button" class="lkarr l" onclick="stepFish(-1)" aria-label="Previous fish">${icon('back')}</button><button type="button" class="lkarr r" onclick="stepFish(1)" aria-label="Next fish">${icon('next')}</button>`;
 function fishStage(f, F) {
   const murk = murkLayer(fishTankOf(f)), end = `${isSample(f) ? '' : dotsBtn(`fishDots('${f.id}', this)`, f.name)}${tankUnits()}${fishArrows()}</div>`;
-  if (fishTab === 'tank') return `<div class="lk in scale" id="hero" role="group">${lkArt('look')}<svg class="tmwho" aria-hidden="true"></svg><div class="scover" aria-hidden="true"></div><svg class="sadult" aria-hidden="true" hidden></svg><canvas class="lkf stoday" hidden></canvas><canvas class="lkf sfish bobs"></canvas><span class="tsz bobs" aria-hidden="true" hidden></span>${murk}
+  if (fishTab === 'tank') return `<div class="lk in scale" id="hero" role="group">${lkArt('look')}<div class="scover" aria-hidden="true"></div><svg class="sadult" aria-hidden="true" hidden></svg><canvas class="lkf stoday" hidden></canvas><canvas class="lkf sfish bobs"></canvas><span class="tsz bobs" aria-hidden="true" hidden></span>${murk}
       <div class="lkmon sm"><small id="h_unit"></small><b id="h_age"></b></div><div class="lkpills"><span class="lkpill" id="fk_fit"></span></div><span class="lktag sadult_t" hidden></span><span class="lktag stoday_t" hidden></span><b class="tmtag own sown_t" hidden>${F.link ? esc(F.link.T.name) : 'Its tank'}, ${volTxt(F.A.tank.gal)}</b>${tmSlider('h_sl', 'Drag to see it grow')}${end}<div class="timerow"></div>`;
   if (fishTab === 'growth') return growStage(f, F, murk + end);
   if (fishTab === 'care') { const d = feeding(f), foods = d.care.foods.slice(0, 3), id = lookOf(F.sp, F.now, f.sex), big = document.documentElement.clientWidth > 640, b = spriteBox(id), w = Math.min(big ? 380 : 215, (big ? 210 : 150) * b.w / b.h);
     return `<div class="lk in feedtank" id="hero" role="group" aria-label="${esc(f.name)} at feeding time">${lkArt('look')}${!calmMQ.matches ? '' : [...foods, ...foods, ...foods].slice(0, 7).map((x, i) => `<i class="crumb" style="--x:${[52, 64, 45, 73, 58, 39, 68][i]}%;--y:${[17, 26, 33, 38, 47, 50, 11][i]}%;animation-delay:${-i * .7}s">${pixelPic(FOOD_ART[foodPic(x)])}</i>`).join('')}
       <div class="fishmid low">${lkFish(id, w, 'bobs')}</div>${murk}<div class="lkmon sm"><small>${d.auto ? 'Fed for you' : 'Next feed'}</small><b>${d.next}</b></div><div class="lkpills"><span class="lkpill">${d.rule[0].toUpperCase() + d.rule.slice(1)}</span>${f.lastFed && !d.auto ? `<span class="lkpill b">${d.since === 0 ? 'Fed today' : `Last fed ${d.since === 1 ? 'yesterday' : daysTxt(d.since) + ' ago'}`}</span>` : ''}</div>${end}`; }
-  return `<div class="lk in slid" id="hero" role="group">${lkArt('look')}<svg class="tmwho" aria-hidden="true"></svg><div class="fishmid" id="h_stage"><canvas id="h_fish" class="bobs" aria-hidden="true"></canvas></div>${murk}
+  return `<div class="lk in slid" id="hero" role="group">${lkArt('look')}<div class="fishmid" id="h_stage"><canvas id="h_fish" class="bobs" aria-hidden="true"></canvas></div>${murk}
       <div class="lkmon sm who"><small id="h_unit"></small><b id="h_age"></b></div><div class="lkpills"><span class="lkpill" id="h_like"></span><span class="lkpill b" id="h_pace"></span></div>${playHTML(fishTankOf(f), 1)}${shareBtn('fish', 'Share a growth card')}${tmSlider('h_sl', 'Drag to see it grow')}${end}<div class="timerow"></div>`;
 }
 // Growth: the water line stands for the longest the fish can be in its tank, so you see it come out of the water.

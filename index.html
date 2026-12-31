@@ -1280,7 +1280,7 @@
   .mates { display: flex; align-items: center; gap: 14px; padding: 12px 15px !important; }
   .mates b { display: block; font-size: 1.1rem; line-height: 1.3; } .mates small { color: var(--soft); font-size: .92rem; font-weight: 600; } .mates > div { flex: 1; min-width: 0; } .mpics { flex: none; display: grid; gap: 4px; } .mates .btn { flex: none; }
   .vscurve svg { flex: none; width: 84px; height: auto; }
-  .scsay { margin: 0 4px 14px; } .lk.in > .tmwho { position: absolute; z-index: 0; left: 0; top: 0; pointer-events: none; }
+  .scsay { margin: 0 4px 14px; }
   .scnote { margin: 0 0 12px; padding: 10px 15px; border: 1.5px solid var(--or); border-radius: 16px; font-size: .94rem; } .scnote b { color: var(--ortxt); } .scnote[hidden] { display: none; }
   @media (min-width: 641px) {
     #fishView > .subtabs { position: absolute; z-index: 6; top: 9px; left: 50%; width: min(460px, 44vw); margin: 0; transform: translateX(-50%); box-shadow: none; } #fishView > .subtabs button { min-height: 36px; }
@@ -1410,7 +1410,7 @@
   /* ----- My tanks: the picture to the ruler, and the rows at the bottom ----- */
   .folds { padding: 4px 14px !important; }
   .tsf { position: absolute; } .tsf[hidden] { display: none; }
-  .tmover { position: static; } .tmover > * { position: absolute; pointer-events: none; } .tmwho { inset: 0; z-index: 1; opacity: .5; fill: #8fc6ee; } :root[data-theme="light"] .tmwho { opacity: .62; fill: #d9effd; }
+  .tmover { position: static; } .tmover > * { position: absolute; pointer-events: none; } .tmwho { opacity: .5; fill: #8fc6ee; } :root[data-theme="light"] .tmwho { opacity: .62; fill: #d9effd; }
   .tmdim { inset: 0; z-index: 2; fill: #04101f; opacity: .5; } .tmown { z-index: 3; border: 2.5px solid #eaf6ff; border-radius: 4px; box-shadow: 0 0 0 1px #0a2c5088; } .tmneed { z-index: 3; inset: 3px; border: 2.5px dashed var(--or); border-radius: 13px; }
   .tmtag { z-index: 2100; left: 14px; top: 14px; padding: 2px 9px; border-radius: 99px; background: var(--or); color: var(--orink); font: 800 max(.8rem, var(--sm))/1.5 var(--font); white-space: nowrap; } .tmtag.own { max-width: 260px; overflow: hidden; text-overflow: ellipsis; box-sizing: border-box; top: auto; bottom: 13px; background: #eaf6ff; color: #0a2440; }
   .tkf { padding: 14px 0; border-top: 1px solid var(--line); } .tkf:first-of-type { border-top: 0; padding-top: 2px; } .tkfh { display: flex; align-items: center; gap: 12px; } .tkfh canvas { flex: none; width: 60px; height: auto; image-rendering: pixelated; } .tkfh .spname { flex: 1; min-width: 0; } .tkfh b { display: block; font-size: 1.08rem; line-height: 1.3; } .tkfh small { color: var(--soft); font-size: .9rem; }
@@ -1768,7 +1768,7 @@
   .su-tip { margin: 0; padding: 13px 16px; border-radius: 16px; background: color-mix(in srgb, var(--acc) 13%, transparent); font-size: .98rem; font-weight: 600; line-height: 1.4; }
   .su-go { flex: none; display: grid; grid-template-columns: 1fr auto 1.5fr; align-items: center; gap: 12px; padding: 12px 16px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--hair); } .su-go[hidden] { display: none; } .su-go .btn { min-height: 52px; font-size: 1.05rem; white-space: nowrap; } .su-go.last { grid-template-columns: 1fr; } .su-go.last > span { display: none; } .su-go .btn.primary:disabled { opacity: .45; }
   @media (min-width: 641px) and (min-height: 521px) {
-    #setup { padding: 24px; } .su-dlg { width: min(820px, 100%); height: min(780px, 100%); border: 1px solid var(--line-hi); border-radius: 30px; background: var(--card); overflow: hidden; box-shadow: 0 20px 60px #04203c40; } .su-top { margin: 16px 16px 0; } .su-body { padding: 20px 28px 20px; } .su-body > .tourskip { right: 28px; } .su-go { grid-template-columns: 150px 1fr 210px; padding: 14px 28px 18px; } .su-go > .tourdots { justify-self: center; }
+    #setup { padding: 24px; } .su-dlg { width: min(820px, 100%); height: min(820px, 100%); border: 1px solid var(--line-hi); border-radius: 30px; background: var(--card); overflow: hidden; box-shadow: 0 20px 60px #04203c40; } .su-top { flex-basis: clamp(190px, 32vh, 300px); margin: 16px 16px 0; } .su-tiles:not(.su-specs, .su-bellies) .su-tile > span { height: 26px; } .su-body { padding: 20px 28px 20px; } .su-body > .tourskip { right: 28px; } .su-go { grid-template-columns: 150px 1fr 210px; padding: 14px 28px 18px; } .su-go > .tourdots { justify-self: center; }
     .su-rows { grid-template-columns: 1fr 1fr; } :is(.su-row, .su-tile, .su-e) { background: var(--field); } .su-row:nth-child(5) { grid-column: 1 / -1; } .su-tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); } .su-specs { grid-template-columns: repeat(5, minmax(0, 1fr)); } .su-fish { grid-template-columns: 1fr 1fr; }
   }
   @media (max-height: 520px) { .su-top { display: none; } .su-body { flex: 1; } .su-row { min-height: 60px; } }
@@ -4471,8 +4471,8 @@ function drawHero() {
 }
 // Behind the glass, right to the scale of the fish: a hand (palm 1) or a person (palm 0), and a bit of both in between. x: the middle, px: pixels per cm, y0: the head stays below this.
 function heroWho(box, body) {
-  const W = box.clientWidth, H = box.clientHeight, big = W > 700, b = big ? 70 : 34, t = big ? 34 : 26, f = H - (big ? 64 : 54), svg = box.querySelector('.tmwho');
-  svg.setAttribute('width', W); svg.setAttribute('height', H); svg.innerHTML = `<clipPath id="herowall"><path d="M${b} ${t}H${W - b}V${f}H${b}Z"/></clipPath><g clip-path="url(#herowall)">${body(W, H, t, f)}</g>`;
+  const W = box.clientWidth, H = box.clientHeight, big = W > 700, b = big ? 70 : 34, t = big ? 34 : 26, f = H - (big ? 64 : 54);
+  lkWho(box.querySelector('.lkart'), body(W, H, t, f), [b, t, W - b, f]);
 }
 // The size, small, by the fish: only while you look at another day, like on My tanks. On today it is already on the page.
 function sizeTag(box, s, x, y0, y1, floor) {
@@ -4483,7 +4483,7 @@ function sizeTag(box, s, x, y0, y1, floor) {
 // A young fish is drawn small, and fills the tank only once it is full grown, so you see it grow when you drag the slider.
 function drawPortrait(f, F, s, Linf) {
   const {sp} = F, look = lookOf(sp, s.cm, f.sex), own = spriteBox(look), cm = drawnCm(look, s.cm), hero = $('hero'), W = hero.clientWidth || 360, H = hero.clientHeight || 372, big = W > 700, foot = H - (big ? 64 : 54), y0 = big ? 100 : 114;
-  const wide = Math.min(W - 24, big ? W * .8 : W, 900), A = Math.min(foot - y0, 380) / 42, part = px => Math.max(0, Math.min(1, (px / A - 1) / .25)), beside = Math.min(10, 3 + cm * .7);   // beside: how far the hand sticks out past the fish, in cm
+  const wide = Math.min(W - 24, big ? W * .8 : W, 900), A = Math.min(foot - y0, 380) / 48, part = px => Math.max(0, Math.min(1, (px / A - 1) / .15)), beside = Math.min(10, 3 + cm * .7);   // beside: how far the hand sticks out past the fish, in cm
   const palm = part(wide / (cm + beside)), room = beside + 12 * (1 - palm), stage = $('h_stage').clientHeight || 190;
   const most = Math.min(wide / (cm + room), 1.4 * Math.min(foot - 30, 380) / 17.5, 760 / cm, stage * own.w / own.h / cm), px = Math.max(36 / cm, Math.min(most, 60 / cm), most * (.36 + .64 * Math.min(1, s.cm / Linf))), w = Math.round(px * cm), all = px * (cm + room), left = (W - all) / 2;
   const cv = $('h_fish'), bmp = fishBitmap(look, w < own.w ? w : own.w);
@@ -4513,7 +4513,7 @@ let SC = null, scRaf = 0;   // SC: what is on screen (cm: the fish, l w h: the t
 function drawScale(f, F, s, Linf) {
   const {A, sp, G} = F, box = $('hero'); if (!box.clientWidth) return;
   const M = G || tankModel({tank: f.tank, custom: f.custom, fish: [{id: f.id, fishId: f.id}]}), m = s.cm >= Linf && s.m > 0 ? 1200 : Math.max(0, s.m), fits = M.fits(Math.min(m, HORIZON_MONTHS)), up = m && !fits ? tankNeeded(M, m) : null, seen = up || M.tank;   // 1200 months: everybody full grown
-  const fresh = !SC || SC.box !== box, to = {cm: s.cm, l: seen.l, w: seen.w, h: seen.h, in: up ? 1 : 0, palm: seen.l < 32 ? 1 : 0};
+  const fresh = !SC || SC.box !== box, to = {cm: s.cm, l: seen.l, w: seen.w, h: seen.h, in: up ? 1 : 0, palm: handAt(box.clientWidth, box.clientHeight - (box.clientWidth > 700 ? 64 : 54), seen)};
   if (fresh) SC = {box, ...to, x: null, y: null}; Object.assign(SC, {to, f, F, s, sp, Linf, T: M.tank});
   if (fresh || calmMQ.matches) { Object.assign(SC, to, {x: null}); cancelAnimationFrame(scRaf); scRaf = 0; scalePic(); }
   else if (!scRaf) { let last = performance.now(); const step = now => { if (!SC.box.isConnected || !SC.box.clientWidth) { scRaf = 0; SC = null; return; } const dt = Math.min(50, Math.max(0, now - last)); last = now; scRaf = scalePic(dt) ? requestAnimationFrame(step) : 0; }; scRaf = requestAnimationFrame(step); }
@@ -4600,7 +4600,7 @@ function rtcSwap(x, y) {
 const noLength = () => !($('lg_size') && $('lg_size').value);
 wireSwipe('fishView', {   // in the tank: the next fish, and round again at both ends. The tank stays, the fish and the words about it move
   ready: (v, at) => DB.fish.length > 1 && at.closest('#hero') && noLength(),
-  panes: v => v.querySelectorAll('#hero > :not(.lkart, .tmwho, .scover, .lkarr, .dotsbtn, .tmsl, .sharebtn, .tkunits, .tplay, .tpnote, .tmurk, .twipe)'),
+  panes: v => v.querySelectorAll('#hero > :not(.lkart, .scover, .lkarr, .dotsbtn, .tmsl, .sharebtn, .tkunits, .tplay, .tpnote, .tmurk, .twipe)'),
   step: go => { const n = DB.fish.length; selectFish(DB.fish[(DB.fish.findIndex(x => x.id === DB.sel) + go + n) % n].id); }
 }, {   // anywhere else: the next tab
   ready: v => v.querySelector('.fpane') && noLength(),
@@ -4672,13 +4672,13 @@ function stepFish(d) {   // the arrows on the tank: the next fish, and round aga
 const fishArrows = () => DB.fish.length < 2 ? '' : `<button type="button" class="lkarr l" onclick="stepFish(-1)" aria-label="Previous fish">${icon('back')}</button><button type="button" class="lkarr r" onclick="stepFish(1)" aria-label="Next fish">${icon('next')}</button>`;
 function fishStage(f, F) {
   const murk = murkLayer(fishTankOf(f)), end = `${isSample(f) ? '' : dotsBtn(`fishDots('${f.id}', this)`, f.name)}${tankUnits()}${fishArrows()}</div>`;
-  if (fishTab === 'tank') return `<div class="lk in scale" id="hero" role="group">${lkArt('look')}<svg class="tmwho" aria-hidden="true"></svg><div class="scover" aria-hidden="true"></div><svg class="sadult" aria-hidden="true" hidden></svg><canvas class="lkf stoday" hidden></canvas><canvas class="lkf sfish bobs"></canvas><span class="tsz bobs" aria-hidden="true" hidden></span>${murk}
+  if (fishTab === 'tank') return `<div class="lk in scale" id="hero" role="group">${lkArt('look')}<div class="scover" aria-hidden="true"></div><svg class="sadult" aria-hidden="true" hidden></svg><canvas class="lkf stoday" hidden></canvas><canvas class="lkf sfish bobs"></canvas><span class="tsz bobs" aria-hidden="true" hidden></span>${murk}
       <div class="lkmon sm"><small id="h_unit"></small><b id="h_age"></b></div><div class="lkpills"><span class="lkpill" id="fk_fit"></span></div><span class="lktag sadult_t" hidden></span><span class="lktag stoday_t" hidden></span><b class="tmtag own sown_t" hidden>${F.link ? esc(F.link.T.name) : 'Its tank'}, ${volTxt(F.A.tank.gal)}</b>${tmSlider('h_sl', 'Drag to see it grow')}${end}<div class="timerow"></div>`;
   if (fishTab === 'growth') return growStage(f, F, murk + end);
   if (fishTab === 'care') { const d = feeding(f), foods = d.care.foods.slice(0, 3), id = lookOf(F.sp, F.now, f.sex), big = document.documentElement.clientWidth > 640, b = spriteBox(id), w = Math.min(big ? 380 : 215, (big ? 210 : 150) * b.w / b.h);
     return `<div class="lk in feedtank" id="hero" role="group" aria-label="${esc(f.name)} at feeding time">${lkArt('look')}${!calmMQ.matches ? '' : [...foods, ...foods, ...foods].slice(0, 7).map((x, i) => `<i class="crumb" style="--x:${[52, 64, 45, 73, 58, 39, 68][i]}%;--y:${[17, 26, 33, 38, 47, 50, 11][i]}%;animation-delay:${-i * .7}s">${pixelPic(FOOD_ART[foodPic(x)])}</i>`).join('')}
       <div class="fishmid low">${lkFish(id, w, 'bobs')}</div>${murk}<div class="lkmon sm"><small>${d.auto ? 'Fed for you' : 'Next feed'}</small><b>${d.next}</b></div><div class="lkpills"><span class="lkpill">${d.rule[0].toUpperCase() + d.rule.slice(1)}</span>${f.lastFed && !d.auto ? `<span class="lkpill b">${d.since === 0 ? 'Fed today' : `Last fed ${d.since === 1 ? 'yesterday' : daysTxt(d.since) + ' ago'}`}</span>` : ''}</div>${end}`; }
-  return `<div class="lk in slid" id="hero" role="group">${lkArt('look')}<svg class="tmwho" aria-hidden="true"></svg><div class="fishmid" id="h_stage"><canvas id="h_fish" class="bobs" aria-hidden="true"></canvas></div>${murk}
+  return `<div class="lk in slid" id="hero" role="group">${lkArt('look')}<div class="fishmid" id="h_stage"><canvas id="h_fish" class="bobs" aria-hidden="true"></canvas></div>${murk}
       <div class="lkmon sm who"><small id="h_unit"></small><b id="h_age"></b></div><div class="lkpills"><span class="lkpill" id="h_like"></span><span class="lkpill b" id="h_pace"></span></div>${playHTML(fishTankOf(f), 1)}${shareBtn('fish', 'Share a growth card')}${tmSlider('h_sl', 'Drag to see it grow')}${end}<div class="timerow"></div>`;
 }
 // Growth: the water line stands for the longest the fish can be in its tank, so you see it come out of the water.
@@ -5834,7 +5834,7 @@ function lkSurface(w, y, deep = 13) {   // the water's top, seen from a little a
 const LK = {
   // open glass tank under the hanging lamp. data-deep: how much more sand there is below the floor, for the slider on My tanks
   lamp(W, H, {deep = 0, rays}) {
-    H -= +deep; return `<rect class="lkw" y="25" width="${W}" height="${H - 25}"/>${lkPlants(W, H - 9, 5)}${lkGravel(0, W, H, 20)}${+deep ? lkBed(W, H, +deep) : ''}${lkRock(W > 700 ? W * .165 : 78, H - 12)}${W > 700 ? lkRock(W * .74, H - 10) + lkRock(W * .765, H - 5, 6) : ''}${rays ? lkSurface(W, 27) + lkRays(rays) : lkBeams(0, 25, W, H - 25) + lkSurface(W, 27)}
+    H -= +deep; return `<rect class="lkw" y="25" width="${W}" height="${H - 25}"/><g class="tmwho"></g>${lkPlants(W, H - 9, 5)}${lkGravel(0, W, H, 20)}${+deep ? lkBed(W, H, +deep) : ''}${lkRock(W > 700 ? W * .165 : 78, H - 12)}${W > 700 ? lkRock(W * .74, H - 10) + lkRock(W * .765, H - 5, 6) : ''}${rays ? lkSurface(W, 27) + lkRays(rays) : lkBeams(0, 25, W, H - 25) + lkSurface(W, 27)}
       ${lkBubbles(W > 700 ? [[W * .19, H * .45, 7], [W * .2, H * .38, 4], [W * .75, H * .25, 8], [W * .87, H * .55, 6]] : [[48, H * .37, 5], [56, H * .32, 3], [W - 30, H * .25, 7], [W - 44, H * .19, 4]])}${rays ? '' : lkShine(W, H)}`;
   },
   // looking in: the back wall, both side walls and the sand running towards you. data-air: where the water line is, on Growth
@@ -5846,7 +5846,7 @@ const LK = {
       <radialGradient id="${id}d" cx=".5" cy=".2" r=".9"><stop offset="0" class="lkwc"/><stop offset=".45" class="lkwd"/><stop offset="1" class="lkwe"/></radialGradient></defs>
       <rect x="${b}" y="${t}" width="${W - 2 * b}" height="${f - t}" fill="url(#${id}d)"/><path d="M0 0L${b} ${t}V${f}L0 ${H}Z" fill="url(#${id}a)"/><path d="M${W} 0L${W - b} ${t}V${f}L${W} ${H}Z" fill="url(#${id}b)"/>
       ${off ? `<path d="M0 0H${W}L${W - b} ${t}H${b}Z" fill="#6d7f92" opacity=".5"/>` : air ? '' : `<path d="M0 0H${W}L${W - b} ${t}H${b}Z" fill="url(#${id}c)"/><path d="M${W * .15} 11h70M${W * .44} 7h90M${W * .74} 15h44M${W * .26} 19h60" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".55"/>`}
-      <path d="M${b} ${t}V${f}H${W - b}V${t}Z" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1.5"/>
+      <path d="M${b} ${t}V${f}H${W - b}V${t}Z" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1.5"/><g class="tmwho"></g>
       ${off ? '' : rays ? lkRays({...rays, to: f + 8}) : lkBeams(b, Math.max(t, y0), W - 2 * b, f - Math.max(t, y0), .9)}<g transform="translate(${b} 0)">${lkPlants(W - 2 * b, f, 4, .7)}</g>
       <g shape-rendering="crispEdges">${d.map((row, j) => `<g opacity="${(.55 + .45 * j * k / fl).toFixed(2)}">${row.map((p, i) => `<path class="gv${i}" d="${p}"/>`).join('')}</g>`).join('')}</g>
       ${lkRock(big ? W * .19 : W * .36, f + 26)}${big ? lkRock(W * .655, f + 22) + lkRock(W * .69, f + 32, 6) : ''}${lkPlants(W, H - 14, 6)}
@@ -5859,7 +5859,15 @@ function lkDraw(a, W = a.clientWidth, H = a.clientHeight) {
   if (!W || !H) return;
   const key = [W, H, a.dataset.k, a.dataset.air, a.dataset.deep, a.dataset.off].join(); if (a._key === key) return; a._key = key;
   const z = +a.dataset.z || 1, w = W / z, h = H / z;   // data-z: smaller plants and stones, for a small picture
-  a.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${w} ${h}">${LK[a.dataset.k](w, h, a.dataset)}</svg>`;
+  a.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${w} ${h}">${LK[a.dataset.k](w, h, a.dataset)}</svg>`; if (a._who) a.querySelector('.tmwho').innerHTML = a._who;
+}
+// Who looks in from behind (the person or the hand) is part of the picture: in front of the back wall, and behind the light, the plants, the stones and the sand. [x0, y0, x1, y1]: what you can see through
+function lkWho(a, who, [x0, y0, x1, y1], box = a) {
+  if (!a) return; const id = a._whoId || (a._whoId = 'lkh' + ++lkUid), g = a.querySelector('.tmwho');
+  a._who = who && `<clipPath id="${id}"><path d="M${x0} ${y0}H${x1}V${y1}H${x0}Z"/></clipPath><g transform="translate(${box.offsetLeft - a.offsetLeft} ${box.offsetTop - a.offsetTop})"><g clip-path="url(#${id})">${who}</g></g>`; if (g) g.innerHTML = a._who;
+}
+function lkFloor(box) {   // where the back of the sand starts, measured in the box
+  const a = box.parentElement.querySelector('.lkart'), look = a && a.dataset.k === 'look'; return (a ? a.offsetTop + a.clientHeight - (+a.dataset.deep || 0) - box.offsetTop : box.clientHeight) - (look ? a.clientWidth > 700 ? 64 : 54 : 20);
 }
 const lkSeen = new ResizeObserver(list => list.forEach(e => { if (e.target.isConnected) lkDraw(e.target); else lkSeen.unobserve(e.target); }));
 function lkPaint(root) { [...root.querySelectorAll('.lkart')].map(a => [a, a.clientWidth, a.clientHeight]).forEach(([a, W, H]) => { lkDraw(a, W, H); if (!a._on) { a._on = 1; lkSeen.observe(a); } }); lkFishes(root); }
@@ -6607,27 +6615,25 @@ function tankNeeded(M, m) {
   const up = Math.min(Math.cbrt(short), Math.max(1, 48 / T.h)), out = Math.sqrt(short / up);   // no higher than 122 cm: you have to reach the bottom
   return {l: l * out, w: w * out, h: T.h * up};
 }
-// Behind the glass of that tank: a 170 cm person looking in, or a hand if the tank is small. Both are to scale, except that the person stops growing in a short tank.
+// Behind the glass of that tank: a 170 cm person looking in, both arms in the picture, or a hand if there is only room for a face. Both are to scale.
 // Once the fish need more, the picture is the tank they need, and their own is the white box in it.
 const PERSON_PATH = 'M-12.500 -157A12.500 12.500 0 1 0 12.500 -157A12.500 12.500 0 1 0 -12.500 -157ZM-17 -141H17A14 14 0 0 1 31 -127V-83A5 5 0 0 1 21 -83V-127H16.500V-5A6.500 6.500 0 0 1 2.200 -5V-76H-2.200V-5A6.500 6.500 0 0 1 -16.500 -5V-127H-21V-83A5 5 0 0 1 -31 -83V-127A14 14 0 0 1 -17 -141Z';
 function personAt(W, H, tank) {   // where that person stands: the middle, the top of the head, and pixels per cm
-  const cm = tank.l * 2.54, t = W > 700 ? 34 : 26, f = H - 20, part = (a, z) => Math.max(0, Math.min(1, (cm - a) / (z - a))), u = Math.min(W / cm * .92, (f - t) / 108);
-  return {x: W * (.7 + .055 * part(130, 230)), y: Math.max(f - (87 + 24 * part(220, 300)) * u, t + 13 * u + 16) - 12.5 * u, u};
+  const cm = tank.l * 2.54, big = W > 700, t = big ? 34 : 26, f = H - 20, part = (a, z) => Math.max(0, Math.min(1, (cm - a) / (z - a))), u = Math.min(W / cm * .92, (f - t) / 42);
+  return {x: Math.min(W * (.7 + .055 * part(130, 230)), W - (big ? 70 : 34) - 31 * u - 4), y: Math.max(f - (99.5 + 24 * part(220, 300)) * u, t + 8), u};
 }
+const handAt = (W, f, tank) => tank.l < 32 || (f - (W > 700 ? 34 : 26) - 8) / (W / (tank.l * 2.54) * .92) < 58 ? 1 : 0;   // the hand, if you would see less than 58 cm of the person
 // The person, or the hand (palm: 1 shows the hand, 0 the person, and in between a bit of both). f: where they end, x: the middle, if it is not the usual place.
 function whoLooks(W, f, tank, palm, x) {
   const t = W > 700 ? 34 : 26, px = W / (tank.l * 2.54) * .92; let who = '';
-  if (palm) { const [vx, vy, , vh] = SCALE_REF.hand.vb, k = Math.min(px * 19, (f - t) * .9) / vh; who += `<path opacity="${palm.toFixed(2)}" transform="translate(${x || W * .7} ${t + (f - t - vh * k) * .6}) scale(${k}) translate(${-vx - 92} ${-vy})" d="${HAND_PATH}"/>`; }
+  if (palm) { const [vx, vy, , vh] = SCALE_REF.hand.vb, k = Math.min(px * 19, (f - t) * 1.35) / vh; who += `<path opacity="${palm.toFixed(2)}" transform="translate(${x || W * .7} ${t + Math.max(8, (f - t - vh * k) * .6)}) scale(${k}) translate(${-vx - 92} ${-vy})" d="${HAND_PATH}"/>`; }
   if (palm < 1) { const p = personAt(W, f + 20, tank); who += `<path opacity="${(1 - palm).toFixed(2)}" transform="translate(${x || p.x} ${p.y + 169.5 * p.u}) scale(${p.u})" d="${PERSON_PATH}"/>`; }
   return who;
 }
 function tankLookIn(box, own, up, say, palm, tag = 'Your tank') {
   const W = box.clientWidth, H = box.clientHeight, over = box.querySelector('.tmover'); if (!W) return;
-  const big = W > 700, b = big ? 70 : 34, t = big ? 34 : 26, who = whoLooks(W, H - 20, up || own, palm);
-  // the sand is in front of them: cut along its uneven top, so the legs go down behind it
-  const uid = box.dataset.u, art = box.parentElement.querySelector('.lkart'), off = art ? box.offsetLeft - art.offsetLeft : 0; let sand = '';
-  for (let x = Math.floor((off + W - b) / 5) * 5; x > off + b - 5; x -= 5) sand += `V${H - lkSandTop(x, 20)}H${Math.max(b, x - off)}`;
-  let h = `<svg class="tmwho" width="${W}" height="${H}"><clipPath id="tmwall${uid}"><path d="M${b} ${t}H${W - b}${sand}Z"/></clipPath><g clip-path="url(#tmwall${uid})">${who}</g></svg>`;
+  const big = W > 700, b = big ? 70 : 34, t = big ? 34 : 26, f = lkFloor(box), who = whoLooks(W, f, up || own, palm);
+  const art = box.parentElement.querySelector('.lkart'); lkWho(art, who, [b, t, W - b, f + (art && art.dataset.k === 'lamp' ? 9 : 0)], box); let h = '';
   if (up) {
     const o = ownBox(own, up, W, H);
     if (!o.same) h += `<svg class="tmdim" width="${W}" height="${H}"><path fill-rule="evenodd" d="M0 0H${W}V${H}H0ZM${o.x} ${o.y}h${o.w}v${o.h}h${-o.w}Z"/></svg><i class="tmown" style="left:${o.x}px;top:${o.y}px;width:${o.w}px;height:${o.h - 5}px"></i><b class="tmtag own" style="${o.h >= 66 ? `left:${o.x + 9}px` : big ? `left:auto;right:${W - o.x + 8}px` : `left:${o.x + o.w + 8}px`}">${tag}</b>`;
@@ -7968,7 +7974,7 @@ function growOn(M, T) {
 const tmBar = () => $(curTab === 'buy' ? 'br_sl' : 'tm_sl');
 let TMW = null, tmM = 0;   // the tank in view as tankModel gives it; months ahead on the slider, 0 is today
 let tmAt = 0, tmTo = 0, tmIn = 0, tmRaf = 0, tmPalm = 0, tmAuto = 0;   // tmAt: the month on screen, a moment behind the slider. tmIn: 0 shows their own tank, 1 the one they need. tmPalm: 1 shows the hand, 0 the person
-const palmFor = (M, m) => (m && tankNeeded(M, m) || M.tank).l < 32 ? 1 : 0;
+const palmFor = (M, m, slide = tmSlide()) => { const T = m && tankNeeded(M, m) || M.tank, b = slide && slide.querySelector('.tmbox'); return b && b.clientWidth ? handAt(b.clientWidth, lkFloor(b), T) : T.l < 32 ? 1 : 0; };
 const tmSlide = () => { if (curTab === 'buy') return $('buySlide'); const i = homeList.findIndex(x => x.G === TMW), t = $('homeTanks'); return i < 0 || !t ? null : t.children[i]; };   // the slide of the tank the slider is for
 // The pill is as wide as the tank, so a thumb often lands on it just to scroll the page. Only a tap or a move sideways counts; a browser's own slider would jump there at once.
 const tmWire = () => pillWire(tmBar(), tmRefresh, tmStop);
@@ -8028,13 +8034,13 @@ function tmCorner(slide) {   // where the tank's name is, so the fish keep off i
   slide._at = new Map(); slide._name = [when.offsetLeft + Math.min(w, when.clientWidth) + 12, when.offsetTop + when.offsetHeight + 2];
 }
 function tmFirst(slide, M) {   // a tank as it is today
-  tmCorner(slide); tmDraw(slide, M, 0, 0, palmFor(M, 0));
+  tmCorner(slide); tmDraw(slide, M, 0, 0, palmFor(M, 0, slide));
 }
 function tmReset() {   // back to today
   if (curTab === 'buy') { tmStop(); if (TMW) tmRefresh(true); return; }   // there it only comes to rest
   tmStop(); cancelAnimationFrame(tmRaf); tmRaf = 0; const was = tmM || tmAt || tmIn, sl = $('tm_sl'), slide = TMW && tmSlide(); tmM = tmTo = tmAt = tmIn = 0;
   if (!was || !sl || !slide) return;
-  sl.value = 0; tmWords(); if (slide.clientWidth) tmDraw(slide, TMW, 0, 0, tmPalm = palmFor(TMW, 0));
+  sl.value = 0; tmWords(); if (slide.clientWidth) tmDraw(slide, TMW, 0, 0, tmPalm = palmFor(TMW, 0, slide));
 }
 // The picture follows the slider a moment behind it. Fish, tank and person all come from the one month on screen, so they always change size together.
 function tmGlide() {
@@ -8832,13 +8838,13 @@ function suTank() {
   const ok = suTankOk(), tank = ok && tankFor(su.tank), draft = su.edit && su.step === 'fish', list = !draft ? su.fish : su.at < 0 ? [...su.fish, su.edit] : su.fish.map((f, i) => i === su.at ? su.edit : f), lab = el.querySelector('.dylab');
   const T = su.T || ok && {id: 'su', name: suName(), ...su.tank, fish: list.map((f, i) => ({id: 'su' + i, speciesId: f.sp.id, added: todayISO(), startCm: f.cm, count: f.n}))}, x = T && {T, M: tankModel(T)};
   lab.children[0].textContent = su.path === 'get' ? list[0].sp.name : su.step === 'size' ? 'Your tank' : suName(); lab.children[1].textContent = !ok ? 'Pick a size below' : su.path !== 'get' && list.length ? daySay(x) : `${volTxt(tank.gal)}, ${tkDims(tank)}`;
-  const W = box.clientWidth, over = box.querySelector('.tmover'); if (!W) return; over.replaceChildren(); if (tank) tankLookIn(box, tank, null, '', tank.l < 32 ? 1 : 0);
+  const W = box.clientWidth, over = box.querySelector('.tmover'); if (!W) return; over.replaceChildren(); const f = lkFloor(box), hand = tank && handAt(W, f, tank); lkWho(el.querySelector('.lkart'), '', [0, 0, 0, 0]); if (tank) tankLookIn(box, tank, null, '', hand);
   const see = tank || LADDER[4], px = W / (see.l * 2.54), low = Math.min(...list.map(f => f.cm)) * px, k = list.length ? Math.max(1, 32 / low) : 1;   // true to the tank, but never too small to see
-  tankToScale(box, {...see, l: see.l / k}, list.map(f => ({sp: f.sp, Lcm: f.cm, n: f.n})), null, {name: [lab.offsetLeft + lab.offsetWidth + 10, lab.offsetTop + lab.offsetHeight + 2], head: false}, null);
+  tankToScale(box, {...see, l: see.l / k}, list.map(f => ({sp: f.sp, Lcm: f.cm, n: f.n})), null, {name: [lab.offsetLeft + lab.offsetWidth + 10, lab.offsetTop + lab.offsetHeight + 2], head: tank && !hand && personAt(W, f + 20, tank)}, null);
 }
 function suPond(el, box) {   // breeding: the pair, then her, or the fry
   const B = su.breed, W = box.clientWidth, H = box.clientHeight, lab = su.el.querySelector('.su-tank .dylab'), fry = B && B.kind === 'fry' && (su.step === 'fry' || su.step === 'done'), her = B && B.kind === 'mum' && (su.step === 'mum' || su.step === 'done'); if (!W) return;
-  box.querySelectorAll('.tsf').forEach(c => { c.hidden = true; }); box.querySelector('.tmover').replaceChildren();
+  box.querySelectorAll('.tsf').forEach(c => { c.hidden = true; }); box.querySelector('.tmover').replaceChildren(); lkWho(su.el.querySelector('.su-tank .lkart'), '', [0, 0, 0, 0]);
   lab.children[0].textContent = !B ? 'Breeding' : fry || her ? B.name.trim() || suBreedName(B.sp) + (fry ? ' fry' : '') : suBreedName(B.sp); lab.children[1].textContent = !B ? 'Pick your fish below' : fry ? (B.age >= 0 ? `${ageWords(Math.round(B.age * B.ageu))} old` : '') : `Grows to about ${plain(fl(B.sp.adult_cm))}`;
   const top = 64, room = H - top - 34, big = Math.min(W * .5, 240); if (!B) { el.replaceChildren(); return; }
   if (fry) { const f = suFry(), m = B.age >= 0 ? fryModel(f, f.births[0]) : null; el.innerHTML = m ? `<div style="left:14px;top:${top}px">${frySpread(Math.min(14, drawnCount(f.births[0])), [fryPic(f, m)], (fryGrow(m) || 34) * 1.15, W - 28, room, [])}</div>` : ''; }

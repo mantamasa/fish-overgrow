@@ -3122,27 +3122,25 @@ function tankNeeded(M, m) {
   const up = Math.min(Math.cbrt(short), Math.max(1, 48 / T.h)), out = Math.sqrt(short / up);   // no higher than 122 cm: you have to reach the bottom
   return {l: l * out, w: w * out, h: T.h * up};
 }
-// Behind the glass of that tank: a 170 cm person looking in, or a hand if the tank is small. Both are to scale, except that the person stops growing in a short tank.
+// Behind the glass of that tank: a 170 cm person looking in, both arms in the picture, or a hand if there is only room for a face. Both are to scale.
 // Once the fish need more, the picture is the tank they need, and their own is the white box in it.
 const PERSON_PATH = 'M-12.500 -157A12.500 12.500 0 1 0 12.500 -157A12.500 12.500 0 1 0 -12.500 -157ZM-17 -141H17A14 14 0 0 1 31 -127V-83A5 5 0 0 1 21 -83V-127H16.500V-5A6.500 6.500 0 0 1 2.200 -5V-76H-2.200V-5A6.500 6.500 0 0 1 -16.500 -5V-127H-21V-83A5 5 0 0 1 -31 -83V-127A14 14 0 0 1 -17 -141Z';
 function personAt(W, H, tank) {   // where that person stands: the middle, the top of the head, and pixels per cm
-  const cm = tank.l * 2.54, t = W > 700 ? 34 : 26, f = H - 20, part = (a, z) => Math.max(0, Math.min(1, (cm - a) / (z - a))), u = Math.min(W / cm * .92, (f - t) / 108);
-  return {x: W * (.7 + .055 * part(130, 230)), y: Math.max(f - (87 + 24 * part(220, 300)) * u, t + 13 * u + 16) - 12.5 * u, u};
+  const cm = tank.l * 2.54, big = W > 700, t = big ? 34 : 26, f = H - 20, part = (a, z) => Math.max(0, Math.min(1, (cm - a) / (z - a))), u = Math.min(W / cm * .92, (f - t) / 42);
+  return {x: Math.min(W * (.7 + .055 * part(130, 230)), W - (big ? 70 : 34) - 31 * u - 4), y: Math.max(f - (99.5 + 24 * part(220, 300)) * u, t + 8), u};
 }
+const handAt = (W, f, tank) => tank.l < 32 || (f - (W > 700 ? 34 : 26) - 8) / (W / (tank.l * 2.54) * .92) < 58 ? 1 : 0;   // the hand, if you would see less than 58 cm of the person
 // The person, or the hand (palm: 1 shows the hand, 0 the person, and in between a bit of both). f: where they end, x: the middle, if it is not the usual place.
 function whoLooks(W, f, tank, palm, x) {
   const t = W > 700 ? 34 : 26, px = W / (tank.l * 2.54) * .92; let who = '';
-  if (palm) { const [vx, vy, , vh] = SCALE_REF.hand.vb, k = Math.min(px * 19, (f - t) * .9) / vh; who += `<path opacity="${palm.toFixed(2)}" transform="translate(${x || W * .7} ${t + (f - t - vh * k) * .6}) scale(${k}) translate(${-vx - 92} ${-vy})" d="${HAND_PATH}"/>`; }
+  if (palm) { const [vx, vy, , vh] = SCALE_REF.hand.vb, k = Math.min(px * 19, (f - t) * 1.35) / vh; who += `<path opacity="${palm.toFixed(2)}" transform="translate(${x || W * .7} ${t + Math.max(8, (f - t - vh * k) * .6)}) scale(${k}) translate(${-vx - 92} ${-vy})" d="${HAND_PATH}"/>`; }
   if (palm < 1) { const p = personAt(W, f + 20, tank); who += `<path opacity="${(1 - palm).toFixed(2)}" transform="translate(${x || p.x} ${p.y + 169.5 * p.u}) scale(${p.u})" d="${PERSON_PATH}"/>`; }
   return who;
 }
 function tankLookIn(box, own, up, say, palm, tag = 'Your tank') {
   const W = box.clientWidth, H = box.clientHeight, over = box.querySelector('.tmover'); if (!W) return;
-  const big = W > 700, b = big ? 70 : 34, t = big ? 34 : 26, who = whoLooks(W, H - 20, up || own, palm);
-  // the sand is in front of them: cut along its uneven top, so the legs go down behind it
-  const uid = box.dataset.u, art = box.parentElement.querySelector('.lkart'), off = art ? box.offsetLeft - art.offsetLeft : 0; let sand = '';
-  for (let x = Math.floor((off + W - b) / 5) * 5; x > off + b - 5; x -= 5) sand += `V${H - lkSandTop(x, 20)}H${Math.max(b, x - off)}`;
-  let h = `<svg class="tmwho" width="${W}" height="${H}"><clipPath id="tmwall${uid}"><path d="M${b} ${t}H${W - b}${sand}Z"/></clipPath><g clip-path="url(#tmwall${uid})">${who}</g></svg>`;
+  const big = W > 700, b = big ? 70 : 34, t = big ? 34 : 26, f = lkFloor(box), who = whoLooks(W, f, up || own, palm);
+  const art = box.parentElement.querySelector('.lkart'); lkWho(art, who, [b, t, W - b, f + (art && art.dataset.k === 'lamp' ? 9 : 0)], box); let h = '';
   if (up) {
     const o = ownBox(own, up, W, H);
     if (!o.same) h += `<svg class="tmdim" width="${W}" height="${H}"><path fill-rule="evenodd" d="M0 0H${W}V${H}H0ZM${o.x} ${o.y}h${o.w}v${o.h}h${-o.w}Z"/></svg><i class="tmown" style="left:${o.x}px;top:${o.y}px;width:${o.w}px;height:${o.h - 5}px"></i><b class="tmtag own" style="${o.h >= 66 ? `left:${o.x + 9}px` : big ? `left:auto;right:${W - o.x + 8}px` : `left:${o.x + o.w + 8}px`}">${tag}</b>`;

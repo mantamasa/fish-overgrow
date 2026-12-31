@@ -65,7 +65,7 @@ function lkSurface(w, y, deep = 13) {   // the water's top, seen from a little a
 const LK = {
   // open glass tank under the hanging lamp. data-deep: how much more sand there is below the floor, for the slider on My tanks
   lamp(W, H, {deep = 0, rays}) {
-    H -= +deep; return `<rect class="lkw" y="25" width="${W}" height="${H - 25}"/>${lkPlants(W, H - 9, 5)}${lkGravel(0, W, H, 20)}${+deep ? lkBed(W, H, +deep) : ''}${lkRock(W > 700 ? W * .165 : 78, H - 12)}${W > 700 ? lkRock(W * .74, H - 10) + lkRock(W * .765, H - 5, 6) : ''}${rays ? lkSurface(W, 27) + lkRays(rays) : lkBeams(0, 25, W, H - 25) + lkSurface(W, 27)}
+    H -= +deep; return `<rect class="lkw" y="25" width="${W}" height="${H - 25}"/><g class="tmwho"></g>${lkPlants(W, H - 9, 5)}${lkGravel(0, W, H, 20)}${+deep ? lkBed(W, H, +deep) : ''}${lkRock(W > 700 ? W * .165 : 78, H - 12)}${W > 700 ? lkRock(W * .74, H - 10) + lkRock(W * .765, H - 5, 6) : ''}${rays ? lkSurface(W, 27) + lkRays(rays) : lkBeams(0, 25, W, H - 25) + lkSurface(W, 27)}
       ${lkBubbles(W > 700 ? [[W * .19, H * .45, 7], [W * .2, H * .38, 4], [W * .75, H * .25, 8], [W * .87, H * .55, 6]] : [[48, H * .37, 5], [56, H * .32, 3], [W - 30, H * .25, 7], [W - 44, H * .19, 4]])}${rays ? '' : lkShine(W, H)}`;
   },
   // looking in: the back wall, both side walls and the sand running towards you. data-air: where the water line is, on Growth
@@ -77,7 +77,7 @@ const LK = {
       <radialGradient id="${id}d" cx=".5" cy=".2" r=".9"><stop offset="0" class="lkwc"/><stop offset=".45" class="lkwd"/><stop offset="1" class="lkwe"/></radialGradient></defs>
       <rect x="${b}" y="${t}" width="${W - 2 * b}" height="${f - t}" fill="url(#${id}d)"/><path d="M0 0L${b} ${t}V${f}L0 ${H}Z" fill="url(#${id}a)"/><path d="M${W} 0L${W - b} ${t}V${f}L${W} ${H}Z" fill="url(#${id}b)"/>
       ${off ? `<path d="M0 0H${W}L${W - b} ${t}H${b}Z" fill="#6d7f92" opacity=".5"/>` : air ? '' : `<path d="M0 0H${W}L${W - b} ${t}H${b}Z" fill="url(#${id}c)"/><path d="M${W * .15} 11h70M${W * .44} 7h90M${W * .74} 15h44M${W * .26} 19h60" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".55"/>`}
-      <path d="M${b} ${t}V${f}H${W - b}V${t}Z" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1.5"/>
+      <path d="M${b} ${t}V${f}H${W - b}V${t}Z" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1.5"/><g class="tmwho"></g>
       ${off ? '' : rays ? lkRays({...rays, to: f + 8}) : lkBeams(b, Math.max(t, y0), W - 2 * b, f - Math.max(t, y0), .9)}<g transform="translate(${b} 0)">${lkPlants(W - 2 * b, f, 4, .7)}</g>
       <g shape-rendering="crispEdges">${d.map((row, j) => `<g opacity="${(.55 + .45 * j * k / fl).toFixed(2)}">${row.map((p, i) => `<path class="gv${i}" d="${p}"/>`).join('')}</g>`).join('')}</g>
       ${lkRock(big ? W * .19 : W * .36, f + 26)}${big ? lkRock(W * .655, f + 22) + lkRock(W * .69, f + 32, 6) : ''}${lkPlants(W, H - 14, 6)}
@@ -90,7 +90,15 @@ function lkDraw(a, W = a.clientWidth, H = a.clientHeight) {
   if (!W || !H) return;
   const key = [W, H, a.dataset.k, a.dataset.air, a.dataset.deep, a.dataset.off].join(); if (a._key === key) return; a._key = key;
   const z = +a.dataset.z || 1, w = W / z, h = H / z;   // data-z: smaller plants and stones, for a small picture
-  a.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${w} ${h}">${LK[a.dataset.k](w, h, a.dataset)}</svg>`;
+  a.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${w} ${h}">${LK[a.dataset.k](w, h, a.dataset)}</svg>`; if (a._who) a.querySelector('.tmwho').innerHTML = a._who;
+}
+// Who looks in from behind (the person or the hand) is part of the picture: in front of the back wall, and behind the light, the plants, the stones and the sand. [x0, y0, x1, y1]: what you can see through
+function lkWho(a, who, [x0, y0, x1, y1], box = a) {
+  if (!a) return; const id = a._whoId || (a._whoId = 'lkh' + ++lkUid), g = a.querySelector('.tmwho');
+  a._who = who && `<clipPath id="${id}"><path d="M${x0} ${y0}H${x1}V${y1}H${x0}Z"/></clipPath><g transform="translate(${box.offsetLeft - a.offsetLeft} ${box.offsetTop - a.offsetTop})"><g clip-path="url(#${id})">${who}</g></g>`; if (g) g.innerHTML = a._who;
+}
+function lkFloor(box) {   // where the back of the sand starts, measured in the box
+  const a = box.parentElement.querySelector('.lkart'), look = a && a.dataset.k === 'look'; return (a ? a.offsetTop + a.clientHeight - (+a.dataset.deep || 0) - box.offsetTop : box.clientHeight) - (look ? a.clientWidth > 700 ? 64 : 54 : 20);
 }
 const lkSeen = new ResizeObserver(list => list.forEach(e => { if (e.target.isConnected) lkDraw(e.target); else lkSeen.unobserve(e.target); }));
 function lkPaint(root) { [...root.querySelectorAll('.lkart')].map(a => [a, a.clientWidth, a.clientHeight]).forEach(([a, W, H]) => { lkDraw(a, W, H); if (!a._on) { a._on = 1; lkSeen.observe(a); } }); lkFishes(root); }

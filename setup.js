@@ -185,13 +185,13 @@ function suTank() {
   const ok = suTankOk(), tank = ok && tankFor(su.tank), draft = su.edit && su.step === 'fish', list = !draft ? su.fish : su.at < 0 ? [...su.fish, su.edit] : su.fish.map((f, i) => i === su.at ? su.edit : f), lab = el.querySelector('.dylab');
   const T = su.T || ok && {id: 'su', name: suName(), ...su.tank, fish: list.map((f, i) => ({id: 'su' + i, speciesId: f.sp.id, added: todayISO(), startCm: f.cm, count: f.n}))}, x = T && {T, M: tankModel(T)};
   lab.children[0].textContent = su.path === 'get' ? list[0].sp.name : su.step === 'size' ? 'Your tank' : suName(); lab.children[1].textContent = !ok ? 'Pick a size below' : su.path !== 'get' && list.length ? daySay(x) : `${volTxt(tank.gal)}, ${tkDims(tank)}`;
-  const W = box.clientWidth, over = box.querySelector('.tmover'); if (!W) return; over.replaceChildren(); if (tank) tankLookIn(box, tank, null, '', tank.l < 32 ? 1 : 0);
+  const W = box.clientWidth, over = box.querySelector('.tmover'); if (!W) return; over.replaceChildren(); const f = lkFloor(box), hand = tank && handAt(W, f, tank); lkWho(el.querySelector('.lkart'), '', [0, 0, 0, 0]); if (tank) tankLookIn(box, tank, null, '', hand);
   const see = tank || LADDER[4], px = W / (see.l * 2.54), low = Math.min(...list.map(f => f.cm)) * px, k = list.length ? Math.max(1, 32 / low) : 1;   // true to the tank, but never too small to see
-  tankToScale(box, {...see, l: see.l / k}, list.map(f => ({sp: f.sp, Lcm: f.cm, n: f.n})), null, {name: [lab.offsetLeft + lab.offsetWidth + 10, lab.offsetTop + lab.offsetHeight + 2], head: false}, null);
+  tankToScale(box, {...see, l: see.l / k}, list.map(f => ({sp: f.sp, Lcm: f.cm, n: f.n})), null, {name: [lab.offsetLeft + lab.offsetWidth + 10, lab.offsetTop + lab.offsetHeight + 2], head: tank && !hand && personAt(W, f + 20, tank)}, null);
 }
 function suPond(el, box) {   // breeding: the pair, then her, or the fry
   const B = su.breed, W = box.clientWidth, H = box.clientHeight, lab = su.el.querySelector('.su-tank .dylab'), fry = B && B.kind === 'fry' && (su.step === 'fry' || su.step === 'done'), her = B && B.kind === 'mum' && (su.step === 'mum' || su.step === 'done'); if (!W) return;
-  box.querySelectorAll('.tsf').forEach(c => { c.hidden = true; }); box.querySelector('.tmover').replaceChildren();
+  box.querySelectorAll('.tsf').forEach(c => { c.hidden = true; }); box.querySelector('.tmover').replaceChildren(); lkWho(su.el.querySelector('.su-tank .lkart'), '', [0, 0, 0, 0]);
   lab.children[0].textContent = !B ? 'Breeding' : fry || her ? B.name.trim() || suBreedName(B.sp) + (fry ? ' fry' : '') : suBreedName(B.sp); lab.children[1].textContent = !B ? 'Pick your fish below' : fry ? (B.age >= 0 ? `${ageWords(Math.round(B.age * B.ageu))} old` : '') : `Grows to about ${plain(fl(B.sp.adult_cm))}`;
   const top = 64, room = H - top - 34, big = Math.min(W * .5, 240); if (!B) { el.replaceChildren(); return; }
   if (fry) { const f = suFry(), m = B.age >= 0 ? fryModel(f, f.births[0]) : null; el.innerHTML = m ? `<div style="left:14px;top:${top}px">${frySpread(Math.min(14, drawnCount(f.births[0])), [fryPic(f, m)], (fryGrow(m) || 34) * 1.15, W - 28, room, [])}</div>` : ''; }

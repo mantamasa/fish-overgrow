@@ -195,7 +195,7 @@ function growOn(M, T) {
 const tmBar = () => $(curTab === 'buy' ? 'br_sl' : 'tm_sl');
 let TMW = null, tmM = 0;   // the tank in view as tankModel gives it; months ahead on the slider, 0 is today
 let tmAt = 0, tmTo = 0, tmIn = 0, tmRaf = 0, tmPalm = 0, tmAuto = 0;   // tmAt: the month on screen, a moment behind the slider. tmIn: 0 shows their own tank, 1 the one they need. tmPalm: 1 shows the hand, 0 the person
-const palmFor = (M, m) => (m && tankNeeded(M, m) || M.tank).l < 32 ? 1 : 0;
+const palmFor = (M, m, slide = tmSlide()) => { const T = m && tankNeeded(M, m) || M.tank, b = slide && slide.querySelector('.tmbox'); return b && b.clientWidth ? handAt(b.clientWidth, lkFloor(b), T) : T.l < 32 ? 1 : 0; };
 const tmSlide = () => { if (curTab === 'buy') return $('buySlide'); const i = homeList.findIndex(x => x.G === TMW), t = $('homeTanks'); return i < 0 || !t ? null : t.children[i]; };   // the slide of the tank the slider is for
 // The pill is as wide as the tank, so a thumb often lands on it just to scroll the page. Only a tap or a move sideways counts; a browser's own slider would jump there at once.
 const tmWire = () => pillWire(tmBar(), tmRefresh, tmStop);
@@ -255,13 +255,13 @@ function tmCorner(slide) {   // where the tank's name is, so the fish keep off i
   slide._at = new Map(); slide._name = [when.offsetLeft + Math.min(w, when.clientWidth) + 12, when.offsetTop + when.offsetHeight + 2];
 }
 function tmFirst(slide, M) {   // a tank as it is today
-  tmCorner(slide); tmDraw(slide, M, 0, 0, palmFor(M, 0));
+  tmCorner(slide); tmDraw(slide, M, 0, 0, palmFor(M, 0, slide));
 }
 function tmReset() {   // back to today
   if (curTab === 'buy') { tmStop(); if (TMW) tmRefresh(true); return; }   // there it only comes to rest
   tmStop(); cancelAnimationFrame(tmRaf); tmRaf = 0; const was = tmM || tmAt || tmIn, sl = $('tm_sl'), slide = TMW && tmSlide(); tmM = tmTo = tmAt = tmIn = 0;
   if (!was || !sl || !slide) return;
-  sl.value = 0; tmWords(); if (slide.clientWidth) tmDraw(slide, TMW, 0, 0, tmPalm = palmFor(TMW, 0));
+  sl.value = 0; tmWords(); if (slide.clientWidth) tmDraw(slide, TMW, 0, 0, tmPalm = palmFor(TMW, 0, slide));
 }
 // The picture follows the slider a moment behind it. Fish, tank and person all come from the one month on screen, so they always change size together.
 function tmGlide() {
