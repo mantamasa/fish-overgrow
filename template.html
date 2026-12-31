@@ -2333,26 +2333,23 @@ const FISH_SPRITES = {
       sprLine(set, [[58,15],[57,16],[56,16],[55,16],[54,16],[53,17],[52,17],[51,18]], '#5d3f0e'); 
     }
   },
-  'payara': {   // after photos: a silver wolf of a fish with its mouth a little open, two long fangs that stand up from the lower jaw, a big eye, a black patch behind the gills, and a white edge on the tail
-    x0: 12, x1: 47, cy: 14,
-    prof: [[12,1.8,1.8],[17,2.4,2.6],[24,4,4.4],[32,5.4,6.2],[40,6,7.2],[47,5.4,7]],
+  'payara': {   // after photos: a long silver hunter whose head narrows to a small snout, with a thin jaw that slopes up, mouth wide open, a long fang and small teeth that stand up from the lower jaw, a big eye, a black patch behind the gills, and a white edge on the tail
+    x0: 12, x1: 46, cy: 14,
+    prof: [[12,1.8,1.8],[17,2.4,2.6],[24,4,4.6],[32,5.6,6.4],[39,6,7],[45,5.4,6.8],[46,5.2,6.6]],
     cols: ['#5f7078', '#b7c4c9', '#f3f7f6'], cut: [.24, .66],
-    pat: (x, y, t) => y === 14 && x < 43 ? '#8fa0a7' : (x + 2 * y) % 5 === 0 && t > .24 ? '#d9e3e5' : null,
+    pat: (x, y, t) => y === 14 && x < 43 ? '#8fa0a7' : (x + 2 * y) % 5 === 0 && t > .24 && x < 44 ? '#d9e3e5' : null,
     back: (() => { const ray = (x, y) => (x + y) % 3 === 0 ? '#93a1a6' : null; return [
       {p: [[14,13],[9,8],[4,3],[2,4],[4,9],[5,14],[4,19],[2,25],[4,26],[9,20],[14,16]], c: '#6d7b82', pat: (x, y) => { const k = x - (Math.abs(y - 14) < 5 ? 4 : Math.abs(y - 14) < 9 ? 3 : 2); return k < 1 ? '#f3f7f6' : k < 3 ? '#1b2024' : ray(x, y); }},   // black, then a white edge
       {p: [[31,10],[27,3],[24,2],[23,4],[24,10]], c: '#7f8d93', e: '#3c474d', pat: x => x % 2 ? '#a5b2b7' : null},
       {p: [[19,12],[16,9],[15,10],[16,13]], c: '#5f7078', e: '#3c474d'},
       {p: [[30,18],[27,24],[24,24],[20,20],[15,17],[15,15],[27,16]], c: '#8f9da3', e: '#f3f7f6', pat: (x, y) => x % 3 === 0 ? '#3c474d' : null},
       {p: [[37,20],[33,25],[31,24],[33,19]], c: '#a3b0b5', e: '#55636a'}]; })(),
-    front: [{p: [[45,18],[41,22],[36,26],[34,25],[38,20],[42,17]], c: '#a3b0b5', e: '#55636a', pat: (x, y) => (x + y) % 3 === 0 ? '#cfd9dc' : null},
-      {p: [[49,12],[57,12],[58,14],[57,18],[50,19]], c: '#4a1a22', pat: (x, y) => x < 53 ? '#8a2f38' : null},                                                         // inside of the mouth
-      {p: [[45,8],[49,8],[53,8],[57,9],[59,11],[59,12],[55,13],[51,14],[48,17],[45,18]], c: '#d3dcde', pat: (x, y) => y < 9 || (y < 10 && x < 48) ? '#6f8087' : null},   // the snout
-      {p: [[45,22],[50,23],[55,22],[58,20],[59,18],[57,17],[53,18],[51,15],[45,14]], c: '#e8eeee', pat: (x, y) => y > 20 ? '#c3ced1' : null}],                  // lower jaw
+    front: [{p: [[45,18],[41,22],[36,26],[34,25],[38,20],[42,17]], c: '#a3b0b5', e: '#55636a', pat: (x, y) => (x + y) % 3 === 0 ? '#cfd9dc' : null}],
     detail: ({set}) => {
-      sprLine(set, [[44,12],[44,13],[43,14],[43,15],[43,16],[43,17],[44,18],[44,19],[43,13],[42,14],[42,15],[42,16]], '#1b2024');   // black patch behind the gills
-      sprLine(set, [[49,9],[50,9],[51,9],[48,10],[48,11],[48,12],[52,10],[52,11],[49,13],[50,13],[51,13]], '#e6d78e'); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) set(49 + i, 10 + j, SPR_OUT); set(51, 10, '#ffffff');
+      sprLine(set, [[45,10],[44,11],[44,12],[43,13],[43,14],[43,15],[44,16],[44,11],[43,12],[42,13],[42,14],[42,15],[43,16]], '#1b2024');   // black patch behind the gills
     },
-    post: ({set}) => { [[58,13],[58,14],[58,15],[58,16],[57,13]].forEach(([x, y]) => set(x, y, null)); sprLine(set, [[56,17],[56,16],[56,15],[56,14],[53,17],[53,16],[53,15]], '#ffffff'); sprLine(set, [[54,13],[51,14]], '#f4efe0'); }   // open in front; the fangs, and a few small teeth
+    post: ({set}) => { const ink = {k: SPR_OUT, g: '#5f7078', s: '#b7c4c9', w: '#f3f7f6', l: '#e8eeee', c: '#c3ced1', r: '#5a1f28', y: '#e6d78e', e: SPR_OUT, T: '#ffffff'};   // the head, pixel by pixel
+      ['kkk.............', 'ggkkk...........', ' gggkkkk........', ' ggggggkkk......', ' sssgyyggkkk....', ' sssyewyggggkk..', ' sssyeeyssssggk.', ' ssssyyssssssk..', ' wwsssssssTkk...', ' wwwsssssTrk..Tk', ' wwwllssrrr...Tk', ' wwlllsrrrr...Tk', ' wwlllrrrrT.T.Tk', ' wllllllrrlllllk', ' wllllllllllllk.', ' kkllllllcckkk..', '   kkkkkkkk.....'].forEach((row, y) => [...row].forEach((c, x) => c !== ' ' && set(44 + x, 7 + y, ink[c] || null))); set(50, 12, '#ffffff'); }
   }
 };
 const FISH_FALLBACK = {
