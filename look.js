@@ -272,6 +272,10 @@ function sideNames(v) {   // every name beside its picture. No room next to the 
 // The pages, and under them your tanks with the fish that live in them. On a big screen it is always open. On a laptop it is a slim strip that gets wider,
 // over the page, when you point at it; everything in it stays at the same height, so nothing moves away from the mouse.
 let navUp = false, navHTML = '', navLit = null, navRaf = 0, navTimer = 0, navDel = false; const navPick = new Set(), navFolds = {};   // navPick: the fish ticked to be deleted. navFolds: the tanks you folded or unfolded yourself
+const navList = () => {   // your tanks in the order My tanks has them; the fish without a tank in the order you gave them
+  const at = id => { const i = homeList.findIndex(x => x.T.id === id); return i < 0 ? 999 : i; }, list = TDB.byHand ? homeTanks() : homeTanks().sort((a, b) => at(a.T.id) - at(b.T.id)), own = ownFish(), nth = x => own.findIndex(f => 'f:' + f.id === x.T.id);
+  return [...list.filter(x => !x.T.loose), ...list.filter(x => x.T.loose).sort((a, b) => nth(a) - nth(b))];
+};
 const navSoon = () => { if (!navRaf) navRaf = requestAnimationFrame(() => { navRaf = 0; navDraw(); }); };
 const navBar = () => document.querySelector('.menubar');
 function navWide(on) {
@@ -282,7 +286,7 @@ function navDraw() {
   if (navDrag || navEdit) return;   // it is drawn again after the drop, or once the box is closed
   const box = $('navTanks'); if (navUp && (navMQ.matches || !sideMQ.matches)) navUp = false; navWide(navUp);
   if (!sideMQ.matches) { if (navDel) { navDel = false; navDelMode(false); return; } if (navHTML) box.innerHTML = navHTML = ''; return; }
-  const at = id => { const i = homeList.findIndex(x => x.T.id === id); return i < 0 ? 999 : i; }, list = TDB.byHand ? homeTanks() : homeTanks().sort((a, b) => at(a.T.id) - at(b.T.id)), tanks = list.filter(x => !x.T.loose), own = ownFish(), nth = x => own.findIndex(f => 'f:' + f.id === x.T.id), loose = list.filter(x => x.T.loose).sort((a, b) => nth(a) - nth(b));   // in the order My tanks has them; the ones without a tank in the order you gave them
+  const list = navList(), tanks = list.filter(x => !x.T.loose), loose = list.filter(x => x.T.loose);
   const page = infoOpen ? '' : curTab, mine = page === 'fish' && !adding ? DB.sel : null, link = mine && fishLink(DB.fish.find(f => f.id === mine) || {}), both = page === 'day' || page === 'tanks' && !addingTank, here = both ? homeSel : link ? link.T.id : null;
   const many = list.reduce((n, x) => n + x.M.gs.length, list.length) > 10;   // then only the tank you are in shows its fish
   const row = (g, T) => {

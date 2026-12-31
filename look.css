@@ -171,8 +171,15 @@
   @media (max-width: 350px) { .lktitle b { font-size: 1.4rem; } .lkfig b { font-size: 1.12rem; } .lkbox b { font-size: 1.2rem; } .lklamp { --lw: 180px; } }
 
   /* ----- My fish ----- */
-  #fishView > .subtabs { margin-top: 14px; margin-bottom: 12px; border: 1.5px solid var(--cabl); background: var(--door); }
-  #fishView > .subtabs button { min-height: 40px; font-size: .94rem; }
+  #fishView > .subtabs { margin-top: 14px; margin-bottom: 12px; }
+  /* the pages of My fish and Breeding: every one is a button of its own */
+  :is(#fishView, #breedView) > .subtabs { gap: 7px; padding: 0; border: 0; border-radius: 15px; background: none; }
+  :is(#fishView, #breedView) > .subtabs button { display: flex; align-items: center; justify-content: center; gap: 7px; min-width: 0; min-height: 50px; padding: 0 3px; border: 2px solid color-mix(in srgb, var(--acc) 45%, transparent); border-radius: 15px; background: color-mix(in srgb, var(--acc) 17%, var(--door)); background-clip: padding-box; box-shadow: 0 3px 0 #0003; color: var(--ink); font-size: .94rem; }
+  :is(#fishView, #breedView) > .subtabs button.on { border-color: transparent; background: var(--sel); color: var(--sel-ink); } :is(#fishView, #breedView) > .subtabs .ic { width: 21px; height: 21px; }
+  @media (hover: hover) { :is(#fishView, #breedView) > .subtabs button:not(.on):hover { background: color-mix(in srgb, var(--acc) 30%, var(--door)); } }
+  @media (max-width: 470px) { #fishView > .subtabs button { gap: 4px; } #fishView > .subtabs .ic { width: 18px; height: 18px; } }
+  @media (max-width: 440px), (min-width: 641px) and (max-width: 1099px) { #fishView > .subtabs .ic { display: none; } }   /* four words, no room for the pictures */
+  #fishView > .subtabs.stuck { background: var(--nav-bg); box-shadow: 0 0 0 7px var(--nav-bg), var(--nav-shadow); }   /* over the page while you scroll */
   .fsub { margin: 0 4px 12px; color: var(--soft); font-size: .95rem; } .fsub b { color: var(--ink); }
   .fishmid { position: absolute; z-index: 1; left: 34px; right: 34px; top: 108px; height: 190px; display: grid; place-items: center; } .fishmid canvas { image-rendering: pixelated; }
   .scale .lkf { position: absolute; z-index: 1; } .scale .lkf[hidden], .lktag[hidden] { display: none; } .scale .sadult { position: absolute; z-index: 1; overflow: visible; pointer-events: none; } .scale .sadult[hidden], .sown_t[hidden] { display: none; } .sadult path { fill: none; stroke: #ffffffb8; stroke-width: 2; stroke-linecap: square; vector-effect: non-scaling-stroke; } .scover > * { position: absolute; pointer-events: none; } .scale .tmown { z-index: 1; opacity: var(--in, 0); box-shadow: 0 0 0 1px #0a2c5088, 0 0 0 3000px #04101f66; } .lk.scale .sown_t { position: absolute; z-index: 2; bottom: auto; opacity: var(--in, 0); pointer-events: none; } .scale .stoday { opacity: .85; } .scale .lkmon b { font-size: 2.5rem; }
@@ -192,7 +199,7 @@
   .scsay { margin: 0 4px 14px; }
   .scnote { margin: 0 0 12px; padding: 10px 15px; border: 1.5px solid var(--or); border-radius: 16px; font-size: .94rem; } .scnote b { color: var(--ortxt); } .scnote[hidden] { display: none; }
   @media (min-width: 641px) {
-    #fishView > .subtabs { position: absolute; z-index: 6; top: 9px; left: 50%; width: min(460px, 44vw); margin: 0; transform: translateX(-50%); box-shadow: none; } #fishView > .subtabs button { min-height: 36px; }
+    #fishView > .subtabs { position: absolute; z-index: 6; top: 9px; left: 50%; width: min(460px, 44vw); margin: 0; transform: translateX(-50%); background: none; box-shadow: none; } #fishView > .subtabs button { min-height: 46px; }
     #fishView > .subtabs.tuck:not(:focus-within) { transform: translateX(-50%); }
     #fishView .lkchips, #breedView .lkchips { flex: 0 1 calc(26vw - 52px); } .lklidrow .lkright { display: contents; } .lklidrow .chip.add { flex: none; order: -1; } .lklidrow .lkic { margin-left: auto; }   /* the + comes first, right beside what it adds to */
     #fishView > .fpane { padding-top: 16px; }
@@ -343,7 +350,7 @@
   @keyframes tzbar { from { top: 76px; width: 100%; margin-left: -50%; height: 26px; } } @keyframes tzglow { from { top: 102px; width: 88%; margin-left: -44%; } } @keyframes tzcone { from { opacity: 0; } }
 
   /* ----- Breeding ----- */
-  #breedView > .subtabs { margin-top: 14px; margin-bottom: 12px; border: 1.5px solid var(--cabl); background: var(--door); } #breedView > .fsubrow { margin-top: 12px; } #breedView > .subtabs + .fsubrow { margin-top: 0; } @media (min-width: 641px) { #breedView > .subtabs + .card { margin-top: 16px; } } .fsubrow { display: flex; align-items: center; gap: 10px; } .fsubrow .fsub { flex: 1; min-width: 0; }
+  #breedView > .subtabs { margin-top: 14px; margin-bottom: 12px; } #breedView > .fsubrow { margin-top: 12px; } #breedView > .subtabs + .fsubrow { margin-top: 0; } @media (min-width: 641px) { #breedView > .subtabs + .card { margin-top: 16px; } } .fsubrow { display: flex; align-items: center; gap: 10px; } .fsubrow .fsub { flex: 1; min-width: 0; }
   .bbox { position: absolute; z-index: 2; left: 50%; top: 16px; height: 262px; margin: 0; transform: translateX(-50%); border: 2.5px solid #d9efffa8; border-top: 0; border-radius: 4px 4px 16px 16px; background: linear-gradient(#ffffff24, #ffffff12); box-shadow: inset 0 0 18px #ffffff1f; padding: 0; }
   .bbox .brim { position: absolute; left: -10px; right: -10px; top: -6px; bottom: auto; width: auto; height: 10px; border: 0; border-radius: 5px; background: linear-gradient(#e4f2fd, #9dbdd8); box-shadow: 0 3px 6px #04152a55; }
   .bcup { position: absolute; z-index: 1; top: -13px; width: 24px; height: 24px; border-radius: 50%; background: radial-gradient(circle at 38% 32%, #fff, #c5dcee 60%, #93b3cc); box-shadow: 0 2px 5px #04152a55; } .bcup.l { left: 14%; } .bcup.r { right: 14%; }
@@ -363,7 +370,7 @@
   .bsteps { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); padding: 15px 6px 13px !important; list-style: none; text-align: center; } .bsteps li { position: relative; } .bsteps li + li::before { content: ''; position: absolute; left: -50%; right: 50%; top: 13px; height: 3px; background: var(--track); } .bsteps li.on + li.on::before { background: var(--acc); }
   .bsteps i { position: relative; z-index: 1; display: grid; place-items: center; box-sizing: border-box; width: 29px; height: 29px; margin: 0 auto 7px; border: 2.5px solid var(--track); border-radius: 50%; background: var(--door); font-style: normal; font-weight: 800; font-size: .92rem; } .bsteps .on i { border-color: var(--acc); background: var(--acc); color: var(--pillink); } .bsteps b { display: block; font-size: .96rem; line-height: 1.25; } .bsteps small { color: var(--soft); font-size: .84rem; font-weight: 600; }
   @media (min-width: 641px) {
-    #breedView > .subtabs { position: absolute; z-index: 6; top: 9px; left: 50%; width: 280px; margin: 0; transform: translateX(-50%); } #breedView > .subtabs button { min-height: 36px; } #breedView > .subtabs + .fsubrow { margin-top: 12px; }
+    #breedView > .subtabs { position: absolute; z-index: 6; top: 9px; left: 50%; width: 280px; margin: 0; transform: translateX(-50%); } #breedView > .subtabs button { min-height: 46px; } #breedView > .subtabs + .fsubrow { margin-top: 12px; }
     .bbox { top: 22px; } .bbox.small { right: 19%; top: 48px; width: 250px; height: 190px; } .bbox.small > span { left: 16px; right: 16px; top: 18px; bottom: 26px; } .mstat { left: 104px; bottom: 84px; } .mumtank .fishmid { top: 110px; height: 230px; right: 22%; } .mumtank .lkmon em { max-width: none; }
     .frytank .lkmon { left: 104px; top: 50px; } .frytank .lkpills { right: 104px; top: 54px; flex-direction: column; } .frytank .sharebtn, .fryspace ~ .sharebtn { bottom: 84px; } .behind { left: 13%; bottom: 40px; }
     .nesttank .fishmid.low { top: 130px; height: 200px; } .nesttank .lkpills { top: 54px; } .fryspace { left: 100px; right: 100px; top: 100px; bottom: 60px; }
@@ -502,6 +509,10 @@
 
 
     /* My fish */
+    #fishView > .lklidrow { height: 88px; padding-left: 14px; } #fishView .sp.low { min-height: calc(100vh - 88px); } #fishView .tall .lk.in { height: clamp(430px, calc(100vh - 122px), 1100px); }
+    #fishView > .subtabs { gap: 8px; top: 20px; width: 528px; left: auto; right: clamp(66px, calc(2.2vw + 54px), 96px); transform: none !important; } #fishView .lkchips { flex: 1 1 0; margin-right: 556px; }
+    .fshb { flex: 0 1 auto; min-width: 0; gap: 3px; padding: 0; user-select: none; -webkit-user-select: none; } .fshb button { min-width: 78px; max-width: 108px; padding: 6px 8px 5px; border-radius: 16px; } .fshb .hsq { height: 42px; margin-bottom: 2px; } .fshb button:hover { background: var(--sqb); } .fshb button[aria-pressed=true] { background: var(--pill); color: var(--pillink); } .fshb.held, .fshb.held * { cursor: grabbing !important; }
+    .fshb .cut { flex: none; align-self: center; width: 1.5px; height: 46px; margin: 0 5px; background: var(--line-hi); }
     section.lidr > .subtabs { left: auto !important; right: clamp(66px, calc(2.2vw + 54px), 96px); transform: none !important; } #breedView.lidr .lkchips { flex-basis: calc(100% - 440px); }
     .lklidrow .chips.names .chip span { display: inline; } .chips:not(.names) .chip:not(.on) span:not(.stag) { display: none; } #breedView .lkchips { flex-basis: calc((100vw - var(--mw)) / 2 - 240px); } .chips.names .chip { padding: 0 13px 0 9px; font-weight: 700; }
     .tall .lk.in { height: clamp(430px, calc(100vh - 98px), 1100px); } .tall .fishmid { top: 90px; bottom: 110px; height: auto; }

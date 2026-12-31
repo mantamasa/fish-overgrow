@@ -1,7 +1,7 @@
 // ---------- My fish: the main page (overview, tank, growth, care) ----------
 const CARE = /*CARE*/null;
 let fishTab = 'home', heroM = 0, heroFish = null, logOpen = false;   // which view; months from now shown on the overview; is the log form open
-const FISH_TABS = [['home', 'Overview'], ['tank', 'Tank'], ['growth', 'Growth'], ['care', 'Care']];
+const FISH_TABS = [['home', 'Overview', 'fish'], ['tank', 'Tank', 'tank'], ['growth', 'Growth', 'trend'], ['care', 'Care', 'feed']];
 let startOpen = '';   // Growth: the fish whose starting size is being corrected
 let allLogs = false, feedOpen = null;   // Growth: is every length listed; Care: are the feeding settings open (null = only while there is no schedule)
 function setFishTab(t) {
@@ -82,6 +82,8 @@ const ICONS = {
   pen: '<path d="M4.500 19.500l1-4.300L16 4.700a1.800 1.800 0 0 1 2.600 0l.7.7a1.800 1.800 0 0 1 0 2.600L8.800 18.500zM14 6.700l3.300 3.300"/>', drop: '<path d="M12 3.500c4 5 6 7.600 6 10.700a6 6 0 0 1-12 0c0-3.100 2-5.700 6-10.700z"/>', clock: '<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>', glass: '<path d="M3.500 6h17v13h-17zM3.500 10h17"/>', rule: '<path d="M3 8h18v8H3zM7 8v3.500M11 8v3.500M15 8v3.500M19 8v3.500"/>',
   trend: '<path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
   bowl: '<path d="M3 11h18c0 5-4 8-9 8s-9-3-9-8z"/><path d="M9 7h.01M13 4.500h.01M16 8h.01"/>',
+  heart: '<path d="M12 20.500C6.500 16.300 3.500 13 3.500 9.300A4.500 4.500 0 0 1 12 7.200a4.500 4.500 0 0 1 8.500 2.100c0 3.700-3 7-8.500 11.200z"/>', eggs: '<circle cx="8" cy="8" r="3.700"/><circle cx="16.700" cy="10" r="3.700"/><circle cx="10" cy="17" r="3.700"/>',
+  fry: '<path d="M2.500 7.500c2-3.300 6-4 8.500-.7l3-2.300v6l-3-2.300c-2.500 3.300-6.500 2.600-8.500-.7zM9.500 16.500c2-3.300 6-4 8.500-.7l3-2.300v6l-3-2.300c-2.500 3.300-6.500 2.600-8.500-.7z"/>',
   room: '<path d="M4 4v16M20 4v16M8 12h8M8 12l3-3M8 12l3 3M16 12l-3-3M16 12l-3 3"/>'
 };
 Object.assign(ICONS, {   // on the tank
@@ -378,7 +380,7 @@ const noLength = () => !($('lg_size') && $('lg_size').value);
 wireSwipe('fishView', {   // in the tank: the next fish, and round again at both ends. The tank stays, the fish and the words about it move
   ready: (v, at) => DB.fish.length > 1 && at.closest('#hero') && noLength(),
   panes: v => v.querySelectorAll('#hero > :not(.lkart, .scover, .lkarr, .dotsbtn, .tmsl, .sharebtn, .tkunits, .tplay, .tpnote, .tmurk, .twipe)'),
-  step: go => { const n = DB.fish.length; selectFish(DB.fish[(DB.fish.findIndex(x => x.id === DB.sel) + go + n) % n].id); }
+  step: go => fishStep(go)
 }, {   // anywhere else: the next tab
   ready: v => v.querySelector('.fpane') && noLength(),
   panes: v => v.querySelectorAll('.fpane'),
@@ -443,7 +445,7 @@ function measureDock(F, f) {
 
 // ----- The tank at the top of each of the four tabs -----
 function stepFish(d) {   // the arrows on the tank: the next fish, and round again at both ends
-  const i = DB.fish.findIndex(x => x.id === DB.sel), n = DB.fish.length; selectFish(DB.fish[(i + d + n) % n].id);
+  fishStep(d);
   const b = document.querySelector('#fstage .lkarr.' + (d < 0 ? 'l' : 'r')); if (b) b.focus({preventScroll: true});
 }
 const fishArrows = () => DB.fish.length < 2 ? '' : `<button type="button" class="lkarr l" onclick="stepFish(-1)" aria-label="Previous fish">${icon('back')}</button><button type="button" class="lkarr r" onclick="stepFish(1)" aria-label="Next fish">${icon('next')}</button>`;
@@ -679,8 +681,24 @@ function homeOptions() {
 // The bubbles in a fish window; where each one sits is set in theme.css.
 function bubbles() { return Array.from({length: 13}, (_, i) => `<i class="bubble b${i + 1}"></i>`).join(''); }
 
+const fishHome = new Map();   // fish: the id of its tank
+// The fish in the order the page shows them. On computers that is tank by tank, like the menu on the left.
+function fishRow() {
+  if (!sideMQ.matches) return DB.fish; fishHome.clear();
+  navList().forEach(x => x.M.gs.forEach(g => { const f = fishOf(g, x.T); if (f && DB.fish.includes(f) && !fishHome.has(f)) fishHome.set(f, x.T.loose ? '' : x.T.id); }));
+  return [...fishHome.keys(), ...DB.fish.filter(f => !fishHome.has(f))];
+}
+function fishStep(go) { const l = fishRow(), n = l.length; selectFish(l[(l.findIndex(x => x.id === DB.sel) + go + n) % n].id); }
+function fishBar(sel) {   // computers: all your fish at the top of My fish, with a line between two tanks
+  const list = fishRow(), home = f => fishHome.get(f) || '';
+  return `<div class="dyff fshb" role="group" aria-label="Your fish">${list.map((f, i) => `${i && home(f) !== home(list[i - 1]) ? '<i class="cut" aria-hidden="true"></i>' : ''}<button type="button" data-f="${f.id}" aria-pressed="${f.id === sel}" title="${esc(f.name)}" onclick="selectFish('${f.id}')"><span class="hsq">${smallFish(lookNow(f), 58)}</span><b>${esc(f.name)}${f.count > 1 ? ` &times;${f.count}` : ''}</b></button>`).join('')}<button type="button" class="ad" onclick="toggleAdd()" aria-label="Add a fish"><span class="hsq" aria-hidden="true">+</span><b>Add</b></button></div>`;
+}
+function fishBarSee(row, left) {   // stays where you left it, and moves only as far as needed to show the fish you picked
+  const on = row.querySelector('[aria-pressed="true"]'); row.scrollLeft = left; if (!on) return;
+  const a = on.offsetLeft - row.offsetLeft - 50, b = a + on.offsetWidth + 100; row.scrollLeft = a < left ? a : b > left + row.clientWidth ? b - row.clientWidth : left; rowMore(row);
+}
 function renderFish() {
-  const v = $('fishView'); settle(v);
+  const v = $('fishView'), bar = v.querySelector('.fshb'), barAt = bar ? bar.scrollLeft : 0, barKey = !!bar && bar.contains(document.activeElement); settle(v);
   // keep half-typed form values across re-renders
   const keep = {}; v.querySelectorAll('input,select').forEach(el => { if (el.id) keep[el.id] = el.value; });
   syncTanks();
@@ -712,8 +730,8 @@ function renderFish() {
   }
 
   const kind = `${kindOf(F.sp, f.sex) === f.name ? '' : esc(kindOf(F.sp, f.sex)) + ' &middot; '}about ${fmtAge(F.age).replace('about ', '')} old${mumOf(f.id) ? ` &middot; <button type="button" class="linkbtn" onclick="homeBreed('${mumOf(f.id).id}')">Breeding</button>` : ''}`;
-  let h = `<h1 class="vh">My fish: ${esc(f.name)}</h1>` + lkLid(sideMQ.matches ? '' : chips(), '', `${sideMQ.matches ? '' : '<button type="button" class="chip add" onclick="toggleAdd()" aria-label="Add a fish">+</button>' + (isSample(f) ? '' : `<button type="button" class="lkic bin" onclick="delPick(DB.sel, this)" aria-label="Delete fish" title="Delete">${icon('trash')}</button>`)}<button type="button" class="lkic${isSample(f) ? '' : ' pconly'}" onclick="fishEdit()" aria-label="Edit ${esc(f.name)}" title="Edit">${icon('pen')}</button>`) + `<div class="fstage bleed" id="fstage">${fishStage(f, F)}${fishTab === 'tank' || fishTab === 'home' ? '' : '<i class="lkledge"></i>'}</div>`;
-  h += `<div class="subtabs" role="group" aria-label="View">${FISH_TABS.map(([k, t]) => `<button type="button" class="${k === fishTab ? 'on' : ''}" aria-pressed="${k === fishTab}" onclick="setFishTab('${k}')">${t}</button>`).join('')}</div>`;
+  let h = `<h1 class="vh">My fish: ${esc(f.name)}</h1>` + lkLid(sideMQ.matches ? fishBar(f.id) : chips(), '', `${sideMQ.matches ? '' : '<button type="button" class="chip add" onclick="toggleAdd()" aria-label="Add a fish">+</button>' + (isSample(f) ? '' : `<button type="button" class="lkic bin" onclick="delPick(DB.sel, this)" aria-label="Delete fish" title="Delete">${icon('trash')}</button>`)}<button type="button" class="lkic${isSample(f) ? '' : ' pconly'}" onclick="fishEdit()" aria-label="Edit ${esc(f.name)}" title="Edit">${icon('pen')}</button>`) + `<div class="fstage bleed" id="fstage">${fishStage(f, F)}${fishTab === 'tank' || fishTab === 'home' ? '' : '<i class="lkledge"></i>'}</div>`;
+  h += `<div class="subtabs" role="group" aria-label="View">${FISH_TABS.map(([k, t, pic]) => `<button type="button" class="${k === fishTab ? 'on' : ''}" aria-pressed="${k === fishTab}" onclick="setFishTab('${k}')">${icon(pic)}${t}</button>`).join('')}</div>`;
   let notes = fishTab === 'home' ? mumOf(f.id) ? `<p class="fsub"><button type="button" class="linkbtn" onclick="homeBreed('${mumOf(f.id).id}')">See her page on Breeding</button></p>` : '' : `<p class="fsub"><b>${esc(f.name)}</b> &middot; ${kind}</p>`;
   if (only) notes += `<p class="samplenote">This is a sample fish so you can look around. Changes to it aren't saved.</p>`;
   if (guessed(f)) notes += `<p class="samplenote">Added from Breeding, so ${esc(f.name)}'s ${f.anchor ? 'length is a guess' : 'length and age are guesses'}. <button type="button" class="linkbtn" onclick="homeLog('${f.id}')">Log a real length</button></p>`;
@@ -729,6 +747,7 @@ function renderFish() {
   restore(v, keep);
   paintChipFish(v);
   showChip(v); placeTabs(); navSoon();
+  const row = v.querySelector('.fshb'); if (row) { fishBarSee(row, barAt); if (barKey) row.querySelector('[aria-pressed="true"]').focus({preventScroll: true}); }
   lkPaint(v);
   if (fishTab === 'home' || fishTab === 'tank') { wireHero(); drawHero(); }
   if (fishTab === 'care') feedHero(true);

@@ -107,25 +107,26 @@ function dayFishRow(x) {   // computers, above the tanks: who lives in the tank 
 }
 // Water changes: the three weeks around today. The past shows what you logged, the rest when the next ones are due.
 // The row of fish fades out where there are more of them.
-function dayMore() { const row = $('dayWho') && $('dayWho').firstElementChild; if (!row) return; const end = row.scrollWidth - row.clientWidth; row.classList.toggle('fr', row.scrollLeft < end - 2); row.classList.toggle('fl', row.scrollLeft > 2); }
-addEventListener('resize', dayMore);
-// On a computer that row goes sideways: with the mouse wheel, or by dragging it.
-{
-  const v = $('dayView'); let drag = null, held = false;
-  v.addEventListener('scroll', e => { if (e.target.parentElement && e.target.parentElement.id === 'dayWho') dayMore(); }, true);
+function rowMore(row) { const end = row.scrollWidth - row.clientWidth; row.classList.toggle('fr', row.scrollLeft < end - 2); row.classList.toggle('fl', row.scrollLeft > 2); }
+function dayMore() { const row = $('dayWho') && $('dayWho').firstElementChild; if (row) rowMore(row); }
+addEventListener('resize', () => { dayMore(); const row = $('fishView').querySelector('.fshb'); if (row) rowMore(row); });
+// On a computer that row goes sideways: with the mouse wheel, or by dragging it. So does the row of fish on My fish.
+for (const [id, rows] of [['dayView', '.dyfl'], ['fishView', '.fshb']]) {
+  const v = $(id); let drag = null, held = false;
+  v.addEventListener('scroll', e => { if (e.target.matches && e.target.matches('#dayWho > *, .fshb')) rowMore(e.target); }, true);
   v.addEventListener('wheel', e => {
-    const row = e.target.closest('.dyfl'); if (!row || e.ctrlKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
+    const row = e.target.closest(rows); if (!row || e.ctrlKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
     const was = row.scrollLeft, end = row.scrollWidth - row.clientWidth; if (e.deltaY > 0 ? was >= end - 1 : was < 1) return;   // at its end the page scrolls on
     e.preventDefault(); row.scrollLeft = was + e.deltaY * (e.deltaMode ? 34 : 1);
   }, {passive: false});
-  v.addEventListener('pointerdown', e => { held = false; const row = e.target.closest('.dyfl'); drag = row && e.pointerType === 'mouse' && !e.button && row.scrollWidth > row.clientWidth + 1 ? {row, x: e.clientX, left: row.scrollLeft} : null; });
+  v.addEventListener('pointerdown', e => { held = false; const row = e.target.closest(rows); drag = row && e.pointerType === 'mouse' && !e.button && row.scrollWidth > row.clientWidth + 1 ? {row, x: e.clientX, left: row.scrollLeft} : null; });
   addEventListener('pointermove', e => {
     if (!drag) return; if (!(e.buttons & 1)) { drag.row.classList.remove('held'); drag = null; return; } const dx = e.clientX - drag.x; if (!held && Math.abs(dx) < 6) return;
     if (!held) { held = true; drag.row.classList.add('held'); } drag.row.scrollLeft = drag.left - dx;
   });
   addEventListener('pointerup', () => { if (drag) drag.row.classList.remove('held'); drag = null; if (held) setTimeout(() => { held = false; }); });
   v.addEventListener('click', e => { if (held) { e.preventDefault(); e.stopPropagation(); held = false; } }, true);   // letting go is not a click
-  v.addEventListener('dragstart', e => { if (e.target.closest('.dyfl')) e.preventDefault(); });
+  v.addEventListener('dragstart', e => { if (e.target.closest(rows)) e.preventDefault(); });
 }
 const dayWet = () => homeList.filter(x => !x.T.loose).map(x => ({x, w: waterState(x.T)})).filter(q => q.w.last);
 const dayNames = n => (n.length > 2 ? [n[0], `+${n.length - 1} more`] : n.length > 1 || n[0].length < 8 ? n : [n[0].split(' ')[0], n[0].split(' ').slice(1).join(' ')]).filter(Boolean).map(w => `<s>${w}</s>`).join('');   // the tanks on one day, in two short lines
