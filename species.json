@@ -2,7 +2,7 @@
     "_meta":  {
                   "units":  "L_inf_cm and sold_size_cm in centimeters; k per year; t0 in years",
                   "model":  "L(t) = L_inf * (1 - exp(-k * (t - t0)))",
-                  "status":  "Checked 2026-12-18. L_inf/k/t0 remain my estimates except the common pleco, which is now anchored on three wild Pterygoplichthys studies (L_inf 39-45, K 0.34-0.48). FishBase has VB parameters only for Florida gar (wild). Bichir, clown loach, oscar and red tail catfish have no growth data beyond anecdotes. The small fish added 2026-12-21 use rough growth values; see each entry's notes. Nine large fish added 2026-12-22: tiger shovelnose and silver arowana values are anchored on wild studies, koi loosely on wild common carp, the rest are estimates. Six fish added 2026-12-26: the paddlefish, sterlet, alligator gar and arapaima lean on wild fish, the two snakeheads on keepers and size at maturity. Fei feng added 2026-12-27: sizes from Seriously Fish and FishBase, growth speed is an estimate. See each species' fishbase and sources fields.",
+                  "status":  "Checked 2026-12-18. L_inf/k/t0 remain my estimates except the common pleco, which is now anchored on three wild Pterygoplichthys studies (L_inf 39-45, K 0.34-0.48). FishBase has VB parameters only for Florida gar (wild). Bichir, clown loach, oscar and red tail catfish have no growth data beyond anecdotes. The small fish added 2026-12-21 use rough growth values; see each entry's notes. Nine large fish added 2026-12-22: tiger shovelnose and silver arowana values are anchored on wild studies, koi loosely on wild common carp, the rest are estimates. Six fish added 2026-12-26: the paddlefish, sterlet, alligator gar and arapaima lean on wild fish, the two snakeheads on keepers and size at maturity. Fei feng added 2026-12-27: sizes from Seriously Fish and FishBase, growth speed is an estimate. Ten fish added 2026-12-31: tarpon, golden dorado and spotted gar lean on wild studies, the rest are estimates from keepers and size limits. See each species' fishbase and sources fields.",
                   "behavior_types":  [
                                          "active",
                                          "bottom",
@@ -1972,6 +1972,586 @@
    "title": "MonsterFishKeepers: flag tail",
    "url": "https://www.monsterfishkeepers.com/forums/threads/are-semaprochilodus-taeniurus-flag-tail-right-for-me.264677",
    "quality": "one keeper's report: about 2.5 inches to 7 inches in 11 months"
+  }
+ ]
+},
+{
+ "id": "paroon-shark",
+ "name": "Paroon shark",
+ "scientific_name": "Pangasius sanitwongsei",
+ "scientific_aliases": [
+  "Giant pangasius",
+  "GK",
+  "Genghis Khan",
+  "Chao Phraya giant catfish",
+  "Hi-fin shark",
+  "Hi fin pangasius",
+  "High fin pangasius",
+  "Pla thepa",
+  "Ikan GK",
+  "Patin GK"
+ ],
+ "L_inf_cm": 200,
+ "k": 0.22,
+ "t0": 0.0,
+ "sold_size_cm": 7,
+ "typical_adult_cm_captive": "120-200",
+ "length_multiplier": 4,
+ "width_multiplier": 1.5,
+ "min_group_size": 1,
+ "behavior_type": "active",
+ "growth_speed": "fast",
+ "confidence": "low",
+ "notes": "Not a shark but a giant catfish, also sold as GK or Genghis Khan. Sold as a cute 5 to 8 cm baby, it easily passes 120 cm in captivity. Seriously Fish says it should not be an aquarium fish at all. It is skittish and can hurt itself on the glass. Critically endangered in the wild. Growth speed is an estimate from what keepers report: about 10 to 20 cm in ten weeks when small, then slower.",
+ "fishbase": {
+  "vb_growth": "none",
+  "max_length_cm": 300,
+  "length_type": "SL",
+  "common_length_cm": 50,
+  "speccode": 6193,
+  "note": "No growth parameters listed."
+ },
+ "sources": [
+  {
+   "title": "Seriously Fish: Pangasius sanitwongsei",
+   "url": "https://www.seriouslyfish.com/species/pangasius-sanitwongsei",
+   "quality": "grows to 250 cm, easily tops 120 cm in captivity; water, food, temper"
+  },
+  {
+   "title": "FishBase: Pangasius sanitwongsei",
+   "url": "https://www.fishbase.se/summary/Pangasius-sanitwongsei.html",
+   "quality": "max 300 cm SL, common 50 cm"
+  },
+  {
+   "title": "Guidarium: Paroon shark",
+   "url": "https://guidarium.com/fishes/chao-phraya-giant-catfish-paroon-shark",
+   "quality": "the 2025 US listing; care"
+  },
+  {
+   "title": "MonsterFishKeepers: paroon shark growth rate",
+   "url": "https://www.monsterfishkeepers.com/forums/threads/paroon-shark-growth-rate.168207",
+   "quality": "keepers' reports; read in a search summary"
+  }
+ ]
+},
+{
+ "id": "flowerhorn",
+ "name": "Flowerhorn",
+ "scientific_name": "Man-made hybrid cichlid",
+ "scientific_aliases": [
+  "Lohan",
+  "Louhan",
+  "Luohan",
+  "Lou han",
+  "Luo han",
+  "Flower horn",
+  "Ikan louhan",
+  "Ikan lohan",
+  "Amphilophus hybrid",
+  "Kamfa",
+  "Zhen zhu"
+ ],
+ "L_inf_cm": 30,
+ "k": 1.1,
+ "t0": 0.0,
+ "sold_size_cm": 5,
+ "typical_adult_cm_captive": "25-30",
+ "length_multiplier": 5,
+ "width_multiplier": 1.8,
+ "min_group_size": 1,
+ "behavior_type": "active",
+ "growth_speed": "very fast",
+ "confidence": "low",
+ "notes": "A man-made cross of several American cichlids, first seen in Malaysia in the 1990s. Known as louhan in much of Asia. The bump on its head is bigger in some males. It is very territorial and does best alone. Most stay at 24 to 28 cm in tanks, a few reach 40 cm. One adult needs at least 300 L. Growth speed is an estimate from hobby guides: around 2 cm a month in the first year.",
+ "fishbase": {
+  "vb_growth": "none",
+  "max_length_cm": null,
+  "length_type": "",
+  "common_length_cm": null,
+  "note": "Not on FishBase: a man-made hybrid."
+ },
+ "sources": [
+  {
+   "title": "Fishkeeper (Maidenhead Aquatics): Flowerhorn cichlid",
+   "url": "https://www.fishkeeper.co.uk/fish/freshwater/cichlids/flowerhorn-cichlid",
+   "quality": "up to 40 cm, 24 to 29 °C, food, best kept singly"
+  },
+  {
+   "title": "Aqua-Fish: Flowerhorn",
+   "url": "https://aqua-fish.net/fish/flowerhorn",
+   "quality": "24 to 28 cm in tanks, at least 300 L"
+  },
+  {
+   "title": "Hepper: How big do flowerhorns get?",
+   "url": "https://www.hepper.com/how-big-do-flowerhorns-get/",
+   "quality": "size by age; read in a search summary"
+  },
+  {
+   "title": "Wikipedia: Flowerhorn cichlid",
+   "url": "https://en.wikipedia.org/wiki/Flowerhorn_cichlid",
+   "quality": "where it comes from, and where it is banned"
+  }
+ ]
+},
+{
+ "id": "fire-eel",
+ "name": "Fire eel",
+ "scientific_name": "Mastacembelus erythrotaenia",
+ "scientific_aliases": [
+  "Spiny eel",
+  "Fire spiny eel",
+  "Ikan sidat api",
+  "Belut api",
+  "Ikan tilan api"
+ ],
+ "L_inf_cm": 65,
+ "k": 0.6,
+ "t0": 0.0,
+ "sold_size_cm": 12,
+ "typical_adult_cm_captive": "50-70",
+ "length_multiplier": 2.5,
+ "width_multiplier": 1,
+ "min_group_size": 1,
+ "behavior_type": "bottom",
+ "growth_speed": "fast",
+ "confidence": "low",
+ "notes": "Not a true eel but a spiny eel. It can reach 1 m in the wild. Practical Fishkeeping says up to 80 cm, and about two thirds of that in most tanks. Shy by day, it digs into sand and slips out through tiny gaps. Sources ask for 400 to 430 L. The tank shown here is larger, as the rule goes by length and this fish is slim. Growth speed is an estimate from keepers: about 5 cm a month at first, then half that.",
+ "fishbase": {
+  "vb_growth": "none",
+  "max_length_cm": 100,
+  "length_type": "TL",
+  "common_length_cm": null,
+  "speccode": 12026,
+  "note": "No growth parameters listed."
+ },
+ "sources": [
+  {
+   "title": "Practical Fishkeeping: How do I keep a fire eel?",
+   "url": "https://www.practicalfishkeeping.co.uk/features/how-do-i-keep-a-fire-eel-in-the-aquarium/",
+   "quality": "80 cm, about two thirds of that in tanks, 400 L"
+  },
+  {
+   "title": "Seriously Fish: Mastacembelus erythrotaenia",
+   "url": "https://www.seriouslyfish.com/species/mastacembelus-erythrotaenia",
+   "quality": "432 L, 24 to 28 °C, sand, lid, food, tankmates"
+  },
+  {
+   "title": "FishBase: Mastacembelus erythrotaenia",
+   "url": "https://www.fishbase.se/summary/Mastacembelus-erythrotaenia.html",
+   "quality": "max 100 cm TL"
+  },
+  {
+   "title": "MonsterFishKeepers: fire eel growth rates",
+   "url": "https://www.monsterfishkeepers.com/forums/threads/fire-eel-growth-rates.129749",
+   "quality": "keepers' reports; read in a search summary"
+  }
+ ]
+},
+{
+ "id": "fahaka-puffer",
+ "name": "Fahaka puffer",
+ "scientific_name": "Tetraodon lineatus",
+ "scientific_aliases": [
+  "Tetraodon fahaka",
+  "Fahaka",
+  "Nile puffer",
+  "Globe fish",
+  "Lined puffer",
+  "Ikan buntal fahaka",
+  "Buntal fahaka"
+ ],
+ "L_inf_cm": 43,
+ "k": 0.9,
+ "t0": 0.0,
+ "sold_size_cm": 5,
+ "typical_adult_cm_captive": "35-43",
+ "length_multiplier": 4,
+ "width_multiplier": 1.4,
+ "min_group_size": 1,
+ "behavior_type": "active",
+ "growth_speed": "fast",
+ "confidence": "low",
+ "notes": "A big freshwater puffer from African rivers. No salt needed. Its teeth never stop growing, so it needs snails and shellfish to wear them down. It bites chunks out of other fish and should live alone. Growth speed is an estimate from keepers: about 2.5 cm a month for most of the first year. Indonesia bans keeping and selling it.",
+ "fishbase": {
+  "vb_growth": "none",
+  "max_length_cm": 43,
+  "length_type": "TL",
+  "common_length_cm": null,
+  "speccode": 5466,
+  "note": "No growth parameters listed."
+ },
+ "sources": [
+  {
+   "title": "Seriously Fish: Tetraodon lineatus",
+   "url": "https://www.seriouslyfish.com/species/tetraodon-lineatus",
+   "quality": "43 cm, 24 to 26 °C, shellfish for its teeth, keep alone"
+  },
+  {
+   "title": "FishBase: Tetraodon lineatus",
+   "url": "https://www.fishbase.se/summary/Tetraodon-lineatus.html",
+   "quality": "max 43 cm TL"
+  },
+  {
+   "title": "MonsterFishKeepers: fahaka growth rate",
+   "url": "https://www.monsterfishkeepers.com/forums/threads/fahaka-growth-rate.20514",
+   "quality": "keepers' reports; read in a search summary"
+  },
+  {
+   "title": "Indonesia: Permen KP 19/2020",
+   "url": "https://peraturan.bpk.go.id/Download/151860/Permen%20KKP%20Nomor%2019%20tahun%202020.pdf",
+   "quality": "on the banned list"
+  }
+ ]
+},
+{
+ "id": "spotted-gar",
+ "name": "Spotted gar",
+ "scientific_name": "Lepisosteus oculatus",
+ "scientific_aliases": [
+  "Lepidosteus oculatus",
+  "Ikan gar",
+  "Ikan aligator spotted"
+ ],
+ "L_inf_cm": 85,
+ "k": 0.45,
+ "t0": 0.0,
+ "sold_size_cm": 12,
+ "typical_adult_cm_captive": "60-90",
+ "length_multiplier": 4,
+ "width_multiplier": 1.5,
+ "min_group_size": 1,
+ "behavior_type": "surface",
+ "growth_speed": "fast",
+ "confidence": "medium",
+ "notes": "A slim gar with dark spots all over, even on the head and fins. It can live for several decades. Wild fish in Oklahoma grew fast in the first year and were near full size by year 4. The biggest there was about 85 cm, while the record is far longer. It likes cooler water than most aquarium fish. Indonesia bans keeping and selling all gars.",
+ "fishbase": {
+  "vb_growth": "none",
+  "max_length_cm": 150,
+  "length_type": "TL",
+  "common_length_cm": 100,
+  "speccode": 1075,
+  "note": "The curve here is set from the Oklahoma and Canadian studies, not from FishBase."
+ },
+ "sources": [
+  {
+   "title": "Frenette and Snow (2017): spotted gar in Lake Thunderbird, Oklahoma",
+   "url": "https://ojs.library.okstate.edu/osu/index.php/OAS/article/view/7200",
+   "quality": "90 wild fish, 35 to 85 cm; near full size by year 4"
+  },
+  {
+   "title": "COSEWIC: spotted gar, chapter 6",
+   "url": "https://www.canada.ca/en/environment-climate-change/services/species-risk-public-registry/cosewic-assessments-status-reports/spotted-gar/chapter-6.html",
+   "quality": "about 25 cm after the first year"
+  },
+  {
+   "title": "Seriously Fish: Lepisosteus oculatus",
+   "url": "https://www.seriouslyfish.com/species/lepisosteus-oculatus",
+   "quality": "12 to 20 °C, food, a very large tank"
+  },
+  {
+   "title": "FishBase: Lepisosteus oculatus",
+   "url": "https://www.fishbase.se/summary/Lepisosteus-oculatus.html",
+   "quality": "max 150 cm TL, common 100 cm"
+  },
+  {
+   "title": "Indonesia: Permen KP 19/2020",
+   "url": "https://peraturan.bpk.go.id/Download/151860/Permen%20KKP%20Nomor%2019%20tahun%202020.pdf",
+   "quality": "on the banned list"
+  }
+ ]
+},
+{
+ "id": "discus",
+ "name": "Discus",
+ "scientific_name": "Symphysodon aequifasciatus",
+ "scientific_aliases": [
+  "Symphysodon discus",
+  "Symphysodon haraldi",
+  "Pompadour fish",
+  "Ikan diskus",
+  "Diskus",
+  "Blue discus",
+  "Red turquoise discus",
+  "Pigeon blood discus"
+ ],
+ "L_inf_cm": 17,
+ "k": 1.8,
+ "t0": 0.0,
+ "sold_size_cm": 6,
+ "typical_adult_cm_captive": "14-18",
+ "length_multiplier": 6.5,
+ "width_multiplier": 2.7,
+ "min_group_size": 5,
+ "behavior_type": "social",
+ "growth_speed": "fast",
+ "confidence": "low",
+ "notes": "Round, tall and shy. It needs a group, warm, soft and very clean water, and a tall tank. Wild ones reach about 14 cm, tank-bred ones often a little more. Most discus in shops are tank-bred mixes, so the scientific name here is only the closest match. Growth speed is an estimate from keepers, who report about 15 cm at 10 to 12 months with very good care.",
+ "fishbase": {
+  "vb_growth": "none",
+  "max_length_cm": 13.7,
+  "length_type": "SL",
+  "common_length_cm": null,
+  "speccode": 11185,
+  "note": "Body length without the tail."
+ },
+ "sources": [
+  {
+   "title": "Seriously Fish: Symphysodon aequifasciatus",
+   "url": "https://www.seriouslyfish.com/species/symphysodon-aequifasciatus",
+   "quality": "14 cm body length, 26 to 30 °C, soft water, groups"
+  },
+  {
+   "title": "FishBase: Symphysodon aequifasciatus",
+   "url": "https://www.fishbase.se/summary/Symphysodon-aequifasciatus.html",
+   "quality": "max 13.7 cm SL"
+  },
+  {
+   "title": "Aqueon: Discus",
+   "url": "https://aqueon.com/resources/care-guides/discus",
+   "quality": "food and groups; read in a search summary"
+  },
+  {
+   "title": "MonsterFishKeepers: discus growth",
+   "url": "https://www.monsterfishkeepers.com/forums/threads/discus-growth.17381",
+   "quality": "keepers' reports; read in a search summary"
+  }
+ ]
+},
+{
+ "id": "atlantic-tarpon",
+ "name": "Atlantic tarpon",
+ "scientific_name": "Megalops atlanticus",
+ "scientific_aliases": [
+  "Tarpon",
+  "Silver king",
+  "Tarpon atlanticus",
+  "Ikan tarpon",
+  "Ikan bulan-bulan atlantik"
+ ],
+ "L_inf_cm": 180,
+ "k": 0.15,
+ "t0": -0.2,
+ "sold_size_cm": 12,
+ "typical_adult_cm_captive": "120-180",
+ "length_multiplier": 4,
+ "width_multiplier": 1.5,
+ "min_group_size": 1,
+ "behavior_type": "active",
+ "growth_speed": "medium",
+ "confidence": "medium",
+ "notes": "A sea fish that also swims up rivers. It gulps air and is famous for its jumps. The curve is based on wild fish from Florida, which grow to about 157 cm (males) or 182 cm (females) measured to the fork of the tail, and can live over 50 years. Some keepers say it often stops near 120 cm in fresh water. No care page was found, so the water numbers here are a careful guess. FishBase lists 10 to 40 °C in the wild. Indonesia bans keeping and selling it.",
+ "fishbase": {
+  "vb_growth": "yes (wild)",
+  "max_length_cm": 250,
+  "length_type": "TL",
+  "common_length_cm": 130,
+  "speccode": 1079,
+  "note": "Florida, fork length: females L_inf 181.8 cm, K 0.103; males L_inf 156.7 cm, K 0.123."
+ },
+ "sources": [
+  {
+   "title": "Crabtree, Cyr and Dean (1995), listed on FishBase",
+   "url": "https://www.fishbase.se/references/FBRefSummary.php?ID=9975",
+   "quality": "growth of wild tarpon in south Florida"
+  },
+  {
+   "title": "Florida Museum: Tarpon",
+   "url": "https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/tarpon/",
+   "quality": "size, food, air breathing, age"
+  },
+  {
+   "title": "FishBase: Megalops atlanticus",
+   "url": "https://www.fishbase.se/summary/Megalops-atlanticus.html",
+   "quality": "max 250 cm TL, common 130 cm, must breathe air"
+  },
+  {
+   "title": "MonsterFishKeepers: tarpon growth rate and tank size",
+   "url": "https://www.monsterfishkeepers.com/forums/threads/atlantic-an-indo-tarpon-growth-rate-and-tank-size.767632",
+   "quality": "keepers' reports; read in a search summary"
+  },
+  {
+   "title": "Indonesia: Permen KP 19/2020",
+   "url": "https://peraturan.bpk.go.id/Download/151860/Permen%20KKP%20Nomor%2019%20tahun%202020.pdf",
+   "quality": "on the banned list"
+  }
+ ]
+},
+{
+ "id": "goliath-tigerfish",
+ "name": "Goliath tigerfish",
+ "scientific_name": "Hydrocynus goliath",
+ "scientific_aliases": [
+  "Giant tigerfish",
+  "Nile goliath tigerfish",
+  "Mbenga",
+  "GATF",
+  "African tigerfish",
+  "Tiger fish",
+  "Ikan tigerfish",
+  "Ikan harimau afrika"
+ ],
+ "L_inf_cm": 130,
+ "k": 0.2,
+ "t0": 0.0,
+ "sold_size_cm": 10,
+ "typical_adult_cm_captive": "90-130",
+ "length_multiplier": 4,
+ "width_multiplier": 1.5,
+ "min_group_size": 1,
+ "behavior_type": "active",
+ "growth_speed": "medium",
+ "confidence": "low",
+ "notes": "A huge hunter from the Congo River, with teeth like daggers that show even when its mouth is shut. Seriously Fish says it is totally unsuited to aquarium life. Its teeth are a real danger to your hands. Growth speed is an estimate from keepers: 20 to 30 cm in the first year, and 35 to 45 cm by the second in tanks. Indonesia bans keeping and selling it.",
+ "fishbase": {
+  "vb_growth": "none",
+  "max_length_cm": 133,
+  "length_type": "FL",
+  "common_length_cm": null,
+  "speccode": 8682,
+  "note": "No growth parameters listed. Up to 50 kg."
+ },
+ "sources": [
+  {
+   "title": "Seriously Fish: Hydrocynus goliath",
+   "url": "https://www.seriouslyfish.com/species/hydrocynus-goliath",
+   "quality": "about 15,000 L, 24 to 28 °C, keep alone, food"
+  },
+  {
+   "title": "FishBase: Hydrocynus goliath",
+   "url": "https://www.fishbase.se/summary/Hydrocynus-goliath.html",
+   "quality": "max 133 cm FL, 50 kg"
+  },
+  {
+   "title": "Wikipedia: Hydrocynus goliath",
+   "url": "https://en.wikipedia.org/wiki/Hydrocynus_goliath",
+   "quality": "size and colors"
+  },
+  {
+   "title": "MonsterFishKeepers: tiger fish care guide",
+   "url": "https://www.monsterfishkeepers.com/forums/threads/hydrocynus-sp-the-african-tiger-fish-captive-care-guide.386664",
+   "quality": "keepers' reports; read in a search summary"
+  },
+  {
+   "title": "Indonesia: Permen KP 19/2020",
+   "url": "https://peraturan.bpk.go.id/Download/151860/Permen%20KKP%20Nomor%2019%20tahun%202020.pdf",
+   "quality": "on the banned list"
+  }
+ ]
+},
+{
+ "id": "golden-dorado",
+ "name": "Golden dorado",
+ "scientific_name": "Salminus brasiliensis",
+ "scientific_aliases": [
+  "Salminus maxillosus",
+  "Salminus franciscanus",
+  "Dorado",
+  "Dourado",
+  "River tiger",
+  "Ikan dorado"
+ ],
+ "L_inf_cm": 90,
+ "k": 0.3,
+ "t0": 0.0,
+ "sold_size_cm": 8,
+ "typical_adult_cm_captive": "60-90",
+ "length_multiplier": 4,
+ "width_multiplier": 1.5,
+ "min_group_size": 1,
+ "behavior_type": "active",
+ "growth_speed": "fast",
+ "confidence": "low",
+ "notes": "A golden river hunter from South America. Seriously Fish says it is not suited to life in a tank, and asks for about 9,000 L. In a Brazilian study wild males levelled off near 69 cm and females near 78 cm, without the tail. Tank fish seem to grow faster at first: keepers report about 10 to over 30 cm in a year. Some fish sold under this name are a close relative, Salminus franciscanus.",
+ "fishbase": {
+  "vb_growth": "none",
+  "max_length_cm": 100,
+  "length_type": "SL",
+  "common_length_cm": null,
+  "speccode": 56329,
+  "note": "The curve here leans on a wild study by Zuliani and others (2016): L_inf 69 to 78 cm, K 0.17 to 0.21."
+ },
+ "sources": [
+  {
+   "title": "Zuliani and others (2016): dourado in the Cuiabá River and Manso Reservoir",
+   "url": "https://doi.org/10.4025/actascibiolsci.v38i1.27868",
+   "quality": "wild growth from scales; read in a search summary"
+  },
+  {
+   "title": "Seriously Fish: Salminus brasiliensis",
+   "url": "https://www.seriouslyfish.com/species/salminus-brasiliensis",
+   "quality": "about 9,000 L, 22 to 28 °C, food, tankmates"
+  },
+  {
+   "title": "FishBase: Salminus brasiliensis",
+   "url": "https://www.fishbase.se/summary/Salminus-brasiliensis.html",
+   "quality": "max 100 cm SL"
+  },
+  {
+   "title": "Tropical Fish Hobbyist: Dorado in aquariums",
+   "url": "https://www.tfhmagazine.com/articles/freshwater/dorado-salminus-spp-in-aquariums-top-of-the-food-chain",
+   "quality": "which species are sold; read in a search summary"
+  }
+ ]
+},
+{
+ "id": "payara",
+ "name": "Payara",
+ "scientific_name": "Hydrolycus armatus",
+ "scientific_aliases": [
+  "Vampire fish",
+  "Vampire tetra",
+  "Sabertooth payara",
+  "Dogtooth characin",
+  "Cachorra",
+  "Hydrolycus scomberoides",
+  "Ikan payara",
+  "Ikan vampir"
+ ],
+ "L_inf_cm": 75,
+ "k": 0.5,
+ "t0": 0.0,
+ "sold_size_cm": 10,
+ "typical_adult_cm_captive": "45-75",
+ "length_multiplier": 4,
+ "width_multiplier": 1.5,
+ "min_group_size": 1,
+ "behavior_type": "active",
+ "growth_speed": "fast",
+ "confidence": "low",
+ "notes": "The vampire fish. Two long fangs on the lower jaw slide into holes in the upper jaw when it shuts its mouth. This page is for Hydrolycus armatus, the biggest payara. A smaller one, Hydrolycus scomberoides, is often sold under the same name. It is hard to keep: many die at around 30 cm. Growth speed is an estimate from keepers: about 10 to 30 cm in three months at best, then much slower. Indonesia bans keeping and selling it.",
+ "fishbase": {
+  "vb_growth": "none",
+  "max_length_cm": 89,
+  "length_type": "TL",
+  "common_length_cm": null,
+  "speccode": 57050,
+  "note": "No growth parameters listed. Up to 8.5 kg."
+ },
+ "sources": [
+  {
+   "title": "Seriously Fish: Hydrolycus armatus",
+   "url": "https://www.seriouslyfish.com/species/hydrolycus-armatus",
+   "quality": "66 cm SL, 24 to 28 °C, water changes, food, tankmates"
+  },
+  {
+   "title": "FishBase: Hydrolycus armatus",
+   "url": "https://www.fishbase.se/summary/Hydrolycus-armatus.html",
+   "quality": "max 89 cm TL"
+  },
+  {
+   "title": "Animal-World: Payara",
+   "url": "https://animal-world.com/payara",
+   "quality": "many die at around 30 cm; read in a search summary"
+  },
+  {
+   "title": "MonsterFishKeepers: payara care guide",
+   "url": "https://www.monsterfishkeepers.com/forums/threads/payara-captive-care-guide.159979",
+   "quality": "keepers' reports; read in a search summary"
+  },
+  {
+   "title": "Indonesia: Permen KP 19/2020",
+   "url": "https://peraturan.bpk.go.id/Download/151860/Permen%20KKP%20Nomor%2019%20tahun%202020.pdf",
+   "quality": "on the banned list"
   }
  ]
 }

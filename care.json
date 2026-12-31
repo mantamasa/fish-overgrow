@@ -2157,5 +2157,574 @@
    "Bloodworms",
    "Daphnia"
   ]
+ },
+ "paroon-shark": {
+  "temp": [
+   24,
+   27
+  ],
+  "ph": [
+   6.5,
+   7.5
+  ],
+  "feed_every_days": null,
+  "feed_note": "The source gives no schedule. Set one that suits your fish.",
+  "foods": [
+   "Pellets",
+   "Prawns",
+   "Earthworms",
+   "Fish strips"
+  ],
+  "sometimes": [
+   "Mussels",
+   "Vegetables"
+  ],
+  "avoid": [],
+  "habits": [
+   [
+    "Grows large",
+    "Easily passes 120 cm. A fish for huge ponds"
+   ],
+   [
+    "Very active",
+    "Skittish, and can hit the glass in a small tank"
+   ],
+   [
+    "Eats small fish",
+    "Mainly a meat eater. Keep it with big fish only"
+   ],
+   [
+    "Check the law",
+    "Critically endangered, and on the US endangered list since 2025"
+   ]
+  ],
+  "sources": [
+   [
+    "Seriously Fish",
+    "https://www.seriouslyfish.com/species/pangasius-sanitwongsei"
+   ],
+   [
+    "Guidarium",
+    "https://guidarium.com/fishes/chao-phraya-giant-catfish-paroon-shark"
+   ],
+   [
+    "FishBase",
+    "https://www.fishbase.se/summary/Pangasius-sanitwongsei.html"
+   ]
+  ]
+ },
+ "flowerhorn": {
+  "temp": [
+   25,
+   29
+  ],
+  "ph": [
+   6.5,
+   7.8
+  ],
+  "feed_every_days": null,
+  "feed_note": "One guide says twice a day. Take out what is left after 15 minutes.",
+  "foods": [
+   "Cichlid pellets",
+   "Prawns",
+   "Mussels",
+   "Frozen foods"
+  ],
+  "sometimes": [
+   "Spinach",
+   "Peas",
+   "Cucumber",
+   "Earthworms"
+  ],
+  "avoid": [
+   "Beef heart and other meat"
+  ],
+  "habits": [
+   [
+    "Keep alone",
+    "Bosses or attacks most tankmates"
+   ],
+   [
+    "Territorial",
+    "Guards its tank, and may go for your hand too"
+   ],
+   [
+    "Digs",
+    "Moves gravel and pulls up plants"
+   ],
+   [
+    "Eats small fish",
+    "Small tankmates end up as food"
+   ],
+   [
+    "Check the law",
+    "Banned in some places, such as Australia"
+   ]
+  ],
+  "sources": [
+   [
+    "Fishkeeper",
+    "https://www.fishkeeper.co.uk/fish/freshwater/cichlids/flowerhorn-cichlid"
+   ],
+   [
+    "Aqua-Fish",
+    "https://aqua-fish.net/fish/flowerhorn"
+   ],
+   [
+    "Wikipedia",
+    "https://en.wikipedia.org/wiki/Flowerhorn_cichlid"
+   ]
+  ]
+ },
+ "fire-eel": {
+  "temp": [
+   24,
+   28
+  ],
+  "ph": [
+   6.0,
+   7.0
+  ],
+  "feed_every_days": null,
+  "feed_note": "The sources give no schedule. Set one that suits your fish.",
+  "foods": [
+   "Prawns",
+   "Krill",
+   "Lancefish",
+   "Earthworms"
+  ],
+  "sometimes": [
+   "Bloodworms",
+   "Algae wafers"
+  ],
+  "avoid": [],
+  "habits": [
+   [
+    "Sandy floor",
+    "Digs in to hide. Sharp gravel can hurt it"
+   ],
+   [
+    "Escape artist",
+    "Gets out through tiny gaps. Close them all"
+   ],
+   [
+    "Hides",
+    "Shy by day. Give it caves, pipes and wood"
+   ],
+   [
+    "Dim light",
+    "Comes out more when it is not too bright"
+   ],
+   [
+    "Keep one",
+    "May fight its own kind, unless there are five or more"
+   ],
+   [
+    "Eats small fish",
+    "Peaceful, but small tankmates are food"
+   ]
+  ],
+  "sources": [
+   [
+    "Seriously Fish",
+    "https://www.seriouslyfish.com/species/mastacembelus-erythrotaenia"
+   ],
+   [
+    "Practical Fishkeeping",
+    "https://www.practicalfishkeeping.co.uk/features/how-do-i-keep-a-fire-eel-in-the-aquarium/"
+   ]
+  ]
+ },
+ "fahaka-puffer": {
+  "temp": [
+   24,
+   26
+  ],
+  "ph": [
+   6.5,
+   7.5
+  ],
+  "feed_every_days": null,
+  "feed_note": "The source gives no schedule. Set one that suits your fish.",
+  "foods": [
+   "Snails",
+   "Mussels",
+   "Crab legs",
+   "Prawns"
+  ],
+  "sometimes": [
+   "Earthworms",
+   "Frozen foods"
+  ],
+  "avoid": [],
+  "habits": [
+   [
+    "Keep alone",
+    "Bites chunks out of other fish"
+   ],
+   [
+    "Strong beak",
+    "Its teeth keep growing. Hard shells wear them down"
+   ],
+   [
+    "Sandy floor",
+    "Likes to dig in and hide"
+   ],
+   [
+    "Messy eater",
+    "Strong filter and frequent water changes"
+   ],
+   [
+    "Check the law",
+    "Banned in Indonesia, to keep or to sell. Other places have rules too"
+   ]
+  ],
+  "sources": [
+   [
+    "Seriously Fish",
+    "https://www.seriouslyfish.com/species/tetraodon-lineatus"
+   ],
+   [
+    "Permen KP 19/2020",
+    "https://peraturan.bpk.go.id/Download/151860/Permen%20KKP%20Nomor%2019%20tahun%202020.pdf"
+   ]
+  ]
+ },
+ "spotted-gar": {
+  "temp": [
+   12,
+   20
+  ],
+  "ph": [
+   6.0,
+   8.0
+  ],
+  "feed_every_days": null,
+  "feed_note": "Every day when young. An adult needs only one or two meals a week.",
+  "foods": [
+   "Prawns",
+   "Lancefish",
+   "Whole trout or sprats when big"
+  ],
+  "sometimes": [
+   "Fish strips"
+  ],
+  "avoid": [
+   "Beef heart and chicken",
+   "Feeder fish"
+  ],
+  "habits": [
+   [
+    "Check the law",
+    "Banned in Indonesia, to keep or to sell. Other places have rules too"
+   ],
+   [
+    "Air breather",
+    "Leave a gap of air above the water"
+   ],
+   [
+    "Cool water",
+    "Likes it cooler than most aquarium fish"
+   ],
+   [
+    "Big space",
+    "Needs a very long and wide tank, or a pond"
+   ],
+   [
+    "Eats small fish",
+    "Tankmates must be too big to swallow"
+   ]
+  ],
+  "sources": [
+   [
+    "Seriously Fish",
+    "https://www.seriouslyfish.com/species/lepisosteus-oculatus"
+   ],
+   [
+    "FishBase",
+    "https://www.fishbase.se/summary/Lepisosteus-oculatus.html"
+   ],
+   [
+    "Permen KP 19/2020",
+    "https://peraturan.bpk.go.id/Download/151860/Permen%20KKP%20Nomor%2019%20tahun%202020.pdf"
+   ]
+  ]
+ },
+ "discus": {
+  "temp": [
+   26,
+   30
+  ],
+  "ph": [
+   5.0,
+   7.0
+  ],
+  "feed_every_days": null,
+  "feed_note": "Small meals, one to three times a day.",
+  "foods": [
+   "Pellets",
+   "Bloodworms",
+   "Brine shrimp",
+   "Daphnia"
+  ],
+  "sometimes": [
+   "Flakes"
+  ],
+  "avoid": [],
+  "habits": [
+   [
+    "Clean water",
+    "Warm, soft and very clean. Not for a new tank"
+   ],
+   [
+    "Small groups",
+    "Shy on its own. Keep five or more"
+   ],
+   [
+    "Tall tank",
+    "Can be as tall as it is long"
+   ],
+   [
+    "Likes cover",
+    "Easily scared. Give it wood and plants"
+   ],
+   [
+    "Peaceful",
+    "Keep it away from rough or greedy fish"
+   ]
+  ],
+  "sources": [
+   [
+    "Seriously Fish",
+    "https://www.seriouslyfish.com/species/symphysodon-aequifasciatus"
+   ],
+   [
+    "Aqueon",
+    "https://aqueon.com/resources/care-guides/discus"
+   ]
+  ]
+ },
+ "atlantic-tarpon": {
+  "temp": [
+   22,
+   28
+  ],
+  "ph": [
+   7.0,
+   8.2
+  ],
+  "feed_every_days": null,
+  "feed_note": "The sources give no schedule. Set one that suits your fish.",
+  "foods": [
+   "Prawns",
+   "Whole fish",
+   "Fish strips"
+  ],
+  "sometimes": [
+   "Squid"
+  ],
+  "avoid": [],
+  "habits": [
+   [
+    "Check the law",
+    "Banned in Indonesia, to keep or to sell. Other places have rules too"
+   ],
+   [
+    "Jumper",
+    "Leaps high. Needs a heavy, tight cover"
+   ],
+   [
+    "Air breather",
+    "Has to gulp air. Never block the surface"
+   ],
+   [
+    "Always swimming",
+    "Needs a huge, long tank or pond"
+   ],
+   [
+    "Eats small fish",
+    "Swallows fish and shrimp whole"
+   ]
+  ],
+  "sources": [
+   [
+    "Florida Museum",
+    "https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/tarpon/"
+   ],
+   [
+    "FishBase",
+    "https://www.fishbase.se/summary/Megalops-atlanticus.html"
+   ],
+   [
+    "Permen KP 19/2020",
+    "https://peraturan.bpk.go.id/Download/151860/Permen%20KKP%20Nomor%2019%20tahun%202020.pdf"
+   ]
+  ]
+ },
+ "goliath-tigerfish": {
+  "temp": [
+   24,
+   28
+  ],
+  "ph": [
+   6.5,
+   7.5
+  ],
+  "feed_every_days": null,
+  "feed_note": "The source gives no schedule. Set one that suits your fish.",
+  "foods": [
+   "Whitebait",
+   "Whole fish",
+   "Fish strips"
+  ],
+  "sometimes": [
+   "Prawns"
+  ],
+  "avoid": [],
+  "habits": [
+   [
+    "Check the law",
+    "Banned in Indonesia, to keep or to sell. Other places have rules too"
+   ],
+   [
+    "Sharp teeth",
+    "Can badly hurt your hand. Never put it in the water near the fish"
+   ],
+   [
+    "Keep alone",
+    "Can tear smaller tankmates to pieces"
+   ],
+   [
+    "Big space",
+    "About 15,000 L. Public aquarium size"
+   ],
+   [
+    "Very active",
+    "A fast swimmer from strong rivers"
+   ]
+  ],
+  "sources": [
+   [
+    "Seriously Fish",
+    "https://www.seriouslyfish.com/species/hydrocynus-goliath"
+   ],
+   [
+    "FishBase",
+    "https://www.fishbase.se/summary/Hydrocynus-goliath.html"
+   ],
+   [
+    "Permen KP 19/2020",
+    "https://peraturan.bpk.go.id/Download/151860/Permen%20KKP%20Nomor%2019%20tahun%202020.pdf"
+   ]
+  ]
+ },
+ "golden-dorado": {
+  "temp": [
+   22,
+   28
+  ],
+  "ph": [
+   6.0,
+   7.5
+  ],
+  "feed_every_days": null,
+  "feed_note": "The source gives no schedule. Set one that suits your fish.",
+  "foods": [
+   "Prawns",
+   "Lancefish",
+   "Whole trout or sprats when big"
+  ],
+  "sometimes": [
+   "Fish strips"
+  ],
+  "avoid": [],
+  "habits": [
+   [
+    "Big space",
+    "About 9,000 L for an adult"
+   ],
+   [
+    "Very active",
+    "A strong river fish that never sits still"
+   ],
+   [
+    "Eats small fish",
+    "Anything that fits in its mouth is food"
+   ],
+   [
+    "Grows large",
+    "An adult eats whole trout. That gets expensive"
+   ]
+  ],
+  "sources": [
+   [
+    "Seriously Fish",
+    "https://www.seriouslyfish.com/species/salminus-brasiliensis"
+   ],
+   [
+    "FishBase",
+    "https://www.fishbase.se/summary/Salminus-brasiliensis.html"
+   ]
+  ]
+ },
+ "payara": {
+  "temp": [
+   24,
+   28
+  ],
+  "ph": [
+   6.0,
+   8.0
+  ],
+  "feed_every_days": null,
+  "feed_note": "The source gives no schedule. Set one that suits your fish.",
+  "foods": [
+   "Lancefish",
+   "Whitebait",
+   "Fish strips"
+  ],
+  "sometimes": [
+   "Prawns"
+  ],
+  "avoid": [
+   "Beef heart and chicken",
+   "Feeder fish"
+  ],
+  "habits": [
+   [
+    "Check the law",
+    "Banned in Indonesia, to keep or to sell. Other places have rules too"
+   ],
+   [
+    "Clean water",
+    "Change 30 to 50% every week"
+   ],
+   [
+    "Jumper",
+    "Needs a heavy, tight lid"
+   ],
+   [
+    "Sharp teeth",
+    "Two long fangs. Keep your hands out"
+   ],
+   [
+    "Eats small fish",
+    "Takes prey up to half its own size"
+   ],
+   [
+    "Territorial",
+    "Fights its own kind and look-alikes"
+   ]
+  ],
+  "sources": [
+   [
+    "Seriously Fish",
+    "https://www.seriouslyfish.com/species/hydrolycus-armatus"
+   ],
+   [
+    "Permen KP 19/2020",
+    "https://peraturan.bpk.go.id/Download/151860/Permen%20KKP%20Nomor%2019%20tahun%202020.pdf"
+   ]
+  ]
  }
 }

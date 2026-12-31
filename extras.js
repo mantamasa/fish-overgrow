@@ -25,9 +25,15 @@ const sexRow = f => !hasSexes(f.speciesId) ? '' : `<div class="sexrow" role="gro
 // ----- Can they live together? -----
 // Which species eat others, nip, or crossbreed comes from the pages linked under Care.
 // Those pages say "anything that fits in its mouth" but give no size. The share of the hunter's length used here is this app's own rough rule.
-const HUNTS = {'red-tail-catfish': .5, 'endlicheri-bichir': .5, 'florida-gar': .5, 'alligator-gar': .5, 'arapaima': .5, 'tiger-shovelnose': .5, 'silver-arowana': .5, 'asian-arowana': .5, 'jardini-arowana': .5, 'motoro-stingray': .33, 'leopoldi-stingray': .33, 'clown-knifefish': .5, 'iridescent-shark': .5, 'peacock-bass': .5, 'datnoid': .5, 'giant-snakehead': .5, 'orange-spotted-snakehead': .5,
-  'oscar': .33, 'black-ghost-knifefish': .33, 'bala-shark': .33, 'red-bellied-pacu': .33, 'giant-gourami': .33, 'tinfoil-barb': .33, 'angelfish': .25, 'blood-parrot': .25, 'niger-catfish': .25, 'american-paddlefish': .2};
+const HUNTS = {'red-tail-catfish': .5, 'endlicheri-bichir': .5, 'florida-gar': .5, 'alligator-gar': .5, 'arapaima': .5, 'tiger-shovelnose': .5, 'silver-arowana': .5, 'asian-arowana': .5, 'jardini-arowana': .5, 'motoro-stingray': .33, 'leopoldi-stingray': .33, 'clown-knifefish': .5, 'iridescent-shark': .5, 'peacock-bass': .5, 'datnoid': .5, 'giant-snakehead': .5, 'orange-spotted-snakehead': .5, 'goliath-tigerfish': .5, 'payara': .5, 'golden-dorado': .5, 'spotted-gar': .5, 'atlantic-tarpon': .33, 'paroon-shark': .5,
+  'fire-eel': .25, 'flowerhorn': .33, 'fahaka-puffer': .33, 'oscar': .33, 'black-ghost-knifefish': .33, 'bala-shark': .33, 'red-bellied-pacu': .33, 'giant-gourami': .33, 'tinfoil-barb': .33, 'angelfish': .25, 'blood-parrot': .25, 'niger-catfish': .25, 'american-paddlefish': .2};
 const CROSSES = [['guppy', 'endler'], ['platy', 'swordtail'], ['motoro-stingray', 'leopoldi-stingray']], NIPS = [['clown-loach', 'guppy'], ['clown-loach', 'betta'], ['clown-loach', 'angelfish']];
+// Fish that should live alone: how bad, what to say about two of a kind, and about other tankmates
+const SOLO = [['fahaka-puffer', 'bad', 'Only one fahaka puffer to a tank', 'They bite and fight each other, however big the tank is.', 'A fahaka puffer should live alone', 'Its beak takes chunks out of other fish, big ones too.'],
+  ['flowerhorn', 'warn', 'Keep only one flowerhorn', 'They are very territorial, and the weaker one can get badly hurt.', 'A flowerhorn is best on its own', 'It bosses or attacks most tankmates, even big ones.'],
+  ['goliath-tigerfish', 'warn', 'Keep only one goliath tigerfish', 'Young ones shoal, but adults should be kept alone.', 'A goliath tigerfish is best on its own', 'It can tear smaller fish to pieces without warning.'],
+  ['payara', 'warn', 'Payara may fight', 'They are aggressive with their own kind and with fish that look like them. Keep one.'],
+  ['fire-eel', 'warn', 'Fire eels may fight', 'They can be hard on their own kind. Keep one, or a group of five or more in a very large tank.']];
 const LEVELS = {bad: 'Not safe', warn: 'Watch out', note: 'Caution', ok: 'Looks fine'};
 const joinNames = list => list.length < 2 ? list[0] || '' : `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}`;
 // gs: [{sp, n, sex, name, at(months from now)}]. Returns what to know about the group, worst first.
@@ -80,6 +86,10 @@ function mixCheck(gs, me) {
   if (many('orange-spotted-snakehead') > 1) add('warn', os, os, 'Orange-spotted snakeheads may fight', 'They are hard on their own kind, and even a settled pair can turn on each other. Keep one, or be ready to split them up.');
   if (os && kinds.length > 1) add('warn', os, gs.find(x => x.sp.id !== os.sp.id), 'An orange-spotted snakehead is best on its own', 'It hunts, and it needs a cooler winter that most tankmates will not like.');
   if (many('giant-snakehead') > 1) add('warn', gs2, gs2, 'Giant snakeheads may fight', 'Young ones get along. Once grown, from about 50 cm, they turn aggressive. Keep one.');
+  SOLO.forEach(([id, lvl, title, text, others, why]) => {
+    const f = first(id); if (!f) return; if (many(id) > 1 && !(id === 'fire-eel' && many(id) > 4)) add(lvl, f, f, title, text);
+    if (others && kinds.length > 1) add(lvl, f, gs.find(x => x.sp.id !== id), others, why);
+  });
   const bp = first('blood-parrot'); if (many('blood-parrot') === 2) add('note', bp, bp, 'Two blood parrots can be tricky', 'One often bosses the other around. One, or three and more, tends to go better.');
   if (many('kissing-gourami') === 2) add('warn', kg, kg, 'Never keep just two kissing gouramis', 'The stronger one keeps bullying the weaker one. Keep one, or raise a group together from young in a big tank.');
   gs.filter((g, i) => g.sp.keep_alone && gs.findIndex(x => x.sp.id === g.sp.id) === i).forEach(g => {
