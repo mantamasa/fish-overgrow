@@ -605,6 +605,7 @@
     "Pangasius hypophthalmus",
     "Pangasius sutchi"
   ],
+  "young_until_cm": 30,
   "L_inf_cm": 100,
   "k": 0.4,
   "t0": -0.1,
